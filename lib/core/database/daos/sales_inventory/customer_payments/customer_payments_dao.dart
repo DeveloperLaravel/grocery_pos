@@ -2,8 +2,8 @@
 import 'package:drift/drift.dart';
 
 import '../../../app_database.dart';
-import '../../../tables/sales_inventory/customer_payments/customer_payment_allocations_table.dart';
-import '../../../tables/sales_inventory/customer_payments/customer_payments_table.dart';
+import '../../../tables/returns/customer_payments/customer_payment_allocations_table.dart';
+import '../../../tables/returns/customer_payments/customer_payments_table.dart';
 
 part 'customer_payments_dao.g.dart';
 

@@ -4,7 +4,6 @@ import 'package:injectable/injectable.dart';
 
 import '../../../../../core/database/app_database.dart';
 import '../../../../../core/database/daos/master_data/products/products_dao.dart';
-import '../../../../../core/database/daos/stock_dao.dart';
 
 import '../models/inventory_item_model.dart';
 import '../models/inventory_summary_model.dart';

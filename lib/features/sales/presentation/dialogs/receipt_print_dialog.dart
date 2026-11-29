@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../../../pos/cashier_shifts/domain/entities/sale_receipt.dart';
 import '../../domain/entities/receipt_paper_size.dart';
-import '../../data/services/receipt_printer_service.dart';
+import '../../../system/data/services/receipt_printer_service.dart';
 
 class ReceiptPrintDialog {
   ReceiptPrintDialog._();

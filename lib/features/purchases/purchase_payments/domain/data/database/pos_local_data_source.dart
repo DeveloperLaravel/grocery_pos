@@ -1,5 +1,5 @@
 import '../../../../../../core/database/app_database.dart';
-import '../../../../domain/data/models/checkout_item_model.dart';
+import '../../../../../pos/cashier_shifts/data/models/checkout_item_model.dart';
 
 abstract interface class PosLocalDataSource {
   // Products

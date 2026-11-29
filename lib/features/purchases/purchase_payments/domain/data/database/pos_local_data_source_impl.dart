@@ -3,7 +3,6 @@ import 'package:injectable/injectable.dart';
 
 import '../../../../../../core/database/app_database.dart';
 
-import '../../../../domain/data/models/checkout_item_model.dart';
 import 'pos_local_data_source.dart';
 
 @LazySingleton(as: PosLocalDataSource)

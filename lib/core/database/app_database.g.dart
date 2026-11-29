@@ -44735,6 +44735,14 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final Index idxSyncLogsCreatedAt = Index('idx_sync_logs_created_at',
       'CREATE INDEX idx_sync_logs_created_at ON sync_logs (created_at)');
   late final ProductsDao productsDao = ProductsDao(this as AppDatabase);
+  late final ProductUnitsDao productUnitsDao =
+      ProductUnitsDao(this as AppDatabase);
+  late final ProductBarcodesDao productBarcodesDao =
+      ProductBarcodesDao(this as AppDatabase);
+  late final ProductImagesDao productImagesDao =
+      ProductImagesDao(this as AppDatabase);
+  late final CategoriesDao categoriesDao = CategoriesDao(this as AppDatabase);
+  late final BrandsDao brandsDao = BrandsDao(this as AppDatabase);
   late final CustomersDao customersDao = CustomersDao(this as AppDatabase);
   late final SuppliersDao suppliersDao = SuppliersDao(this as AppDatabase);
   late final PurchaseOrdersDao purchaseOrdersDao =

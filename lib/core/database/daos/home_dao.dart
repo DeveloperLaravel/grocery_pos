@@ -4,8 +4,8 @@ import 'package:injectable/injectable.dart';
 
 import '../app_database.dart';
 import '../tables/master_data/products/products_table.dart';
-import '../tables/sales_inventory/inventory/product_stocks_table.dart';
-import '../tables/sales_inventory/sales/sales_table.dart';
+import '../tables/inventory/product_stocks_table.dart';
+import '../tables/sales/sales_table.dart';
 
 part 'home_dao.g.dart';
 

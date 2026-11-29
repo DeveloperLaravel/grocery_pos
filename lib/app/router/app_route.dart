@@ -4,13 +4,19 @@ import 'package:go_router/go_router.dart';
 
 // Navigation
 import '../../features/home/presentation/pages/home_page.dart';
+import '../../features/master_data/brands/presentation/brand/brand_bloc.dart';
+import '../../features/master_data/brands/presentation/brand/brand_event.dart';
+import '../../features/master_data/brands/presentation/pages/brand_page.dart';
+import '../../features/pos/cashier_shifts/data/settings/pages/settings_page.dart';
 import '../../features/pos/cashier_shifts/domain/entities/sale_receipt.dart';
-import '../../features/products/presentation/bloc/brands/brands_bloc.dart';
-import '../../features/products/presentation/bloc/product_units/product_units_bloc.dart';
-import '../../features/products/presentation/pages/barcodes/product_barcodes_page.dart';
-import '../../features/products/presentation/pages/brands/brands_page.dart';
-import '../../features/products/presentation/pages/category/categories_page.dart';
-import '../../features/products/presentation/pages/product_units/product_units_page.dart';
+import '../../features/master_data/products/presentation/bloc/brands/brands_bloc.dart';
+import '../../features/master_data/products/presentation/bloc/product_units/product_units_bloc.dart';
+import '../../features/master_data/products/presentation/pages/barcodes/product_barcodes_page.dart';
+import '../../features/master_data/products/presentation/pages/brands/brands_page.dart';
+import '../../features/master_data/products/presentation/bloc/categories/categories_bloc.dart';
+import '../../features/master_data/products/presentation/pages/category/categories_page.dart';
+import '../../features/master_data/products/presentation/pages/product_units/product_units_page.dart';
+import '../../features/pos/reports/presentation/pages/reports_page.dart';
 import '../../features/sales/presentation/pages/receipt_page.dart';
 import '../di/injection.dart';
 import '../../core/widgets/main_shell_page.dart';
@@ -22,22 +28,20 @@ import '../../features/sales/presentation/pages/receipt_print_preview_page.dart'
 import '../../features/pos/presentation/pages/pos_page.dart';
 
 // Products
-import '../../features/products/presentation/pages/products_page.dart';
+import '../../features/master_data/products/presentation/pages/products_page.dart';
 
 // Inventory
-import '../../features/inventory/presentation/pages/inventory_page.dart';
-import '../../features/inventory/presentation/pages/stock_movements_page.dart';
-import '../../features/inventory/presentation/pages/stock_transfers_page.dart';
+import '../../features/inventory/stores/presentation/pages/inventory_page.dart';
+import '../../features/inventory/stores/presentation/pages/stock_movements_page.dart';
+import '../../features/inventory/stores/presentation/pages/stock_transfers_page.dart';
 
 // Sales
 import '../../features/sales/presentation/pages/sales_page.dart';
 import '../../features/sales/presentation/pages/sale_details_page.dart';
 
 // Reports
-import '../../features/reports/presentation/pages/reports_page.dart';
 
 // Settings
-import '../../features/pos/data/settings/pages/settings_page.dart';
 
 class AppRouter {
   AppRouter._();
@@ -67,6 +71,22 @@ class AppRouter {
                 path: '/home',
                 name: AppRoutes.home,
                 builder: (context, state) => const HomePage(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/brands',
+                name: AppRoutes.brands,
+                builder: (context, state) {
+                  return BlocProvider(
+                    create: (_) => getIt<BrandBloc>()
+                      ..add(const BrandEvent.loadRequested())
+                      ..add(const BrandEvent.watchRequested()),
+                    child: const BrandPage(),
+                  );
+                },
               ),
             ],
           ),
@@ -163,11 +183,16 @@ class AppRouter {
                   GoRoute(
                     path: 'categories',
                     name: AppRoutes.categories,
-                    builder: (context, state) => const CategoriesPage(),
+                    builder: (context, state) {
+                      return BlocProvider(
+                        create: (_) => getIt<CategoriesBloc>(),
+                        child: const CategoriesPage(),
+                      );
+                    },
                   ),
                   GoRoute(
                     path: 'brands',
-                    name: AppRoutes.brands,
+                    name: AppRoutes.productBrands,
                     builder: (context, state) {
                       return BlocProvider(
                         create: (_) => getIt<BrandsBloc>(),

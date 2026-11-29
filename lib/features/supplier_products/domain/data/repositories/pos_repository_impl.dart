@@ -3,10 +3,10 @@ import 'package:injectable/injectable.dart';
 
 import '../../../../../../core/error/failure.dart';
 
-import '../../entities/cart_item.dart';
+import '../../entities/supplier_product.dart';
 import '../../entities/product_entity.dart';
 import '../../entities/sale_receipt.dart';
-import '../../repositories/pos_repository.dart';
+import '../../repositories/supplier_products_repository.dart';
 
 import '../database/pos_local_data_source.dart';
 import '../../../../domain/data/models/checkout_item_model.dart';

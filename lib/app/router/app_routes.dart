@@ -37,6 +37,9 @@ static const supplierProductAdd = 'supplierProductAdd';
 static const supplierProductEdit = 'supplierProductEdit';
 
 static const supplierProductDetails = 'supplierProductDetails';
+
+static const stores = 'stores';
+static const productStocks = 'productStocks';
   // Sales
   static const saleDetails = 'saleDetails';
   static const saleReceipt = 'saleReceipt';

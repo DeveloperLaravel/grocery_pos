@@ -2,41 +2,30 @@
 import 'package:fpdart/fpdart.dart';
 import 'package:injectable/injectable.dart';
 
-import '../repositories/product_stocks_repository.dart';
+import '../repositories/product_stocks_repository_impl.dart';
+
 
 @lazySingleton
-class CountProductsInStoreUseCase {
-  final ProductStocksRepository repository;
+class ProductStockStatisticsUseCases {
+  final ProductStocksRepository _repository;
 
-  CountProductsInStoreUseCase(this.repository);
+  ProductStockStatisticsUseCases(this._repository);
 
-  Future<Either<Exception, int>> run(int storeId) {
-    return repository.countProductsInStore(storeId);
+  Future<Either<Exception, int>> countProductsInStore(
+    int storeId,
+  ) {
+    return _repository.countProductsInStore(storeId);
   }
-}
 
-@lazySingleton
-class CountLowProductStocksUseCase {
-  final ProductStocksRepository repository;
-
-  CountLowProductStocksUseCase(this.repository);
-
-  Future<Either<Exception, int>> run({
+  Future<Either<Exception, int>> countLowStocks({
     int? storeId,
   }) {
-    return repository.countLowStocks(storeId: storeId);
+    return _repository.countLowStocks(storeId: storeId);
   }
-}
 
-@lazySingleton
-class CountOutOfStockProductsUseCase {
-  final ProductStocksRepository repository;
-
-  CountOutOfStockProductsUseCase(this.repository);
-
-  Future<Either<Exception, int>> run({
+  Future<Either<Exception, int>> countOutOfStock({
     int? storeId,
   }) {
-    return repository.countOutOfStock(storeId: storeId);
+    return _repository.countOutOfStock(storeId: storeId);
   }
 }

@@ -4,6 +4,10 @@ import 'package:go_router/go_router.dart';
 
 // Navigation
 import '../../features/home/presentation/pages/home_page.dart';
+import '../../features/inventory/product_stocks/presentation/pages/product_stores_page.dart';
+import '../../features/inventory/product_stocks/presentation/bloc/product_stocks_bloc.dart';
+import '../../features/inventory/stock_movements/presentation/bloc/stock_movements_bloc.dart';
+import '../../features/inventory/stock_movements/presentation/pages/stock_movements_page.dart';
 import '../../features/pos/cashier_shifts/domain/entities/sale_receipt.dart';
 import '../../features/master_data/brands/presentation/brand/brand_bloc.dart';
 import '../../features/master_data/brands/presentation/pages/brand_page.dart';
@@ -37,8 +41,7 @@ import '../../features/pos/presentation/pages/pos_page.dart';
 
 // Inventory
 import '../../features/inventory/stores/presentation/pages/stores_page.dart';
-import '../../features/inventory/stores/presentation/pages/store_details_dialog.dart';
-import '../../features/inventory/stores/presentation/pages/stock_transfers_page.dart';
+import '../../features/inventory/stores/presentation/bloc/stores_bloc.dart';
 
 // Sales
 import '../../features/sales/presentation/pages/sales_page.dart';
@@ -81,6 +84,7 @@ class AppRouter {
               ),
             ],
           ),
+
           // =====================================
           // 1 - POS
           // =====================================
@@ -111,6 +115,41 @@ class AppRouter {
             ],
           ),
 
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/stores',
+                name: AppRoutes.stores,
+                builder: (context, state) => BlocProvider(
+                  create: (_) => getIt<StoresBloc>(),
+                  child: const StoresPage(),
+                ),
+                routes: [
+                  GoRoute(
+                    path: ':storeId/stocks',
+                    name: AppRoutes.productStocks,
+                    builder: (context, state) {
+                      final storeId = int.tryParse(
+                        state.pathParameters['storeId'] ?? '',
+                      );
+                      if (storeId == null || storeId <= 0) {
+                        return const _InvalidRouteParameterPage();
+                      }
+
+                      final extra = state.extra;
+                      return BlocProvider(
+                        create: (_) => getIt<ProductStocksBloc>(),
+                        child: ProductStocksPage(
+                          storeId: storeId,
+                          storeName: extra is String ? extra : null,
+                        ),
+                      );
+                    },
+                  ),
+                ],
+              ),
+            ],
+          ),
           // =====================================
           // 2 - Products
           // =====================================
@@ -257,9 +296,8 @@ class AppRouter {
                             child: SupplierProductDetailsPage(
                               supplierId: supplierId,
                               productId: productId,
-                              initialProduct: extra is SupplierProduct
-                                  ? extra
-                                  : null,
+                              initialProduct:
+                                  extra is SupplierProduct ? extra : null,
                             ),
                           );
                         },
@@ -364,7 +402,10 @@ class AppRouter {
                     path: 'movements',
                     name: AppRoutes.stockMovements,
                     builder: (context, state) {
-                      return const StockMovementsPage();
+                      return BlocProvider(
+                        create: (_) => getIt<StockMovementsBloc>(),
+                        child: const StockMovementsPage(),
+                      );
                     },
                   ),
                   GoRoute(
@@ -433,8 +474,6 @@ class AppRouter {
           ),
         ],
       ),
-
-
 
       // =========================================
       // Pages Outside Main Shell

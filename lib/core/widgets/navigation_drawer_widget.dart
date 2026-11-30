@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 import '../../app/router/app_navigation.dart';
@@ -25,6 +24,11 @@ class NavigationDrawerWidget extends StatelessWidget {
       label: 'نقطة البيع',
       icon: Icons.point_of_sale_outlined,
       selectedIcon: Icons.point_of_sale_rounded,
+    ),
+    NavigationItem(
+      label: 'المخازن',
+      icon: Icons.warehouse_outlined,
+      selectedIcon: Icons.warehouse_rounded,
     ),
     NavigationItem(
       label: 'المنتجات',
@@ -85,7 +89,6 @@ class NavigationDrawerWidget extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             const NavigationHeader(),
-
             Padding(
               padding: const EdgeInsetsDirectional.only(
                 start: 18,
@@ -99,13 +102,11 @@ class NavigationDrawerWidget extends StatelessWidget {
                     ),
               ),
             ),
-
             Expanded(
               child: ListView.separated(
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 itemCount: items.length,
-                separatorBuilder: (_, __) =>
-                    const SizedBox(height: 5),
+                separatorBuilder: (_, __) => const SizedBox(height: 5),
                 itemBuilder: (context, index) {
                   return NavigationItemWidget(
                     item: items[index],
@@ -115,12 +116,10 @@ class NavigationDrawerWidget extends StatelessWidget {
                 },
               ),
             ),
-
             Divider(
               color: colors.outlineVariant,
               height: 1,
             ),
-
             Padding(
               padding: const EdgeInsets.all(12),
               child: Column(

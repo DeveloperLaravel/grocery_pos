@@ -739,53 +739,54 @@ class StoresBloc extends Bloc<StoresEvent, StoresState> {
   // =====================================================
 
 
-Future<void> _refreshStores(
-  Emitter<StoresState> emit, {
-  bool clearSelection = false,
-}) async {
-  final result = await _queryUseCases.getAllStores();
+  Future<void> _refreshStores(
+    Emitter<StoresState> emit, {
+    bool clearSelection = false,
+  }) async {
+    final result = await _queryUseCases.getAllStores();
 
-  result.fold(
-    (error) {
-      _emitError(emit, error);
-    },
-    (stores) {
-      final activeStores = stores
-          .where((store) => store.isActive)
-          .toList(growable: false);
+    result.fold(
+      (error) => _emitError(emit, error),
+      (stores) {
+        final activeStores = stores
+            .where((store) => store.isActive)
+            .toList(growable: false);
 
-      final mainStore = activeStores.cast<Store?>().firstWhere(
-            (store) => store!.isMain,
-            orElse: () => null,
-          );
+        Store? mainStore;
+        for (final store in activeStores) {
+          if (store.isMain) {
+            mainStore = store;
+            break;
+          }
+        }
 
-      Store? selectedStore;
+        Store? selectedStore;
+        final selectedId = state.selectedStore?.id;
+        if (!clearSelection && selectedId != null) {
+          for (final store in stores) {
+            if (store.id == selectedId) {
+              selectedStore = store;
+              break;
+            }
+          }
+        }
 
-      if (!clearSelection && state.selectedStore != null) {
-        final selectedId = state.selectedStore!.id;
-
-        selectedStore = stores.cast<Store?>().firstWhere(
-              (store) => store!.id == selectedId,
-              orElse: () => null,
-            );
-      }
-
-      emit(
-        state.copyWith(
-          status: StoresStatus.success,
-          stores: stores,
-          activeStores: activeStores,
-          mainStore: mainStore,
-          totalCount: stores.length,
-          activeCount: activeStores.length,
-          selectedStore: selectedStore,
-          errorMessage: null,
-          successMessage: null,
-        ),
-      );
-    },
-  );
-}
+        emit(
+          state.copyWith(
+            status: StoresStatus.success,
+            stores: stores,
+            activeStores: activeStores,
+            mainStore: mainStore,
+            totalCount: stores.length,
+            activeCount: activeStores.length,
+            selectedStore: selectedStore,
+            errorMessage: null,
+            successMessage: null,
+          ),
+        );
+      },
+    );
+  }
 
 
   // =====================================================

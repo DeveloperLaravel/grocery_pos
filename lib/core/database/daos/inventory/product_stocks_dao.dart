@@ -1,9 +1,7 @@
-
 import 'package:drift/drift.dart';
 
 import '../../app_database.dart';
 import '../../tables/inventory/product_stocks_table.dart';
-
 
 part 'product_stocks_dao.g.dart';
 
@@ -55,11 +53,9 @@ class ProductStocksDao extends DatabaseAccessor<AppDatabase>
       );
     }
 
-    final expectedAvailable =
-        stock.quantity - stock.reservedQuantity;
+    final expectedAvailable = stock.quantity - stock.reservedQuantity;
 
-    if ((stock.availableQuantity - expectedAvailable).abs() >
-        0.000001) {
+    if ((stock.availableQuantity - expectedAvailable).abs() > 0.000001) {
       throw ArgumentError(
         'الكمية المتاحة لا تطابق الكمية الفعلية بعد خصم المحجوز.',
       );
@@ -126,9 +122,7 @@ class ProductStocksDao extends DatabaseAccessor<AppDatabase>
 
     return (select(productStocks)
           ..where(
-            (t) =>
-                t.storeId.equals(storeId) &
-                t.productId.equals(productId),
+            (t) => t.storeId.equals(storeId) & t.productId.equals(productId),
           ))
         .getSingleOrNull();
   }
@@ -279,9 +273,7 @@ class ProductStocksDao extends DatabaseAccessor<AppDatabase>
 
     return (select(productStocks)
           ..where(
-            (t) =>
-                t.storeId.equals(storeId) &
-                t.isActive.equals(true),
+            (t) => t.storeId.equals(storeId),
           )
           ..orderBy([
             (t) => OrderingTerm.asc(t.productId),
@@ -302,9 +294,7 @@ class ProductStocksDao extends DatabaseAccessor<AppDatabase>
 
     return (select(productStocks)
           ..where(
-            (t) =>
-                t.storeId.equals(storeId) &
-                t.productId.equals(productId),
+            (t) => t.storeId.equals(storeId) & t.productId.equals(productId),
           ))
         .watchSingleOrNull();
   }
@@ -382,9 +372,7 @@ class ProductStocksDao extends DatabaseAccessor<AppDatabase>
             productStocks.isActive.equals(true),
       );
 
-    return query
-        .map((row) => row.read(countExpression) ?? 0)
-        .getSingle();
+    return query.map((row) => row.read(countExpression) ?? 0).getSingle();
   }
 
   // =====================================================
@@ -414,9 +402,7 @@ class ProductStocksDao extends DatabaseAccessor<AppDatabase>
       );
     }
 
-    return query
-        .map((row) => row.read(countExpression) ?? 0)
-        .getSingle();
+    return query.map((row) => row.read(countExpression) ?? 0).getSingle();
   }
 
   // =====================================================
@@ -435,8 +421,7 @@ class ProductStocksDao extends DatabaseAccessor<AppDatabase>
     final query = selectOnly(productStocks)
       ..addColumns([countExpression])
       ..where(
-        productStocks.availableQuantity
-                .isSmallerOrEqualValue(0) &
+        productStocks.availableQuantity.isSmallerOrEqualValue(0) &
             productStocks.isActive.equals(true),
       );
 
@@ -446,9 +431,7 @@ class ProductStocksDao extends DatabaseAccessor<AppDatabase>
       );
     }
 
-    return query
-        .map((row) => row.read(countExpression) ?? 0)
-        .getSingle();
+    return query.map((row) => row.read(countExpression) ?? 0).getSingle();
   }
 
   // =====================================================
@@ -465,8 +448,7 @@ class ProductStocksDao extends DatabaseAccessor<AppDatabase>
       return 0;
     }
 
-    if (stock.quantity > 0 ||
-        stock.reservedQuantity > 0) {
+    if (stock.quantity > 0 || stock.reservedQuantity > 0) {
       throw StateError(
         'لا يمكن تعطيل سجل مخزون يحتوي على كمية أو حجز.',
       );

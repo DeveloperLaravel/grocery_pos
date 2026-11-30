@@ -1,301 +1,179 @@
-
-import 'dart:async';
-
-import 'package:fpdart/fpdart.dart';
 import 'package:injectable/injectable.dart';
 
-import '../../domain/entities/product_stock.dart';
-
-import '../../domain/repositories/product_stocks_repository_impl.dart';
+import '../../../../../core/database/app_database.dart';
+import '../../../../../core/database/daos/inventory/product_stocks_dao.dart';
 import '../mappers/product_stock_mapper.dart';
+import '../models/product_stock_model.dart';
 import 'product_stocks_local_data_source.dart';
 
-@LazySingleton(as: ProductStocksRepository)
-class ProductStocksRepositoryImpl
-    implements ProductStocksRepository {
-  final ProductStocksLocalDataSource _localDataSource;
+@LazySingleton(as: ProductStocksLocalDataSource)
+class ProductStocksLocalDataSourceImpl
+    implements ProductStocksLocalDataSource {
+  final AppDatabase _database;
 
-  ProductStocksRepositoryImpl(this._localDataSource);
+  ProductStocksLocalDataSourceImpl(this._database);
 
-  // Error handling
-
-  Future<Either<Exception, T>> _handle<T>(
-    Future<T> Function() action,
-  ) async {
-    try {
-      return Right(await action());
-    } on Exception catch (e) {
-      return Left(e);
-    } catch (e) {
-      return Left(Exception(e.toString()));
-    }
-  }
-
-  Stream<Either<Exception, T>> _handleStream<T>(
-    Stream<T> stream,
-  ) {
-    return stream.transform(
-      StreamTransformer<T, Either<Exception, T>>.fromHandlers(
-        handleData: (data, sink) {
-          sink.add(Right(data));
-        },
-        handleError: (error, stackTrace, sink) {
-          sink.add(
-            Left(
-              error is Exception
-                  ? error
-                  : Exception(error.toString()),
-            ),
-          );
-        },
-      ),
-    );
-  }
-
-  List<ProductStock> _toEntities(
-    List<dynamic> models,
-  ) {
-    return models
-        .map(
-          (model) => ProductStockMapper.toEntity(model),
-        )
-        .toList();
-  }
-
-  // CRUD
+  ProductStocksDao get _dao => _database.productStocksDao;
 
   @override
-  Future<Either<Exception, int>> insertStock(
-    ProductStock stock,
-  ) {
-    return _handle(
-      () => _localDataSource.insertStock(
-        ProductStockMapper.fromEntity(stock),
+  Future<int> insertStock(ProductStockModel stock) {
+    return _dao.insertStock(ProductStockMapper.toCompanion(stock));
+  }
+
+  @override
+  Future<bool> updateStock(ProductStockModel stock) {
+    return _dao.updateStock(
+      ProductStockDb(
+        id: stock.id,
+        storeId: stock.storeId,
+        productId: stock.productId,
+        quantity: stock.quantity,
+        reservedQuantity: stock.reservedQuantity,
+        availableQuantity: stock.availableQuantity,
+        minStock: stock.minStock,
+        maxStock: stock.maxStock,
+        averageCost: stock.averageCost,
+        totalCost: stock.totalCost,
+        isActive: stock.isActive,
+        lastMovementAt: stock.lastMovementAt,
+        createdAt: stock.createdAt,
+        updatedAt: stock.updatedAt,
       ),
     );
   }
 
   @override
-  Future<Either<Exception, bool>> updateStock(
-    ProductStock stock,
-  ) {
-    return _handle(
-      () => _localDataSource.updateStock(
-        ProductStockMapper.fromEntity(stock),
-      ),
-    );
+  Future<int> deactivateStock(int id) => _dao.deactivateStock(id);
+
+  @override
+  Future<int> activateStock(int id) => _dao.activateStock(id);
+
+  @override
+  Future<List<ProductStockModel>> getAllStocks() async {
+    final stocks = await _dao.getAllStocks();
+    return stocks.map(ProductStockMapper.fromDb).toList();
   }
 
   @override
-  Future<Either<Exception, int>> deactivateStock(int id) {
-    return _handle(
-      () => _localDataSource.deactivateStock(id),
-    );
+  Future<List<ProductStockModel>> getActiveStocks() async {
+    final stocks = await _dao.getActiveStocks();
+    return stocks.map(ProductStockMapper.fromDb).toList();
   }
 
   @override
-  Future<Either<Exception, int>> activateStock(int id) {
-    return _handle(
-      () => _localDataSource.activateStock(id),
-    );
-  }
-
-  // Queries
-
-  @override
-  Future<Either<Exception, List<ProductStock>>> getAllStocks() {
-    return _handle(
-      () async => _toEntities(
-        await _localDataSource.getAllStocks(),
-      ),
-    );
+  Future<ProductStockModel?> getStockById(int id) async {
+    final stock = await _dao.getStockById(id);
+    return stock == null ? null : ProductStockMapper.fromDb(stock);
   }
 
   @override
-  Future<Either<Exception, List<ProductStock>>> getActiveStocks() {
-    return _handle(
-      () async => _toEntities(
-        await _localDataSource.getActiveStocks(),
-      ),
-    );
-  }
-
-  @override
-  Future<Either<Exception, ProductStock?>> getStockById(int id) {
-    return _handle(
-      () async {
-        final model = await _localDataSource.getStockById(id);
-
-        return model == null
-            ? null
-            : ProductStockMapper.toEntity(model);
-      },
-    );
-  }
-
-  @override
-  Future<Either<Exception, ProductStock?>> getProductStock({
+  Future<ProductStockModel?> getProductStock({
     required int storeId,
     required int productId,
-  }) {
-    return _handle(
-      () async {
-        final model = await _localDataSource.getProductStock(
-          storeId: storeId,
-          productId: productId,
-        );
-
-        return model == null
-            ? null
-            : ProductStockMapper.toEntity(model);
-      },
+  }) async {
+    final stock = await _dao.getProductStock(
+      storeId: storeId,
+      productId: productId,
     );
+    return stock == null ? null : ProductStockMapper.fromDb(stock);
   }
 
   @override
-  Future<Either<Exception, List<ProductStock>>> getStocksByStore(
+  Future<List<ProductStockModel>> getStocksByStore(
     int storeId, {
     bool activeOnly = false,
-  }) {
-    return _handle(
-      () async => _toEntities(
-        await _localDataSource.getStocksByStore(
-          storeId,
-          activeOnly: activeOnly,
-        ),
-      ),
+  }) async {
+    final stocks = await _dao.getStocksByStore(
+      storeId,
+      activeOnly: activeOnly,
     );
+    return stocks.map(ProductStockMapper.fromDb).toList();
   }
 
   @override
-  Future<Either<Exception, List<ProductStock>>> getStocksByProduct(
+  Future<List<ProductStockModel>> getStocksByProduct(
     int productId, {
     bool activeOnly = false,
-  }) {
-    return _handle(
-      () async => _toEntities(
-        await _localDataSource.getStocksByProduct(
-          productId,
-          activeOnly: activeOnly,
-        ),
-      ),
+  }) async {
+    final stocks = await _dao.getStocksByProduct(
+      productId,
+      activeOnly: activeOnly,
     );
+    return stocks.map(ProductStockMapper.fromDb).toList();
   }
 
   @override
-  Future<Either<Exception, List<ProductStock>>> getLowStocks({
-    int? storeId,
-  }) {
-    return _handle(
-      () async => _toEntities(
-        await _localDataSource.getLowStocks(
-          storeId: storeId,
-        ),
-      ),
-    );
+  Future<List<ProductStockModel>> getLowStocks({int? storeId}) async {
+    final stocks = await _dao.getLowStocks(storeId: storeId);
+    return stocks.map(ProductStockMapper.fromDb).toList();
   }
 
   @override
-  Future<Either<Exception, List<ProductStock>>> getOutOfStock({
-    int? storeId,
-  }) {
-    return _handle(
-      () async => _toEntities(
-        await _localDataSource.getOutOfStock(
-          storeId: storeId,
-        ),
-      ),
-    );
-  }
-
-  // Streams
-
-  @override
-  Stream<Either<Exception, List<ProductStock>>> watchAllStocks() {
-    return _handleStream(
-      _localDataSource.watchAllStocks().map(_toEntities),
-    );
+  Future<List<ProductStockModel>> getOutOfStock({int? storeId}) async {
+    final stocks = await _dao.getOutOfStock(storeId: storeId);
+    return stocks.map(ProductStockMapper.fromDb).toList();
   }
 
   @override
-  Stream<Either<Exception, List<ProductStock>>> watchActiveStocks() {
-    return _handleStream(
-      _localDataSource.watchActiveStocks().map(_toEntities),
-    );
+  Stream<List<ProductStockModel>> watchAllStocks() {
+    return _dao.watchAllStocks().map(
+          (stocks) => stocks.map(ProductStockMapper.fromDb).toList(),
+        );
   }
 
   @override
-  Stream<Either<Exception, List<ProductStock>>> watchStocksByStore(
-    int storeId,
-  ) {
-    return _handleStream(
-      _localDataSource.watchStocksByStore(storeId).map(_toEntities),
-    );
+  Stream<List<ProductStockModel>> watchActiveStocks() {
+    return _dao.watchActiveStocks().map(
+          (stocks) => stocks.map(ProductStockMapper.fromDb).toList(),
+        );
   }
 
   @override
-  Stream<Either<Exception, ProductStock?>> watchProductStock({
+  Stream<List<ProductStockModel>> watchStocksByStore(int storeId) {
+    return _dao.watchStocksByStore(storeId).map(
+          (stocks) => stocks.map(ProductStockMapper.fromDb).toList(),
+        );
+  }
+
+  @override
+  Stream<ProductStockModel?> watchProductStock({
     required int storeId,
     required int productId,
   }) {
-    return _handleStream(
-      _localDataSource
-          .watchProductStock(
-            storeId: storeId,
-            productId: productId,
-          )
-          .map(
-            (model) => model == null
-                ? null
-                : ProductStockMapper.toEntity(model),
-          ),
-    );
+    return _dao
+        .watchProductStock(storeId: storeId, productId: productId)
+        .map(
+          (stock) =>
+              stock == null ? null : ProductStockMapper.fromDb(stock),
+        );
   }
 
   @override
-  Stream<Either<Exception, List<ProductStock>>> watchLowStocks({
-    int? storeId,
-  }) {
-    return _handleStream(
-      _localDataSource.watchLowStocks(storeId: storeId).map(_toEntities),
-    );
+  Stream<List<ProductStockModel>> watchLowStocks({int? storeId}) {
+    return _dao.watchLowStocks(storeId: storeId).map(
+          (stocks) => stocks.map(ProductStockMapper.fromDb).toList(),
+        );
   }
 
   @override
-  Stream<Either<Exception, List<ProductStock>>> watchOutOfStock({
-    int? storeId,
-  }) {
-    return _handleStream(
-      _localDataSource
-          .watchOutOfStock(storeId: storeId)
-          .map(_toEntities),
-    );
-  }
-
-  // Statistics
-
-  @override
-  Future<Either<Exception, int>> countProductsInStore(int storeId) {
-    return _handle(
-      () => _localDataSource.countProductsInStore(storeId),
-    );
+  Stream<List<ProductStockModel>> watchOutOfStock({int? storeId}) {
+    return _dao.watchOutOfStock(storeId: storeId).map(
+          (stocks) => stocks.map(ProductStockMapper.fromDb).toList(),
+        );
   }
 
   @override
-  Future<Either<Exception, int>> countLowStocks({
-    int? storeId,
-  }) {
-    return _handle(
-      () => _localDataSource.countLowStocks(storeId: storeId),
-    );
+  Future<int> countProductsInStore(int storeId) {
+    return _dao.countProductsInStore(storeId);
   }
 
   @override
-  Future<Either<Exception, int>> countOutOfStock({
-    int? storeId,
-  }) {
-    return _handle(
-      () => _localDataSource.countOutOfStock(storeId: storeId),
-    );
+  Future<int> countLowStocks({int? storeId}) {
+    return _dao.countLowStocks(storeId: storeId);
+  }
+
+  @override
+  Future<int> countOutOfStock({int? storeId}) {
+    return _dao.countOutOfStock(storeId: storeId);
   }
 }

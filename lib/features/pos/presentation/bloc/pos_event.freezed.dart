@@ -627,11 +627,12 @@ class PosCartProductAdded implements PosEvent {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is PosCartProductAdded &&
-            (identical(other.product, product) || other.product == product));
+            const DeepCollectionEquality().equals(other.product, product));
   }
 
   @override
-  int get hashCode => Object.hash(runtimeType, product);
+  int get hashCode =>
+      Object.hash(runtimeType, const DeepCollectionEquality().hash(product));
 
   @override
   String toString() {
@@ -661,10 +662,10 @@ class _$PosCartProductAddedCopyWithImpl<$Res>
   /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   $Res call({
-    Object? product = null,
+    Object? product = freezed,
   }) {
     return _then(PosCartProductAdded(
-      product: null == product
+      product: freezed == product
           ? _self.product
           : product // ignore: cast_nullable_to_non_nullable
               as ProductEntity,
@@ -1090,11 +1091,12 @@ class PosProductCreated implements PosEvent {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is PosProductCreated &&
-            (identical(other.product, product) || other.product == product));
+            const DeepCollectionEquality().equals(other.product, product));
   }
 
   @override
-  int get hashCode => Object.hash(runtimeType, product);
+  int get hashCode =>
+      Object.hash(runtimeType, const DeepCollectionEquality().hash(product));
 
   @override
   String toString() {
@@ -1124,10 +1126,10 @@ class _$PosProductCreatedCopyWithImpl<$Res>
   /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   $Res call({
-    Object? product = null,
+    Object? product = freezed,
   }) {
     return _then(PosProductCreated(
-      product: null == product
+      product: freezed == product
           ? _self.product
           : product // ignore: cast_nullable_to_non_nullable
               as ProductEntity,
@@ -1156,11 +1158,12 @@ class PosProductUpdated implements PosEvent {
         (other.runtimeType == runtimeType &&
             other is PosProductUpdated &&
             (identical(other.id, id) || other.id == id) &&
-            (identical(other.product, product) || other.product == product));
+            const DeepCollectionEquality().equals(other.product, product));
   }
 
   @override
-  int get hashCode => Object.hash(runtimeType, id, product);
+  int get hashCode => Object.hash(
+      runtimeType, id, const DeepCollectionEquality().hash(product));
 
   @override
   String toString() {
@@ -1191,14 +1194,14 @@ class _$PosProductUpdatedCopyWithImpl<$Res>
   @pragma('vm:prefer-inline')
   $Res call({
     Object? id = null,
-    Object? product = null,
+    Object? product = freezed,
   }) {
     return _then(PosProductUpdated(
       id: null == id
           ? _self.id
           : id // ignore: cast_nullable_to_non_nullable
               as int,
-      product: null == product
+      product: freezed == product
           ? _self.product
           : product // ignore: cast_nullable_to_non_nullable
               as ProductEntity,

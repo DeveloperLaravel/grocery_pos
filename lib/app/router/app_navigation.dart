@@ -41,6 +41,22 @@ class AppNavigation {
     context.pushNamed(AppRoutes.categories);
   }
 
+  static void stores(BuildContext context) {
+    context.pushNamed(AppRoutes.stores);
+  }
+
+  static void productStocks(
+    BuildContext context,
+    int storeId, {
+    String? storeName,
+  }) {
+    context.pushNamed(
+      AppRoutes.productStocks,
+      pathParameters: {'storeId': storeId.toString()},
+      extra: storeName,
+    );
+  }
+
   static void pos(BuildContext context) {
     context.goNamed(AppRoutes.pos);
   }

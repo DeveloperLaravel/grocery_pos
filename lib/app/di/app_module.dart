@@ -1,8 +1,8 @@
-
 import 'package:injectable/injectable.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/database/app_database.dart';
+import '../../core/database/daos/inventory/stock_movements_dao.dart';
 
 @module
 abstract class AppModule {
@@ -12,6 +12,10 @@ abstract class AppModule {
 
   @lazySingleton
   AppDatabase get appDatabase => AppDatabase();
+
+  @lazySingleton
+  StockMovementsDao stockMovementsDao(AppDatabase database) =>
+      database.stockMovementsDao;
 
   // ============================================
   // Local Preferences

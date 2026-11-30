@@ -12,17 +12,31 @@ class AppNavigation {
   static void home(BuildContext context) {
     context.goNamed(AppRoutes.home);
   }
-static void purchaseReceipts(
-  BuildContext context,
-  int purchaseOrderId,
-) {
-  context.pushNamed(
-    AppRoutes.purchaseReceipts,
-    pathParameters: {
-      'orderId': purchaseOrderId.toString(),
-    },
-  );
-}
+
+  static void purchaseReceipts(
+    BuildContext context,
+    int purchaseOrderId,
+  ) {
+    context.pushNamed(
+      AppRoutes.purchaseReceipts,
+      pathParameters: {
+        'orderId': purchaseOrderId.toString(),
+      },
+    );
+  }
+
+  static void supplierProducts(
+    BuildContext context,
+    int supplierId,
+  ) {
+    context.pushNamed(
+      AppRoutes.supplierProducts,
+      pathParameters: {
+        'supplierId': supplierId.toString(),
+      },
+    );
+  }
+
   static void categories(BuildContext context) {
     context.pushNamed(AppRoutes.categories);
   }

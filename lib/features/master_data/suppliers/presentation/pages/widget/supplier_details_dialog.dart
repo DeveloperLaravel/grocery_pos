@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
@@ -7,17 +6,18 @@ import '../../../domain/entities/supplier.dart';
 class SupplierDetailsDialog extends StatelessWidget {
   final Supplier supplier;
   final VoidCallback onEdit;
+  final VoidCallback onManageProducts;
 
   const SupplierDetailsDialog({
     super.key,
     required this.supplier,
     required this.onEdit,
+    required this.onManageProducts,
   });
 
   static const Color primary = Color(0xFF087F5B);
 
-  String money(double value) =>
-      '${NumberFormat('#,##0.00').format(value)} د.ل';
+  String money(double value) => '${NumberFormat('#,##0.00').format(value)} د.ل';
 
   Widget _section(
     String title,
@@ -266,17 +266,30 @@ class SupplierDetailsDialog extends StatelessWidget {
             ),
             Padding(
               padding: const EdgeInsets.all(16),
-              child: SizedBox(
-                width: double.infinity,
-                child: FilledButton.icon(
-                  onPressed: onEdit,
-                  style: FilledButton.styleFrom(
-                    backgroundColor: primary,
-                    padding: const EdgeInsets.symmetric(vertical: 14),
+              child: Column(
+                children: [
+                  SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton.icon(
+                      onPressed: onManageProducts,
+                      icon: const Icon(Icons.inventory_2_outlined),
+                      label: const Text('إدارة منتجات المورد'),
+                    ),
                   ),
-                  icon: const Icon(Icons.edit_outlined),
-                  label: const Text('تعديل بيانات المورد'),
-                ),
+                  const SizedBox(height: 8),
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton.icon(
+                      onPressed: onEdit,
+                      style: FilledButton.styleFrom(
+                        backgroundColor: primary,
+                        padding: const EdgeInsets.symmetric(vertical: 14),
+                      ),
+                      icon: const Icon(Icons.edit_outlined),
+                      label: const Text('تعديل بيانات المورد'),
+                    ),
+                  ),
+                ],
               ),
             ),
           ],

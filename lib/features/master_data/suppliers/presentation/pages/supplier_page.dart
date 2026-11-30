@@ -1,10 +1,10 @@
-
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../../app/router/app_navigation.dart';
 import '../../domain/entities/supplier.dart';
 import '../bloc/supplier_bloc.dart';
 import '../bloc/supplier_event.dart';
@@ -26,8 +26,7 @@ class _SupplierPageState extends State<SupplierPage> {
   Color get gold => _colors.tertiary;
   Color get background => Theme.of(context).scaffoldBackgroundColor;
 
-  final TextEditingController _searchController =
-      TextEditingController();
+  final TextEditingController _searchController = TextEditingController();
 
   SupplierListQuery _filter = SupplierListQuery.all;
 
@@ -59,19 +58,19 @@ class _SupplierPageState extends State<SupplierPage> {
 
   void _search(String value) {
     context.read<SupplierBloc>().add(SupplierEvent(
-      type: SupplierEventType.loadList,
-      query: SupplierListQuery.search,
-      value: value.trim(),
-    ));
+          type: SupplierEventType.loadList,
+          query: SupplierListQuery.search,
+          value: value.trim(),
+        ));
   }
 
   void _changeFilter(SupplierListQuery filter) {
     setState(() => _filter = filter);
 
     context.read<SupplierBloc>().add(SupplierEvent(
-      type: SupplierEventType.loadList,
-      query: filter,
-    ));
+          type: SupplierEventType.loadList,
+          query: filter,
+        ));
   }
 
   void _openForm({Supplier? supplier}) {
@@ -87,11 +86,15 @@ class _SupplierPageState extends State<SupplierPage> {
   void _showDetails(Supplier supplier) {
     showDialog(
       context: context,
-      builder: (_) => SupplierDetailsDialog(
+      builder: (dialogContext) => SupplierDetailsDialog(
         supplier: supplier,
         onEdit: () {
-          Navigator.pop(context);
+          Navigator.pop(dialogContext);
           _openForm(supplier: supplier);
+        },
+        onManageProducts: () {
+          Navigator.pop(dialogContext);
+          AppNavigation.supplierProducts(context, supplier.id);
         },
       ),
     );
@@ -121,9 +124,9 @@ class _SupplierPageState extends State<SupplierPage> {
             ),
             onPressed: () {
               context.read<SupplierBloc>().add(SupplierEvent(
-                type: SupplierEventType.delete,
-                id: supplier.id,
-              ));
+                    type: SupplierEventType.delete,
+                    id: supplier.id,
+                  ));
               Navigator.pop(dialogContext);
             },
             child: const Text('حذف'),
@@ -153,10 +156,10 @@ class _SupplierPageState extends State<SupplierPage> {
               ));
 
             context.read<SupplierBloc>().add(
-              const SupplierEvent(
-                type: SupplierEventType.clearMessages,
-              ),
-            );
+                  const SupplierEvent(
+                    type: SupplierEventType.clearMessages,
+                  ),
+                );
           }
 
           if (state.errorMessage != null) {
@@ -169,10 +172,10 @@ class _SupplierPageState extends State<SupplierPage> {
               ));
 
             context.read<SupplierBloc>().add(
-              const SupplierEvent(
-                type: SupplierEventType.clearError,
-              ),
-            );
+                  const SupplierEvent(
+                    type: SupplierEventType.clearError,
+                  ),
+                );
           }
         },
         builder: (context, state) {
@@ -184,26 +187,25 @@ class _SupplierPageState extends State<SupplierPage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   _buildHeader(isMobile),
-
                   Expanded(
                     child: RefreshIndicator(
                       color: primary,
                       onRefresh: () async {
                         context.read<SupplierBloc>().add(
-                          SupplierEvent(
-                            type: SupplierEventType.loadList,
-                            query: _filter,
-                            value: _filter == SupplierListQuery.search
-                                ? _searchController.text
-                                : null,
-                          ),
-                        );
+                              SupplierEvent(
+                                type: SupplierEventType.loadList,
+                                query: _filter,
+                                value: _filter == SupplierListQuery.search
+                                    ? _searchController.text
+                                    : null,
+                              ),
+                            );
 
                         context.read<SupplierBloc>().add(
-                          const SupplierEvent(
-                            type: SupplierEventType.loadStatistics,
-                          ),
-                        );
+                              const SupplierEvent(
+                                type: SupplierEventType.loadStatistics,
+                              ),
+                            );
                       },
                       child: SingleChildScrollView(
                         physics: const AlwaysScrollableScrollPhysics(),
@@ -300,16 +302,16 @@ class _SupplierPageState extends State<SupplierPage> {
             tooltip: 'تحديث',
             onPressed: () {
               context.read<SupplierBloc>().add(
-                SupplierEvent(
-                  type: SupplierEventType.loadList,
-                  query: _filter,
-                ),
-              );
+                    SupplierEvent(
+                      type: SupplierEventType.loadList,
+                      query: _filter,
+                    ),
+                  );
               context.read<SupplierBloc>().add(
-                const SupplierEvent(
-                  type: SupplierEventType.loadStatistics,
-                ),
-              );
+                    const SupplierEvent(
+                      type: SupplierEventType.loadStatistics,
+                    ),
+                  );
             },
             icon: const Icon(Icons.refresh),
           ),
@@ -326,9 +328,7 @@ class _SupplierPageState extends State<SupplierPage> {
     SupplierState state,
     bool isMobile,
   ) {
-    final favoriteCount = state.suppliers
-        .where((e) => e.isPreferred)
-        .length;
+    final favoriteCount = state.suppliers.where((e) => e.isPreferred).length;
 
     final cards = [
       _StatData(
@@ -490,8 +490,7 @@ class _SupplierPageState extends State<SupplierPage> {
             children: [
               _filterChip('أفراد', SupplierListQuery.byType,
                   value: 'individual'),
-              _filterChip('شركات', SupplierListQuery.byType,
-                  value: 'company'),
+              _filterChip('شركات', SupplierListQuery.byType, value: 'company'),
               _filterChip('جهات حكومية', SupplierListQuery.byType,
                   value: 'government'),
             ],
@@ -507,8 +506,7 @@ class _SupplierPageState extends State<SupplierPage> {
     String? value,
   }) {
     final selected = _filter == query &&
-        (query != SupplierListQuery.byType ||
-            _selectedType == value);
+        (query != SupplierListQuery.byType || _selectedType == value);
 
     return FilterChip(
       label: Text(label),
@@ -529,10 +527,10 @@ class _SupplierPageState extends State<SupplierPage> {
         setState(() => _filter = query);
 
         context.read<SupplierBloc>().add(SupplierEvent(
-          type: SupplierEventType.loadList,
-          query: query,
-          value: value,
-        ));
+              type: SupplierEventType.loadList,
+              query: query,
+              value: value,
+            ));
       },
     );
   }
@@ -579,7 +577,6 @@ class _SupplierPageState extends State<SupplierPage> {
             ),
           ),
           const Divider(height: 1),
-
           if (state.isLoading)
             Padding(
               padding: const EdgeInsets.all(40),
@@ -591,23 +588,21 @@ class _SupplierPageState extends State<SupplierPage> {
             ...state.suppliers.map(_buildSupplierCard)
           else
             _buildSupplierTable(state),
-
           if (state.isLoadingMore)
             Padding(
               padding: const EdgeInsets.all(16),
               child: CircularProgressIndicator(color: primary),
             ),
-
           if (state.hasMore && !state.isLoadingMore)
             Padding(
               padding: const EdgeInsets.all(16),
               child: OutlinedButton.icon(
                 onPressed: () {
                   context.read<SupplierBloc>().add(
-                    const SupplierEvent(
-                      type: SupplierEventType.loadNextPage,
-                    ),
-                  );
+                        const SupplierEvent(
+                          type: SupplierEventType.loadNextPage,
+                        ),
+                      );
                 },
                 icon: const Icon(Icons.expand_more),
                 label: const Text('تحميل المزيد'),
@@ -694,8 +689,7 @@ class _SupplierPageState extends State<SupplierPage> {
                         ),
                       ),
                       if (supplier.isPreferred)
-                        Icon(Icons.star,
-                            color: gold, size: 16),
+                        Icon(Icons.star, color: gold, size: 16),
                     ],
                   ),
                 ),
@@ -707,9 +701,8 @@ class _SupplierPageState extends State<SupplierPage> {
                 Text(
                   _money(supplier.currentBalance),
                   style: TextStyle(
-                    color: supplier.currentBalance > 0
-                        ? _colors.error
-                        : primary,
+                    color:
+                        supplier.currentBalance > 0 ? _colors.error : primary,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
@@ -808,9 +801,8 @@ class _SupplierPageState extends State<SupplierPage> {
                 child: _miniInfo(
                   Icons.account_balance_wallet_outlined,
                   _money(supplier.currentBalance),
-                  valueColor: supplier.currentBalance > 0
-                      ? _colors.error
-                      : primary,
+                  valueColor:
+                      supplier.currentBalance > 0 ? _colors.error : primary,
                 ),
               ),
               Expanded(child: _rating(supplier.rating)),
@@ -912,6 +904,10 @@ class _SupplierPageState extends State<SupplierPage> {
             _showDetails(supplier);
             break;
 
+          case 'products':
+            AppNavigation.supplierProducts(context, supplier.id);
+            break;
+
           case 'edit':
             _openForm(supplier: supplier);
             break;
@@ -958,6 +954,10 @@ class _SupplierPageState extends State<SupplierPage> {
           child: _MenuItem(Icons.visibility_outlined, 'التفاصيل'),
         ),
         const PopupMenuItem(
+          value: 'products',
+          child: _MenuItem(Icons.inventory_2_outlined, 'منتجات المورد'),
+        ),
+        const PopupMenuItem(
           value: 'edit',
           child: _MenuItem(Icons.edit_outlined, 'تعديل'),
         ),
@@ -965,9 +965,7 @@ class _SupplierPageState extends State<SupplierPage> {
           value: 'favorite',
           child: _MenuItem(
             Icons.star_outline,
-            supplier.isPreferred
-                ? 'إزالة من المفضلين'
-                : 'إضافة للمفضلين',
+            supplier.isPreferred ? 'إزالة من المفضلين' : 'إضافة للمفضلين',
           ),
         ),
         PopupMenuItem(
@@ -1036,10 +1034,10 @@ class _SupplierPageState extends State<SupplierPage> {
               if (balance == null) return;
 
               context.read<SupplierBloc>().add(SupplierEvent(
-                type: SupplierEventType.updateBalance,
-                id: supplier.id,
-                balance: balance,
-              ));
+                    type: SupplierEventType.updateBalance,
+                    id: supplier.id,
+                    balance: balance,
+                  ));
 
               Navigator.pop(dialogContext);
             },
@@ -1089,10 +1087,10 @@ class _SupplierPageState extends State<SupplierPage> {
             FilledButton(
               onPressed: () {
                 context.read<SupplierBloc>().add(SupplierEvent(
-                  type: SupplierEventType.updateRating,
-                  id: supplier.id,
-                  rating: rating,
-                ));
+                      type: SupplierEventType.updateRating,
+                      id: supplier.id,
+                      rating: rating,
+                    ));
                 Navigator.pop(dialogContext);
               },
               child: const Text('حفظ'),

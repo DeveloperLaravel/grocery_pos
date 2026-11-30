@@ -1,5 +1,5 @@
-import '../entities/inventory_item.dart';
-import '../repositories/inventory_repository.dart';
+import '../entities/product_stock.dart';
+import '../repositories/product_stocks_repository_impl.dart';
 import 'package:injectable/injectable.dart';
 
 

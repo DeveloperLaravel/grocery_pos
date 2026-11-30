@@ -28,6 +28,15 @@ class AppRoutes {
   static const lowStock = 'lowStock';
 // Purchases
 static const purchaseReceipts = 'purchaseReceipts';
+// Supplier Products
+
+static const supplierProducts = 'supplierProducts';
+
+static const supplierProductAdd = 'supplierProductAdd';
+
+static const supplierProductEdit = 'supplierProductEdit';
+
+static const supplierProductDetails = 'supplierProductDetails';
   // Sales
   static const saleDetails = 'saleDetails';
   static const saleReceipt = 'saleReceipt';

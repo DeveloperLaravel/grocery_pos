@@ -12,9 +12,15 @@ import '../../features/master_data/categories/presentation/pages/category_page.d
 import '../../features/master_data/customers/presentation/customer/customer_bloc.dart';
 import '../../features/master_data/customers/presentation/pages/customer_page.dart';
 import '../../features/master_data/products/presentation/bloc/products_bloc.dart';
+import '../../features/master_data/products/presentation/bloc/products_event.dart';
 import '../../features/master_data/products/presentation/pages/products_page.dart';
 import '../../features/master_data/suppliers/presentation/bloc/supplier_bloc.dart';
 import '../../features/master_data/suppliers/presentation/pages/supplier_page.dart';
+import '../../features/purchases/supplier_products/domain/entities/supplier_product.dart';
+import '../../features/purchases/supplier_products/presentation/bloc/supplier_products_bloc.dart';
+import '../../features/purchases/supplier_products/presentation/pages/supplier_product_details_page.dart';
+import '../../features/purchases/supplier_products/presentation/pages/supplier_product_form_page.dart';
+import '../../features/purchases/supplier_products/presentation/pages/supplier_products_page.dart';
 import '../../features/purchases/purchase_orders/presentation/bloc/purchase_order_bloc.dart';
 import '../../features/purchases/purchase_orders/presentation/pages/purchase_orders_pages.dart';
 import '../../features/purchases/purchase_receipts/presentation/bloc/purchase_receipt_bloc.dart';
@@ -30,8 +36,8 @@ import '../../features/sales/presentation/pages/receipt_print_preview_page.dart'
 import '../../features/pos/presentation/pages/pos_page.dart';
 
 // Inventory
-import '../../features/inventory/stores/presentation/pages/inventory_page.dart';
-import '../../features/inventory/stores/presentation/pages/stock_movements_page.dart';
+import '../../features/inventory/stores/presentation/pages/stores_page.dart';
+import '../../features/inventory/stores/presentation/pages/store_details_dialog.dart';
 import '../../features/inventory/stores/presentation/pages/stock_transfers_page.dart';
 
 // Sales
@@ -78,7 +84,6 @@ class AppRouter {
           // =====================================
           // 1 - POS
           // =====================================
-
           StatefulShellBranch(
             routes: [
               GoRoute(
@@ -174,6 +179,128 @@ class AppRouter {
                   create: (_) => getIt<SupplierBloc>(),
                   child: const SupplierPage(),
                 ),
+                routes: [
+                  GoRoute(
+                    path: ':supplierId/products',
+                    name: AppRoutes.supplierProducts,
+                    builder: (context, state) {
+                      final supplierId = int.tryParse(
+                        state.pathParameters['supplierId'] ?? '',
+                      );
+                      if (supplierId == null || supplierId <= 0) {
+                        return const _InvalidRouteParameterPage();
+                      }
+
+                      return MultiBlocProvider(
+                        providers: [
+                          BlocProvider(
+                            create: (_) => getIt<SupplierProductsBloc>(),
+                          ),
+                          BlocProvider(
+                            create: (_) => getIt<ProductsBloc>()
+                              ..add(const LoadProducts()),
+                          ),
+                        ],
+                        child: SupplierProductsPage(
+                          supplierId: supplierId,
+                        ),
+                      );
+                    },
+                    routes: [
+                      GoRoute(
+                        path: 'add',
+                        name: AppRoutes.supplierProductAdd,
+                        builder: (context, state) {
+                          final supplierId = int.tryParse(
+                            state.pathParameters['supplierId'] ?? '',
+                          );
+                          if (supplierId == null || supplierId <= 0) {
+                            return const _InvalidRouteParameterPage();
+                          }
+
+                          return MultiBlocProvider(
+                            providers: [
+                              BlocProvider(
+                                create: (_) => getIt<SupplierProductsBloc>(),
+                              ),
+                              BlocProvider(
+                                create: (_) => getIt<ProductsBloc>()
+                                  ..add(const LoadProducts()),
+                              ),
+                            ],
+                            child: SupplierProductFormPage(
+                              supplierId: supplierId,
+                            ),
+                          );
+                        },
+                      ),
+                      GoRoute(
+                        path: ':id',
+                        name: AppRoutes.supplierProductDetails,
+                        builder: (context, state) {
+                          final supplierId = int.tryParse(
+                            state.pathParameters['supplierId'] ?? '',
+                          );
+                          final productId = int.tryParse(
+                            state.pathParameters['id'] ?? '',
+                          );
+                          if (supplierId == null ||
+                              supplierId <= 0 ||
+                              productId == null ||
+                              productId <= 0) {
+                            return const _InvalidRouteParameterPage();
+                          }
+
+                          final extra = state.extra;
+                          return BlocProvider(
+                            create: (_) => getIt<SupplierProductsBloc>(),
+                            child: SupplierProductDetailsPage(
+                              supplierId: supplierId,
+                              productId: productId,
+                              initialProduct: extra is SupplierProduct
+                                  ? extra
+                                  : null,
+                            ),
+                          );
+                        },
+                        routes: [
+                          GoRoute(
+                            path: 'edit',
+                            name: AppRoutes.supplierProductEdit,
+                            builder: (context, state) {
+                              final supplierId = int.tryParse(
+                                state.pathParameters['supplierId'] ?? '',
+                              );
+                              final extra = state.extra;
+                              if (supplierId == null ||
+                                  supplierId <= 0 ||
+                                  extra is! SupplierProduct) {
+                                return const _InvalidRouteParameterPage();
+                              }
+
+                              return MultiBlocProvider(
+                                providers: [
+                                  BlocProvider(
+                                    create: (_) =>
+                                        getIt<SupplierProductsBloc>(),
+                                  ),
+                                  BlocProvider(
+                                    create: (_) => getIt<ProductsBloc>()
+                                      ..add(const LoadProducts()),
+                                  ),
+                                ],
+                                child: SupplierProductFormPage(
+                                  supplierId: supplierId,
+                                  product: extra,
+                                ),
+                              );
+                            },
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ],
               ),
             ],
           ),
@@ -307,6 +434,8 @@ class AppRouter {
         ],
       ),
 
+
+
       // =========================================
       // Pages Outside Main Shell
       // =========================================
@@ -366,4 +495,17 @@ class AppRouter {
       );
     },
   );
+}
+
+class _InvalidRouteParameterPage extends StatelessWidget {
+  const _InvalidRouteParameterPage();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Scaffold(
+      body: Center(
+        child: Text('بيانات المسار غير صالحة'),
+      ),
+    );
+  }
 }

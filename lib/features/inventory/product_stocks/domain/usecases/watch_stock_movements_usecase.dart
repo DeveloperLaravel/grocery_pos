@@ -2,7 +2,7 @@
 
 import '../entities/stock_movement_entity.dart';
 
-import '../repositories/inventory_repository.dart';
+import '../repositories/product_stocks_repository_impl.dart';
 import 'package:injectable/injectable.dart';
 
 

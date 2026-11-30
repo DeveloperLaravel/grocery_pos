@@ -1,58 +1,52 @@
+
 import 'package:fpdart/fpdart.dart';
 
-import '../../../../../core/error/failure.dart';
-
 import '../entities/purchase_receipt.dart';
-import '../entities/product_entity.dart';
-import '../entities/sale_receipt.dart';
+import '../entities/purchase_receipt_item.dart';
 
-abstract interface class PosRepository {
-  // Products
+abstract class PurchaseReceiptRepository {
+  // CREATE RECEIPT
 
-  TaskEither<Failure, List<ProductEntity>> getProducts({
-    String query = '',
+  Future<Either<String, int>> createPurchaseReceipt({
+    required PurchaseReceipt receipt,
+    required List<PurchaseReceiptItem> items,
   });
 
-  TaskEither<Failure, ProductEntity?> getProductByBarcode(
-    String barcode,
+// CONFIRM RECEIPT
+
+Future<Either<String, PurchaseReceipt>> confirmPurchaseReceipt(
+  int receiptId,
+);
+  // RECEIVE PURCHASE ITEMS
+
+  Future<Either<String, Unit>> receivePurchaseItems({
+    required int receiptId,
+    required List<PurchaseReceiptItem> items,
+  });
+
+  // GET RECEIPTS
+
+  Future<Either<String, List<PurchaseReceipt>>> getPurchaseReceipts();
+
+  // WATCH RECEIPTS
+
+  Stream<List<PurchaseReceipt>> watchPurchaseReceipts();
+
+  // GET BY ID
+
+  Future<Either<String, PurchaseReceipt>> getPurchaseReceiptById(
+    int id,
   );
 
-  TaskEither<Failure, ProductEntity?> getProductById(int id);
+  // GET BY PURCHASE ORDER
 
-  TaskEither<Failure, ProductEntity> addProduct(
-    ProductEntity product,
+  Future<Either<String, List<PurchaseReceipt>>> getReceiptsByPurchaseOrder(
+    int purchaseOrderId,
   );
 
-  TaskEither<Failure, ProductEntity> updateProduct({
-    required int id,
-    required ProductEntity product,
-  });
+  // WATCH BY PURCHASE ORDER
 
-  TaskEither<Failure, Unit> deleteProduct(int id);
-
-  // Stock
-
-  TaskEither<Failure, Unit> adjustStock({
-    required int productId,
-    required double delta,
-    required String note,
-  });
-
-  // Sales
-
-  TaskEither<Failure, SaleReceipt> checkout({
-    required List<CartItem> items,
-    required double discount,
-    required double paid,
-    required String paymentMethod,
-  });
-
-  // Returns
-
-  TaskEither<Failure, Unit> returnSaleItem({
-    required int saleId,
-    required int productId,
-    required double quantity,
-    required double refundAmount,
-  });
+  Stream<List<PurchaseReceipt>> watchReceiptsByPurchaseOrder(
+    int purchaseOrderId,
+  );
 }

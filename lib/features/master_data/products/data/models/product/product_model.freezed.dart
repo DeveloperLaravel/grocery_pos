@@ -472,25 +472,26 @@ extension ProductModelPatterns on ProductModel {
 @JsonSerializable()
 class _ProductModel implements ProductModel {
   const _ProductModel(
-      {required this.id,
+      {this.id = 0,
       required this.name,
       this.description,
       this.categoryId,
       this.brandId,
-      required this.productType,
-      required this.baseUnit,
-      required this.allowDecimalQuantity,
-      required this.costPrice,
-      required this.salePrice,
-      required this.minStock,
-      required this.quantity,
-      required this.isActive,
+      this.productType = 'piece',
+      this.baseUnit = 'piece',
+      this.allowDecimalQuantity = false,
+      this.costPrice = 0.0,
+      this.salePrice = 0.0,
+      this.minStock = 5.0,
+      this.quantity = 0.0,
+      this.isActive = true,
       required this.createdAt,
       required this.updatedAt});
   factory _ProductModel.fromJson(Map<String, dynamic> json) =>
       _$ProductModelFromJson(json);
 
   @override
+  @JsonKey()
   final int id;
   @override
   final String name;
@@ -501,20 +502,28 @@ class _ProductModel implements ProductModel {
   @override
   final int? brandId;
   @override
+  @JsonKey()
   final String productType;
   @override
+  @JsonKey()
   final String baseUnit;
   @override
+  @JsonKey()
   final bool allowDecimalQuantity;
   @override
+  @JsonKey()
   final double costPrice;
   @override
+  @JsonKey()
   final double salePrice;
   @override
+  @JsonKey()
   final double minStock;
   @override
+  @JsonKey()
   final double quantity;
   @override
+  @JsonKey()
   final bool isActive;
   @override
   final DateTime createdAt;

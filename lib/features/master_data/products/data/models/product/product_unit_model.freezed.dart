@@ -427,40 +427,48 @@ extension ProductUnitModelPatterns on ProductUnitModel {
 @JsonSerializable()
 class _ProductUnitModel implements ProductUnitModel {
   const _ProductUnitModel(
-      {required this.id,
+      {this.id = 0,
       required this.productId,
       required this.unitName,
-      required this.conversionFactor,
-      required this.costPrice,
-      required this.salePrice,
-      required this.isBaseUnit,
-      required this.isDefault,
-      required this.isActive,
-      required this.sortOrder,
+      this.conversionFactor = 1.0,
+      this.costPrice = 0.0,
+      this.salePrice = 0.0,
+      this.isBaseUnit = false,
+      this.isDefault = false,
+      this.isActive = true,
+      this.sortOrder = 0,
       required this.createdAt,
       required this.updatedAt});
   factory _ProductUnitModel.fromJson(Map<String, dynamic> json) =>
       _$ProductUnitModelFromJson(json);
 
   @override
+  @JsonKey()
   final int id;
   @override
   final int productId;
   @override
   final String unitName;
   @override
+  @JsonKey()
   final double conversionFactor;
   @override
+  @JsonKey()
   final double costPrice;
   @override
+  @JsonKey()
   final double salePrice;
   @override
+  @JsonKey()
   final bool isBaseUnit;
   @override
+  @JsonKey()
   final bool isDefault;
   @override
+  @JsonKey()
   final bool isActive;
   @override
+  @JsonKey()
   final int sortOrder;
   @override
   final DateTime createdAt;

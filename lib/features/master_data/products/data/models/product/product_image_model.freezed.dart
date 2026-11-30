@@ -355,18 +355,19 @@ extension ProductImageModelPatterns on ProductImageModel {
 @JsonSerializable()
 class _ProductImageModel implements ProductImageModel {
   const _ProductImageModel(
-      {required this.id,
+      {this.id = 0,
       required this.productId,
       required this.imagePath,
       this.imageName,
-      required this.isPrimary,
-      required this.sortOrder,
+      this.isPrimary = false,
+      this.sortOrder = 0,
       required this.createdAt,
       required this.updatedAt});
   factory _ProductImageModel.fromJson(Map<String, dynamic> json) =>
       _$ProductImageModelFromJson(json);
 
   @override
+  @JsonKey()
   final int id;
   @override
   final int productId;
@@ -375,8 +376,10 @@ class _ProductImageModel implements ProductImageModel {
   @override
   final String? imageName;
   @override
+  @JsonKey()
   final bool isPrimary;
   @override
+  @JsonKey()
   final int sortOrder;
   @override
   final DateTime createdAt;

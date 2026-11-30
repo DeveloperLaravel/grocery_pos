@@ -8,12 +8,12 @@ part of 'product_image_model.dart';
 
 _ProductImageModel _$ProductImageModelFromJson(Map<String, dynamic> json) =>
     _ProductImageModel(
-      id: (json['id'] as num).toInt(),
+      id: (json['id'] as num?)?.toInt() ?? 0,
       productId: (json['productId'] as num).toInt(),
       imagePath: json['imagePath'] as String,
       imageName: json['imageName'] as String?,
-      isPrimary: json['isPrimary'] as bool,
-      sortOrder: (json['sortOrder'] as num).toInt(),
+      isPrimary: json['isPrimary'] as bool? ?? false,
+      sortOrder: (json['sortOrder'] as num?)?.toInt() ?? 0,
       createdAt: DateTime.parse(json['createdAt'] as String),
       updatedAt: DateTime.parse(json['updatedAt'] as String),
     );

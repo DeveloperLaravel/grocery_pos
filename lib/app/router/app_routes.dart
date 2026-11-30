@@ -5,6 +5,9 @@ class AppRoutes {
   static const home = 'home';
   static const pos = 'pos';
   static const products = 'products';
+  static const customers = 'customers';
+  static const suppliers = 'suppliers';
+  static const purchaseOrders = 'purchaseOrders';
   static const inventory = 'inventory';
   static const sales = 'sales';
 
@@ -23,7 +26,8 @@ class AppRoutes {
   static const stockMovements = 'stockMovements';
   static const stockTransfers = 'stockTransfers';
   static const lowStock = 'lowStock';
-
+// Purchases
+static const purchaseReceipts = 'purchaseReceipts';
   // Sales
   static const saleDetails = 'saleDetails';
   static const saleReceipt = 'saleReceipt';

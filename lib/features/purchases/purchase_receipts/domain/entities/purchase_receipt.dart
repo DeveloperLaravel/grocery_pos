@@ -1,31 +1,50 @@
-import 'product_entity.dart';
 
-class CartItem {
-  final ProductEntity product;
-  final double quantity;
+import 'package:freezed_annotation/freezed_annotation.dart';
 
-  const CartItem({
-    required this.product,
-    required this.quantity,
-  });
+import 'purchase_receipt_item.dart';
 
-  double get unitPrice => product.salePrice;
+part 'purchase_receipt.freezed.dart';
 
-  double get unitCost => product.costPrice;
+@freezed
+abstract class PurchaseReceipt with _$PurchaseReceipt {
+  const PurchaseReceipt._();
 
-  double get total => unitPrice * quantity;
+  const factory PurchaseReceipt({
+    required int id,
+    required int purchaseOrderId,
+    required String receiptNumber,
+    required DateTime receivedAt,
+    @Default('draft') String status,
+    String? notes,
+    String? internalNotes,
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    @Default([]) List<PurchaseReceiptItem> items,
+  }) = _PurchaseReceipt;
 
-  double get totalCost => unitCost * quantity;
+  double get totalReceivedQuantity => items.fold(
+        0.0,
+        (sum, item) => sum + item.quantity,
+      );
 
-  double get profit => total - totalCost;
+  double get totalRejectedQuantity => items.fold(
+        0.0,
+        (sum, item) => sum + item.rejectedQuantity,
+      );
 
-  CartItem copyWith({
-    ProductEntity? product,
-    double? quantity,
-  }) {
-    return CartItem(
-      product: product ?? this.product,
-      quantity: quantity ?? this.quantity,
-    );
-  }
+  double get totalAcceptedQuantity =>
+      totalReceivedQuantity - totalRejectedQuantity;
+
+  int get itemsCount => items.length;
+
+  bool get isDraft => status == 'draft';
+
+  bool get isConfirmed => status == 'confirmed';
+
+  bool get isCancelled => status == 'cancelled';
+
+  bool get canEdit => isDraft;
+
+  bool get hasRejectedItems =>
+      items.any((item) => item.hasRejectedQuantity);
 }

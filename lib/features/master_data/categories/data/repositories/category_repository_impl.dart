@@ -1,80 +1,82 @@
-
 import 'package:injectable/injectable.dart';
 
 import '../../domain/entities/category.dart';
 import '../../domain/repositories/category_repository.dart';
-
 import '../database/categories_local_datasource.dart';
 import '../mappers/category_mapper.dart';
+import '../models/category_model.dart';
 
 @LazySingleton(as: CategoryRepository)
 class CategoryRepositoryImpl implements CategoryRepository {
-  final CategoryLocalRepository _localRepository;
+  final CategoryLocalDataSource _localDataSource;
 
-  CategoryRepositoryImpl(this._localRepository);
-
-  @override
-  Future<Category?> getCategoryById(int id) async {
-    final result = await _localRepository.getCategoryById(id);
-
-    if (result == null) return null;
-
-    return CategoryMapper.fromDb(result);
-  }
+  const CategoryRepositoryImpl({
+    required CategoryLocalDataSource localDataSource,
+  }) : _localDataSource = localDataSource;
 
   @override
   Future<List<Category>> getAllCategories() async {
-    final result = await _localRepository.getAllCategories();
-
-    return CategoryMapper.fromDbList(result);
+    final result = await _localDataSource.getAllCategories();
+    return result
+        .map(CategoryMapper.fromDb)
+        .map((model) => model.toEntity())
+        .toList();
   }
 
   @override
   Stream<List<Category>> watchAllCategories() {
-    return _localRepository.watchAllCategories().map(
-      (categories) => CategoryMapper.fromDbList(categories),
-    );
+    return _localDataSource.watchAllCategories().map(
+          (result) => result
+              .map(CategoryMapper.fromDb)
+              .map((model) => model.toEntity())
+              .toList(),
+        );
+  }
+
+  @override
+  Future<Category?> getCategoryById(int id) async {
+    final result = await _localDataSource.getCategoryById(id);
+    return result == null ? null : CategoryMapper.fromDb(result).toEntity();
   }
 
   @override
   Future<List<Category>> getRootCategories() async {
-    final result = await _localRepository.getRootCategories();
-
-    return CategoryMapper.fromDbList(result);
+    final result = await _localDataSource.getRootCategories();
+    return result
+        .map(CategoryMapper.fromDb)
+        .map((model) => model.toEntity())
+        .toList();
   }
 
   @override
   Future<List<Category>> getChildCategories(int parentId) async {
-    final result =
-        await _localRepository.getChildCategories(parentId);
-
-    return CategoryMapper.fromDbList(result);
+    final result = await _localDataSource.getChildCategories(parentId);
+    return result
+        .map(CategoryMapper.fromDb)
+        .map((model) => model.toEntity())
+        .toList();
   }
 
   @override
   Future<int> insertCategory(Category category) {
-    final companion =
-        CategoryMapper.toInsertCompanion(category);
-
-    return _localRepository.insertCategory(companion);
+    final model = CategoryModel.fromEntity(category);
+    return _localDataSource.insertCategory(
+      CategoryMapper.toInsertCompanion(model),
+    );
   }
 
   @override
   Future<bool> updateCategory(Category category) {
-    final companion =
-        CategoryMapper.toUpdateCompanion(category);
-
-    return _localRepository.updateCategory(
-      category.id,
-      companion,
+    final model = CategoryModel.fromEntity(category);
+    return _localDataSource.updateCategory(
+      model.id,
+      CategoryMapper.toUpdateCompanion(model),
     );
   }
 
   @override
   Future<bool> deleteCategory(int id) async {
-    final deletedRows =
-        await _localRepository.deleteCategory(id);
-
+    final deletedRows = await _localDataSource.deleteCategory(id);
     return deletedRows > 0;
   }
 }

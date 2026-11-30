@@ -50,45 +50,48 @@ extension CategoryEventPatterns on CategoryEvent {
 
   @optionalTypeArgs
   TResult maybeMap<TResult extends Object?>({
-    TResult Function(LoadRequested value)? loadRequested,
-    TResult Function(WatchRequested value)? watchRequested,
-    TResult Function(GetByIdRequested value)? getByIdRequested,
-    TResult Function(GetRootRequested value)? getRootRequested,
-    TResult Function(GetChildrenRequested value)? getChildrenRequested,
-    TResult Function(CreateRequested value)? createRequested,
-    TResult Function(UpdateRequested value)? updateRequested,
-    TResult Function(DeleteRequested value)? deleteRequested,
-    TResult Function(SearchChanged value)? searchChanged,
-    TResult Function(ClearMessages value)? clearMessages,
-    TResult Function(CategoriesUpdated value)? categoriesUpdated,
-    TResult Function(WatchFailed value)? watchFailed,
+    TResult Function(CategoryLoadRequested value)? loadRequested,
+    TResult Function(CategoryWatchRequested value)? watchRequested,
+    TResult Function(CategoryGetByIdRequested value)? getByIdRequested,
+    TResult Function(CategoryGetRootRequested value)? getRootRequested,
+    TResult Function(CategoryGetChildrenRequested value)? getChildrenRequested,
+    TResult Function(CategoryCreateRequested value)? createRequested,
+    TResult Function(CategoryUpdateRequested value)? updateRequested,
+    TResult Function(CategoryDeleteRequested value)? deleteRequested,
+    TResult Function(CategorySearchChanged value)? searchChanged,
+    TResult Function(CategoryClearMessages value)? clearMessages,
+    TResult Function(CategoryClearSelection value)? clearSelection,
+    TResult Function(CategoryCategoriesUpdated value)? categoriesUpdated,
+    TResult Function(CategoryWatchFailed value)? watchFailed,
     required TResult orElse(),
   }) {
     final _that = this;
     switch (_that) {
-      case LoadRequested() when loadRequested != null:
+      case CategoryLoadRequested() when loadRequested != null:
         return loadRequested(_that);
-      case WatchRequested() when watchRequested != null:
+      case CategoryWatchRequested() when watchRequested != null:
         return watchRequested(_that);
-      case GetByIdRequested() when getByIdRequested != null:
+      case CategoryGetByIdRequested() when getByIdRequested != null:
         return getByIdRequested(_that);
-      case GetRootRequested() when getRootRequested != null:
+      case CategoryGetRootRequested() when getRootRequested != null:
         return getRootRequested(_that);
-      case GetChildrenRequested() when getChildrenRequested != null:
+      case CategoryGetChildrenRequested() when getChildrenRequested != null:
         return getChildrenRequested(_that);
-      case CreateRequested() when createRequested != null:
+      case CategoryCreateRequested() when createRequested != null:
         return createRequested(_that);
-      case UpdateRequested() when updateRequested != null:
+      case CategoryUpdateRequested() when updateRequested != null:
         return updateRequested(_that);
-      case DeleteRequested() when deleteRequested != null:
+      case CategoryDeleteRequested() when deleteRequested != null:
         return deleteRequested(_that);
-      case SearchChanged() when searchChanged != null:
+      case CategorySearchChanged() when searchChanged != null:
         return searchChanged(_that);
-      case ClearMessages() when clearMessages != null:
+      case CategoryClearMessages() when clearMessages != null:
         return clearMessages(_that);
-      case CategoriesUpdated() when categoriesUpdated != null:
+      case CategoryClearSelection() when clearSelection != null:
+        return clearSelection(_that);
+      case CategoryCategoriesUpdated() when categoriesUpdated != null:
         return categoriesUpdated(_that);
-      case WatchFailed() when watchFailed != null:
+      case CategoryWatchFailed() when watchFailed != null:
         return watchFailed(_that);
       case _:
         return orElse();
@@ -110,44 +113,49 @@ extension CategoryEventPatterns on CategoryEvent {
 
   @optionalTypeArgs
   TResult map<TResult extends Object?>({
-    required TResult Function(LoadRequested value) loadRequested,
-    required TResult Function(WatchRequested value) watchRequested,
-    required TResult Function(GetByIdRequested value) getByIdRequested,
-    required TResult Function(GetRootRequested value) getRootRequested,
-    required TResult Function(GetChildrenRequested value) getChildrenRequested,
-    required TResult Function(CreateRequested value) createRequested,
-    required TResult Function(UpdateRequested value) updateRequested,
-    required TResult Function(DeleteRequested value) deleteRequested,
-    required TResult Function(SearchChanged value) searchChanged,
-    required TResult Function(ClearMessages value) clearMessages,
-    required TResult Function(CategoriesUpdated value) categoriesUpdated,
-    required TResult Function(WatchFailed value) watchFailed,
+    required TResult Function(CategoryLoadRequested value) loadRequested,
+    required TResult Function(CategoryWatchRequested value) watchRequested,
+    required TResult Function(CategoryGetByIdRequested value) getByIdRequested,
+    required TResult Function(CategoryGetRootRequested value) getRootRequested,
+    required TResult Function(CategoryGetChildrenRequested value)
+        getChildrenRequested,
+    required TResult Function(CategoryCreateRequested value) createRequested,
+    required TResult Function(CategoryUpdateRequested value) updateRequested,
+    required TResult Function(CategoryDeleteRequested value) deleteRequested,
+    required TResult Function(CategorySearchChanged value) searchChanged,
+    required TResult Function(CategoryClearMessages value) clearMessages,
+    required TResult Function(CategoryClearSelection value) clearSelection,
+    required TResult Function(CategoryCategoriesUpdated value)
+        categoriesUpdated,
+    required TResult Function(CategoryWatchFailed value) watchFailed,
   }) {
     final _that = this;
     switch (_that) {
-      case LoadRequested():
+      case CategoryLoadRequested():
         return loadRequested(_that);
-      case WatchRequested():
+      case CategoryWatchRequested():
         return watchRequested(_that);
-      case GetByIdRequested():
+      case CategoryGetByIdRequested():
         return getByIdRequested(_that);
-      case GetRootRequested():
+      case CategoryGetRootRequested():
         return getRootRequested(_that);
-      case GetChildrenRequested():
+      case CategoryGetChildrenRequested():
         return getChildrenRequested(_that);
-      case CreateRequested():
+      case CategoryCreateRequested():
         return createRequested(_that);
-      case UpdateRequested():
+      case CategoryUpdateRequested():
         return updateRequested(_that);
-      case DeleteRequested():
+      case CategoryDeleteRequested():
         return deleteRequested(_that);
-      case SearchChanged():
+      case CategorySearchChanged():
         return searchChanged(_that);
-      case ClearMessages():
+      case CategoryClearMessages():
         return clearMessages(_that);
-      case CategoriesUpdated():
+      case CategoryClearSelection():
+        return clearSelection(_that);
+      case CategoryCategoriesUpdated():
         return categoriesUpdated(_that);
-      case WatchFailed():
+      case CategoryWatchFailed():
         return watchFailed(_that);
     }
   }
@@ -166,44 +174,47 @@ extension CategoryEventPatterns on CategoryEvent {
 
   @optionalTypeArgs
   TResult? mapOrNull<TResult extends Object?>({
-    TResult? Function(LoadRequested value)? loadRequested,
-    TResult? Function(WatchRequested value)? watchRequested,
-    TResult? Function(GetByIdRequested value)? getByIdRequested,
-    TResult? Function(GetRootRequested value)? getRootRequested,
-    TResult? Function(GetChildrenRequested value)? getChildrenRequested,
-    TResult? Function(CreateRequested value)? createRequested,
-    TResult? Function(UpdateRequested value)? updateRequested,
-    TResult? Function(DeleteRequested value)? deleteRequested,
-    TResult? Function(SearchChanged value)? searchChanged,
-    TResult? Function(ClearMessages value)? clearMessages,
-    TResult? Function(CategoriesUpdated value)? categoriesUpdated,
-    TResult? Function(WatchFailed value)? watchFailed,
+    TResult? Function(CategoryLoadRequested value)? loadRequested,
+    TResult? Function(CategoryWatchRequested value)? watchRequested,
+    TResult? Function(CategoryGetByIdRequested value)? getByIdRequested,
+    TResult? Function(CategoryGetRootRequested value)? getRootRequested,
+    TResult? Function(CategoryGetChildrenRequested value)? getChildrenRequested,
+    TResult? Function(CategoryCreateRequested value)? createRequested,
+    TResult? Function(CategoryUpdateRequested value)? updateRequested,
+    TResult? Function(CategoryDeleteRequested value)? deleteRequested,
+    TResult? Function(CategorySearchChanged value)? searchChanged,
+    TResult? Function(CategoryClearMessages value)? clearMessages,
+    TResult? Function(CategoryClearSelection value)? clearSelection,
+    TResult? Function(CategoryCategoriesUpdated value)? categoriesUpdated,
+    TResult? Function(CategoryWatchFailed value)? watchFailed,
   }) {
     final _that = this;
     switch (_that) {
-      case LoadRequested() when loadRequested != null:
+      case CategoryLoadRequested() when loadRequested != null:
         return loadRequested(_that);
-      case WatchRequested() when watchRequested != null:
+      case CategoryWatchRequested() when watchRequested != null:
         return watchRequested(_that);
-      case GetByIdRequested() when getByIdRequested != null:
+      case CategoryGetByIdRequested() when getByIdRequested != null:
         return getByIdRequested(_that);
-      case GetRootRequested() when getRootRequested != null:
+      case CategoryGetRootRequested() when getRootRequested != null:
         return getRootRequested(_that);
-      case GetChildrenRequested() when getChildrenRequested != null:
+      case CategoryGetChildrenRequested() when getChildrenRequested != null:
         return getChildrenRequested(_that);
-      case CreateRequested() when createRequested != null:
+      case CategoryCreateRequested() when createRequested != null:
         return createRequested(_that);
-      case UpdateRequested() when updateRequested != null:
+      case CategoryUpdateRequested() when updateRequested != null:
         return updateRequested(_that);
-      case DeleteRequested() when deleteRequested != null:
+      case CategoryDeleteRequested() when deleteRequested != null:
         return deleteRequested(_that);
-      case SearchChanged() when searchChanged != null:
+      case CategorySearchChanged() when searchChanged != null:
         return searchChanged(_that);
-      case ClearMessages() when clearMessages != null:
+      case CategoryClearMessages() when clearMessages != null:
         return clearMessages(_that);
-      case CategoriesUpdated() when categoriesUpdated != null:
+      case CategoryClearSelection() when clearSelection != null:
+        return clearSelection(_that);
+      case CategoryCategoriesUpdated() when categoriesUpdated != null:
         return categoriesUpdated(_that);
-      case WatchFailed() when watchFailed != null:
+      case CategoryWatchFailed() when watchFailed != null:
         return watchFailed(_that);
       case _:
         return null;
@@ -234,35 +245,38 @@ extension CategoryEventPatterns on CategoryEvent {
     TResult Function(int id)? deleteRequested,
     TResult Function(String query)? searchChanged,
     TResult Function()? clearMessages,
+    TResult Function()? clearSelection,
     TResult Function(List<Category> categories)? categoriesUpdated,
     TResult Function(String message)? watchFailed,
     required TResult orElse(),
   }) {
     final _that = this;
     switch (_that) {
-      case LoadRequested() when loadRequested != null:
+      case CategoryLoadRequested() when loadRequested != null:
         return loadRequested();
-      case WatchRequested() when watchRequested != null:
+      case CategoryWatchRequested() when watchRequested != null:
         return watchRequested();
-      case GetByIdRequested() when getByIdRequested != null:
+      case CategoryGetByIdRequested() when getByIdRequested != null:
         return getByIdRequested(_that.id);
-      case GetRootRequested() when getRootRequested != null:
+      case CategoryGetRootRequested() when getRootRequested != null:
         return getRootRequested();
-      case GetChildrenRequested() when getChildrenRequested != null:
+      case CategoryGetChildrenRequested() when getChildrenRequested != null:
         return getChildrenRequested(_that.parentId);
-      case CreateRequested() when createRequested != null:
+      case CategoryCreateRequested() when createRequested != null:
         return createRequested(_that.category);
-      case UpdateRequested() when updateRequested != null:
+      case CategoryUpdateRequested() when updateRequested != null:
         return updateRequested(_that.category);
-      case DeleteRequested() when deleteRequested != null:
+      case CategoryDeleteRequested() when deleteRequested != null:
         return deleteRequested(_that.id);
-      case SearchChanged() when searchChanged != null:
+      case CategorySearchChanged() when searchChanged != null:
         return searchChanged(_that.query);
-      case ClearMessages() when clearMessages != null:
+      case CategoryClearMessages() when clearMessages != null:
         return clearMessages();
-      case CategoriesUpdated() when categoriesUpdated != null:
+      case CategoryClearSelection() when clearSelection != null:
+        return clearSelection();
+      case CategoryCategoriesUpdated() when categoriesUpdated != null:
         return categoriesUpdated(_that.categories);
-      case WatchFailed() when watchFailed != null:
+      case CategoryWatchFailed() when watchFailed != null:
         return watchFailed(_that.message);
       case _:
         return orElse();
@@ -294,34 +308,37 @@ extension CategoryEventPatterns on CategoryEvent {
     required TResult Function(int id) deleteRequested,
     required TResult Function(String query) searchChanged,
     required TResult Function() clearMessages,
+    required TResult Function() clearSelection,
     required TResult Function(List<Category> categories) categoriesUpdated,
     required TResult Function(String message) watchFailed,
   }) {
     final _that = this;
     switch (_that) {
-      case LoadRequested():
+      case CategoryLoadRequested():
         return loadRequested();
-      case WatchRequested():
+      case CategoryWatchRequested():
         return watchRequested();
-      case GetByIdRequested():
+      case CategoryGetByIdRequested():
         return getByIdRequested(_that.id);
-      case GetRootRequested():
+      case CategoryGetRootRequested():
         return getRootRequested();
-      case GetChildrenRequested():
+      case CategoryGetChildrenRequested():
         return getChildrenRequested(_that.parentId);
-      case CreateRequested():
+      case CategoryCreateRequested():
         return createRequested(_that.category);
-      case UpdateRequested():
+      case CategoryUpdateRequested():
         return updateRequested(_that.category);
-      case DeleteRequested():
+      case CategoryDeleteRequested():
         return deleteRequested(_that.id);
-      case SearchChanged():
+      case CategorySearchChanged():
         return searchChanged(_that.query);
-      case ClearMessages():
+      case CategoryClearMessages():
         return clearMessages();
-      case CategoriesUpdated():
+      case CategoryClearSelection():
+        return clearSelection();
+      case CategoryCategoriesUpdated():
         return categoriesUpdated(_that.categories);
-      case WatchFailed():
+      case CategoryWatchFailed():
         return watchFailed(_that.message);
     }
   }
@@ -350,34 +367,37 @@ extension CategoryEventPatterns on CategoryEvent {
     TResult? Function(int id)? deleteRequested,
     TResult? Function(String query)? searchChanged,
     TResult? Function()? clearMessages,
+    TResult? Function()? clearSelection,
     TResult? Function(List<Category> categories)? categoriesUpdated,
     TResult? Function(String message)? watchFailed,
   }) {
     final _that = this;
     switch (_that) {
-      case LoadRequested() when loadRequested != null:
+      case CategoryLoadRequested() when loadRequested != null:
         return loadRequested();
-      case WatchRequested() when watchRequested != null:
+      case CategoryWatchRequested() when watchRequested != null:
         return watchRequested();
-      case GetByIdRequested() when getByIdRequested != null:
+      case CategoryGetByIdRequested() when getByIdRequested != null:
         return getByIdRequested(_that.id);
-      case GetRootRequested() when getRootRequested != null:
+      case CategoryGetRootRequested() when getRootRequested != null:
         return getRootRequested();
-      case GetChildrenRequested() when getChildrenRequested != null:
+      case CategoryGetChildrenRequested() when getChildrenRequested != null:
         return getChildrenRequested(_that.parentId);
-      case CreateRequested() when createRequested != null:
+      case CategoryCreateRequested() when createRequested != null:
         return createRequested(_that.category);
-      case UpdateRequested() when updateRequested != null:
+      case CategoryUpdateRequested() when updateRequested != null:
         return updateRequested(_that.category);
-      case DeleteRequested() when deleteRequested != null:
+      case CategoryDeleteRequested() when deleteRequested != null:
         return deleteRequested(_that.id);
-      case SearchChanged() when searchChanged != null:
+      case CategorySearchChanged() when searchChanged != null:
         return searchChanged(_that.query);
-      case ClearMessages() when clearMessages != null:
+      case CategoryClearMessages() when clearMessages != null:
         return clearMessages();
-      case CategoriesUpdated() when categoriesUpdated != null:
+      case CategoryClearSelection() when clearSelection != null:
+        return clearSelection();
+      case CategoryCategoriesUpdated() when categoriesUpdated != null:
         return categoriesUpdated(_that.categories);
-      case WatchFailed() when watchFailed != null:
+      case CategoryWatchFailed() when watchFailed != null:
         return watchFailed(_that.message);
       case _:
         return null;
@@ -387,13 +407,13 @@ extension CategoryEventPatterns on CategoryEvent {
 
 /// @nodoc
 
-class LoadRequested implements CategoryEvent {
-  const LoadRequested();
+class CategoryLoadRequested implements CategoryEvent {
+  const CategoryLoadRequested();
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
-        (other.runtimeType == runtimeType && other is LoadRequested);
+        (other.runtimeType == runtimeType && other is CategoryLoadRequested);
   }
 
   @override
@@ -407,13 +427,13 @@ class LoadRequested implements CategoryEvent {
 
 /// @nodoc
 
-class WatchRequested implements CategoryEvent {
-  const WatchRequested();
+class CategoryWatchRequested implements CategoryEvent {
+  const CategoryWatchRequested();
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
-        (other.runtimeType == runtimeType && other is WatchRequested);
+        (other.runtimeType == runtimeType && other is CategoryWatchRequested);
   }
 
   @override
@@ -427,8 +447,8 @@ class WatchRequested implements CategoryEvent {
 
 /// @nodoc
 
-class GetByIdRequested implements CategoryEvent {
-  const GetByIdRequested(this.id);
+class CategoryGetByIdRequested implements CategoryEvent {
+  const CategoryGetByIdRequested({required this.id});
 
   final int id;
 
@@ -436,14 +456,15 @@ class GetByIdRequested implements CategoryEvent {
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
   @pragma('vm:prefer-inline')
-  $GetByIdRequestedCopyWith<GetByIdRequested> get copyWith =>
-      _$GetByIdRequestedCopyWithImpl<GetByIdRequested>(this, _$identity);
+  $CategoryGetByIdRequestedCopyWith<CategoryGetByIdRequested> get copyWith =>
+      _$CategoryGetByIdRequestedCopyWithImpl<CategoryGetByIdRequested>(
+          this, _$identity);
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
-            other is GetByIdRequested &&
+            other is CategoryGetByIdRequested &&
             (identical(other.id, id) || other.id == id));
   }
 
@@ -457,22 +478,22 @@ class GetByIdRequested implements CategoryEvent {
 }
 
 /// @nodoc
-abstract mixin class $GetByIdRequestedCopyWith<$Res>
+abstract mixin class $CategoryGetByIdRequestedCopyWith<$Res>
     implements $CategoryEventCopyWith<$Res> {
-  factory $GetByIdRequestedCopyWith(
-          GetByIdRequested value, $Res Function(GetByIdRequested) _then) =
-      _$GetByIdRequestedCopyWithImpl;
+  factory $CategoryGetByIdRequestedCopyWith(CategoryGetByIdRequested value,
+          $Res Function(CategoryGetByIdRequested) _then) =
+      _$CategoryGetByIdRequestedCopyWithImpl;
   @useResult
   $Res call({int id});
 }
 
 /// @nodoc
-class _$GetByIdRequestedCopyWithImpl<$Res>
-    implements $GetByIdRequestedCopyWith<$Res> {
-  _$GetByIdRequestedCopyWithImpl(this._self, this._then);
+class _$CategoryGetByIdRequestedCopyWithImpl<$Res>
+    implements $CategoryGetByIdRequestedCopyWith<$Res> {
+  _$CategoryGetByIdRequestedCopyWithImpl(this._self, this._then);
 
-  final GetByIdRequested _self;
-  final $Res Function(GetByIdRequested) _then;
+  final CategoryGetByIdRequested _self;
+  final $Res Function(CategoryGetByIdRequested) _then;
 
   /// Create a copy of CategoryEvent
   /// with the given fields replaced by the non-null parameter values.
@@ -480,8 +501,8 @@ class _$GetByIdRequestedCopyWithImpl<$Res>
   $Res call({
     Object? id = null,
   }) {
-    return _then(GetByIdRequested(
-      null == id
+    return _then(CategoryGetByIdRequested(
+      id: null == id
           ? _self.id
           : id // ignore: cast_nullable_to_non_nullable
               as int,
@@ -491,13 +512,13 @@ class _$GetByIdRequestedCopyWithImpl<$Res>
 
 /// @nodoc
 
-class GetRootRequested implements CategoryEvent {
-  const GetRootRequested();
+class CategoryGetRootRequested implements CategoryEvent {
+  const CategoryGetRootRequested();
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
-        (other.runtimeType == runtimeType && other is GetRootRequested);
+        (other.runtimeType == runtimeType && other is CategoryGetRootRequested);
   }
 
   @override
@@ -511,8 +532,8 @@ class GetRootRequested implements CategoryEvent {
 
 /// @nodoc
 
-class GetChildrenRequested implements CategoryEvent {
-  const GetChildrenRequested(this.parentId);
+class CategoryGetChildrenRequested implements CategoryEvent {
+  const CategoryGetChildrenRequested({required this.parentId});
 
   final int parentId;
 
@@ -520,15 +541,15 @@ class GetChildrenRequested implements CategoryEvent {
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
   @pragma('vm:prefer-inline')
-  $GetChildrenRequestedCopyWith<GetChildrenRequested> get copyWith =>
-      _$GetChildrenRequestedCopyWithImpl<GetChildrenRequested>(
-          this, _$identity);
+  $CategoryGetChildrenRequestedCopyWith<CategoryGetChildrenRequested>
+      get copyWith => _$CategoryGetChildrenRequestedCopyWithImpl<
+          CategoryGetChildrenRequested>(this, _$identity);
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
-            other is GetChildrenRequested &&
+            other is CategoryGetChildrenRequested &&
             (identical(other.parentId, parentId) ||
                 other.parentId == parentId));
   }
@@ -543,22 +564,23 @@ class GetChildrenRequested implements CategoryEvent {
 }
 
 /// @nodoc
-abstract mixin class $GetChildrenRequestedCopyWith<$Res>
+abstract mixin class $CategoryGetChildrenRequestedCopyWith<$Res>
     implements $CategoryEventCopyWith<$Res> {
-  factory $GetChildrenRequestedCopyWith(GetChildrenRequested value,
-          $Res Function(GetChildrenRequested) _then) =
-      _$GetChildrenRequestedCopyWithImpl;
+  factory $CategoryGetChildrenRequestedCopyWith(
+          CategoryGetChildrenRequested value,
+          $Res Function(CategoryGetChildrenRequested) _then) =
+      _$CategoryGetChildrenRequestedCopyWithImpl;
   @useResult
   $Res call({int parentId});
 }
 
 /// @nodoc
-class _$GetChildrenRequestedCopyWithImpl<$Res>
-    implements $GetChildrenRequestedCopyWith<$Res> {
-  _$GetChildrenRequestedCopyWithImpl(this._self, this._then);
+class _$CategoryGetChildrenRequestedCopyWithImpl<$Res>
+    implements $CategoryGetChildrenRequestedCopyWith<$Res> {
+  _$CategoryGetChildrenRequestedCopyWithImpl(this._self, this._then);
 
-  final GetChildrenRequested _self;
-  final $Res Function(GetChildrenRequested) _then;
+  final CategoryGetChildrenRequested _self;
+  final $Res Function(CategoryGetChildrenRequested) _then;
 
   /// Create a copy of CategoryEvent
   /// with the given fields replaced by the non-null parameter values.
@@ -566,8 +588,8 @@ class _$GetChildrenRequestedCopyWithImpl<$Res>
   $Res call({
     Object? parentId = null,
   }) {
-    return _then(GetChildrenRequested(
-      null == parentId
+    return _then(CategoryGetChildrenRequested(
+      parentId: null == parentId
           ? _self.parentId
           : parentId // ignore: cast_nullable_to_non_nullable
               as int,
@@ -577,8 +599,8 @@ class _$GetChildrenRequestedCopyWithImpl<$Res>
 
 /// @nodoc
 
-class CreateRequested implements CategoryEvent {
-  const CreateRequested(this.category);
+class CategoryCreateRequested implements CategoryEvent {
+  const CategoryCreateRequested({required this.category});
 
   final Category category;
 
@@ -586,14 +608,15 @@ class CreateRequested implements CategoryEvent {
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
   @pragma('vm:prefer-inline')
-  $CreateRequestedCopyWith<CreateRequested> get copyWith =>
-      _$CreateRequestedCopyWithImpl<CreateRequested>(this, _$identity);
+  $CategoryCreateRequestedCopyWith<CategoryCreateRequested> get copyWith =>
+      _$CategoryCreateRequestedCopyWithImpl<CategoryCreateRequested>(
+          this, _$identity);
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
-            other is CreateRequested &&
+            other is CategoryCreateRequested &&
             (identical(other.category, category) ||
                 other.category == category));
   }
@@ -608,22 +631,22 @@ class CreateRequested implements CategoryEvent {
 }
 
 /// @nodoc
-abstract mixin class $CreateRequestedCopyWith<$Res>
+abstract mixin class $CategoryCreateRequestedCopyWith<$Res>
     implements $CategoryEventCopyWith<$Res> {
-  factory $CreateRequestedCopyWith(
-          CreateRequested value, $Res Function(CreateRequested) _then) =
-      _$CreateRequestedCopyWithImpl;
+  factory $CategoryCreateRequestedCopyWith(CategoryCreateRequested value,
+          $Res Function(CategoryCreateRequested) _then) =
+      _$CategoryCreateRequestedCopyWithImpl;
   @useResult
   $Res call({Category category});
 }
 
 /// @nodoc
-class _$CreateRequestedCopyWithImpl<$Res>
-    implements $CreateRequestedCopyWith<$Res> {
-  _$CreateRequestedCopyWithImpl(this._self, this._then);
+class _$CategoryCreateRequestedCopyWithImpl<$Res>
+    implements $CategoryCreateRequestedCopyWith<$Res> {
+  _$CategoryCreateRequestedCopyWithImpl(this._self, this._then);
 
-  final CreateRequested _self;
-  final $Res Function(CreateRequested) _then;
+  final CategoryCreateRequested _self;
+  final $Res Function(CategoryCreateRequested) _then;
 
   /// Create a copy of CategoryEvent
   /// with the given fields replaced by the non-null parameter values.
@@ -631,8 +654,8 @@ class _$CreateRequestedCopyWithImpl<$Res>
   $Res call({
     Object? category = null,
   }) {
-    return _then(CreateRequested(
-      null == category
+    return _then(CategoryCreateRequested(
+      category: null == category
           ? _self.category
           : category // ignore: cast_nullable_to_non_nullable
               as Category,
@@ -642,8 +665,8 @@ class _$CreateRequestedCopyWithImpl<$Res>
 
 /// @nodoc
 
-class UpdateRequested implements CategoryEvent {
-  const UpdateRequested(this.category);
+class CategoryUpdateRequested implements CategoryEvent {
+  const CategoryUpdateRequested({required this.category});
 
   final Category category;
 
@@ -651,14 +674,15 @@ class UpdateRequested implements CategoryEvent {
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
   @pragma('vm:prefer-inline')
-  $UpdateRequestedCopyWith<UpdateRequested> get copyWith =>
-      _$UpdateRequestedCopyWithImpl<UpdateRequested>(this, _$identity);
+  $CategoryUpdateRequestedCopyWith<CategoryUpdateRequested> get copyWith =>
+      _$CategoryUpdateRequestedCopyWithImpl<CategoryUpdateRequested>(
+          this, _$identity);
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
-            other is UpdateRequested &&
+            other is CategoryUpdateRequested &&
             (identical(other.category, category) ||
                 other.category == category));
   }
@@ -673,22 +697,22 @@ class UpdateRequested implements CategoryEvent {
 }
 
 /// @nodoc
-abstract mixin class $UpdateRequestedCopyWith<$Res>
+abstract mixin class $CategoryUpdateRequestedCopyWith<$Res>
     implements $CategoryEventCopyWith<$Res> {
-  factory $UpdateRequestedCopyWith(
-          UpdateRequested value, $Res Function(UpdateRequested) _then) =
-      _$UpdateRequestedCopyWithImpl;
+  factory $CategoryUpdateRequestedCopyWith(CategoryUpdateRequested value,
+          $Res Function(CategoryUpdateRequested) _then) =
+      _$CategoryUpdateRequestedCopyWithImpl;
   @useResult
   $Res call({Category category});
 }
 
 /// @nodoc
-class _$UpdateRequestedCopyWithImpl<$Res>
-    implements $UpdateRequestedCopyWith<$Res> {
-  _$UpdateRequestedCopyWithImpl(this._self, this._then);
+class _$CategoryUpdateRequestedCopyWithImpl<$Res>
+    implements $CategoryUpdateRequestedCopyWith<$Res> {
+  _$CategoryUpdateRequestedCopyWithImpl(this._self, this._then);
 
-  final UpdateRequested _self;
-  final $Res Function(UpdateRequested) _then;
+  final CategoryUpdateRequested _self;
+  final $Res Function(CategoryUpdateRequested) _then;
 
   /// Create a copy of CategoryEvent
   /// with the given fields replaced by the non-null parameter values.
@@ -696,8 +720,8 @@ class _$UpdateRequestedCopyWithImpl<$Res>
   $Res call({
     Object? category = null,
   }) {
-    return _then(UpdateRequested(
-      null == category
+    return _then(CategoryUpdateRequested(
+      category: null == category
           ? _self.category
           : category // ignore: cast_nullable_to_non_nullable
               as Category,
@@ -707,8 +731,8 @@ class _$UpdateRequestedCopyWithImpl<$Res>
 
 /// @nodoc
 
-class DeleteRequested implements CategoryEvent {
-  const DeleteRequested(this.id);
+class CategoryDeleteRequested implements CategoryEvent {
+  const CategoryDeleteRequested({required this.id});
 
   final int id;
 
@@ -716,14 +740,15 @@ class DeleteRequested implements CategoryEvent {
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
   @pragma('vm:prefer-inline')
-  $DeleteRequestedCopyWith<DeleteRequested> get copyWith =>
-      _$DeleteRequestedCopyWithImpl<DeleteRequested>(this, _$identity);
+  $CategoryDeleteRequestedCopyWith<CategoryDeleteRequested> get copyWith =>
+      _$CategoryDeleteRequestedCopyWithImpl<CategoryDeleteRequested>(
+          this, _$identity);
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
-            other is DeleteRequested &&
+            other is CategoryDeleteRequested &&
             (identical(other.id, id) || other.id == id));
   }
 
@@ -737,22 +762,22 @@ class DeleteRequested implements CategoryEvent {
 }
 
 /// @nodoc
-abstract mixin class $DeleteRequestedCopyWith<$Res>
+abstract mixin class $CategoryDeleteRequestedCopyWith<$Res>
     implements $CategoryEventCopyWith<$Res> {
-  factory $DeleteRequestedCopyWith(
-          DeleteRequested value, $Res Function(DeleteRequested) _then) =
-      _$DeleteRequestedCopyWithImpl;
+  factory $CategoryDeleteRequestedCopyWith(CategoryDeleteRequested value,
+          $Res Function(CategoryDeleteRequested) _then) =
+      _$CategoryDeleteRequestedCopyWithImpl;
   @useResult
   $Res call({int id});
 }
 
 /// @nodoc
-class _$DeleteRequestedCopyWithImpl<$Res>
-    implements $DeleteRequestedCopyWith<$Res> {
-  _$DeleteRequestedCopyWithImpl(this._self, this._then);
+class _$CategoryDeleteRequestedCopyWithImpl<$Res>
+    implements $CategoryDeleteRequestedCopyWith<$Res> {
+  _$CategoryDeleteRequestedCopyWithImpl(this._self, this._then);
 
-  final DeleteRequested _self;
-  final $Res Function(DeleteRequested) _then;
+  final CategoryDeleteRequested _self;
+  final $Res Function(CategoryDeleteRequested) _then;
 
   /// Create a copy of CategoryEvent
   /// with the given fields replaced by the non-null parameter values.
@@ -760,8 +785,8 @@ class _$DeleteRequestedCopyWithImpl<$Res>
   $Res call({
     Object? id = null,
   }) {
-    return _then(DeleteRequested(
-      null == id
+    return _then(CategoryDeleteRequested(
+      id: null == id
           ? _self.id
           : id // ignore: cast_nullable_to_non_nullable
               as int,
@@ -771,8 +796,8 @@ class _$DeleteRequestedCopyWithImpl<$Res>
 
 /// @nodoc
 
-class SearchChanged implements CategoryEvent {
-  const SearchChanged(this.query);
+class CategorySearchChanged implements CategoryEvent {
+  const CategorySearchChanged({required this.query});
 
   final String query;
 
@@ -780,14 +805,15 @@ class SearchChanged implements CategoryEvent {
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
   @pragma('vm:prefer-inline')
-  $SearchChangedCopyWith<SearchChanged> get copyWith =>
-      _$SearchChangedCopyWithImpl<SearchChanged>(this, _$identity);
+  $CategorySearchChangedCopyWith<CategorySearchChanged> get copyWith =>
+      _$CategorySearchChangedCopyWithImpl<CategorySearchChanged>(
+          this, _$identity);
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
-            other is SearchChanged &&
+            other is CategorySearchChanged &&
             (identical(other.query, query) || other.query == query));
   }
 
@@ -801,22 +827,22 @@ class SearchChanged implements CategoryEvent {
 }
 
 /// @nodoc
-abstract mixin class $SearchChangedCopyWith<$Res>
+abstract mixin class $CategorySearchChangedCopyWith<$Res>
     implements $CategoryEventCopyWith<$Res> {
-  factory $SearchChangedCopyWith(
-          SearchChanged value, $Res Function(SearchChanged) _then) =
-      _$SearchChangedCopyWithImpl;
+  factory $CategorySearchChangedCopyWith(CategorySearchChanged value,
+          $Res Function(CategorySearchChanged) _then) =
+      _$CategorySearchChangedCopyWithImpl;
   @useResult
   $Res call({String query});
 }
 
 /// @nodoc
-class _$SearchChangedCopyWithImpl<$Res>
-    implements $SearchChangedCopyWith<$Res> {
-  _$SearchChangedCopyWithImpl(this._self, this._then);
+class _$CategorySearchChangedCopyWithImpl<$Res>
+    implements $CategorySearchChangedCopyWith<$Res> {
+  _$CategorySearchChangedCopyWithImpl(this._self, this._then);
 
-  final SearchChanged _self;
-  final $Res Function(SearchChanged) _then;
+  final CategorySearchChanged _self;
+  final $Res Function(CategorySearchChanged) _then;
 
   /// Create a copy of CategoryEvent
   /// with the given fields replaced by the non-null parameter values.
@@ -824,8 +850,8 @@ class _$SearchChangedCopyWithImpl<$Res>
   $Res call({
     Object? query = null,
   }) {
-    return _then(SearchChanged(
-      null == query
+    return _then(CategorySearchChanged(
+      query: null == query
           ? _self.query
           : query // ignore: cast_nullable_to_non_nullable
               as String,
@@ -835,13 +861,13 @@ class _$SearchChangedCopyWithImpl<$Res>
 
 /// @nodoc
 
-class ClearMessages implements CategoryEvent {
-  const ClearMessages();
+class CategoryClearMessages implements CategoryEvent {
+  const CategoryClearMessages();
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
-        (other.runtimeType == runtimeType && other is ClearMessages);
+        (other.runtimeType == runtimeType && other is CategoryClearMessages);
   }
 
   @override
@@ -855,8 +881,28 @@ class ClearMessages implements CategoryEvent {
 
 /// @nodoc
 
-class CategoriesUpdated implements CategoryEvent {
-  const CategoriesUpdated(final List<Category> categories)
+class CategoryClearSelection implements CategoryEvent {
+  const CategoryClearSelection();
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType && other is CategoryClearSelection);
+  }
+
+  @override
+  int get hashCode => runtimeType.hashCode;
+
+  @override
+  String toString() {
+    return 'CategoryEvent.clearSelection()';
+  }
+}
+
+/// @nodoc
+
+class CategoryCategoriesUpdated implements CategoryEvent {
+  const CategoryCategoriesUpdated({required final List<Category> categories})
       : _categories = categories;
 
   final List<Category> _categories;
@@ -870,14 +916,15 @@ class CategoriesUpdated implements CategoryEvent {
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
   @pragma('vm:prefer-inline')
-  $CategoriesUpdatedCopyWith<CategoriesUpdated> get copyWith =>
-      _$CategoriesUpdatedCopyWithImpl<CategoriesUpdated>(this, _$identity);
+  $CategoryCategoriesUpdatedCopyWith<CategoryCategoriesUpdated> get copyWith =>
+      _$CategoryCategoriesUpdatedCopyWithImpl<CategoryCategoriesUpdated>(
+          this, _$identity);
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
-            other is CategoriesUpdated &&
+            other is CategoryCategoriesUpdated &&
             const DeepCollectionEquality()
                 .equals(other._categories, _categories));
   }
@@ -893,22 +940,22 @@ class CategoriesUpdated implements CategoryEvent {
 }
 
 /// @nodoc
-abstract mixin class $CategoriesUpdatedCopyWith<$Res>
+abstract mixin class $CategoryCategoriesUpdatedCopyWith<$Res>
     implements $CategoryEventCopyWith<$Res> {
-  factory $CategoriesUpdatedCopyWith(
-          CategoriesUpdated value, $Res Function(CategoriesUpdated) _then) =
-      _$CategoriesUpdatedCopyWithImpl;
+  factory $CategoryCategoriesUpdatedCopyWith(CategoryCategoriesUpdated value,
+          $Res Function(CategoryCategoriesUpdated) _then) =
+      _$CategoryCategoriesUpdatedCopyWithImpl;
   @useResult
   $Res call({List<Category> categories});
 }
 
 /// @nodoc
-class _$CategoriesUpdatedCopyWithImpl<$Res>
-    implements $CategoriesUpdatedCopyWith<$Res> {
-  _$CategoriesUpdatedCopyWithImpl(this._self, this._then);
+class _$CategoryCategoriesUpdatedCopyWithImpl<$Res>
+    implements $CategoryCategoriesUpdatedCopyWith<$Res> {
+  _$CategoryCategoriesUpdatedCopyWithImpl(this._self, this._then);
 
-  final CategoriesUpdated _self;
-  final $Res Function(CategoriesUpdated) _then;
+  final CategoryCategoriesUpdated _self;
+  final $Res Function(CategoryCategoriesUpdated) _then;
 
   /// Create a copy of CategoryEvent
   /// with the given fields replaced by the non-null parameter values.
@@ -916,8 +963,8 @@ class _$CategoriesUpdatedCopyWithImpl<$Res>
   $Res call({
     Object? categories = null,
   }) {
-    return _then(CategoriesUpdated(
-      null == categories
+    return _then(CategoryCategoriesUpdated(
+      categories: null == categories
           ? _self._categories
           : categories // ignore: cast_nullable_to_non_nullable
               as List<Category>,
@@ -927,8 +974,8 @@ class _$CategoriesUpdatedCopyWithImpl<$Res>
 
 /// @nodoc
 
-class WatchFailed implements CategoryEvent {
-  const WatchFailed(this.message);
+class CategoryWatchFailed implements CategoryEvent {
+  const CategoryWatchFailed({required this.message});
 
   final String message;
 
@@ -936,14 +983,14 @@ class WatchFailed implements CategoryEvent {
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
   @pragma('vm:prefer-inline')
-  $WatchFailedCopyWith<WatchFailed> get copyWith =>
-      _$WatchFailedCopyWithImpl<WatchFailed>(this, _$identity);
+  $CategoryWatchFailedCopyWith<CategoryWatchFailed> get copyWith =>
+      _$CategoryWatchFailedCopyWithImpl<CategoryWatchFailed>(this, _$identity);
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
-            other is WatchFailed &&
+            other is CategoryWatchFailed &&
             (identical(other.message, message) || other.message == message));
   }
 
@@ -957,21 +1004,22 @@ class WatchFailed implements CategoryEvent {
 }
 
 /// @nodoc
-abstract mixin class $WatchFailedCopyWith<$Res>
+abstract mixin class $CategoryWatchFailedCopyWith<$Res>
     implements $CategoryEventCopyWith<$Res> {
-  factory $WatchFailedCopyWith(
-          WatchFailed value, $Res Function(WatchFailed) _then) =
-      _$WatchFailedCopyWithImpl;
+  factory $CategoryWatchFailedCopyWith(
+          CategoryWatchFailed value, $Res Function(CategoryWatchFailed) _then) =
+      _$CategoryWatchFailedCopyWithImpl;
   @useResult
   $Res call({String message});
 }
 
 /// @nodoc
-class _$WatchFailedCopyWithImpl<$Res> implements $WatchFailedCopyWith<$Res> {
-  _$WatchFailedCopyWithImpl(this._self, this._then);
+class _$CategoryWatchFailedCopyWithImpl<$Res>
+    implements $CategoryWatchFailedCopyWith<$Res> {
+  _$CategoryWatchFailedCopyWithImpl(this._self, this._then);
 
-  final WatchFailed _self;
-  final $Res Function(WatchFailed) _then;
+  final CategoryWatchFailed _self;
+  final $Res Function(CategoryWatchFailed) _then;
 
   /// Create a copy of CategoryEvent
   /// with the given fields replaced by the non-null parameter values.
@@ -979,8 +1027,8 @@ class _$WatchFailedCopyWithImpl<$Res> implements $WatchFailedCopyWith<$Res> {
   $Res call({
     Object? message = null,
   }) {
-    return _then(WatchFailed(
-      null == message
+    return _then(CategoryWatchFailed(
+      message: null == message
           ? _self.message
           : message // ignore: cast_nullable_to_non_nullable
               as String,

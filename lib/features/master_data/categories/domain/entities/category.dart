@@ -1,22 +1,27 @@
+class Category {
+  final int id;
+  final String name;
+  final String? description;
+  final int? parentId;
+  final String? imagePath;
+  final bool isActive;
+  final int sortOrder;
+  final DateTime createdAt;
+  final DateTime updatedAt;
 
-abstract class Category {
-  const Category();
+  const Category({
+    required this.id,
+    required this.name,
+    this.description,
+    this.parentId,
+    this.imagePath,
+    required this.isActive,
+    required this.sortOrder,
+    required this.createdAt,
+    required this.updatedAt,
+  });
 
-  int get id;
+  bool get isRoot => parentId == null;
 
-  String get name;
-
-  String? get description;
-
-  int? get parentId;
-
-  String? get imagePath;
-
-  bool get isActive;
-
-  int get sortOrder;
-
-  DateTime get createdAt;
-
-  DateTime get updatedAt;
+  bool get isChild => parentId != null;
 }

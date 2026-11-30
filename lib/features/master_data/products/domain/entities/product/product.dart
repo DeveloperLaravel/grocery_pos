@@ -1,36 +1,25 @@
+abstract class Product {
+  const Product();
 
-class Product {
-  final int id;
-  final String name;
-  final String? description;
-  final int? categoryId;
-  final int? brandId;
-  final String productType;
-  final String baseUnit;
-  final bool allowDecimalQuantity;
-  final double costPrice;
-  final double salePrice;
-  final double minStock;
-  final double quantity;
-  final bool isActive;
-  final DateTime createdAt;
-  final DateTime updatedAt;
+  int get id;
+  String get name;
+  String? get description;
 
-  const Product({
-    required this.id,
-    required this.name,
-    this.description,
-    this.categoryId,
-    this.brandId,
-    required this.productType,
-    required this.baseUnit,
-    required this.allowDecimalQuantity,
-    required this.costPrice,
-    required this.salePrice,
-    required this.minStock,
-    required this.quantity,
-    required this.isActive,
-    required this.createdAt,
-    required this.updatedAt,
-  });
+  int? get categoryId;
+  int? get brandId;
+
+  String get productType;
+  String get baseUnit;
+  bool get allowDecimalQuantity;
+
+  double get costPrice;
+  double get salePrice;
+
+  double get quantity;
+  double get minStock;
+
+  bool get isActive;
+
+  DateTime get createdAt;
+  DateTime get updatedAt;
 }

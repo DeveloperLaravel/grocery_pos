@@ -48,6 +48,8 @@ class CustomerBloc extends Bloc<CustomerEvent, CustomerState> {
     on<UpdateCustomer>(_onUpdateCustomer);
     on<DeleteCustomer>(_onDeleteCustomer);
     on<ToggleCustomerStatus>(_onToggleCustomerStatus);
+    on<CustomersUpdated>(_onCustomersUpdated);
+    on<WatchError>(_onWatchError);
   }
 
   // =====================================================
@@ -83,30 +85,69 @@ class CustomerBloc extends Bloc<CustomerEvent, CustomerState> {
   // 2. Watch Customers
   // =====================================================
 
- 
-Future<void> _onWatchCustomers(
-  WatchCustomers event,
-  Emitter<CustomerState> emit,
-) async {
-  await _customersSubscription?.cancel();
+  Future<void> _onWatchCustomers(
+    WatchCustomers event,
+    Emitter<CustomerState> emit,
+  ) async {
+    await _customersSubscription?.cancel();
 
-  emit(state.copyWith(
-    errorMessage: null,
-  ));
+    emit(state.copyWith(
+      errorMessage: null,
+    ));
 
-  _customersSubscription = _watchCustomers().listen(
-    (customers) {
-      if (!isClosed) {
-        add(CustomerEvent.customersUpdated(customers));
-      }
-    },
-    onError: (Object error) {
-      if (!isClosed) {
-        add(CustomerEvent.watchError(_errorText(error)));
-      }
-    },
-  );
-}
+    _customersSubscription = _watchCustomers().listen(
+      (customers) {
+        if (!isClosed) {
+          add(CustomerEvent.customersUpdated(customers));
+        }
+      },
+      onError: (Object error) {
+        if (!isClosed) {
+          add(CustomerEvent.watchError(_errorText(error)));
+        }
+      },
+    );
+  }
+
+  Future<void> _onCustomersUpdated(
+    CustomersUpdated event,
+    Emitter<CustomerState> emit,
+  ) async {
+    final query = state.searchQuery.trim();
+
+    if (query.isEmpty) {
+      emit(state.copyWith(
+        customers: event.customers,
+        isLoading: false,
+        errorMessage: null,
+      ));
+      return;
+    }
+
+    try {
+      final customers = await _searchCustomers(query);
+      emit(state.copyWith(
+        customers: customers,
+        isLoading: false,
+        errorMessage: null,
+      ));
+    } catch (error) {
+      emit(state.copyWith(
+        isLoading: false,
+        errorMessage: _errorText(error),
+      ));
+    }
+  }
+
+  void _onWatchError(
+    WatchError event,
+    Emitter<CustomerState> emit,
+  ) {
+    emit(state.copyWith(
+      isLoading: false,
+      errorMessage: event.message,
+    ));
+  }
 
 
   // =====================================================
@@ -184,7 +225,7 @@ Future<void> _onWatchCustomers(
     ));
 
     try {
-      final id = await _insertCustomer(event.customer);
+      await _insertCustomer(event.customer);
 
       final customers = await _getCustomers();
 

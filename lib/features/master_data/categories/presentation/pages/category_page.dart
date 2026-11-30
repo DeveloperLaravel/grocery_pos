@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../../../app/di/injection.dart';
-import '../../data/models/category_model.dart';
 import '../../domain/entities/category.dart';
 import '../bloc/category_bloc.dart';
 import '../bloc/category_event.dart';
@@ -13,12 +11,7 @@ class CategoryPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (_) => getIt<CategoryBloc>()
-        ..add(const CategoryEvent.loadRequested())
-        ..add(const CategoryEvent.watchRequested()),
-      child: const _CategoryView(),
-    );
+    return const _CategoryView();
   }
 }
 
@@ -69,9 +62,7 @@ class _CategoryViewState extends State<_CategoryView> {
                   Expanded(child: Text(message)),
                 ],
               ),
-              backgroundColor: isError
-                  ? colors.error
-                  : const Color(0xFF159B68),
+              backgroundColor: isError ? colors.error : const Color(0xFF159B68),
             ),
           );
 
@@ -108,9 +99,7 @@ class _CategoryViewState extends State<_CategoryView> {
             ),
           ),
           floatingActionButton: FloatingActionButton.extended(
-            onPressed: state.isSaving
-                ? null
-                : () => _openCategoryForm(context),
+            onPressed: state.isSaving ? null : () => _openCategoryForm(context),
             icon: const Icon(Icons.add_rounded),
             label: const Text('إضافة تصنيف'),
           ),
@@ -126,13 +115,11 @@ class _CategoryViewState extends State<_CategoryView> {
   Widget _buildHeader(BuildContext context, CategoryState state) {
     final colors = Theme.of(context).colorScheme;
 
-    final rootCount = state.categories
-        .where((category) => category.parentId == null)
-        .length;
+    final rootCount =
+        state.categories.where((category) => category.parentId == null).length;
 
-    final childCount = state.categories
-        .where((category) => category.parentId != null)
-        .length;
+    final childCount =
+        state.categories.where((category) => category.parentId != null).length;
 
     final activeCount =
         state.categories.where((category) => category.isActive).length;
@@ -204,7 +191,7 @@ class _CategoryViewState extends State<_CategoryView> {
         controller: _searchController,
         onChanged: (value) {
           context.read<CategoryBloc>().add(
-                CategoryEvent.searchChanged(value),
+                CategoryEvent.searchChanged(query: value),
               );
         },
         decoration: InputDecoration(
@@ -222,7 +209,7 @@ class _CategoryViewState extends State<_CategoryView> {
                 onPressed: () {
                   _searchController.clear();
                   context.read<CategoryBloc>().add(
-                        const CategoryEvent.searchChanged(''),
+                        const CategoryEvent.searchChanged(query: ''),
                       );
                 },
                 icon: const Icon(Icons.close_rounded),
@@ -344,9 +331,9 @@ class _CategoryViewState extends State<_CategoryView> {
           categories: categories,
           onSave: (model) {
             if (category == null) {
-              bloc.add(CategoryEvent.createRequested(model));
+              bloc.add(CategoryEvent.createRequested(category: model));
             } else {
-              bloc.add(CategoryEvent.updateRequested(model));
+              bloc.add(CategoryEvent.updateRequested(category: model));
             }
           },
         );
@@ -398,7 +385,7 @@ class _CategoryViewState extends State<_CategoryView> {
 
     if (confirmed == true && context.mounted) {
       context.read<CategoryBloc>().add(
-            CategoryEvent.deleteRequested(category.id),
+            CategoryEvent.deleteRequested(id: category.id),
           );
     }
   }
@@ -534,9 +521,10 @@ class _CategoryCard extends StatelessWidget {
                         category.name,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.bold,
-                            ),
+                        style:
+                            Theme.of(context).textTheme.titleMedium?.copyWith(
+                                  fontWeight: FontWeight.bold,
+                                ),
                       ),
                       const SizedBox(height: 3),
                       Text(
@@ -655,7 +643,7 @@ class _CategoryCard extends StatelessWidget {
 class _CategoryFormDialog extends StatefulWidget {
   final Category? category;
   final List<Category> categories;
-  final ValueChanged<CategoryModel> onSave;
+  final ValueChanged<Category> onSave;
 
   const _CategoryFormDialog({
     required this.category,
@@ -732,7 +720,7 @@ class _CategoryFormDialogState extends State<_CategoryFormDialog> {
                 _buildDescriptionField(),
                 const SizedBox(height: 14),
                 DropdownButtonFormField<int?>(
-                  value: _parentId,
+                  initialValue: _parentId,
                   isExpanded: true,
                   decoration: const InputDecoration(
                     labelText: 'التصنيف الرئيسي',
@@ -857,7 +845,7 @@ class _CategoryFormDialogState extends State<_CategoryFormDialog> {
     final now = DateTime.now();
     final oldCategory = widget.category;
 
-    final model = CategoryModel(
+    final model = Category(
       id: oldCategory?.id ?? 0,
       name: _nameController.text.trim(),
       description: _descriptionController.text.trim().isEmpty
@@ -907,18 +895,14 @@ class _EmptyCategoriesView extends StatelessWidget {
                 borderRadius: BorderRadius.circular(30),
               ),
               child: Icon(
-                searching
-                    ? Icons.search_off_rounded
-                    : Icons.category_outlined,
+                searching ? Icons.search_off_rounded : Icons.category_outlined,
                 size: 48,
                 color: colors.primary,
               ),
             ),
             const SizedBox(height: 20),
             Text(
-              searching
-                  ? 'لا توجد نتائج مطابقة'
-                  : 'لا توجد تصنيفات حتى الآن',
+              searching ? 'لا توجد نتائج مطابقة' : 'لا توجد تصنيفات حتى الآن',
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.bold,
                   ),

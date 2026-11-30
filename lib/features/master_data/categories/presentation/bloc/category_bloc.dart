@@ -47,23 +47,24 @@ class CategoryBloc extends Bloc<CategoryEvent, CategoryState> {
         _updateCategory = updateCategory,
         _deleteCategory = deleteCategory,
         super(const CategoryState()) {
-    on<LoadRequested>(_onLoadRequested);
-    on<WatchRequested>(_onWatchRequested);
-    on<GetByIdRequested>(_onGetByIdRequested);
-    on<GetRootRequested>(_onGetRootRequested);
-    on<GetChildrenRequested>(_onGetChildrenRequested);
-    on<CreateRequested>(_onCreateRequested);
-    on<UpdateRequested>(_onUpdateRequested);
-    on<DeleteRequested>(_onDeleteRequested);
-    on<SearchChanged>(_onSearchChanged);
-    on<ClearMessages>(_onClearMessages);
-    on<CategoriesUpdated>(_onCategoriesUpdated);
-    on<WatchFailed>(_onWatchFailed);
+    on<CategoryLoadRequested>(_onLoadRequested);
+    on<CategoryWatchRequested>(_onWatchRequested);
+    on<CategoryGetByIdRequested>(_onGetByIdRequested);
+    on<CategoryGetRootRequested>(_onGetRootRequested);
+    on<CategoryGetChildrenRequested>(_onGetChildrenRequested);
+    on<CategoryCreateRequested>(_onCreateRequested);
+    on<CategoryUpdateRequested>(_onUpdateRequested);
+    on<CategoryDeleteRequested>(_onDeleteRequested);
+    on<CategorySearchChanged>(_onSearchChanged);
+    on<CategoryClearMessages>(_onClearMessages);
+    on<CategoryClearSelection>(_onClearSelection);
+    on<CategoryCategoriesUpdated>(_onCategoriesUpdated);
+    on<CategoryWatchFailed>(_onWatchFailed);
   }
 
   // تحميل جميع التصنيفات
   Future<void> _onLoadRequested(
-    LoadRequested event,
+    CategoryLoadRequested event,
     Emitter<CategoryState> emit,
   ) async {
     emit(state.copyWith(
@@ -94,7 +95,7 @@ class CategoryBloc extends Bloc<CategoryEvent, CategoryState> {
 
   // الاستماع المباشر لتغييرات قاعدة البيانات
   Future<void> _onWatchRequested(
-    WatchRequested event,
+    CategoryWatchRequested event,
     Emitter<CategoryState> emit,
   ) async {
     await _categoriesSubscription?.cancel();
@@ -106,17 +107,17 @@ class CategoryBloc extends Bloc<CategoryEvent, CategoryState> {
 
     _categoriesSubscription = _watchAllCategories().listen(
       (categories) {
-        add(CategoryEvent.categoriesUpdated(categories));
+        add(CategoryEvent.categoriesUpdated(categories: categories));
       },
       onError: (Object error) {
-        add(CategoryEvent.watchFailed(_errorText(error)));
+        add(CategoryEvent.watchFailed(message: _errorText(error)));
       },
     );
   }
 
   // استقبال التصنيفات المحدثة من Stream
   void _onCategoriesUpdated(
-    CategoriesUpdated event,
+    CategoryCategoriesUpdated event,
     Emitter<CategoryState> emit,
   ) {
     emit(state.copyWith(
@@ -134,7 +135,7 @@ class CategoryBloc extends Bloc<CategoryEvent, CategoryState> {
 
   // جلب تصنيف بواسطة ID
   Future<void> _onGetByIdRequested(
-    GetByIdRequested event,
+    CategoryGetByIdRequested event,
     Emitter<CategoryState> emit,
   ) async {
     emit(state.copyWith(
@@ -159,7 +160,7 @@ class CategoryBloc extends Bloc<CategoryEvent, CategoryState> {
 
   // جلب التصنيفات الرئيسية
   Future<void> _onGetRootRequested(
-    GetRootRequested event,
+    CategoryGetRootRequested event,
     Emitter<CategoryState> emit,
   ) async {
     emit(state.copyWith(
@@ -184,7 +185,7 @@ class CategoryBloc extends Bloc<CategoryEvent, CategoryState> {
 
   // جلب التصنيفات الفرعية
   Future<void> _onGetChildrenRequested(
-    GetChildrenRequested event,
+    CategoryGetChildrenRequested event,
     Emitter<CategoryState> emit,
   ) async {
     emit(state.copyWith(
@@ -209,7 +210,7 @@ class CategoryBloc extends Bloc<CategoryEvent, CategoryState> {
 
   // إضافة تصنيف
   Future<void> _onCreateRequested(
-    CreateRequested event,
+    CategoryCreateRequested event,
     Emitter<CategoryState> emit,
   ) async {
     emit(state.copyWith(
@@ -237,7 +238,7 @@ class CategoryBloc extends Bloc<CategoryEvent, CategoryState> {
 
   // تعديل تصنيف
   Future<void> _onUpdateRequested(
-    UpdateRequested event,
+    CategoryUpdateRequested event,
     Emitter<CategoryState> emit,
   ) async {
     emit(state.copyWith(
@@ -269,7 +270,7 @@ class CategoryBloc extends Bloc<CategoryEvent, CategoryState> {
 
   // حذف تصنيف
   Future<void> _onDeleteRequested(
-    DeleteRequested event,
+    CategoryDeleteRequested event,
     Emitter<CategoryState> emit,
   ) async {
     emit(state.copyWith(
@@ -301,7 +302,7 @@ class CategoryBloc extends Bloc<CategoryEvent, CategoryState> {
 
   // البحث
   void _onSearchChanged(
-    SearchChanged event,
+    CategorySearchChanged event,
     Emitter<CategoryState> emit,
   ) {
     emit(state.copyWith(
@@ -315,7 +316,7 @@ class CategoryBloc extends Bloc<CategoryEvent, CategoryState> {
 
   // مسح رسائل النجاح والخطأ
   void _onClearMessages(
-    ClearMessages event,
+    CategoryClearMessages event,
     Emitter<CategoryState> emit,
   ) {
     emit(state.copyWith(
@@ -324,9 +325,16 @@ class CategoryBloc extends Bloc<CategoryEvent, CategoryState> {
     ));
   }
 
+  void _onClearSelection(
+    CategoryClearSelection event,
+    Emitter<CategoryState> emit,
+  ) {
+    emit(state.copyWith(selectedCategory: null));
+  }
+
   // فشل مراقبة قاعدة البيانات
   void _onWatchFailed(
-    WatchFailed event,
+    CategoryWatchFailed event,
     Emitter<CategoryState> emit,
   ) {
     emit(state.copyWith(

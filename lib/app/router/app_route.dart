@@ -4,19 +4,21 @@ import 'package:go_router/go_router.dart';
 
 // Navigation
 import '../../features/home/presentation/pages/home_page.dart';
-import '../../features/master_data/brands/presentation/brand/brand_bloc.dart';
-import '../../features/master_data/brands/presentation/brand/brand_event.dart';
-import '../../features/master_data/brands/presentation/pages/brand_page.dart';
-import '../../features/pos/cashier_shifts/data/settings/pages/settings_page.dart';
 import '../../features/pos/cashier_shifts/domain/entities/sale_receipt.dart';
-import '../../features/master_data/products/presentation/bloc/brands/brands_bloc.dart';
-import '../../features/master_data/products/presentation/bloc/product_units/product_units_bloc.dart';
-import '../../features/master_data/products/presentation/pages/barcodes/product_barcodes_page.dart';
-import '../../features/master_data/products/presentation/pages/brands/brands_page.dart';
-import '../../features/master_data/products/presentation/bloc/categories/categories_bloc.dart';
-import '../../features/master_data/products/presentation/pages/category/categories_page.dart';
-import '../../features/master_data/products/presentation/pages/product_units/product_units_page.dart';
-import '../../features/pos/reports/presentation/pages/reports_page.dart';
+import '../../features/master_data/brands/presentation/brand/brand_bloc.dart';
+import '../../features/master_data/brands/presentation/pages/brand_page.dart';
+import '../../features/master_data/categories/presentation/bloc/category_bloc.dart';
+import '../../features/master_data/categories/presentation/pages/category_page.dart';
+import '../../features/master_data/customers/presentation/customer/customer_bloc.dart';
+import '../../features/master_data/customers/presentation/pages/customer_page.dart';
+import '../../features/master_data/products/presentation/bloc/products_bloc.dart';
+import '../../features/master_data/products/presentation/pages/products_page.dart';
+import '../../features/master_data/suppliers/presentation/bloc/supplier_bloc.dart';
+import '../../features/master_data/suppliers/presentation/pages/supplier_page.dart';
+import '../../features/purchases/purchase_orders/presentation/bloc/purchase_order_bloc.dart';
+import '../../features/purchases/purchase_orders/presentation/pages/purchase_orders_pages.dart';
+import '../../features/purchases/purchase_receipts/presentation/bloc/purchase_receipt_bloc.dart';
+import '../../features/purchases/purchase_receipts/presentation/pages/purchase_receipts_pages.dart';
 import '../../features/sales/presentation/pages/receipt_page.dart';
 import '../di/injection.dart';
 import '../../core/widgets/main_shell_page.dart';
@@ -26,9 +28,6 @@ import '../../features/sales/presentation/pages/receipt_print_preview_page.dart'
 
 // POS
 import '../../features/pos/presentation/pages/pos_page.dart';
-
-// Products
-import '../../features/master_data/products/presentation/pages/products_page.dart';
 
 // Inventory
 import '../../features/inventory/stores/presentation/pages/inventory_page.dart';
@@ -40,8 +39,10 @@ import '../../features/sales/presentation/pages/sales_page.dart';
 import '../../features/sales/presentation/pages/sale_details_page.dart';
 
 // Reports
+import '../../features/pos/reports/presentation/pages/reports_page.dart';
 
 // Settings
+import '../../features/pos/cashier_shifts/data/settings/pages/settings_page.dart';
 
 class AppRouter {
   AppRouter._();
@@ -74,61 +75,6 @@ class AppRouter {
               ),
             ],
           ),
-          StatefulShellBranch(
-            routes: [
-              GoRoute(
-                path: '/brands',
-                name: AppRoutes.brands,
-                builder: (context, state) {
-                  return BlocProvider(
-                    create: (_) => getIt<BrandBloc>()
-                      ..add(const BrandEvent.loadRequested())
-                      ..add(const BrandEvent.watchRequested()),
-                    child: const BrandPage(),
-                  );
-                },
-              ),
-            ],
-          ),
-
-          StatefulShellBranch(
-            routes: [
-              GoRoute(
-                path: ':id/units',
-                name: AppRoutes.productUnits,
-                builder: (context, state) {
-                  final productId = int.parse(
-                    state.pathParameters['id']!,
-                  );
-
-                  // أنشئ ProductUnitsPage مع Bloc جديد من GetIt.
-                  return ProductUnitsPage(
-                    productId: productId,
-                    bloc: getIt<ProductUnitsBloc>(),
-                  );
-                },
-              ),
-            ],
-          ),
-
-          StatefulShellBranch(
-            routes: [
-              GoRoute(
-                path: ':id/barcodes',
-                name: AppRoutes.productBarcodes,
-                builder: (context, state) {
-                  final productId = int.parse(
-                    state.pathParameters['id']!,
-                  );
-
-                  return ProductBarcodesPage(
-                    productId: productId,
-                  );
-                },
-              ),
-            ],
-          ),
-
           // =====================================
           // 1 - POS
           // =====================================
@@ -169,36 +115,35 @@ class AppRouter {
               GoRoute(
                 path: '/products',
                 name: AppRoutes.products,
-                builder: (context, state) => const ProductsPage(),
+                builder: (context, state) => BlocProvider(
+                  create: (_) => getIt<ProductsBloc>(),
+                  child: const ProductsPage(),
+                ),
                 routes: [
                   GoRoute(
                     path: 'add',
                     name: AppRoutes.addProduct,
-                    builder: (context, state) {
-                      // استبدلها بصفحة AddProductPage عند إنشائها.
-                      return const ProductsPage();
-                    },
+                    builder: (context, state) => BlocProvider(
+                      create: (_) => getIt<ProductsBloc>(),
+                      child: const ProductsPage(),
+                    ),
                   ),
 
                   GoRoute(
                     path: 'categories',
                     name: AppRoutes.categories,
-                    builder: (context, state) {
-                      return BlocProvider(
-                        create: (_) => getIt<CategoriesBloc>(),
-                        child: const CategoriesPage(),
-                      );
-                    },
+                    builder: (context, state) => BlocProvider(
+                      create: (_) => getIt<CategoryBloc>(),
+                      child: const CategoryPage(),
+                    ),
                   ),
                   GoRoute(
                     path: 'brands',
-                    name: AppRoutes.productBrands,
-                    builder: (context, state) {
-                      return BlocProvider(
-                        create: (_) => getIt<BrandsBloc>(),
-                        child: const BrandsPage(),
-                      );
-                    },
+                    name: AppRoutes.brands,
+                    builder: (context, state) => BlocProvider(
+                      create: (_) => getIt<BrandBloc>(),
+                      child: const BrandPage(),
+                    ),
                   ),
                   // أضف تفاصيل المنتج وتعديله هنا
                   // بعد إنشاء ProductDetailsPage و EditProductPage.
@@ -207,12 +152,76 @@ class AppRouter {
             ],
           ),
 
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/customers',
+                name: AppRoutes.customers,
+                builder: (context, state) => BlocProvider(
+                  create: (_) => getIt<CustomerBloc>(),
+                  child: const CustomerPage(),
+                ),
+              ),
+            ],
+          ),
+
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/suppliers',
+                name: AppRoutes.suppliers,
+                builder: (context, state) => BlocProvider(
+                  create: (_) => getIt<SupplierBloc>(),
+                  child: const SupplierPage(),
+                ),
+              ),
+            ],
+          ),
+
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/purchase-orders',
+                name: AppRoutes.purchaseOrders,
+                builder: (context, state) => BlocProvider(
+                  create: (_) => getIt<PurchaseOrderBloc>(),
+                  child: const PurchaseOrdersPage(),
+                ),
+                routes: [
+                  GoRoute(
+                    path: ':orderId/receipts',
+                    name: AppRoutes.purchaseReceipts,
+                    builder: (context, state) {
+                      final orderId = int.parse(
+                        state.pathParameters['orderId']!,
+                      );
+
+                      return MultiBlocProvider(
+                        providers: [
+                          BlocProvider(
+                            create: (_) => getIt<PurchaseOrderBloc>(),
+                          ),
+                          BlocProvider(
+                            create: (_) => getIt<PurchaseReceiptBloc>(),
+                          ),
+                        ],
+                        child: PurchaseReceiptPage(
+                          purchaseOrderId: orderId,
+                        ),
+                      );
+                    },
+                  ),
+                ],
+              ),
+            ],
+          ),
+
           // =====================================
-          // 3 - Inventory
+          // 6 - Inventory
           // =====================================
 
           // =====================================
-// 3 - Inventory
+// 6 - Inventory
 // =====================================
 
           StatefulShellBranch(
@@ -253,7 +262,7 @@ class AppRouter {
           ),
 
           // =====================================
-          // 4 - Sales
+          // 7 - Sales
           // =====================================
 
           StatefulShellBranch(

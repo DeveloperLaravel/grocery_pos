@@ -6,36 +6,58 @@ part 'category_event.freezed.dart';
 
 @freezed
 sealed class CategoryEvent with _$CategoryEvent {
-  const factory CategoryEvent.loadRequested() = LoadRequested;
+  // Load
+  const factory CategoryEvent.loadRequested() = CategoryLoadRequested;
 
-  const factory CategoryEvent.watchRequested() = WatchRequested;
+  // Watch
+  const factory CategoryEvent.watchRequested() = CategoryWatchRequested;
 
-  const factory CategoryEvent.getByIdRequested(int id) =
-      GetByIdRequested;
+  // Get By ID
+  const factory CategoryEvent.getByIdRequested({
+    required int id,
+  }) = CategoryGetByIdRequested;
 
-  const factory CategoryEvent.getRootRequested() = GetRootRequested;
+  // Get Root Categories
+  const factory CategoryEvent.getRootRequested() = CategoryGetRootRequested;
 
-  const factory CategoryEvent.getChildrenRequested(int parentId) =
-      GetChildrenRequested;
+  // Get Child Categories
+  const factory CategoryEvent.getChildrenRequested({
+    required int parentId,
+  }) = CategoryGetChildrenRequested;
 
-  const factory CategoryEvent.createRequested(Category category) =
-      CreateRequested;
+  // Create
+  const factory CategoryEvent.createRequested({
+    required Category category,
+  }) = CategoryCreateRequested;
 
-  const factory CategoryEvent.updateRequested(Category category) =
-      UpdateRequested;
+  // Update
+  const factory CategoryEvent.updateRequested({
+    required Category category,
+  }) = CategoryUpdateRequested;
 
-  const factory CategoryEvent.deleteRequested(int id) =
-      DeleteRequested;
+  // Delete
+  const factory CategoryEvent.deleteRequested({
+    required int id,
+  }) = CategoryDeleteRequested;
 
-  const factory CategoryEvent.searchChanged(String query) =
-      SearchChanged;
+  // Search
+  const factory CategoryEvent.searchChanged({
+    required String query,
+  }) = CategorySearchChanged;
 
-  const factory CategoryEvent.clearMessages() = ClearMessages;
+  // Clear Messages
+  const factory CategoryEvent.clearMessages() = CategoryClearMessages;
 
-  const factory CategoryEvent.categoriesUpdated(
-    List<Category> categories,
-  ) = CategoriesUpdated;
+  // Clear Selection
+  const factory CategoryEvent.clearSelection() = CategoryClearSelection;
 
-  const factory CategoryEvent.watchFailed(String message) =
-      WatchFailed;
+  // Stream Data
+  const factory CategoryEvent.categoriesUpdated({
+    required List<Category> categories,
+  }) = CategoryCategoriesUpdated;
+
+  // Stream Error
+  const factory CategoryEvent.watchFailed({
+    required String message,
+  }) = CategoryWatchFailed;
 }

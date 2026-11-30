@@ -1,13 +1,11 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../../app/router/app_navigation.dart';
+import '../../../../../app/router/app_navigation.dart';
 import '../../domain/entities/product/product.dart';
 import '../bloc/products_bloc.dart';
 import '../bloc/products_event.dart';
 import '../bloc/products_state.dart';
-
 
 class ProductsPage extends StatefulWidget {
   const ProductsPage({super.key});
@@ -176,9 +174,8 @@ class _ProductsPageState extends State<ProductsPage> {
             SnackBar(
               content: Text(message),
               behavior: SnackBarBehavior.floating,
-              backgroundColor: state.errorMessage != null
-                  ? colors.error
-                  : colors.primary,
+              backgroundColor:
+                  state.errorMessage != null ? colors.error : colors.primary,
             ),
           );
       },
@@ -297,9 +294,8 @@ class _ProductsPageState extends State<ProductsPage> {
 
     final activeCount = products.where((p) => p.isActive).length;
 
-    final lowStockCount = products
-        .where((p) => p.quantity <= p.minStock)
-        .length;
+    final lowStockCount =
+        products.where((p) => p.quantity <= p.minStock).length;
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
@@ -506,8 +502,7 @@ class _ProductsPageState extends State<ProductsPage> {
       );
     }
 
-    if (state.status == ProductsStatus.failure &&
-        state.products.isEmpty) {
+    if (state.status == ProductsStatus.failure && state.products.isEmpty) {
       return SliverFillRemaining(
         hasScrollBody: false,
         child: _ErrorView(
@@ -752,10 +747,11 @@ class _ProductGridCard extends StatelessWidget {
                       Expanded(
                         child: Text(
                           '${product.salePrice.toStringAsFixed(2)} د.ل',
-                          style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                                color: colors.primary,
-                                fontWeight: FontWeight.w900,
-                              ),
+                          style:
+                              Theme.of(context).textTheme.titleMedium?.copyWith(
+                                    color: colors.primary,
+                                    fontWeight: FontWeight.w900,
+                                  ),
                         ),
                       ),
                       Text(

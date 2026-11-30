@@ -1,14 +1,12 @@
-
 import 'package:drift/drift.dart';
 
 import '../../../../../core/database/app_database.dart';
-import '../../domain/entities/category.dart';
 import '../models/category_model.dart';
 
 class CategoryMapper {
-  const CategoryMapper._();
+  const CategoryMapper();
 
-  /// Drift DB -> Model
+  // Database -> Model
   static CategoryModel fromDb(CategoryDb db) {
     return CategoryModel(
       id: db.id,
@@ -23,67 +21,48 @@ class CategoryMapper {
     );
   }
 
-  /// Model -> Entity
-  static Category toEntity(CategoryModel model) {
-    return model;
-  }
-
-  /// Entity -> Model
-  static CategoryModel fromEntity(Category category) {
-    return CategoryModel(
-      id: category.id,
-      name: category.name,
-      description: category.description,
-      parentId: category.parentId,
-      imagePath: category.imagePath,
-      isActive: category.isActive,
-      sortOrder: category.sortOrder,
-      createdAt: category.createdAt,
-      updatedAt: category.updatedAt,
+  // Model -> Database
+  static CategoryDb toDb(CategoryModel model) {
+    return CategoryDb(
+      id: model.id,
+      name: model.name,
+      description: model.description,
+      parentId: model.parentId,
+      imagePath: model.imagePath,
+      isActive: model.isActive,
+      sortOrder: model.sortOrder,
+      createdAt: model.createdAt,
+      updatedAt: model.updatedAt,
     );
   }
 
-  /// DB List -> Model List
-  static List<CategoryModel> fromDbList(
-    List<CategoryDb> list,
-  ) {
-    return list.map(fromDb).toList();
-  }
-
-  /// Entity List -> Model List
-  static List<CategoryModel> fromEntityList(
-    List<Category> list,
-  ) {
-    return list.map(fromEntity).toList();
-  }
-
-  /// Model -> Drift Insert Companion
+  // Model -> Insert Companion
   static CategoriesCompanion toInsertCompanion(
-    Category category,
+    CategoryModel model,
   ) {
     return CategoriesCompanion.insert(
-      name: category.name,
-      description: Value(category.description),
-      parentId: Value(category.parentId),
-      imagePath: Value(category.imagePath),
-      isActive: Value(category.isActive),
-      sortOrder: Value(category.sortOrder),
-      createdAt: Value(category.createdAt),
-      updatedAt: Value(category.updatedAt),
+      name: model.name,
+      description: Value(model.description),
+      parentId: Value(model.parentId),
+      imagePath: Value(model.imagePath),
+      isActive: Value(model.isActive),
+      sortOrder: Value(model.sortOrder),
+      createdAt: Value(model.createdAt),
+      updatedAt: Value(model.updatedAt),
     );
   }
 
-  /// Model -> Drift Update Companion
+  // Model -> Update Companion
   static CategoriesCompanion toUpdateCompanion(
-    Category category,
+    CategoryModel model,
   ) {
     return CategoriesCompanion(
-      name: Value(category.name),
-      description: Value(category.description),
-      parentId: Value(category.parentId),
-      imagePath: Value(category.imagePath),
-      isActive: Value(category.isActive),
-      sortOrder: Value(category.sortOrder),
+      name: Value(model.name),
+      description: Value(model.description),
+      parentId: Value(model.parentId),
+      imagePath: Value(model.imagePath),
+      isActive: Value(model.isActive),
+      sortOrder: Value(model.sortOrder),
       updatedAt: Value(DateTime.now()),
     );
   }

@@ -6,7 +6,7 @@ import '../../domain/entities/product_unit.dart';
 part 'product_unit_model.freezed.dart';
 
 @freezed
-class ProductUnitModel
+abstract class ProductUnitModel
     with _$ProductUnitModel
     implements ProductUnit {
   const factory ProductUnitModel({

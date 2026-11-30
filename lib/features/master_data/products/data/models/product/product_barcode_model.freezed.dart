@@ -383,20 +383,21 @@ extension ProductBarcodeModelPatterns on ProductBarcodeModel {
 @JsonSerializable()
 class _ProductBarcodeModel implements ProductBarcodeModel {
   const _ProductBarcodeModel(
-      {required this.id,
+      {this.id = 0,
       required this.productId,
       this.productUnitId,
       required this.barcode,
-      required this.barcodeType,
+      this.barcodeType = 'internal',
       this.source,
-      required this.isDefault,
-      required this.isActive,
+      this.isDefault = false,
+      this.isActive = true,
       required this.createdAt,
       required this.updatedAt});
   factory _ProductBarcodeModel.fromJson(Map<String, dynamic> json) =>
       _$ProductBarcodeModelFromJson(json);
 
   @override
+  @JsonKey()
   final int id;
   @override
   final int productId;
@@ -405,12 +406,15 @@ class _ProductBarcodeModel implements ProductBarcodeModel {
   @override
   final String barcode;
   @override
+  @JsonKey()
   final String barcodeType;
   @override
   final String? source;
   @override
+  @JsonKey()
   final bool isDefault;
   @override
+  @JsonKey()
   final bool isActive;
   @override
   final DateTime createdAt;

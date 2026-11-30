@@ -1,18 +1,15 @@
+abstract class ProductImage {
+  const ProductImage();
 
-class ProductImage {
-  final int id;
-  final int productId;
-  final String imagePath;
-  final String? imageName;
-  final bool isPrimary;
-  final int sortOrder;
+  int get id;
+  int get productId;
 
-  const ProductImage({
-    required this.id,
-    required this.productId,
-    required this.imagePath,
-    this.imageName,
-    required this.isPrimary,
-    required this.sortOrder,
-  });
+  String get imagePath;
+  String? get imageName;
+
+  bool get isPrimary;
+  int get sortOrder;
+
+  DateTime get createdAt;
+  DateTime get updatedAt;
 }

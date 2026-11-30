@@ -1,4 +1,4 @@
-import 'return_item_entity.dart';
+import '../../../../pos/cashier_shifts/domain/entities/return_item_entity.dart';
 
 class ReturnEntity {
   final int id;

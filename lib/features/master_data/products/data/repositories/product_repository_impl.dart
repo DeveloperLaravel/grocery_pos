@@ -1,30 +1,49 @@
-
 import 'package:injectable/injectable.dart';
 
+// Domain Entities
 import '../../domain/entities/product/product.dart';
-import '../../domain/entities/product/product_unit.dart';
-import '../../domain/entities/product/product_barcode.dart';
-import '../../domain/entities/product/product_image.dart';
-import '../../domain/entities/parties/category.dart';
-import '../../domain/entities/parties/brand.dart';
+import '../../product_units/domain/entities/product_unit.dart';
+import '../../../barcodes/domain/entities/product_barcode.dart';
+import '../../product_images/domain/entities/product_image.dart';
 
+import '../../../categories/domain/entities/category.dart';
+import '../../../brands/domain/entities/brand.dart';
 
+// Domain Repository
 import '../../domain/repositories/product_repository.dart';
+import '../../../categories/domain/repositories/category_repository.dart';
+import '../../../brands/domain/repositories/brand_repository.dart';
+
+// Mappers
+import '../mapper/product_mapper.dart';
+import '../../product_images/data/mapper/product_image_mapper.dart';
+
+import '../../product_units/data/mappers/product_unit_mapper.dart';
+import '../../../barcodes/data/mappers/product_barcode_mapper.dart';
+
+// Local Data Source
 import '../database/product_local_data_source.dart';
-
-import '../mapper/product/product_mapper.dart';
-import '../mapper/product/product_unit_mapper.dart';
-import '../mapper/product/product_barcode_mapper.dart';
-import '../mapper/product/product_image_mapper.dart';
-
-import '../mapper/parties/category_mapper.dart';
-import '../mapper/parties/brand_mapper.dart';
+import '../database/product_units_local_data_source.dart';
+import '../database/product_barcodes_local_data_source.dart';
+import '../database/product_images_local_data_source.dart';
 
 @LazySingleton(as: ProductsRepository)
 class ProductRepositoryImpl implements ProductsRepository {
   final ProductsLocalDataSource _localDataSource;
+  final ProductUnitsLocalDataSource _unitsLocalDataSource;
+  final ProductBarcodesLocalDataSource _barcodesLocalDataSource;
+  final ProductImagesLocalDataSource _imagesLocalDataSource;
+  final CategoryRepository _categoryRepository;
+  final BrandRepository _brandRepository;
 
-  const ProductRepositoryImpl(this._localDataSource);
+  const ProductRepositoryImpl(
+    this._localDataSource,
+    this._unitsLocalDataSource,
+    this._barcodesLocalDataSource,
+    this._imagesLocalDataSource,
+    this._categoryRepository,
+    this._brandRepository,
+  );
 
   // =========================================================
   // PRODUCTS
@@ -40,8 +59,8 @@ class ProductRepositoryImpl implements ProductsRepository {
   @override
   Stream<List<Product>> watchAllProducts() {
     return _localDataSource.watchAllProducts().map(
-      (models) => models.map(ProductMapper.toEntity).toList(),
-    );
+          (models) => models.map(ProductMapper.toEntity).toList(),
+        );
   }
 
   @override
@@ -56,10 +75,8 @@ class ProductRepositoryImpl implements ProductsRepository {
   @override
   Stream<Product?> watchProductById(int id) {
     return _localDataSource.watchProductById(id).map(
-      (model) => model == null
-          ? null
-          : ProductMapper.toEntity(model),
-    );
+          (model) => model == null ? null : ProductMapper.toEntity(model),
+        );
   }
 
   @override
@@ -72,15 +89,15 @@ class ProductRepositoryImpl implements ProductsRepository {
   @override
   Stream<List<Product>> watchProductsByCategory(int categoryId) {
     return _localDataSource.watchProductsByCategory(categoryId).map(
-      (models) => models.map(ProductMapper.toEntity).toList(),
-    );
+          (models) => models.map(ProductMapper.toEntity).toList(),
+        );
   }
 
   @override
   Stream<List<Product>> watchProductsByBrand(int brandId) {
     return _localDataSource.watchProductsByBrand(brandId).map(
-      (models) => models.map(ProductMapper.toEntity).toList(),
-    );
+          (models) => models.map(ProductMapper.toEntity).toList(),
+        );
   }
 
   @override
@@ -103,19 +120,17 @@ class ProductRepositoryImpl implements ProductsRepository {
     );
   }
 
+  @override
+  Future<Product> updateProduct(int id, Product product) async {
+    final model = ProductMapper.fromEntity(product);
 
-@override
-Future<Product> updateProduct(int id, Product product) async {
-  final model = ProductMapper.fromEntity(product);
+    final updatedModel = await _localDataSource.updateProduct(
+      id,
+      model,
+    );
 
-  final updatedModel = await _localDataSource.updateProduct(
-    id,
-    model,
-  );
-
-  return ProductMapper.toEntity(updatedModel);
-}
-
+    return ProductMapper.toEntity(updatedModel);
+  }
 
   @override
   Future<int> deleteProduct(int id) {
@@ -128,39 +143,43 @@ Future<Product> updateProduct(int id, Product product) async {
 
   @override
   Future<List<ProductUnit>> getProductUnits(int productId) async {
-    final models = await _localDataSource.getProductUnits(productId);
+    final models = await _unitsLocalDataSource.getProductUnits(productId);
 
-    return models.map(ProductUnitMapper.toEntity).toList();
+    return models
+        .map(ProductUnitMapper.fromDb)
+        .map(ProductUnitMapper.toEntity)
+        .toList();
   }
 
   @override
   Stream<List<ProductUnit>> watchProductUnits(int productId) {
-    return _localDataSource.watchProductUnits(productId).map(
-      (models) => models.map(ProductUnitMapper.toEntity).toList(),
-    );
+    return _unitsLocalDataSource.watchProductUnits(productId).map(
+          (models) => models
+              .map(ProductUnitMapper.fromDb)
+              .map(ProductUnitMapper.toEntity)
+              .toList(),
+        );
   }
 
   @override
   Future<ProductUnit?> getUnitById(int id) async {
-    final model = await _localDataSource.getUnitById(id);
+    final db = await _unitsLocalDataSource.getUnitById(id);
 
-    if (model == null) return null;
+    if (db == null) return null;
 
-    return ProductUnitMapper.toEntity(model);
+    return ProductUnitMapper.toEntity(ProductUnitMapper.fromDb(db));
   }
 
   @override
   Future<int> insertProductUnit(ProductUnit unit) {
-    final model = ProductUnitMapper.fromEntity(unit);
-
-    return _localDataSource.insertProductUnit(model);
+    final entry = ProductUnitMapper.toInsertCompanion(unit);
+    return _unitsLocalDataSource.insertProductUnit(entry);
   }
 
   @override
   Future<bool> updateProductUnit(int id, ProductUnit unit) {
-    final model = ProductUnitMapper.fromEntity(unit);
-
-    return _localDataSource.updateProductUnit(id, model);
+    final entry = ProductUnitMapper.toUpdateCompanion(unit);
+    return _unitsLocalDataSource.updateProductUnit(id, entry);
   }
 
   @override
@@ -168,7 +187,7 @@ Future<Product> updateProduct(int id, Product product) async {
     required int productId,
     required int unitId,
   }) {
-    return _localDataSource.setBaseUnit(
+    return _unitsLocalDataSource.setBaseUnit(
       productId: productId,
       unitId: unitId,
     );
@@ -179,7 +198,7 @@ Future<Product> updateProduct(int id, Product product) async {
     required int productId,
     required int unitId,
   }) {
-    return _localDataSource.setDefaultUnit(
+    return _unitsLocalDataSource.setDefaultUnit(
       productId: productId,
       unitId: unitId,
     );
@@ -187,7 +206,7 @@ Future<Product> updateProduct(int id, Product product) async {
 
   @override
   Future<int> deleteProductUnit(int id) {
-    return _localDataSource.deleteProductUnit(id);
+    return _unitsLocalDataSource.deleteProductUnit(id);
   }
 
   // =========================================================
@@ -196,41 +215,46 @@ Future<Product> updateProduct(int id, Product product) async {
 
   @override
   Future<List<ProductBarcode>> getProductBarcodes(int productId) async {
-    final models = await _localDataSource.getProductBarcodes(productId);
+    final models = await _barcodesLocalDataSource.getProductBarcodes(productId);
 
-    return models.map(ProductBarcodeMapper.toEntity).toList();
+    return models
+        .map(ProductBarcodeMapper.fromDb)
+        .map(ProductBarcodeMapper.toEntity)
+        .toList();
   }
 
   @override
   Stream<List<ProductBarcode>> watchProductBarcodes(int productId) {
-    return _localDataSource.watchProductBarcodes(productId).map(
-      (models) => models.map(ProductBarcodeMapper.toEntity).toList(),
-    );
+    return _barcodesLocalDataSource.watchProductBarcodes(productId).map(
+          (models) => models
+              .map(ProductBarcodeMapper.fromDb)
+              .map(ProductBarcodeMapper.toEntity)
+              .toList(),
+        );
   }
 
   @override
   Future<ProductBarcode?> getBarcode(String barcode) async {
-    final model = await _localDataSource.getBarcode(barcode);
+    final db = await _barcodesLocalDataSource.getBarcode(barcode);
 
-    if (model == null) return null;
+    if (db == null) return null;
 
-    return ProductBarcodeMapper.toEntity(model);
+    return ProductBarcodeMapper.toEntity(ProductBarcodeMapper.fromDb(db));
   }
 
   @override
   Future<Product?> getProductByBarcode(String barcode) async {
-    final model = await _localDataSource.getProductByBarcode(barcode);
+    final db = await _barcodesLocalDataSource.getProductByBarcode(barcode);
 
-    if (model == null) return null;
+    if (db == null) return null;
 
-    return ProductMapper.toEntity(model);
+    return ProductMapper.toEntity(ProductMapper.fromDb(db));
   }
 
   @override
   Future<int> insertProductBarcode(ProductBarcode barcode) {
-    final model = ProductBarcodeMapper.fromEntity(barcode);
-
-    return _localDataSource.insertProductBarcode(model);
+    final entry = ProductBarcodeMapper.toInsertCompanion(barcode);
+    return _barcodesLocalDataSource.insertProductBarcode(entry);
   }
 
   @override
@@ -238,49 +262,56 @@ Future<Product> updateProduct(int id, Product product) async {
     required int productId,
     required int barcodeId,
   }) {
-    return _localDataSource.setDefaultBarcode(
+    return _barcodesLocalDataSource.setDefaultBarcode(
       productId: productId,
       barcodeId: barcodeId,
     );
   }
 
   @override
-  Future<int> deleteProductBarcode(int id) {
-    return _localDataSource.deleteProductBarcode(id);
+  Future<void> toggleProductBarcode({
+    required int id,
+    required bool isActive,
+  }) {
+    return _barcodesLocalDataSource.toggleProductBarcode(
+      id: id,
+      isActive: isActive,
+    );
   }
-@override
-Future<void> toggleProductBarcode({
-  required int id,
-  required bool isActive,
-}) async {
-  await _localDataSource.toggleProductBarcode(
-    id: id,
-    isActive: isActive,
-  );
-}
+
+  @override
+  Future<int> deleteProductBarcode(int id) {
+    return _barcodesLocalDataSource.deleteProductBarcode(id);
+  }
+
   // =========================================================
   // PRODUCT IMAGES
   // =========================================================
 
   @override
   Future<List<ProductImage>> getProductImages(int productId) async {
-    final models = await _localDataSource.getProductImages(productId);
+    final models = await _imagesLocalDataSource.getProductImages(productId);
 
-    return models.map(ProductImageMapper.toEntity).toList();
+    return models
+        .map(ProductImageMapper.fromDb)
+        .map(ProductImageMapper.toEntity)
+        .toList();
   }
 
   @override
   Stream<List<ProductImage>> watchProductImages(int productId) {
-    return _localDataSource.watchProductImages(productId).map(
-      (models) => models.map(ProductImageMapper.toEntity).toList(),
-    );
+    return _imagesLocalDataSource.watchProductImages(productId).map(
+          (models) => models
+              .map(ProductImageMapper.fromDb)
+              .map(ProductImageMapper.toEntity)
+              .toList(),
+        );
   }
 
   @override
   Future<int> insertProductImage(ProductImage image) {
-    final model = ProductImageMapper.fromEntity(image);
-
-    return _localDataSource.insertProductImage(model);
+    final entry = ProductImageMapper.toInsertCompanion(image);
+    return _imagesLocalDataSource.insertProductImage(entry);
   }
 
   @override
@@ -288,7 +319,7 @@ Future<void> toggleProductBarcode({
     required int productId,
     required int imageId,
   }) {
-    return _localDataSource.setPrimaryImage(
+    return _imagesLocalDataSource.setPrimaryImage(
       productId: productId,
       imageId: imageId,
     );
@@ -296,7 +327,7 @@ Future<void> toggleProductBarcode({
 
   @override
   Future<int> deleteProductImage(int id) {
-    return _localDataSource.deleteProductImage(id);
+    return _imagesLocalDataSource.deleteProductImage(id);
   }
 
   // =========================================================
@@ -304,50 +335,38 @@ Future<void> toggleProductBarcode({
   // =========================================================
 
   @override
-  Future<List<Category>> getAllCategories() async {
-    final models = await _localDataSource.getAllCategories();
-
-    return models.map(CategoryMapper.toEntity).toList();
+  Future<List<Category>> getAllCategories() {
+    return _categoryRepository.getAllCategories();
   }
 
   @override
   Stream<List<Category>> watchAllCategories() {
-    return _localDataSource.watchAllCategories().map(
-      (models) => models.map(CategoryMapper.toEntity).toList(),
-    );
+    return _categoryRepository.watchAllCategories();
   }
 
   @override
-  Future<List<Category>> getRootCategories() async {
-    final models = await _localDataSource.getRootCategories();
-
-    return models.map(CategoryMapper.toEntity).toList();
+  Future<List<Category>> getRootCategories() {
+    return _categoryRepository.getRootCategories();
   }
 
   @override
-  Future<List<Category>> getChildCategories(int parentId) async {
-    final models = await _localDataSource.getChildCategories(parentId);
-
-    return models.map(CategoryMapper.toEntity).toList();
+  Future<List<Category>> getChildCategories(int parentId) {
+    return _categoryRepository.getChildCategories(parentId);
   }
 
   @override
   Future<int> insertCategory(Category category) {
-    final model = CategoryMapper.fromEntity(category);
-
-    return _localDataSource.insertCategory(model);
+    return _categoryRepository.insertCategory(category);
   }
 
   @override
   Future<bool> updateCategory(int id, Category category) {
-    final model = CategoryMapper.fromEntity(category);
-
-    return _localDataSource.updateCategory(id, model);
+    return _categoryRepository.updateCategory(category);
   }
 
   @override
-  Future<int> deleteCategory(int id) {
-    return _localDataSource.deleteCategory(id);
+  Future<int> deleteCategory(int id) async {
+    return await _categoryRepository.deleteCategory(id) ? 1 : 0;
   }
 
   // =========================================================
@@ -355,35 +374,27 @@ Future<void> toggleProductBarcode({
   // =========================================================
 
   @override
-  Future<List<Brand>> getAllBrands() async {
-    final models = await _localDataSource.getAllBrands();
-
-    return models.map(BrandMapper.toEntity).toList();
+  Future<List<Brand>> getAllBrands() {
+    return _brandRepository.getAllBrands();
   }
 
   @override
   Stream<List<Brand>> watchAllBrands() {
-    return _localDataSource.watchAllBrands().map(
-      (models) => models.map(BrandMapper.toEntity).toList(),
-    );
+    return _brandRepository.watchAllBrands();
   }
 
   @override
   Future<int> insertBrand(Brand brand) {
-    final model = BrandMapper.fromEntity(brand);
-
-    return _localDataSource.insertBrand(model);
+    return _brandRepository.insertBrand(brand);
   }
 
   @override
   Future<bool> updateBrand(int id, Brand brand) {
-    final model = BrandMapper.fromEntity(brand);
-
-    return _localDataSource.updateBrand(id, model);
+    return _brandRepository.updateBrand(brand);
   }
 
   @override
-  Future<int> deleteBrand(int id) {
-    return _localDataSource.deleteBrand(id);
+  Future<int> deleteBrand(int id) async {
+    return await _brandRepository.deleteBrand(id) ? 1 : 0;
   }
 }

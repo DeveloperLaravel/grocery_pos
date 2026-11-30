@@ -1,19 +1,37 @@
-import 'package:injectable/injectable.dart';
-import 'package:fpdart/fpdart.dart';
 
-import '../../../../../core/error/failure.dart';
-import '../entities/product_entity.dart';
+import 'package:fpdart/fpdart.dart';
+import 'package:injectable/injectable.dart';
+
+import '../entities/purchase_receipt.dart';
 import '../repositories/purchase_receipts_repository.dart';
 
 @lazySingleton
-class AddProductUseCase {
-  final PosRepository _repository;
+class GetPurchaseReceipts {
+  final PurchaseReceiptRepository _repository;
 
-  AddProductUseCase(this._repository);
+  GetPurchaseReceipts(this._repository);
 
-  TaskEither<Failure, ProductEntity> call(
-    ProductEntity product,
+  Future<Either<String, List<PurchaseReceipt>>> call() {
+    return _repository.getPurchaseReceipts();
+  }
+
+  Stream<List<PurchaseReceipt>> watch() {
+    return _repository.watchPurchaseReceipts();
+  }
+
+  Future<Either<String, List<PurchaseReceipt>>> byPurchaseOrder(
+    int purchaseOrderId,
   ) {
-    return _repository.addProduct(product);
+    return _repository.getReceiptsByPurchaseOrder(
+      purchaseOrderId,
+    );
+  }
+
+  Stream<List<PurchaseReceipt>> watchByPurchaseOrder(
+    int purchaseOrderId,
+  ) {
+    return _repository.watchReceiptsByPurchaseOrder(
+      purchaseOrderId,
+    );
   }
 }

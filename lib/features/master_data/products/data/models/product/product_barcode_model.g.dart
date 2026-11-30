@@ -8,14 +8,14 @@ part of 'product_barcode_model.dart';
 
 _ProductBarcodeModel _$ProductBarcodeModelFromJson(Map<String, dynamic> json) =>
     _ProductBarcodeModel(
-      id: (json['id'] as num).toInt(),
+      id: (json['id'] as num?)?.toInt() ?? 0,
       productId: (json['productId'] as num).toInt(),
       productUnitId: (json['productUnitId'] as num?)?.toInt(),
       barcode: json['barcode'] as String,
-      barcodeType: json['barcodeType'] as String,
+      barcodeType: json['barcodeType'] as String? ?? 'internal',
       source: json['source'] as String?,
-      isDefault: json['isDefault'] as bool,
-      isActive: json['isActive'] as bool,
+      isDefault: json['isDefault'] as bool? ?? false,
+      isActive: json['isActive'] as bool? ?? true,
       createdAt: DateTime.parse(json['createdAt'] as String),
       updatedAt: DateTime.parse(json['updatedAt'] as String),
     );

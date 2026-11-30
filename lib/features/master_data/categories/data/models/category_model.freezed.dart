@@ -363,7 +363,7 @@ extension CategoryModelPatterns on CategoryModel {
 
 /// @nodoc
 
-class _CategoryModel implements CategoryModel {
+class _CategoryModel extends CategoryModel {
   const _CategoryModel(
       {required this.id,
       required this.name,
@@ -373,7 +373,8 @@ class _CategoryModel implements CategoryModel {
       this.isActive = true,
       this.sortOrder = 0,
       required this.createdAt,
-      required this.updatedAt});
+      required this.updatedAt})
+      : super._();
 
   @override
   final int id;

@@ -1,16 +1,24 @@
-import 'package:injectable/injectable.dart';
-import 'package:fpdart/fpdart.dart';
 
-import '../../../../../core/error/failure.dart';
+import 'package:fpdart/fpdart.dart';
+import 'package:injectable/injectable.dart';
+
+import '../entities/purchase_receipt.dart';
+import '../entities/purchase_receipt_item.dart';
 import '../repositories/purchase_receipts_repository.dart';
 
 @lazySingleton
-class DeleteProductUseCase {
-  final PosRepository _repository;
+class CreatePurchaseReceipt {
+  final PurchaseReceiptRepository _repository;
 
-  DeleteProductUseCase(this._repository);
+  CreatePurchaseReceipt(this._repository);
 
-  TaskEither<Failure, Unit> call(int id) {
-    return _repository.deleteProduct(id);
+  Future<Either<String, int>> call({
+    required PurchaseReceipt receipt,
+    required List<PurchaseReceiptItem> items,
+  }) {
+    return _repository.createPurchaseReceipt(
+      receipt: receipt,
+      items: items,
+    );
   }
 }

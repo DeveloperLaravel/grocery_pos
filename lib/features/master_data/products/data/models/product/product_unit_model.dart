@@ -1,22 +1,42 @@
-
 import 'package:freezed_annotation/freezed_annotation.dart';
+
+import '../../../domain/entities/product/product_unit.dart';
 
 part 'product_unit_model.freezed.dart';
 part 'product_unit_model.g.dart';
 
 @freezed
-abstract class ProductUnitModel with _$ProductUnitModel {
+abstract class ProductUnitModel
+    with _$ProductUnitModel
+    implements ProductUnit {
   const factory ProductUnitModel({
-    required int id,
+    @Default(0) int id,
+
     required int productId,
+
     required String unitName,
-    required double conversionFactor,
-    required double costPrice,
-    required double salePrice,
-    required bool isBaseUnit,
-    required bool isDefault,
-    required bool isActive,
-    required int sortOrder,
+
+    @Default(1.0)
+    double conversionFactor,
+
+    @Default(0.0)
+    double costPrice,
+
+    @Default(0.0)
+    double salePrice,
+
+    @Default(false)
+    bool isBaseUnit,
+
+    @Default(false)
+    bool isDefault,
+
+    @Default(true)
+    bool isActive,
+
+    @Default(0)
+    int sortOrder,
+
     required DateTime createdAt,
     required DateTime updatedAt,
   }) = _ProductUnitModel;

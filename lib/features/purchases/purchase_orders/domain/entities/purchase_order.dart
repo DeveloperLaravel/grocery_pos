@@ -1,31 +1,40 @@
-import 'product_entity.dart';
 
-class CartItem {
-  final ProductEntity product;
-  final double quantity;
+import 'package:freezed_annotation/freezed_annotation.dart';
 
-  const CartItem({
-    required this.product,
-    required this.quantity,
-  });
+part 'purchase_order.freezed.dart';
 
-  double get unitPrice => product.salePrice;
+@freezed
+abstract class PurchaseItem with _$PurchaseItem {
+  const factory PurchaseItem({
+    required int id,
+    required int purchaseOrderId,
+    required int productId,
+    int? productUnitId,
 
-  double get unitCost => product.costPrice;
+    required String productName,
+    required String unitName,
 
-  double get total => unitPrice * quantity;
+    required double quantity,
+    required double conversionFactor,
+    required double baseQuantity,
 
-  double get totalCost => unitCost * quantity;
+    required double unitPrice,
+    required double baseUnitCost,
+    required double total,
 
-  double get profit => total - totalCost;
+    String? notes,
+  }) = _PurchaseItem;
 
-  CartItem copyWith({
-    ProductEntity? product,
-    double? quantity,
-  }) {
-    return CartItem(
-      product: product ?? this.product,
-      quantity: quantity ?? this.quantity,
-    );
-  }
+  const PurchaseItem._();
+
+  double get calculatedBaseQuantity =>
+      quantity * conversionFactor;
+
+  double get calculatedBaseUnitCost =>
+      conversionFactor > 0
+          ? unitPrice / conversionFactor
+          : 0;
+
+  double get calculatedTotal =>
+      quantity * unitPrice;
 }

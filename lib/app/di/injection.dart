@@ -11,7 +11,6 @@ final GetIt getIt = GetIt.instance;
   preferRelativeImports: true,
   asExtension: true,
 )
-@InjectableInit()
 Future<void> configureDependencies() async {
   await getIt.init();
 }

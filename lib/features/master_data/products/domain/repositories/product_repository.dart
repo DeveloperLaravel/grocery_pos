@@ -1,10 +1,9 @@
-
+import '../../../brands/domain/entities/brand.dart';
+import '../../../categories/domain/entities/category.dart';
 import '../entities/product/product.dart';
-import '../entities/product/product_unit.dart';
-import '../entities/product/product_barcode.dart';
-import '../entities/product/product_image.dart';
-import '../entities/parties/category.dart';
-import '../entities/parties/brand.dart';
+import '../../product_units/domain/entities/product_unit.dart';
+import '../../../barcodes/domain/entities/product_barcode.dart';
+import '../../product_images/domain/entities/product_image.dart';
 
 abstract class ProductsRepository {
   // =========================================================
@@ -81,9 +80,9 @@ abstract class ProductsRepository {
     required int barcodeId,
   });
   Future<void> toggleProductBarcode({
-  required int id,
-  required bool isActive,
-});
+    required int id,
+    required bool isActive,
+  });
 
   Future<int> deleteProductBarcode(int id);
 

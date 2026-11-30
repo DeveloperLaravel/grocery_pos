@@ -32,6 +32,21 @@ class NavigationDrawerWidget extends StatelessWidget {
       selectedIcon: Icons.inventory_2_rounded,
     ),
     NavigationItem(
+      label: 'العملاء',
+      icon: Icons.people_alt_outlined,
+      selectedIcon: Icons.people_alt_rounded,
+    ),
+    NavigationItem(
+      label: 'الموردون',
+      icon: Icons.local_shipping_outlined,
+      selectedIcon: Icons.local_shipping_rounded,
+    ),
+    NavigationItem(
+      label: 'المشتريات',
+      icon: Icons.shopping_cart_outlined,
+      selectedIcon: Icons.shopping_cart_rounded,
+    ),
+    NavigationItem(
       label: 'المخزون',
       icon: Icons.warehouse_outlined,
       selectedIcon: Icons.warehouse_rounded,

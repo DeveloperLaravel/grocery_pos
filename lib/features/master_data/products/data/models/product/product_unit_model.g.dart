@@ -8,16 +8,16 @@ part of 'product_unit_model.dart';
 
 _ProductUnitModel _$ProductUnitModelFromJson(Map<String, dynamic> json) =>
     _ProductUnitModel(
-      id: (json['id'] as num).toInt(),
+      id: (json['id'] as num?)?.toInt() ?? 0,
       productId: (json['productId'] as num).toInt(),
       unitName: json['unitName'] as String,
-      conversionFactor: (json['conversionFactor'] as num).toDouble(),
-      costPrice: (json['costPrice'] as num).toDouble(),
-      salePrice: (json['salePrice'] as num).toDouble(),
-      isBaseUnit: json['isBaseUnit'] as bool,
-      isDefault: json['isDefault'] as bool,
-      isActive: json['isActive'] as bool,
-      sortOrder: (json['sortOrder'] as num).toInt(),
+      conversionFactor: (json['conversionFactor'] as num?)?.toDouble() ?? 1.0,
+      costPrice: (json['costPrice'] as num?)?.toDouble() ?? 0.0,
+      salePrice: (json['salePrice'] as num?)?.toDouble() ?? 0.0,
+      isBaseUnit: json['isBaseUnit'] as bool? ?? false,
+      isDefault: json['isDefault'] as bool? ?? false,
+      isActive: json['isActive'] as bool? ?? true,
+      sortOrder: (json['sortOrder'] as num?)?.toInt() ?? 0,
       createdAt: DateTime.parse(json['createdAt'] as String),
       updatedAt: DateTime.parse(json['updatedAt'] as String),
     );

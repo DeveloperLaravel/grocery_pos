@@ -1,19 +1,17 @@
-import 'package:injectable/injectable.dart';
-import 'package:fpdart/fpdart.dart';
 
-import '../../../../../core/error/failure.dart';
-import '../entities/product_entity.dart';
+import 'package:fpdart/fpdart.dart';
+import 'package:injectable/injectable.dart';
+
+import '../entities/purchase_receipt.dart';
 import '../repositories/purchase_receipts_repository.dart';
 
 @lazySingleton
-class GetProductsUseCase {
-  final PosRepository _repository;
+class GetPurchaseReceiptById {
+  final PurchaseReceiptRepository _repository;
 
-  GetProductsUseCase(this._repository);
+  GetPurchaseReceiptById(this._repository);
 
-  TaskEither<Failure, List<ProductEntity>> call({
-    String query = '',
-  }) {
-    return _repository.getProducts(query: query);
+  Future<Either<String, PurchaseReceipt>> call(int id) {
+    return _repository.getPurchaseReceiptById(id);
   }
 }

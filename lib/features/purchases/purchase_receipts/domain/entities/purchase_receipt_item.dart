@@ -1,72 +1,24 @@
-class ProductEntity {
-  final int? id;
-  final String name;
-  final String barcode;
 
-  final double costPrice;
-  final double salePrice;
+import 'package:freezed_annotation/freezed_annotation.dart';
 
-  final double quantity;
-  final double minStock;
+part 'purchase_receipt_item.freezed.dart';
 
-  final DateTime? createdAt;
-  final DateTime? updatedAt;
+@freezed
+abstract class PurchaseReceiptItem with _$PurchaseReceiptItem {
+  const PurchaseReceiptItem._();
 
-  const ProductEntity({
-    this.id,
-    required this.name,
-    required this.barcode,
-    required this.costPrice,
-    required this.salePrice,
-    required this.quantity,
-    required this.minStock,
-    this.createdAt,
-    this.updatedAt,
-  });
+  const factory PurchaseReceiptItem({
+    required int id,
+    required int purchaseReceiptId,
+    required int purchaseItemId,
+    required double quantity,
+    @Default(0.0) double rejectedQuantity,
+    String? notes,
+  }) = _PurchaseReceiptItem;
 
-  // الربح للوحدة الواحدة.
-  double get profit => salePrice - costPrice;
+  double get acceptedQuantity => quantity - rejectedQuantity;
 
-  // إجمالي قيمة المخزون بسعر التكلفة.
-  double get stockCostValue => quantity * costPrice;
+  bool get isFullyRejected => acceptedQuantity <= 0;
 
-  // إجمالي قيمة المخزون بسعر البيع.
-  double get stockSaleValue => quantity * salePrice;
-
-  // هل المنتج منخفض المخزون؟
-  bool get isLowStock => quantity <= minStock;
-
-  // هل المنتج نفد؟
-  bool get isOutOfStock => quantity <= 0;
-
-  // هامش الربح كنسبة مئوية.
-  double get profitMargin {
-    if (salePrice <= 0) return 0;
-
-    return (profit / salePrice) * 100;
-  }
-
-  ProductEntity copyWith({
-    int? id,
-    String? name,
-    String? barcode,
-    double? costPrice,
-    double? salePrice,
-    double? quantity,
-    double? minStock,
-    DateTime? createdAt,
-    DateTime? updatedAt,
-  }) {
-    return ProductEntity(
-      id: id ?? this.id,
-      name: name ?? this.name,
-      barcode: barcode ?? this.barcode,
-      costPrice: costPrice ?? this.costPrice,
-      salePrice: salePrice ?? this.salePrice,
-      quantity: quantity ?? this.quantity,
-      minStock: minStock ?? this.minStock,
-      createdAt: createdAt ?? this.createdAt,
-      updatedAt: updatedAt ?? this.updatedAt,
-    );
-  }
+  bool get hasRejectedQuantity => rejectedQuantity > 0;
 }

@@ -1,9 +1,6 @@
-
-
 import '../../../../../core/database/app_database.dart';
 
-
-abstract class CategoryLocalRepository {
+abstract class CategoryLocalDataSource {
   Future<CategoryDb?> getCategoryById(int id);
 
   Future<List<CategoryDb>> getAllCategories();

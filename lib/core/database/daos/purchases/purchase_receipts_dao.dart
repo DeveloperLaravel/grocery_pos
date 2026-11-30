@@ -1,9 +1,7 @@
-
 import 'package:drift/drift.dart';
 
 import '../../app_database.dart';
 import '../../tables/purchases/purchase_receipts_table.dart';
-
 
 part 'purchase_receipts_dao.g.dart';
 
@@ -26,10 +24,22 @@ class PurchaseReceiptsDao extends DatabaseAccessor<AppDatabase>
     return update(purchaseReceipts).replace(receipt);
   }
 
+  Future<int> confirmDraft(int id) {
+    return (update(purchaseReceipts)
+          ..where(
+            (t) => t.id.equals(id) & t.status.equals('draft'),
+          ))
+        .write(
+      PurchaseReceiptsCompanion(
+        status: const Value('confirmed'),
+        updatedAt: Value(DateTime.now()),
+      ),
+    );
+  }
+
   // Get By ID
   Future<PurchaseReceiptDb?> getById(int id) {
-    return (select(purchaseReceipts)
-          ..where((t) => t.id.equals(id)))
+    return (select(purchaseReceipts)..where((t) => t.id.equals(id)))
         .getSingleOrNull();
   }
 
@@ -96,9 +106,7 @@ class PurchaseReceiptsDao extends DatabaseAccessor<AppDatabase>
   Future<int> deleteDraft(int id) {
     return (delete(purchaseReceipts)
           ..where(
-            (t) =>
-                t.id.equals(id) &
-                t.status.equals('draft'),
+            (t) => t.id.equals(id) & t.status.equals('draft'),
           ))
         .go();
   }

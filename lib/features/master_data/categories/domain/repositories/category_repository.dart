@@ -1,12 +1,11 @@
-
-import '../entities/category.dart';
+import '../../domain/entities/category.dart';
 
 abstract class CategoryRepository {
-  Future<Category?> getCategoryById(int id);
-
   Future<List<Category>> getAllCategories();
 
   Stream<List<Category>> watchAllCategories();
+
+  Future<Category?> getCategoryById(int id);
 
   Future<List<Category>> getRootCategories();
 

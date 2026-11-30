@@ -1,58 +1,70 @@
+
 import 'package:fpdart/fpdart.dart';
 
-import '../../../../../core/error/failure.dart';
-
 import '../entities/purchase_order.dart';
-import '../entities/product_entity.dart';
-import '../entities/sale_receipt.dart';
+import '../enums/purchase_order.dart';
 
-abstract interface class PosRepository {
-  // Products
+abstract class PurchaseOrderRepository {
+  // Orders
 
-  TaskEither<Failure, List<ProductEntity>> getProducts({
-    String query = '',
-  });
-
-  TaskEither<Failure, ProductEntity?> getProductByBarcode(
-    String barcode,
+  Future<Either<String, int>> insertOrder(
+    PurchaseOrder order,
   );
 
-  TaskEither<Failure, ProductEntity?> getProductById(int id);
-
-  TaskEither<Failure, ProductEntity> addProduct(
-    ProductEntity product,
+  Future<Either<String, bool>> updateOrder(
+    PurchaseOrder order,
   );
 
-  TaskEither<Failure, ProductEntity> updateProduct({
-    required int id,
-    required ProductEntity product,
-  });
+  Future<Either<String, bool>> deleteOrder(int id);
 
-  TaskEither<Failure, Unit> deleteProduct(int id);
+  Future<Either<String, PurchaseOrder?>> getOrderById(
+    int id,
+  );
 
-  // Stock
+  Future<Either<String, List<PurchaseOrder>>> getAllOrders();
 
-  TaskEither<Failure, Unit> adjustStock({
-    required int productId,
-    required double delta,
-    required String note,
-  });
+  Stream<List<PurchaseOrder>> watchAllOrders();
 
-  // Sales
+  Future<Either<String, List<PurchaseOrder>>> getOrdersBySupplier(
+    int supplierId,
+  );
 
-  TaskEither<Failure, SaleReceipt> checkout({
-    required List<CartItem> items,
-    required double discount,
-    required double paid,
-    required String paymentMethod,
-  });
+  Stream<List<PurchaseOrder>> watchOrdersBySupplier(
+    int supplierId,
+  );
 
-  // Returns
+  Future<Either<String, List<PurchaseOrder>>> getOrdersByStatus(
+    PurchaseOrderStatus status,
+  );
 
-  TaskEither<Failure, Unit> returnSaleItem({
-    required int saleId,
-    required int productId,
-    required double quantity,
-    required double refundAmount,
-  });
+  // Items
+
+  Future<Either<String, List<PurchaseItem>>> getOrderItems(
+    int orderId,
+  );
+
+  Stream<List<PurchaseItem>> watchOrderItems(
+    int orderId,
+  );
+
+  Future<Either<String, bool>> updateOrderItem(
+    int id,
+    PurchaseItem item,
+  );
+
+  Future<Either<String, bool>> deleteOrderItem(int id);
+
+  Future<Either<String, int>> deleteItemsByOrderId(
+    int orderId,
+  );
+
+  // Statistics
+
+  Future<Either<String, int>> getPurchaseItemsCount(
+    int orderId,
+  );
+
+  Future<Either<String, double>> getPurchaseOrderItemsTotal(
+    int orderId,
+  );
 }

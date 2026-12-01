@@ -1,35 +1,34 @@
-import 'sale_item.dart';
 
-class Sale {
-  final int id;
-  final String invoiceNumber;
-  final double subtotal;
-  final double discount;
-  final double total;
-  final double paidAmount;
-  final String paymentMethod;
-  final DateTime createdAt;
-  final List<SaleItem> items;
+import 'package:freezed_annotation/freezed_annotation.dart';
 
-  const Sale({
-    required this.id,
-    required this.invoiceNumber,
-    required this.subtotal,
-    required this.discount,
-    required this.total,
-    required this.paidAmount,
-    required this.paymentMethod,
-    required this.createdAt,
-    required this.items,
-  });
+part 'sale.freezed.dart';
 
-  double get remainingAmount {
-    final value = total - paidAmount;
-    return value > 0 ? value : 0;
-  }
+@freezed
+abstract class Sale with _$Sale {
+  const factory Sale({
+    required int id,
+    required String invoiceNumber,
+    int? customerId,
+    required int storeId,
+    required DateTime saleDate,
 
-  double get changeAmount {
-    final value = paidAmount - total;
-    return value > 0 ? value : 0;
-  }
+    @Default(0.0) double subtotal,
+    @Default(0.0) double discountAmount,
+    @Default(0.0) double taxAmount,
+    @Default(0.0) double total,
+
+    @Default(0.0) double paidAmount,
+    @Default(0.0) double remainingAmount,
+
+    @Default('unpaid') String paymentStatus,
+    @Default('credit') String paymentMethod,
+    @Default('completed') String status,
+
+    String? cancellationReason,
+    String? note,
+    int? createdBy,
+
+    required DateTime createdAt,
+    DateTime? updatedAt,
+  }) = _Sale;
 }

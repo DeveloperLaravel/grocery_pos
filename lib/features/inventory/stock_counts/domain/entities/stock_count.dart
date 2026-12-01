@@ -1,98 +1,94 @@
 
-import 'package:equatable/equatable.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
 
-class StockMovement extends Equatable {
-  final int id;
+import 'stock_count_item.dart';
 
-  final int storeId;
-  final int productId;
-  final int? productUnitId;
+part 'stock_count.freezed.dart';
 
-  final String? movementNumber;
-  final String movementType;
+enum StockCountStatus {
+  draft,
+  inProgress,
+  completed,
+  approved,
+  applied,
+  cancelled,
+}
 
-  final String? referenceType;
-  final int? referenceId;
+@freezed
+abstract class StockCount with _$StockCount {
+  const factory StockCount({
+    required int id,
+    required String countNumber,
+    required int storeId,
 
-  final double enteredQuantity;
-  final double conversionFactor;
-  final double quantity;
+    @Default(StockCountStatus.draft)
+    StockCountStatus status,
 
-  final String unitName;
+    required DateTime countDate,
+    DateTime? startedAt,
+    DateTime? completedAt,
+    DateTime? approvedAt,
+    DateTime? appliedAt,
 
-  final double previousQuantity;
-  final double newQuantity;
+    @Default(false) bool isBlindCount,
+    @Default(false) bool freezeStock,
 
-  final double unitCost;
-  final double totalCost;
+    String? note,
 
-  final String? note;
-  final int? createdBy;
+    String? createdBy,
+    String? countedBy,
+    String? approvedBy,
+    String? appliedBy,
 
-  final DateTime movementDate;
-  final DateTime createdAt;
+    required DateTime createdAt,
+    required DateTime updatedAt,
 
-  const StockMovement({
-    required this.id,
-    required this.storeId,
-    required this.productId,
-    this.productUnitId,
-    this.movementNumber,
-    required this.movementType,
-    this.referenceType,
-    this.referenceId,
-    required this.enteredQuantity,
-    required this.conversionFactor,
-    required this.quantity,
-    required this.unitName,
-    required this.previousQuantity,
-    required this.newQuantity,
-    required this.unitCost,
-    required this.totalCost,
-    this.note,
-    this.createdBy,
-    required this.movementDate,
-    required this.createdAt,
-  });
+    @Default([]) List<StockCountItem> items,
+  }) = _StockCount;
 
-  double get difference => newQuantity - previousQuantity;
+  const StockCount._();
 
-  bool get isIncoming => [
-        'in',
-        'purchase',
-        'return',
-        'transfer_in',
-      ].contains(movementType);
+  bool get isDraft => status == StockCountStatus.draft;
 
-  bool get isOutgoing => [
-        'out',
-        'sale',
-        'transfer_out',
-      ].contains(movementType);
+  bool get isInProgress =>
+      status == StockCountStatus.inProgress;
 
-  bool get isAdjustment => movementType == 'adjustment';
+  bool get isCompleted =>
+      status == StockCountStatus.completed;
 
-  @override
-  List<Object?> get props => [
-        id,
-        storeId,
-        productId,
-        productUnitId,
-        movementNumber,
-        movementType,
-        referenceType,
-        referenceId,
-        enteredQuantity,
-        conversionFactor,
-        quantity,
-        unitName,
-        previousQuantity,
-        newQuantity,
-        unitCost,
-        totalCost,
-        note,
-        createdBy,
-        movementDate,
-        createdAt,
-      ];
+  bool get isApproved =>
+      status == StockCountStatus.approved;
+
+  bool get isApplied =>
+      status == StockCountStatus.applied;
+
+  bool get isCancelled =>
+      status == StockCountStatus.cancelled;
+
+  int get totalItems => items.length;
+
+  int get countedItems =>
+      items.where((item) => item.isCounted).length;
+
+  int get pendingItems =>
+      items.where((item) => item.isPending).length;
+
+  int get surplusItems =>
+      items.where((item) => item.isSurplus).length;
+
+  int get shortageItems =>
+      items.where((item) => item.isShortage).length;
+
+  int get matchingItems =>
+      items.where(
+        (item) => item.isCounted && !item.hasDifference,
+      ).length;
+
+  double get totalSurplusValue => items
+      .where((item) => item.isSurplus)
+      .fold(0, (sum, item) => sum + item.differenceCost);
+
+  double get totalShortageValue => items
+      .where((item) => item.isShortage)
+      .fold(0, (sum, item) => sum + item.differenceCost.abs());
 }

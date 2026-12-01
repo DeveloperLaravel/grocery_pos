@@ -18,6 +18,8 @@ import 'daos/finance/expenses_dao.dart';
 import 'daos/finance/expenses_dao.dart';
 import 'daos/finance/payment_methods_dao.dart';
 import 'daos/inventory/product_stocks_dao.dart';
+import 'daos/inventory/stock_adjustments_dao.dart';
+import 'daos/inventory/stock_counts_dao.dart';
 import 'daos/inventory/stock_movements_dao.dart';
 import 'daos/inventory/stock_transfers_dao.dart';
 import 'daos/inventory/stores_dao.dart';
@@ -296,6 +298,10 @@ part 'app_database.g.dart';
     ReportsDao,
     HomeDao,
     DatabaseMaintenanceDao,
+
+
+    StockCountsDao,
+    StockAdjustmentsDao,
   ],
 )
 class AppDatabase extends _$AppDatabase {

@@ -6,8 +6,11 @@ import 'package:go_router/go_router.dart';
 import '../../features/home/presentation/pages/home_page.dart';
 import '../../features/inventory/product_stocks/presentation/pages/product_stores_page.dart';
 import '../../features/inventory/product_stocks/presentation/bloc/product_stocks_bloc.dart';
+import '../../features/inventory/stock_counts/presentation/pages/stock_counts_page.dart';
+import '../../features/inventory/stock_adjustments/presentation/pages/stock_adjustments_page.dart';
 import '../../features/inventory/stock_movements/presentation/bloc/stock_movements_bloc.dart';
 import '../../features/inventory/stock_movements/presentation/pages/stock_movements_page.dart';
+import '../../features/inventory/stock_transfers/presentation/pages/stock_transfers_page.dart';
 import '../../features/pos/cashier_shifts/domain/entities/sale_receipt.dart';
 import '../../features/master_data/brands/presentation/brand/brand_bloc.dart';
 import '../../features/master_data/brands/presentation/pages/brand_page.dart';
@@ -357,9 +360,12 @@ class AppRouter {
                     path: ':orderId/receipts',
                     name: AppRoutes.purchaseReceipts,
                     builder: (context, state) {
-                      final orderId = int.parse(
-                        state.pathParameters['orderId']!,
+                      final orderId = _tryParsePositiveInt(
+                        state.pathParameters['orderId'],
                       );
+                      if (orderId == null) {
+                        return const _InvalidRouteParameterPage();
+                      }
 
                       return MultiBlocProvider(
                         providers: [
@@ -395,7 +401,10 @@ class AppRouter {
                 path: '/inventory',
                 name: AppRoutes.inventory,
                 builder: (context, state) {
-                  return const InventoryPage();
+                  return BlocProvider(
+                    create: (_) => getIt<StockMovementsBloc>(),
+                    child: const StockMovementsPage(),
+                  );
                 },
                 routes: [
                   GoRoute(
@@ -419,10 +428,23 @@ class AppRouter {
                     path: 'low-stock',
                     name: AppRoutes.lowStock,
                     builder: (context, state) {
-                      return const InventoryPage(
-                        initialLowStockOnly: true,
+                      return BlocProvider(
+                        create: (_) => getIt<ProductStocksBloc>(),
+                        child: const _FeatureUnavailablePage(
+                          title: 'المنتجات منخفضة المخزون',
+                        ),
                       );
                     },
+                  ),
+                  GoRoute(
+                    path: 'counts',
+                    name: AppRoutes.stockCounts,
+                    builder: (context, state) => const StockCountsPage(),
+                  ),
+                  GoRoute(
+                    path: 'adjustments',
+                    name: AppRoutes.stockAdjustments,
+                    builder: (context, state) => const StockAdjustmentsPage(),
                   ),
                 ],
               ),
@@ -444,9 +466,12 @@ class AppRouter {
                     path: ':id',
                     name: AppRoutes.saleDetails,
                     builder: (context, state) {
-                      final saleId = int.parse(
-                        state.pathParameters['id']!,
+                      final saleId = _tryParsePositiveInt(
+                        state.pathParameters['id'],
                       );
+                      if (saleId == null) {
+                        return const _InvalidRouteParameterPage();
+                      }
 
                       return SaleDetailsPage(
                         saleId: saleId,
@@ -457,9 +482,12 @@ class AppRouter {
                         path: 'print',
                         name: AppRoutes.salePrint,
                         builder: (context, state) {
-                          final saleId = int.parse(
-                            state.pathParameters['id']!,
+                          final saleId = _tryParsePositiveInt(
+                            state.pathParameters['id'],
                           );
+                          if (saleId == null) {
+                            return const _InvalidRouteParameterPage();
+                          }
 
                           return ReceiptPrintPreviewPage(
                             saleId: saleId,
@@ -544,6 +572,32 @@ class _InvalidRouteParameterPage extends StatelessWidget {
     return const Scaffold(
       body: Center(
         child: Text('بيانات المسار غير صالحة'),
+      ),
+    );
+  }
+}
+
+int? _tryParsePositiveInt(String? value) {
+  if (value == null) {
+    return null;
+  }
+  final parsed = int.tryParse(value);
+  return parsed != null && parsed > 0 ? parsed : null;
+}
+
+class _FeatureUnavailablePage extends StatelessWidget {
+  final String title;
+
+  const _FeatureUnavailablePage({
+    required this.title,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text(title)),
+      body: const Center(
+        child: Text('هذه الصفحة قيد التطوير'),
       ),
     );
   }

@@ -1,26 +1,26 @@
-
 import 'package:fpdart/fpdart.dart';
 import 'package:injectable/injectable.dart';
 
-import '../../domain/entities/stock_transfer.dart';
-import '../../domain/params/create_store_params.dart';
-import '../../domain/params/update_store_params.dart';
-import '../../domain/repositories/stock_transfer_repository.dart';
+import '../../domain/entities/stock_count.dart';
+import '../../domain/entities/stock_count_item.dart';
+import '../../domain/repositories/stock_counts_repository.dart';
 
 import '../database/stock_counts_local_data_source.dart';
 import '../mappers/stock_count_mapper.dart';
+import '../models/stock_count_item_model.dart';
+import '../models/stock_count_model.dart';
 
-@LazySingleton(as: StoresRepository)
-class StoresRepositoryImpl implements StoresRepository {
-  final StoresLocalDataSource _local;
+@LazySingleton(as: StockCountsRepository)
+class StockCountsRepositoryImpl implements StockCountsRepository {
+  final StockCountsLocalDataSource _local;
 
-  StoresRepositoryImpl(this._local);
+  StockCountsRepositoryImpl(this._local);
 
   // =====================================================
   // Error Handler
   // =====================================================
 
-  Future<Either<Exception, T>> _handle<T>(
+  Future<Either<Exception, T>> _guard<T>(
     Future<T> Function() action,
   ) async {
     try {
@@ -37,36 +37,51 @@ class StoresRepositoryImpl implements StoresRepository {
   // =====================================================
 
   @override
-  Future<Either<Exception, int>> createStore(
-    CreateStoreParams params,
-  ) {
-    return _handle(() async {
-      final model = StoreMapper.fromCreateParams(params);
-      return _local.createStore(model);
-    });
+  Future<Either<Exception, int>> createCount({
+    required String countNumber,
+    required int storeId,
+    required DateTime countDate,
+    required bool isBlindCount,
+    required bool freezeStock,
+    String? note,
+    String? createdBy,
+  }) {
+    return _guard(() => _local.createCount(
+          countNumber: countNumber,
+          storeId: storeId,
+          countDate: countDate,
+          isBlindCount: isBlindCount,
+          freezeStock: freezeStock,
+          note: note,
+          createdBy: createdBy,
+        ));
   }
 
   @override
-  Future<Either<Exception, bool>> updateStore(
-    UpdateStoreParams params,
-  ) {
-    return _handle(() async {
-      if (params.id <= 0) {
-        throw ArgumentError('رقم المخزن غير صالح.');
-      }
+  Future<Either<Exception, bool>> updateCount({
+    required int id,
+    required String countNumber,
+    required int storeId,
+    required DateTime countDate,
+    required bool isBlindCount,
+    required bool freezeStock,
+    String? note,
+  }) {
+    return _guard(() => _local.updateCount(
+          id: id,
+          countNumber: countNumber,
+          storeId: storeId,
+          countDate: countDate,
+          isBlindCount: isBlindCount,
+          freezeStock: freezeStock,
+          note: note,
+        ));
+  }
 
-      final existing = await _local.getStoreById(params.id);
-
-      if (existing == null) {
-        throw StateError('المخزن غير موجود.');
-      }
-
-      final model = StoreMapper.fromUpdateParams(
-        params,
-        createdAt: existing.createdAt,
-      );
-
-      return _local.updateStore(model);
+  @override
+  Future<Either<Exception, bool>> deleteCount(int id) async {
+    return _guard(() async {
+      return await _local.deleteCount(id) > 0;
     });
   }
 
@@ -75,115 +90,282 @@ class StoresRepositoryImpl implements StoresRepository {
   // =====================================================
 
   @override
-  Future<Either<Exception, List<Store>>> getAllStores() {
-    return _handle(() async {
-      final models = await _local.getAllStores();
+  Future<Either<Exception, StockCount?>> getCountById(
+    int id,
+  ) {
+    return _guard(() async {
+      final result = await _local.getCountById(id);
 
-      return models.map(StoreMapper.toEntity).toList();
+      return result?.toEntity();
     });
   }
 
   @override
-  Future<Either<Exception, List<Store>>> getActiveStores() {
-    return _handle(() async {
-      final models = await _local.getActiveStores();
+  Future<Either<Exception, StockCount?>> getCountByNumber(
+    String countNumber,
+  ) {
+    return _guard(() async {
+      final result = await _local.getCountByNumber(countNumber);
 
-      return models.map(StoreMapper.toEntity).toList();
+      return result?.toEntity();
     });
   }
 
   @override
-  Future<Either<Exception, Store?>> getStoreById(int id) {
-    return _handle(() async {
-      if (id <= 0) {
-        throw ArgumentError('رقم المخزن غير صالح.');
-      }
+  Future<Either<Exception, StockCount>> getCountDetails(
+    int id,
+  ) {
+    return _guard(() async {
+      final result = await _local.getCountDetails(id);
 
-      final model = await _local.getStoreById(id);
-
-      return model == null ? null : StoreMapper.toEntity(model);
+      return result.toEntity();
     });
   }
 
   @override
-  Future<Either<Exception, Store?>> getMainStore() {
-    return _handle(() async {
-      final model = await _local.getMainStore();
+  Future<Either<Exception, List<StockCount>>> getAllCounts() {
+    return _guard(() async {
+      final result = await _local.getAllCounts();
 
-      return model == null ? null : StoreMapper.toEntity(model);
+      return StockCountMapper.toEntityList(result);
     });
   }
 
-  // =====================================================
-  // Streams
-  // =====================================================
-
   @override
-  Stream<List<Store>> watchAllStores() {
-    return _local.watchAllStores().map(
-      (models) => models.map(StoreMapper.toEntity).toList(),
-    );
+  Future<Either<Exception, List<StockCount>>> getCountsByStore(
+    int storeId,
+  ) {
+    return _guard(() async {
+      final result = await _local.getCountsByStore(storeId);
+
+      return StockCountMapper.toEntityList(result);
+    });
   }
 
   @override
-  Stream<List<Store>> watchActiveStores() {
-    return _local.watchActiveStores().map(
-      (models) => models.map(StoreMapper.toEntity).toList(),
-    );
+  Future<Either<Exception, List<StockCount>>> getCountsByStatus(
+    StockCountStatus status,
+  ) {
+    return _guard(() async {
+      final result = await _local.getCountsByStatus(status.name);
+
+      return StockCountMapper.toEntityList(result);
+    });
   }
 
-  // =====================================================
-  // Validation
-  // =====================================================
-
   @override
-  Future<Either<Exception, bool>> storeNameExists(
-    String name, {
-    int? excludedId,
+  Future<Either<Exception, List<StockCount>>> getCountsByDateRange({
+    required DateTime startDate,
+    required DateTime endDate,
   }) {
-    return _handle(
-      () => _local.storeNameExists(
-        name,
-        excludedId: excludedId,
-      ),
-    );
+    return _guard(() async {
+      final result = await _local.getCountsByDateRange(
+        startDate: startDate,
+        endDate: endDate,
+      );
+
+      return StockCountMapper.toEntityList(result);
+    });
+  }
+
+  // =====================================================
+  // Watch
+  // =====================================================
+
+  @override
+  Stream<List<StockCount>> watchAllCounts() {
+    return _local.watchAllCounts().map(
+          StockCountMapper.toEntityList,
+        );
   }
 
   @override
-  Future<Either<Exception, bool>> storeCodeExists(
-    String code, {
-    int? excludedId,
+  Stream<StockCount?> watchCountById(int id) {
+    return _local.watchCountById(id).map(
+          (model) => model?.toEntity(),
+        );
+  }
+
+  @override
+  Stream<List<StockCount>> watchCountsByStore(int storeId) {
+    return _local.watchCountsByStore(storeId).map(
+          StockCountMapper.toEntityList,
+        );
+  }
+
+  // =====================================================
+  // Count Items
+  // =====================================================
+
+  @override
+  Future<Either<Exception, int>> addCountItem({
+    required int countId,
+    required int productId,
+    int? productUnitId,
+    required String unitName,
+    required double conversionFactor,
+    required double systemQuantity,
+    double? countedEnteredQuantity,
+    double? countedQuantity,
+    double? difference,
+    double unitCost = 0,
+    String? note,
   }) {
-    return _handle(
-      () => _local.storeCodeExists(
-        code,
-        excludedId: excludedId,
-      ),
-    );
-  }
-
-  // =====================================================
-  // Status
-  // =====================================================
-
-  @override
-  Future<Either<Exception, int>> activateStore(int id) {
-    return _handle(() => _local.activateStore(id));
+    return _guard(() => _local.addCountItem(
+          countId: countId,
+          productId: productId,
+          productUnitId: productUnitId,
+          unitName: unitName,
+          conversionFactor: conversionFactor,
+          systemQuantity: systemQuantity,
+          countedEnteredQuantity: countedEnteredQuantity,
+          countedQuantity: countedQuantity,
+          difference: difference,
+          unitCost: unitCost,
+          note: note,
+        ));
   }
 
   @override
-  Future<Either<Exception, int>> deactivateStore(int id) {
-    return _handle(() => _local.deactivateStore(id));
+  Future<Either<Exception, bool>> updateCountItem({
+    required int id,
+    int? productUnitId,
+    required String unitName,
+    required double conversionFactor,
+    required double systemQuantity,
+    double? countedEnteredQuantity,
+    double? countedQuantity,
+    double? difference,
+    required double unitCost,
+    String? note,
+    DateTime? countedAt,
+    String? countedBy,
+  }) {
+    return _guard(() async {
+      final result = await _local.updateCountItem(
+        id: id,
+        productUnitId: productUnitId,
+        unitName: unitName,
+        conversionFactor: conversionFactor,
+        systemQuantity: systemQuantity,
+        countedEnteredQuantity: countedEnteredQuantity,
+        countedQuantity: countedQuantity,
+        difference: difference,
+        unitCost: unitCost,
+        note: note,
+        countedAt: countedAt,
+        countedBy: countedBy,
+      );
+
+      return result > 0;
+    });
+  }
+
+  @override
+  Future<Either<Exception, bool>> deleteCountItem(int id) {
+    return _guard(() async {
+      return await _local.deleteCountItem(id) > 0;
+    });
+  }
+
+  @override
+  Future<Either<Exception, bool>> deleteCountItems(int countId) {
+    return _guard(() async {
+      await _local.deleteCountItems(countId);
+      return true;
+    });
+  }
+
+  @override
+  Future<Either<Exception, StockCountItem?>> getCountItemById(
+    int id,
+  ) {
+    return _guard(() async {
+      final result = await _local.getCountItemById(id);
+
+      return result?.toEntity();
+    });
+  }
+
+  @override
+  Future<Either<Exception, List<StockCountItem>>> getCountItems(
+    int countId,
+  ) {
+    return _guard(() async {
+      final result = await _local.getCountItems(countId);
+
+      return StockCountMapper.itemsToEntityList(result);
+    });
+  }
+
+  @override
+  Stream<List<StockCountItem>> watchCountItems(int countId) {
+    return _local.watchCountItems(countId).map(
+          StockCountMapper.itemsToEntityList,
+        );
   }
 
   // =====================================================
-  // Main Store
+  // Workflow
   // =====================================================
 
   @override
-  Future<Either<Exception, void>> setMainStore(int id) {
-    return _handle(() async {
-      await _local.setMainStore(id);
+  Future<Either<Exception, bool>> startCount({
+    required int countId,
+    required String countedBy,
+  }) {
+    return _guard(() async {
+      return await _local.startCount(
+            countId: countId,
+            countedBy: countedBy,
+          ) >
+          0;
+    });
+  }
+
+  @override
+  Future<Either<Exception, bool>> completeCount({
+    required int countId,
+  }) {
+    return _guard(() async {
+      return await _local.completeCount(countId) > 0;
+    });
+  }
+
+  @override
+  Future<Either<Exception, bool>> approveCount({
+    required int countId,
+    required String approvedBy,
+  }) {
+    return _guard(() async {
+      return await _local.approveCount(
+            countId: countId,
+            approvedBy: approvedBy,
+          ) >
+          0;
+    });
+  }
+
+  @override
+  Future<Either<Exception, bool>> cancelCount({
+    required int countId,
+  }) {
+    return _guard(() async {
+      return await _local.cancelCount(countId) > 0;
+    });
+  }
+
+  @override
+  Future<Either<Exception, bool>> applyCount({
+    required int countId,
+    required String appliedBy,
+  }) {
+    return _guard(() async {
+      return await _local.applyCount(
+            countId: countId,
+            appliedBy: appliedBy,
+          ) >
+          0;
     });
   }
 
@@ -192,12 +374,23 @@ class StoresRepositoryImpl implements StoresRepository {
   // =====================================================
 
   @override
-  Future<Either<Exception, int>> countStores() {
-    return _handle(() => _local.countStores());
+  Future<Either<Exception, int>> getCountItemsCount(int countId) {
+    return _guard(
+      () => _local.getCountItemsCount(countId),
+    );
   }
 
   @override
-  Future<Either<Exception, int>> countActiveStores() {
-    return _handle(() => _local.countActiveStores());
+  Future<Either<Exception, int>> getCountedItemsCount(int countId) {
+    return _guard(
+      () => _local.getCountedItemsCount(countId),
+    );
+  }
+
+  @override
+  Future<Either<Exception, int>> getPendingItemsCount(int countId) {
+    return _guard(
+      () => _local.getPendingItemsCount(countId),
+    );
   }
 }

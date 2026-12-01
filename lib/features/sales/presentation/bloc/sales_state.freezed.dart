@@ -94,6 +94,8 @@ abstract mixin class $SalesStateCopyWith<$Res> {
       bool isCancelling,
       String? errorMessage,
       String? successMessage});
+
+  $SaleCopyWith<$Res>? get selectedSale;
 }
 
 /// @nodoc
@@ -161,6 +163,20 @@ class _$SalesStateCopyWithImpl<$Res> implements $SalesStateCopyWith<$Res> {
           : successMessage // ignore: cast_nullable_to_non_nullable
               as String?,
     ));
+  }
+
+  /// Create a copy of SalesState
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $SaleCopyWith<$Res>? get selectedSale {
+    if (_self.selectedSale == null) {
+      return null;
+    }
+
+    return $SaleCopyWith<$Res>(_self.selectedSale!, (value) {
+      return _then(_self.copyWith(selectedSale: value));
+    });
   }
 }
 
@@ -507,6 +523,9 @@ abstract mixin class _$SalesStateCopyWith<$Res>
       bool isCancelling,
       String? errorMessage,
       String? successMessage});
+
+  @override
+  $SaleCopyWith<$Res>? get selectedSale;
 }
 
 /// @nodoc
@@ -574,6 +593,20 @@ class __$SalesStateCopyWithImpl<$Res> implements _$SalesStateCopyWith<$Res> {
           : successMessage // ignore: cast_nullable_to_non_nullable
               as String?,
     ));
+  }
+
+  /// Create a copy of SalesState
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $SaleCopyWith<$Res>? get selectedSale {
+    if (_self.selectedSale == null) {
+      return null;
+    }
+
+    return $SaleCopyWith<$Res>(_self.selectedSale!, (value) {
+      return _then(_self.copyWith(selectedSale: value));
+    });
   }
 }
 

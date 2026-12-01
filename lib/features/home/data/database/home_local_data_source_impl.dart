@@ -1,4 +1,3 @@
-
 import 'package:injectable/injectable.dart';
 
 import '../../../../core/database/daos/home_dao.dart';
@@ -38,17 +37,14 @@ class HomeLocalDataSourceImpl implements HomeLocalDataSource {
       todaySalesCount: todaySalesCount,
       todaySalesTotal: todaySalesTotal,
       lowStockCount: lowStockCount,
-
       recentSales: recentSales
           .map(
             (sale) => HomeDashboardMapper.saleToModel(sale),
           )
           .toList(),
-
       lowStockProducts: lowStockProducts
           .map(
-            (product) =>
-                HomeDashboardMapper.productToModel(product),
+            (product) => HomeDashboardMapper.productToModel(product),
           )
           .toList(),
     );

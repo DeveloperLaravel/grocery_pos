@@ -1,8 +1,8 @@
-
 import '../../domain/entities/home_dashboard.dart';
 import '../models/home_dashboard_model.dart';
 
 import '../../../../core/database/app_database.dart';
+import '../../../../core/database/daos/home_dao.dart';
 
 class HomeDashboardMapper {
   const HomeDashboardMapper._();
@@ -21,7 +21,7 @@ class HomeDashboardMapper {
 
   // ProductDb -> HomeLowStockProductModel
   static HomeLowStockProductModel productToModel(
-    ProductDb db,
+    LowStockProductData db,
   ) {
     return HomeLowStockProductModel(
       id: db.id,
@@ -68,12 +68,8 @@ class HomeDashboardMapper {
       todaySalesCount: model.todaySalesCount,
       todaySalesTotal: model.todaySalesTotal,
       lowStockCount: model.lowStockCount,
-      recentSales: model.recentSales
-          .map(saleToEntity)
-          .toList(),
-      lowStockProducts: model.lowStockProducts
-          .map(productToEntity)
-          .toList(),
+      recentSales: model.recentSales.map(saleToEntity).toList(),
+      lowStockProducts: model.lowStockProducts.map(productToEntity).toList(),
     );
   }
 }

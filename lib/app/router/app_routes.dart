@@ -26,20 +26,23 @@ class AppRoutes {
   static const stockMovements = 'stockMovements';
   static const stockTransfers = 'stockTransfers';
   static const lowStock = 'lowStock';
+  static const stockCounts = 'stockCounts';
+  static const stockAdjustments = 'stockAdjustments';
 // Purchases
-static const purchaseReceipts = 'purchaseReceipts';
+  static const purchaseReceipts = 'purchaseReceipts';
 // Supplier Products
 
-static const supplierProducts = 'supplierProducts';
+  static const supplierProducts = 'supplierProducts';
 
-static const supplierProductAdd = 'supplierProductAdd';
+  static const supplierProductAdd = 'supplierProductAdd';
 
-static const supplierProductEdit = 'supplierProductEdit';
+  static const supplierProductEdit = 'supplierProductEdit';
 
-static const supplierProductDetails = 'supplierProductDetails';
+  static const supplierProductDetails = 'supplierProductDetails';
 
-static const stores = 'stores';
-static const productStocks = 'productStocks';
+  static const stores = 'stores';
+  static const productStocks = 'productStocks';
+
   // Sales
   static const saleDetails = 'saleDetails';
   static const saleReceipt = 'saleReceipt';

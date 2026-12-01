@@ -1,9 +1,9 @@
-
 import 'package:drift/drift.dart';
 import 'package:injectable/injectable.dart';
 
 import '../app_database.dart';
 import '../tables/master_data/products/products_table.dart';
+import '../tables/master_data/products/product_barcodes_table.dart';
 import '../tables/inventory/product_stocks_table.dart';
 import '../tables/sales/sales_table.dart';
 
@@ -12,21 +12,20 @@ part 'home_dao.g.dart';
 @DriftAccessor(
   tables: [
     Products,
+    ProductBarcodes,
     ProductStocks,
     Sales,
   ],
 )
 @lazySingleton
-class HomeDao extends DatabaseAccessor<AppDatabase>
-    with _$HomeDaoMixin {
+class HomeDao extends DatabaseAccessor<AppDatabase> with _$HomeDaoMixin {
   HomeDao(super.db);
 
   // عدد المنتجات
   Future<int> getProductsCount() async {
     final countExpression = products.id.count();
 
-    final query = selectOnly(products)
-      ..addColumns([countExpression]);
+    final query = selectOnly(products)..addColumns([countExpression]);
 
     final row = await query.getSingle();
 
@@ -46,7 +45,7 @@ class HomeDao extends DatabaseAccessor<AppDatabase>
       ..addColumns([countExpression])
       ..where(
         sales.createdAt.isBiggerOrEqualValue(start) &
-        sales.createdAt.isSmallerThanValue(end),
+            sales.createdAt.isSmallerThanValue(end),
       );
 
     final row = await query.getSingle();
@@ -67,7 +66,7 @@ class HomeDao extends DatabaseAccessor<AppDatabase>
       ..addColumns([totalExpression])
       ..where(
         sales.createdAt.isBiggerOrEqualValue(start) &
-        sales.createdAt.isSmallerThanValue(end),
+            sales.createdAt.isSmallerThanValue(end),
       );
 
     final row = await query.getSingle();
@@ -100,7 +99,7 @@ class HomeDao extends DatabaseAccessor<AppDatabase>
   }
 
   // المنتجات منخفضة المخزون
-  Future<List<ProductDb>> getLowStockProducts() async {
+  Future<List<LowStockProductData>> getLowStockProducts() async {
     final lowStocks = await (select(productStocks)
           ..where(
             (table) =>
@@ -112,18 +111,81 @@ class HomeDao extends DatabaseAccessor<AppDatabase>
           ]))
         .get();
 
-    final productIds = lowStocks
-        .map((stock) => stock.productId)
-        .toSet()
-        .take(5)
-        .toList();
-
-    if (productIds.isEmpty) {
+    if (lowStocks.isEmpty) {
       return [];
     }
 
-    return (select(products)
+    final lowestStockByProduct = <int, ProductStockDb>{};
+    for (final stock in lowStocks) {
+      final existing = lowestStockByProduct[stock.productId];
+      if (existing == null ||
+          stock.availableQuantity < existing.availableQuantity) {
+        lowestStockByProduct[stock.productId] = stock;
+      }
+    }
+
+    final entries = lowestStockByProduct.entries.toList()
+      ..sort(
+        (a, b) =>
+            a.value.availableQuantity.compareTo(b.value.availableQuantity),
+      );
+    final lowStockEntries = entries.take(5).toList();
+    final productIds = lowStockEntries.map((entry) => entry.key).toList();
+
+    final productRows = await (select(products)
           ..where((table) => table.id.isIn(productIds)))
         .get();
+    final productsById = {
+      for (final product in productRows) product.id: product,
+    };
+
+    final barcodeRows = await (select(productBarcodes)
+          ..where(
+            (table) =>
+                table.productId.isIn(productIds) &
+                table.isDefault.equals(true) &
+                table.isActive.equals(true),
+          ))
+        .get();
+    final barcodesByProductId = {
+      for (final barcode in barcodeRows) barcode.productId: barcode.barcode,
+    };
+
+    return lowStockEntries
+        .map((entry) {
+          final product = productsById[entry.key];
+          if (product == null) {
+            return null;
+          }
+          final stock = entry.value;
+          return LowStockProductData(
+            id: product.id,
+            name: product.name,
+            barcode: barcodesByProductId[product.id] ?? '',
+            quantity: stock.availableQuantity,
+            minStock: stock.minStock,
+            salePrice: product.salePrice,
+          );
+        })
+        .whereType<LowStockProductData>()
+        .toList();
   }
+}
+
+class LowStockProductData {
+  final int id;
+  final String name;
+  final String barcode;
+  final double quantity;
+  final double minStock;
+  final double salePrice;
+
+  const LowStockProductData({
+    required this.id,
+    required this.name,
+    required this.barcode,
+    required this.quantity,
+    required this.minStock,
+    required this.salePrice,
+  });
 }

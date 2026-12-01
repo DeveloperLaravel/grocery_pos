@@ -113,6 +113,14 @@ class AppNavigation {
     context.pushNamed(AppRoutes.lowStock);
   }
 
+  static void stockCounts(BuildContext context) {
+    context.pushNamed(AppRoutes.stockCounts);
+  }
+
+  static void stockAdjustments(BuildContext context) {
+    context.pushNamed(AppRoutes.stockAdjustments);
+  }
+
   // Products
 
   static void addProduct(BuildContext context) {

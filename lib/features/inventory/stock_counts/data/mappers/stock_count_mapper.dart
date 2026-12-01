@@ -1,153 +1,117 @@
-import 'package:drift/drift.dart';
 
 import '../../../../../core/database/app_database.dart';
-import '../../domain/entities/stock_transfer.dart';
-import '../../domain/params/create_store_params.dart';
-import '../../domain/params/update_store_params.dart';
+import '../../domain/entities/stock_count.dart';
+import '../../domain/entities/stock_count_item.dart';
+
+import '../models/stock_count_model.dart';
 import '../models/stock_count_item_model.dart';
 
-class StoreMapper {
-  const StoreMapper._();
 
-  // Drift DB -> Model
-  static StoreModel fromDb(StoreDb db) {
-    return StoreModel(
+class StockCountMapper {
+  const StockCountMapper._();
+
+  // =====================================================
+  // Count
+  // =====================================================
+
+  static StockCountModel fromDb(StockCountDb db) {
+    return StockCountModel(
       id: db.id,
-      storeCode: db.storeCode,
-      name: db.name,
-      description: db.description,
-      phone: db.phone,
-      email: db.email,
-      address: db.address,
-      city: db.city,
-      isMain: db.isMain,
-      isActive: db.isActive,
-      notes: db.notes,
+      countNumber: db.countNumber,
+      storeId: db.storeId,
+      status: db.status,
+      countDate: db.countDate,
+      startedAt: db.startedAt,
+      completedAt: db.completedAt,
+      approvedAt: db.approvedAt,
+      appliedAt: db.appliedAt,
+      isBlindCount: db.isBlindCount,
+      freezeStock: db.freezeStock,
+      note: db.note,
+      createdBy: db.createdBy,
+      countedBy: db.countedBy,
+      approvedBy: db.approvedBy,
+      appliedBy: db.appliedBy,
       createdAt: db.createdAt,
       updatedAt: db.updatedAt,
     );
   }
 
-  // Model -> Domain Entity
-  static Store toEntity(StoreModel model) {
-    return Store(
-      id: model.id,
-      storeCode: model.storeCode,
-      name: model.name,
-      description: model.description,
-      phone: model.phone,
-      email: model.email,
-      address: model.address,
-      city: model.city,
-      isMain: model.isMain,
-      isActive: model.isActive,
-      notes: model.notes,
-      createdAt: model.createdAt,
-      updatedAt: model.updatedAt,
-    );
+  static StockCount toEntity(StockCountModel model) {
+    return model.toEntity();
   }
 
-  // Domain Entity -> Model
-  static StoreModel fromEntity(Store entity) {
-    return StoreModel(
-      id: entity.id ?? 0,
-      storeCode: entity.storeCode,
-      name: entity.name,
-      description: entity.description,
-      phone: entity.phone,
-      email: entity.email,
-      address: entity.address,
-      city: entity.city,
-      isMain: entity.isMain,
-      isActive: entity.isActive,
-      notes: entity.notes,
-      createdAt: entity.createdAt,
-      updatedAt: entity.updatedAt,
-    );
-  }
+  // =====================================================
+  // Count Item
+  // =====================================================
 
-  // Model -> Drift DB DataClass
-  static StoreDb toDb(StoreModel model) {
-    return StoreDb(
-      id: model.id,
-      storeCode: model.storeCode,
-      name: model.name,
-      description: model.description,
-      phone: model.phone,
-      email: model.email,
-      address: model.address,
-      city: model.city,
-      isMain: model.isMain,
-      isActive: model.isActive,
-      notes: model.notes,
-      createdAt: model.createdAt,
-      updatedAt: model.updatedAt,
-    );
-  }
-
-  // Create Params -> Model
-  static StoreModel fromCreateParams(
-    CreateStoreParams params,
+  static StockCountItemModel itemFromDb(
+    StockCountItemDb db,
   ) {
-    final now = DateTime.now();
-
-    return StoreModel(
-      id: 0,
-      storeCode: _normalize(params.storeCode),
-      name: params.name.trim(),
-      description: _normalize(params.description),
-      phone: _normalize(params.phone),
-      email: _normalize(params.email),
-      address: _normalize(params.address),
-      city: _normalize(params.city),
-      isMain: params.isMain,
-      isActive: params.isActive,
-      notes: _normalize(params.notes),
-      createdAt: now,
+    return StockCountItemModel(
+      id: db.id,
+      countId: db.countId,
+      productId: db.productId,
+      productUnitId: db.productUnitId,
+      unitName: db.unitName,
+      conversionFactor: db.conversionFactor,
+      systemQuantity: db.systemQuantity,
+      countedEnteredQuantity: db.countedEnteredQuantity,
+      countedQuantity: db.countedQuantity,
+      difference: db.difference,
+      unitCost: db.unitCost,
+      note: db.note,
+      countedAt: db.countedAt,
+      countedBy: db.countedBy,
+      createdAt: db.createdAt,
+      updatedAt: db.updatedAt,
     );
   }
 
-  // Update Params -> Model
-  static StoreModel fromUpdateParams(
-    UpdateStoreParams params, {
-    required DateTime createdAt,
+  static StockCountItem itemToEntity(
+    StockCountItemModel model,
+  ) {
+    return model.toEntity();
+  }
+
+  // =====================================================
+  // Lists
+  // =====================================================
+
+  static List<StockCountModel> fromDbList(
+    List<StockCountDb> rows,
+  ) {
+    return rows.map(fromDb).toList();
+  }
+
+  static List<StockCountItemModel> itemsFromDbList(
+    List<StockCountItemDb> rows,
+  ) {
+    return rows.map(itemFromDb).toList();
+  }
+
+  static List<StockCount> toEntityList(
+    List<StockCountModel> models,
+  ) {
+    return models.map(toEntity).toList();
+  }
+
+  static List<StockCountItem> itemsToEntityList(
+    List<StockCountItemModel> models,
+  ) {
+    return models.map(itemToEntity).toList();
+  }
+
+  // =====================================================
+  // Details
+  // =====================================================
+
+  static StockCountModel withItems({
+    required StockCountDb count,
+    required List<StockCountItemDb> items,
   }) {
-    return StoreModel(
-      id: params.id,
-      storeCode: _normalize(params.storeCode),
-      name: params.name.trim(),
-      description: _normalize(params.description),
-      phone: _normalize(params.phone),
-      email: _normalize(params.email),
-      address: _normalize(params.address),
-      city: _normalize(params.city),
-      isMain: params.isMain,
-      isActive: params.isActive,
-      notes: _normalize(params.notes),
-      createdAt: createdAt,
-      updatedAt: DateTime.now(),
-    );
-  }
-
-  static String? _normalize(String? value) {
-    final normalized = value?.trim();
-    return normalized == null || normalized.isEmpty ? null : normalized;
-  }
-
-  static StoresCompanion toCompanion(StoreModel model) {
-    return StoresCompanion(
-      storeCode: Value(model.storeCode),
-      name: Value(model.name),
-      description: Value(model.description),
-      phone: Value(model.phone),
-      email: Value(model.email),
-      address: Value(model.address),
-      city: Value(model.city),
-      isMain: Value(model.isMain),
-      isActive: Value(model.isActive),
-      notes: Value(model.notes),
-      createdAt: Value(model.createdAt),
-      updatedAt: Value(model.updatedAt),
+    return fromDb(count).copyWith(
+      items: itemsFromDbList(items),
     );
   }
 }

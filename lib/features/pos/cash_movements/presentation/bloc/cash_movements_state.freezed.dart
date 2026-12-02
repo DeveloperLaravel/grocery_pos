@@ -53,7 +53,7 @@ mixin _$CashMovementsState {
             (identical(other.selectedMovement, selectedMovement) ||
                 other.selectedMovement == selectedMovement) &&
             (identical(other.netCash, netCash) || other.netCash == netCash) &&
-            const DeepCollectionEquality().equals(other.filter, filter) &&
+            (identical(other.filter, filter) || other.filter == filter) &&
             (identical(other.successMessage, successMessage) ||
                 other.successMessage == successMessage) &&
             (identical(other.errorMessage, errorMessage) ||
@@ -71,7 +71,7 @@ mixin _$CashMovementsState {
       const DeepCollectionEquality().hash(movements),
       selectedMovement,
       netCash,
-      const DeepCollectionEquality().hash(filter),
+      filter,
       successMessage,
       errorMessage);
 
@@ -122,7 +122,7 @@ class _$CashMovementsStateCopyWithImpl<$Res>
     Object? movements = null,
     Object? selectedMovement = freezed,
     Object? netCash = null,
-    Object? filter = freezed,
+    Object? filter = null,
     Object? successMessage = freezed,
     Object? errorMessage = freezed,
   }) {
@@ -159,7 +159,7 @@ class _$CashMovementsStateCopyWithImpl<$Res>
           ? _self.netCash
           : netCash // ignore: cast_nullable_to_non_nullable
               as double,
-      filter: freezed == filter
+      filter: null == filter
           ? _self.filter
           : filter // ignore: cast_nullable_to_non_nullable
               as CashMovementFilter,
@@ -484,7 +484,7 @@ class _CashMovementsState extends CashMovementsState {
             (identical(other.selectedMovement, selectedMovement) ||
                 other.selectedMovement == selectedMovement) &&
             (identical(other.netCash, netCash) || other.netCash == netCash) &&
-            const DeepCollectionEquality().equals(other.filter, filter) &&
+            (identical(other.filter, filter) || other.filter == filter) &&
             (identical(other.successMessage, successMessage) ||
                 other.successMessage == successMessage) &&
             (identical(other.errorMessage, errorMessage) ||
@@ -502,7 +502,7 @@ class _CashMovementsState extends CashMovementsState {
       const DeepCollectionEquality().hash(_movements),
       selectedMovement,
       netCash,
-      const DeepCollectionEquality().hash(filter),
+      filter,
       successMessage,
       errorMessage);
 
@@ -555,7 +555,7 @@ class __$CashMovementsStateCopyWithImpl<$Res>
     Object? movements = null,
     Object? selectedMovement = freezed,
     Object? netCash = null,
-    Object? filter = freezed,
+    Object? filter = null,
     Object? successMessage = freezed,
     Object? errorMessage = freezed,
   }) {
@@ -592,7 +592,7 @@ class __$CashMovementsStateCopyWithImpl<$Res>
           ? _self.netCash
           : netCash // ignore: cast_nullable_to_non_nullable
               as double,
-      filter: freezed == filter
+      filter: null == filter
           ? _self.filter
           : filter // ignore: cast_nullable_to_non_nullable
               as CashMovementFilter,

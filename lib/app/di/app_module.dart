@@ -15,22 +15,7 @@ abstract class AppModule {
   @lazySingleton
   AppDatabase get appDatabase => AppDatabase();
 
-  @lazySingleton
-  StockMovementsDao stockMovementsDao(AppDatabase database) =>
-      database.stockMovementsDao;
-
-  @lazySingleton
-  CashRegistersDao cashRegistersDao(AppDatabase database) =>
-      database.cashRegistersDao;
-
-  @lazySingleton
-  CashierShiftsDao cashierShiftsDao(AppDatabase database) =>
-      database.cashierShiftsDao;
-
-  // ============================================
-  // Local Preferences
-  // ============================================
-
+ 
   @preResolve
   Future<SharedPreferences> get sharedPreferences =>
       SharedPreferences.getInstance();

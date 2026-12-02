@@ -95,7 +95,30 @@ class AppRouter {
               ),
             ],
           ),
+  StatefulShellBranch(
+            routes: [
 
+GoRoute(
+  path: '/pos-settings/:terminalId/:storeId',
+  name: AppRoutes.posSettings,
+  builder: (context, state) {
+    final terminalId = int.parse(
+      state.pathParameters['terminalId']!,
+    );
+
+    final storeId = int.parse(
+      state.pathParameters['storeId']!,
+    );
+
+    return PosSettingsPage(
+      terminalId: terminalId,
+      storeId: storeId,
+    );
+  },
+),
+
+                 ],
+          ),
           // =====================================
           // 1 - POS
           // =====================================

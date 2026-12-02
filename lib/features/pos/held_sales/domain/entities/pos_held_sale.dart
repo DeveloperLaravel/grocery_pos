@@ -1,42 +1,34 @@
-import 'pos_held_sale_item.dart';
 
-class ReturnEntity {
-  final int id;
-  final int saleId;
-  final double total;
-  final DateTime createdAt;
-  final List<ReturnItemEntity> items;
+import 'package:freezed_annotation/freezed_annotation.dart';
 
-  const ReturnEntity({
-    required this.id,
-    required this.saleId,
-    required this.total,
-    required this.createdAt,
-    this.items = const [],
-  });
+part 'pos_held_sale.freezed.dart';
 
-  int get itemsCount => items.length;
-
-  double get totalQuantity {
-    return items.fold(
-      0,
-      (sum, item) => sum + item.quantity,
-    );
-  }
-
-  ReturnEntity copyWith({
-    int? id,
-    int? saleId,
-    double? total,
-    DateTime? createdAt,
-    List<ReturnItemEntity>? items,
-  }) {
-    return ReturnEntity(
-      id: id ?? this.id,
-      saleId: saleId ?? this.saleId,
-      total: total ?? this.total,
-      createdAt: createdAt ?? this.createdAt,
-      items: items ?? this.items,
-    );
-  }
+@freezed
+abstract class PosHeldSale with _$PosHeldSale {
+  const factory PosHeldSale({
+    required int id,
+    required int terminalId,
+    required int registerId,
+    int? shiftId,
+    int? customerId,
+    required int cashierId,
+    required String heldNumber,
+    String? title,
+    required double subtotal,
+    required double discountAmount,
+    required double taxAmount,
+    required double total,
+    String? customerName,
+    String? customerPhone,
+    required String status,
+    required DateTime heldAt,
+    DateTime? resumedAt,
+    DateTime? cancelledAt,
+    String? notes,
+    String? cancellationReason,
+    int? createdBy,
+    int? updatedBy,
+    required DateTime createdAt,
+    DateTime? updatedAt,
+  }) = _PosHeldSale;
 }

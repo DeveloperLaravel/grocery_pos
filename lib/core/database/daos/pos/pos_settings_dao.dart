@@ -54,25 +54,42 @@ class PosSettingsDao extends DatabaseAccessor<AppDatabase>
     });
   }
 
-  Future<int> updateSettings(PosSettingDb settings) async {
+ 
+Future<int> updateSettings(
+  PosSettingsCompanion settings,
+  int id,
+) async {
+  return transaction(() async {
+    final terminalId = settings.terminalId.value;
+    final storeId = settings.storeId.value;
+
     final terminal = await (select(posTerminals)
-          ..where((t) => t.id.equals(settings.terminalId)))
+          ..where((t) => t.id.equals(terminalId)))
         .getSingleOrNull();
 
-    if (terminal == null || terminal.storeId != settings.storeId) {
-      throw StateError('الجهاز والمخزن المرتبطان بالإعدادات غير متطابقين.');
-    }
-    if (settings.maxDiscountPercent < 0 ||
-        settings.maxDiscountPercent > 100) {
-      throw ArgumentError('نسبة الخصم القصوى يجب أن تكون بين 0 و100.');
+    if (terminal == null || terminal.storeId != storeId) {
+      throw StateError(
+        'الجهاز والمخزن المرتبطان بالإعدادات غير متطابقين.',
+      );
     }
 
-    return (update(posSettings)..where((t) => t.id.equals(settings.id))).write(
-      settings
-          .toCompanion(true)
-          .copyWith(updatedAt: Value(DateTime.now())),
+    final maxDiscount = settings.maxDiscountPercent.value;
+
+    if (maxDiscount < 0 || maxDiscount > 100) {
+      throw ArgumentError(
+        'نسبة الخصم القصوى يجب أن تكون بين 0 و100.',
+      );
+    }
+
+    return (update(posSettings)..where((t) => t.id.equals(id)))
+        .write(
+      settings.copyWith(
+        updatedAt: Value(DateTime.now()),
+      ),
     );
-  }
+  });
+}
+
 
   Future<int> deleteSettings(int terminalId) {
     return (delete(posSettings)..where((t) => t.terminalId.equals(terminalId)))

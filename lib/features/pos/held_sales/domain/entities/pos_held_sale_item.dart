@@ -1,38 +1,33 @@
-class ReturnItemEntity {
-  final int id;
-  final int returnId;
-  final int productId;
 
-  final double quantity;
-  final double refundAmount;
+import 'package:freezed_annotation/freezed_annotation.dart';
 
-  const ReturnItemEntity({
-    required this.id,
-    required this.returnId,
-    required this.productId,
-    required this.quantity,
-    required this.refundAmount,
-  });
+part 'pos_held_sale_item.freezed.dart';
 
-  double get refundPerUnit {
-    if (quantity <= 0) return 0;
-
-    return refundAmount / quantity;
-  }
-
-  ReturnItemEntity copyWith({
-    int? id,
-    int? returnId,
-    int? productId,
-    double? quantity,
-    double? refundAmount,
-  }) {
-    return ReturnItemEntity(
-      id: id ?? this.id,
-      returnId: returnId ?? this.returnId,
-      productId: productId ?? this.productId,
-      quantity: quantity ?? this.quantity,
-      refundAmount: refundAmount ?? this.refundAmount,
-    );
-  }
+@freezed
+abstract class PosHeldSaleItem with _$PosHeldSaleItem {
+  const factory PosHeldSaleItem({
+    required int id,
+    required int heldSaleId,
+    required int productId,
+    int? productUnitId,
+    required String productName,
+    String? productCode,
+    String? barcode,
+    required String unitName,
+    required double quantity,
+    required double conversionFactor,
+    required double baseQuantity,
+    required double unitPrice,
+    required double baseUnitPrice,
+    required double discountPercent,
+    required double discountAmount,
+    required double taxPercent,
+    required double taxAmount,
+    required double subtotal,
+    required double total,
+    required int sortOrder,
+    String? notes,
+    required DateTime createdAt,
+    DateTime? updatedAt,
+  }) = _PosHeldSaleItem;
 }

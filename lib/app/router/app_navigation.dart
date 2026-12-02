@@ -185,6 +185,19 @@ static void cashierShifts(BuildContext context) {
 // Cash Movements
 // =========================================
 
+static void posSettings(
+  BuildContext context, {
+  required int terminalId,
+  required int storeId,
+}) {
+  context.pushNamed(
+    AppRoutes.posSettings,
+    pathParameters: {
+      'terminalId': terminalId.toString(),
+      'storeId': storeId.toString(),
+    },
+  );
+}
 static void cashMovements(
   BuildContext context, {
   int? shiftId,

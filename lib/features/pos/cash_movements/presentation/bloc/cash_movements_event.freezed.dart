@@ -410,12 +410,11 @@ class LoadCashMovements implements CashMovementsEvent {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is LoadCashMovements &&
-            const DeepCollectionEquality().equals(other.filter, filter));
+            (identical(other.filter, filter) || other.filter == filter));
   }
 
   @override
-  int get hashCode =>
-      Object.hash(runtimeType, const DeepCollectionEquality().hash(filter));
+  int get hashCode => Object.hash(runtimeType, filter);
 
   @override
   String toString() {
@@ -445,10 +444,10 @@ class _$LoadCashMovementsCopyWithImpl<$Res>
   /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   $Res call({
-    Object? filter = freezed,
+    Object? filter = null,
   }) {
     return _then(LoadCashMovements(
-      filter: freezed == filter
+      filter: null == filter
           ? _self.filter
           : filter // ignore: cast_nullable_to_non_nullable
               as CashMovementFilter,
@@ -476,12 +475,11 @@ class WatchCashMovements implements CashMovementsEvent {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is WatchCashMovements &&
-            const DeepCollectionEquality().equals(other.filter, filter));
+            (identical(other.filter, filter) || other.filter == filter));
   }
 
   @override
-  int get hashCode =>
-      Object.hash(runtimeType, const DeepCollectionEquality().hash(filter));
+  int get hashCode => Object.hash(runtimeType, filter);
 
   @override
   String toString() {
@@ -511,10 +509,10 @@ class _$WatchCashMovementsCopyWithImpl<$Res>
   /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   $Res call({
-    Object? filter = freezed,
+    Object? filter = null,
   }) {
     return _then(WatchCashMovements(
-      filter: freezed == filter
+      filter: null == filter
           ? _self.filter
           : filter // ignore: cast_nullable_to_non_nullable
               as CashMovementFilter,

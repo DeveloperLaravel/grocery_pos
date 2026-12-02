@@ -49,6 +49,8 @@ static const String cashierShifts = 'cashier-shifts';
 static const cashMovements = 'cashMovements';
 static const addCashMovement = 'addCashMovement';
 static const cashMovementDetails = 'cashMovementDetails';
+// POS Settings
+static const posSettings = 'posSettings';
   // Sales
   static const saleDetails = 'saleDetails';
   static const saleReceipt = 'saleReceipt';

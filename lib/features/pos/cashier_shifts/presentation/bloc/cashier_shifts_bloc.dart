@@ -1,0 +1,416 @@
+import 'dart:async';
+
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:injectable/injectable.dart';
+
+import '../../domain/entities/cashier_shift.dart';
+
+import '../../domain/usecases/get_cashier_shifts.dart';
+import '../../domain/usecases/get_cashier_shift_by_id.dart';
+import '../../domain/usecases/get_open_shift_for_register.dart';
+import '../../domain/usecases/open_cashier_shift.dart';
+import '../../domain/usecases/close_cashier_shift.dart';
+import '../../domain/usecases/cancel_cashier_shift.dart';
+import '../../domain/usecases/watch_cashier_shifts.dart' as watch_usecase;
+
+import 'cashier_shifts_event.dart';
+import 'cashier_shifts_state.dart';
+
+@injectable
+class CashierShiftsBloc extends Bloc<CashierShiftsEvent, CashierShiftsState> {
+  final GetCashierShifts _getCashierShifts;
+  final watch_usecase.WatchCashierShifts _watchCashierShifts;
+  final GetCashierShiftById _getCashierShiftById;
+  final GetOpenShiftForRegister _getOpenShiftForRegister;
+  final OpenCashierShift _openCashierShift;
+  final CloseCashierShift _closeCashierShift;
+  final CancelCashierShift _cancelCashierShift;
+
+  StreamSubscription<List<CashierShift>>? _subscription;
+
+  CashierShiftsBloc(
+    this._getCashierShifts,
+    this._watchCashierShifts,
+    this._getCashierShiftById,
+    this._getOpenShiftForRegister,
+    this._openCashierShift,
+    this._closeCashierShift,
+    this._cancelCashierShift,
+  ) : super(const CashierShiftsState()) {
+    on<LoadCashierShifts>(_onLoad);
+    on<WatchCashierShifts>(_onWatch);
+    on<StopWatchingCashierShifts>(_onStopWatching);
+
+    on<GetCashierShiftByIdEvent>(_onGetById);
+    on<GetOpenShiftForRegisterEvent>(_onGetOpenForRegister);
+
+    on<OpenCashierShiftEvent>(_onOpen);
+    on<CloseCashierShiftEvent>(_onClose);
+    on<CancelCashierShiftEvent>(_onCancel);
+
+    on<ClearCashierShiftsMessage>(_onClearMessage);
+
+    on<CashierShiftsUpdated>(_onShiftsUpdated);
+    on<CashierShiftsWatchFailed>(_onWatchFailed);
+  }
+
+  // ==========================================
+  // Load shifts
+  // ==========================================
+
+  Future<void> _onLoad(
+    LoadCashierShifts event,
+    Emitter<CashierShiftsState> emit,
+  ) async {
+    emit(state.copyWith(
+      isLoading: true,
+      filter: event.filter,
+      errorMessage: null,
+    ));
+
+    try {
+      final shifts = await _getCashierShifts.run(
+        filter: event.filter,
+      );
+
+      emit(state.copyWith(
+        shifts: shifts,
+        isLoading: false,
+        errorMessage: null,
+      ));
+    } catch (e) {
+      emit(state.copyWith(
+        isLoading: false,
+        errorMessage: _errorMessage(e),
+      ));
+    }
+  }
+
+  // ==========================================
+  // Watch shifts
+  // ==========================================
+
+  Future<void> _onWatch(
+    WatchCashierShifts event,
+    Emitter<CashierShiftsState> emit,
+  ) async {
+    await _subscription?.cancel();
+    _subscription = null;
+
+    emit(state.copyWith(
+      isWatching: true,
+      isLoading: true,
+      filter: event.filter,
+      errorMessage: null,
+    ));
+
+    try {
+      _subscription = _watchCashierShifts
+          .run(
+        filter: event.filter,
+      )
+          .listen(
+        (shifts) {
+          add(CashierShiftsEvent.updated(shifts: shifts));
+        },
+        onError: (Object error) {
+          add(
+            CashierShiftsEvent.watchFailed(
+              message: _errorMessage(error),
+            ),
+          );
+        },
+      );
+    } catch (e) {
+      emit(state.copyWith(
+        isWatching: false,
+        isLoading: false,
+        errorMessage: _errorMessage(e),
+      ));
+    }
+  }
+
+  Future<void> _onShiftsUpdated(
+    CashierShiftsUpdated event,
+    Emitter<CashierShiftsState> emit,
+  ) async {
+    emit(state.copyWith(
+      shifts: event.shifts,
+      isLoading: false,
+      isWatching: true,
+      errorMessage: null,
+    ));
+  }
+
+  Future<void> _onWatchFailed(
+    CashierShiftsWatchFailed event,
+    Emitter<CashierShiftsState> emit,
+  ) async {
+    emit(state.copyWith(
+      isLoading: false,
+      errorMessage: event.message,
+    ));
+  }
+
+  // ==========================================
+  // Stop watching
+  // ==========================================
+
+  Future<void> _onStopWatching(
+    StopWatchingCashierShifts event,
+    Emitter<CashierShiftsState> emit,
+  ) async {
+    await _subscription?.cancel();
+    _subscription = null;
+
+    emit(state.copyWith(
+      isWatching: false,
+    ));
+  }
+
+  // ==========================================
+  // Get shift by ID
+  // ==========================================
+
+  Future<void> _onGetById(
+    GetCashierShiftByIdEvent event,
+    Emitter<CashierShiftsState> emit,
+  ) async {
+    emit(state.copyWith(
+      isLoadingDetails: true,
+      errorMessage: null,
+    ));
+
+    try {
+      final shift = await _getCashierShiftById.run(event.id);
+
+      if (shift == null) {
+        emit(state.copyWith(
+          selectedShift: null,
+          isLoadingDetails: false,
+          errorMessage: 'الوردية غير موجودة.',
+        ));
+        return;
+      }
+
+      emit(state.copyWith(
+        selectedShift: shift,
+        isLoadingDetails: false,
+        errorMessage: null,
+      ));
+    } catch (e) {
+      emit(state.copyWith(
+        isLoadingDetails: false,
+        errorMessage: _errorMessage(e),
+      ));
+    }
+  }
+
+  // ==========================================
+  // Get open shift for register
+  // ==========================================
+
+  Future<void> _onGetOpenForRegister(
+    GetOpenShiftForRegisterEvent event,
+    Emitter<CashierShiftsState> emit,
+  ) async {
+    emit(state.copyWith(
+      isLoadingOpenShift: true,
+      errorMessage: null,
+    ));
+
+    try {
+      final shift = await _getOpenShiftForRegister.run(
+        event.registerId,
+      );
+
+      emit(state.copyWith(
+        openShift: shift,
+        isLoadingOpenShift: false,
+        errorMessage: null,
+      ));
+    } catch (e) {
+      emit(state.copyWith(
+        isLoadingOpenShift: false,
+        errorMessage: _errorMessage(e),
+      ));
+    }
+  }
+
+  // ==========================================
+  // Open shift
+  // ==========================================
+
+  Future<void> _onOpen(
+    OpenCashierShiftEvent event,
+    Emitter<CashierShiftsState> emit,
+  ) async {
+    emit(state.copyWith(
+      isOpening: true,
+      errorMessage: null,
+      successMessage: null,
+    ));
+
+    try {
+      final id = await _openCashierShift.run(
+        registerId: event.registerId,
+        terminalId: event.terminalId,
+        cashierId: event.cashierId,
+        shiftNumber: event.shiftNumber,
+        openingCash: event.openingCash,
+        openedBy: event.openedBy,
+        openingNote: event.openingNote,
+      );
+
+      final shift = await _getCashierShiftById.run(id);
+
+      final shifts = await _getCashierShifts.run(
+        filter: state.filter,
+      );
+
+      emit(state.copyWith(
+        shifts: shifts,
+        selectedShift: shift,
+        openShift: shift,
+        lastCreatedShiftId: id,
+        isOpening: false,
+        successMessage: 'تم فتح الوردية بنجاح.',
+        errorMessage: null,
+      ));
+    } catch (e) {
+      emit(state.copyWith(
+        isOpening: false,
+        errorMessage: _errorMessage(e),
+      ));
+    }
+  }
+
+  // ==========================================
+  // Close shift
+  // ==========================================
+
+  Future<void> _onClose(
+    CloseCashierShiftEvent event,
+    Emitter<CashierShiftsState> emit,
+  ) async {
+    emit(state.copyWith(
+      isClosing: true,
+      errorMessage: null,
+      successMessage: null,
+    ));
+
+    try {
+      final shift = await _closeCashierShift.run(
+        shiftId: event.shiftId,
+        countedCash: event.countedCash,
+        closedBy: event.closedBy,
+        closingNote: event.closingNote,
+      );
+
+      final shifts = await _getCashierShifts.run(
+        filter: state.filter,
+      );
+
+      emit(state.copyWith(
+        shifts: shifts,
+        selectedShift: shift,
+        openShift:
+            state.openShift?.id == event.shiftId ? null : state.openShift,
+        isClosing: false,
+        successMessage: 'تم إغلاق الوردية بنجاح.',
+        errorMessage: null,
+      ));
+    } catch (e) {
+      emit(state.copyWith(
+        isClosing: false,
+        errorMessage: _errorMessage(e),
+      ));
+    }
+  }
+
+  // ==========================================
+  // Cancel shift
+  // ==========================================
+
+  Future<void> _onCancel(
+    CancelCashierShiftEvent event,
+    Emitter<CashierShiftsState> emit,
+  ) async {
+    emit(state.copyWith(
+      isCancelling: true,
+      errorMessage: null,
+      successMessage: null,
+    ));
+
+    try {
+      await _cancelCashierShift.run(
+        shiftId: event.shiftId,
+        reason: event.reason,
+      );
+
+      final shifts = await _getCashierShifts.run(
+        filter: state.filter,
+      );
+
+      emit(state.copyWith(
+        shifts: shifts,
+        selectedShift: state.selectedShift?.id == event.shiftId
+            ? null
+            : state.selectedShift,
+        openShift:
+            state.openShift?.id == event.shiftId ? null : state.openShift,
+        isCancelling: false,
+        successMessage: 'تم إلغاء الوردية بنجاح.',
+        errorMessage: null,
+      ));
+    } catch (e) {
+      emit(state.copyWith(
+        isCancelling: false,
+        errorMessage: _errorMessage(e),
+      ));
+    }
+  }
+
+  // ==========================================
+  // Clear messages
+  // ==========================================
+
+  void _onClearMessage(
+    ClearCashierShiftsMessage event,
+    Emitter<CashierShiftsState> emit,
+  ) {
+    emit(state.copyWith(
+      errorMessage: null,
+      successMessage: null,
+    ));
+  }
+
+  // ==========================================
+  // Error handling
+  // ==========================================
+
+  String _errorMessage(Object error) {
+    final message = error.toString();
+
+    if (message.startsWith('Bad state: ')) {
+      return message.replaceFirst('Bad state: ', '');
+    }
+
+    if (message.startsWith('Invalid argument(s): ')) {
+      return message.replaceFirst('Invalid argument(s): ', '');
+    }
+
+    return message;
+  }
+
+  // ==========================================
+  // Close
+  // ==========================================
+
+  @override
+  Future<void> close() async {
+    await _subscription?.cancel();
+    _subscription = null;
+    await super.close();
+  }
+}

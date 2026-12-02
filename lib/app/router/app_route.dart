@@ -11,7 +11,17 @@ import '../../features/inventory/stock_adjustments/presentation/pages/stock_adju
 import '../../features/inventory/stock_movements/presentation/bloc/stock_movements_bloc.dart';
 import '../../features/inventory/stock_movements/presentation/pages/stock_movements_page.dart';
 import '../../features/inventory/stock_transfers/presentation/pages/stock_transfers_page.dart';
-import '../../features/pos/cashier_shifts/domain/entities/sale_receipt.dart';
+import '../../features/pos/cash_movements/presentation/bloc/cash_movements_bloc.dart';
+import '../../features/pos/cash_movements/presentation/bloc/cash_movements_event.dart';
+import '../../features/pos/cash_movements/presentation/pages/add_cash_movement_page.dart';
+import '../../features/pos/cash_movements/presentation/pages/cash_movement_details_page.dart';
+import '../../features/pos/cash_movements/presentation/pages/cash_movements_page.dart';
+import '../../features/pos/cash_registers/presentation/bloc/cash_registers_bloc.dart';
+import '../../features/pos/cash_registers/presentation/pages/cash_registers_page.dart';
+import '../../features/pos/cash_movements/domain/entities/cash_movement_filter.dart';
+import '../../features/pos/cashier_shifts/presentation/bloc/cashier_shifts_bloc.dart';
+import '../../features/pos/cashier_shifts/presentation/bloc/cashier_shifts_event.dart';
+import '../../features/pos/cashier_shifts/presentation/pages/cashier_shifts_page.dart';
 import '../../features/master_data/brands/presentation/brand/brand_bloc.dart';
 import '../../features/master_data/brands/presentation/pages/brand_page.dart';
 import '../../features/master_data/categories/presentation/bloc/category_bloc.dart';
@@ -89,29 +99,117 @@ class AppRouter {
           // =====================================
           // 1 - POS
           // =====================================
+          // StatefulShellBranch(
+          //   routes: [
+          //     GoRoute(
+          //       path: '/pos',
+          //       name: AppRoutes.pos,
+          //       builder: (context, state) => const PosPage(),
+          //     ),
+          //     GoRoute(
+          //       path: '/receipt',
+          //       name: AppRoutes.saleReceipt,
+          //       builder: (context, state) {
+          //         final receipt = state.extra;
+
+          //         if (receipt is! SaleReceipt) {
+          //           return const Scaffold(
+          //             body: Center(
+          //               child: Text('بيانات الفاتورة غير متوفرة'),
+          //             ),
+          //           );
+          //         }
+
+          //         return ReceiptPage(receipt: receipt);
+          //       },
+          //     ),
+          //   ],
+          // ),
+
           StatefulShellBranch(
             routes: [
               GoRoute(
-                path: '/pos',
-                name: AppRoutes.pos,
-                builder: (context, state) => const PosPage(),
-              ),
-              GoRoute(
-                path: '/receipt',
-                name: AppRoutes.saleReceipt,
+                path: '/cash-movements',
+                name: AppRoutes.cashMovements,
                 builder: (context, state) {
-                  final receipt = state.extra;
+                  final extra = state.extra;
+                  final shiftId = extra is Map && extra['shiftId'] is int
+                      ? extra['shiftId'] as int
+                      : null;
+                  final registerId = extra is Map && extra['registerId'] is int
+                      ? extra['registerId'] as int
+                      : null;
+                  final filter = shiftId != null &&
+                          shiftId > 0 &&
+                          registerId != null &&
+                          registerId > 0
+                      ? CashMovementFilter(
+                          shiftId: shiftId,
+                          registerId: registerId,
+                        )
+                      : const CashMovementFilter();
 
-                  if (receipt is! SaleReceipt) {
-                    return const Scaffold(
-                      body: Center(
-                        child: Text('بيانات الفاتورة غير متوفرة'),
+                  return BlocProvider(
+                    create: (_) => getIt<CashMovementsBloc>()
+                      ..add(
+                        CashMovementsEvent.watch(filter: filter),
                       ),
-                    );
-                  }
-
-                  return ReceiptPage(receipt: receipt);
+                    child: CashMovementsPage(
+                      shiftId: filter.shiftId,
+                      registerId: filter.registerId,
+                    ),
+                  );
                 },
+                routes: [
+                  GoRoute(
+                    path: 'add',
+                    name: AppRoutes.addCashMovement,
+                    builder: (context, state) {
+                      final extra = state.extra;
+
+                      if (extra is! Map ||
+                          extra['shiftId'] is! int ||
+                          extra['registerId'] is! int ||
+                          (extra['shiftId'] as int) <= 0 ||
+                          (extra['registerId'] as int) <= 0) {
+                        return const Scaffold(
+                          body: Center(
+                            child: Text('بيانات الوردية والصندوق غير متوفرة'),
+                          ),
+                        );
+                      }
+
+                      return BlocProvider(
+                        create: (_) => getIt<CashMovementsBloc>(),
+                        child: AddCashMovementPage(
+                          shiftId: extra['shiftId'] as int,
+                          registerId: extra['registerId'] as int,
+                        ),
+                      );
+                    },
+                  ),
+                  GoRoute(
+                    path: ':id',
+                    name: AppRoutes.cashMovementDetails,
+                    builder: (context, state) {
+                      final id =
+                          _tryParsePositiveInt(state.pathParameters['id']);
+                      if (id == null) {
+                        return const _InvalidRouteParameterPage();
+                      }
+
+                      return BlocProvider(
+                        create: (_) => getIt<CashMovementsBloc>()
+                          ..add(
+                            CashMovementsEvent.getById(id: id),
+                          ),
+                        child: CashMovementDetailsPage(
+                          movementId: id,
+                        ),
+                      );
+                    },
+                  ),
+                ],
               ),
             ],
           ),
@@ -449,20 +547,59 @@ class AppRouter {
             ],
           ),
 
-StatefulShellBranch(
-  routes: [
-    GoRoute(
-      path: '/pos-terminals',
-      name: AppRoutes.posTerminals,
-      builder: (context, state) {
-        return BlocProvider(
-          create: (_) => getIt<PosTerminalsBloc>(),
-          child: const PosTerminalsPage(),
-        );
-      },
-    ),
-  ],
-),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/pos-terminals',
+                name: AppRoutes.posTerminals,
+                builder: (context, state) {
+                  return BlocProvider(
+                    create: (_) => getIt<PosTerminalsBloc>(),
+                    child: const PosTerminalsPage(),
+                  );
+                },
+                routes: [
+                  GoRoute(
+                    path: 'cashier-shifts',
+                    name: AppRoutes.cashierShifts,
+                    builder: (context, state) {
+                      return BlocProvider(
+                        create: (_) => getIt<CashierShiftsBloc>()
+                          ..add(const CashierShiftsEvent.watch()),
+                        child: const CashierShiftsPage(),
+                      );
+                    },
+                  ),
+                ],
+              ),
+            ],
+          ),
+
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                name: AppRoutes.cashRegisters,
+                path: '/stores/:storeId/terminals/:terminalId/cash-registers',
+                builder: (context, state) {
+                  final storeId = int.parse(
+                    state.pathParameters['storeId']!,
+                  );
+
+                  final terminalId = int.parse(
+                    state.pathParameters['terminalId']!,
+                  );
+
+                  return BlocProvider(
+                    create: (_) => getIt<CashRegistersBloc>(),
+                    child: CashRegistersPage(
+                      storeId: storeId,
+                      terminalId: terminalId,
+                    ),
+                  );
+                },
+              ),
+            ],
+          ),
           // =====================================
           // 7 - Sales
           // =====================================

@@ -57,7 +57,10 @@ class CashMovementsDao extends DatabaseAccessor<AppDatabase>
   Stream<List<CashMovementDb>> watchMovements({
     int? shiftId,
     int? registerId,
+    String? movementType,
     String? status,
+    DateTime? from,
+    DateTime? to,
   }) {
     final query = select(cashMovements);
     if (shiftId != null) {
@@ -66,8 +69,17 @@ class CashMovementsDao extends DatabaseAccessor<AppDatabase>
     if (registerId != null) {
       query.where((t) => t.registerId.equals(registerId));
     }
+    if (movementType != null) {
+      query.where((t) => t.movementType.equals(movementType));
+    }
     if (status != null) {
       query.where((t) => t.status.equals(status));
+    }
+    if (from != null) {
+      query.where((t) => t.movementDate.isBiggerOrEqualValue(from));
+    }
+    if (to != null) {
+      query.where((t) => t.movementDate.isSmallerOrEqualValue(to));
     }
     query.orderBy([(t) => OrderingTerm.desc(t.movementDate)]);
     return query.watch();

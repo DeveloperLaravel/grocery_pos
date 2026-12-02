@@ -56,12 +56,16 @@ class CashierShiftsDao extends DatabaseAccessor<AppDatabase>
 
   Stream<List<CashierShiftDb>> watchShifts({
     int? registerId,
+    int? terminalId,
     int? cashierId,
     String? status,
   }) {
     final query = select(cashierShifts);
     if (registerId != null) {
       query.where((t) => t.registerId.equals(registerId));
+    }
+    if (terminalId != null) {
+      query.where((t) => t.terminalId.equals(terminalId));
     }
     if (cashierId != null) {
       query.where((t) => t.cashierId.equals(cashierId));

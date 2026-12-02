@@ -43,6 +43,12 @@ class AppRoutes {
   static const stores = 'stores';
   static const productStocks = 'productStocks';
 static const posTerminals = 'posTerminals';
+static const String cashRegisters = 'cash-registers';
+static const String cashierShifts = 'cashier-shifts';
+// Cash Movements
+static const cashMovements = 'cashMovements';
+static const addCashMovement = 'addCashMovement';
+static const cashMovementDetails = 'cashMovementDetails';
   // Sales
   static const saleDetails = 'saleDetails';
   static const saleReceipt = 'saleReceipt';

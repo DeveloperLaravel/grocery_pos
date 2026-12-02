@@ -163,6 +163,81 @@ static void posTerminals(BuildContext context) {
   // }
 
   // Sales
+static void cashRegisters(
+  BuildContext context, {
+  required int storeId,
+  required int terminalId,
+}) {
+  context.goNamed(
+    AppRoutes.cashRegisters,
+    pathParameters: {
+      'storeId': storeId.toString(),
+      'terminalId': terminalId.toString(),
+    },
+  );
+}
+
+static void cashierShifts(BuildContext context) {
+  context.goNamed(AppRoutes.cashierShifts);
+}
+
+// =========================================
+// Cash Movements
+// =========================================
+
+static void cashMovements(
+  BuildContext context, {
+  int? shiftId,
+  int? registerId,
+}) {
+  if ((shiftId == null) != (registerId == null)) {
+    throw ArgumentError(
+      'shiftId and registerId must either both be provided or both be omitted.',
+    );
+  }
+
+  if (shiftId != null &&
+      registerId != null &&
+      (shiftId <= 0 || registerId <= 0)) {
+    throw ArgumentError('Shift and register IDs must be positive.');
+  }
+
+  context.pushNamed(
+    AppRoutes.cashMovements,
+    extra: shiftId == null
+        ? null
+        : {
+            'shiftId': shiftId,
+            'registerId': registerId,
+          },
+  );
+}
+
+static void addCashMovement(
+  BuildContext context, {
+  required int shiftId,
+  required int registerId,
+}) {
+  context.pushNamed(
+    AppRoutes.addCashMovement,
+    extra: {
+      'shiftId': shiftId,
+      'registerId': registerId,
+    },
+  );
+}
+
+static void cashMovementDetails(
+  BuildContext context,
+  int movementId,
+) {
+  context.pushNamed(
+    AppRoutes.cashMovementDetails,
+    pathParameters: {
+      'id': movementId.toString(),
+    },
+  );
+}
 
   static void saleDetails(
     BuildContext context,

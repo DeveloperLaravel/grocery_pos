@@ -1,6 +1,6 @@
-
 import 'package:flutter/material.dart';
 
+import '../../../../../app/router/app_navigation.dart';
 import '../../domain/entities/pos_terminal.dart';
 
 class PosTerminalDetailsPage extends StatelessWidget {
@@ -21,6 +21,20 @@ class PosTerminalDetailsPage extends StatelessWidget {
       appBar: AppBar(
         title: const Text('تفاصيل نقطة البيع'),
         actions: [
+          IconButton(
+            onPressed: () => AppNavigation.cashierShifts(context),
+            tooltip: 'ورديات الكاشير',
+            icon: const Icon(Icons.schedule_rounded),
+          ),
+          IconButton(
+            onPressed: () => AppNavigation.cashRegisters(
+              context,
+              storeId: terminal.storeId,
+              terminalId: terminal.id,
+            ),
+            tooltip: 'صناديق الكاشير',
+            icon: const Icon(Icons.point_of_sale_rounded),
+          ),
           if (onEdit != null)
             IconButton(
               onPressed: onEdit,
@@ -74,9 +88,7 @@ class PosTerminalDetailsPage extends StatelessWidget {
                           children: [
                             Chip(
                               label: Text(
-                                terminal.isActive
-                                    ? 'نشطة'
-                                    : 'غير نشطة',
+                                terminal.isActive ? 'نشطة' : 'غير نشطة',
                               ),
                               avatar: Icon(
                                 terminal.isActive

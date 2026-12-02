@@ -1,10 +1,8 @@
-
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 
-import '../../domain/entities/cash_register.dart';
 import '../../domain/usecases/create_register_usecase.dart';
 import '../../domain/usecases/delete_register_usecase.dart';
 import '../../domain/usecases/get_all_registers_usecase.dart';
@@ -18,8 +16,7 @@ import 'cash_registers_event.dart';
 import 'cash_registers_state.dart';
 
 @injectable
-class CashRegistersBloc
-    extends Bloc<CashRegistersEvent, CashRegistersState> {
+class CashRegistersBloc extends Bloc<CashRegistersEvent, CashRegistersState> {
   final GetAllRegistersUseCase _getAllRegisters;
   final WatchRegistersUseCase _watchRegisters;
   final GetRegisterByIdUseCase _getRegisterById;
@@ -50,21 +47,20 @@ class CashRegistersBloc
     on<SetDefaultCashRegister>(_onSetDefault);
     on<DeleteCashRegister>(_onDelete);
     on<StopWatchingCashRegisters>(_onStopWatching);
-on<RegistersUpdated>((event, emit) {
-  emit(state.copyWith(
-    isLoading: false,
-    registers: event.registers,
-    errorMessage: null,
-  ));
-});
+    on<RegistersUpdated>((event, emit) {
+      emit(state.copyWith(
+        isLoading: false,
+        registers: event.registers,
+        errorMessage: null,
+      ));
+    });
 
-on<WatchRegistersFailed>((event, emit) {
-  emit(state.copyWith(
-    isLoading: false,
-    errorMessage: event.message,
-  ));
-});
-
+    on<WatchRegistersFailed>((event, emit) {
+      emit(state.copyWith(
+        isLoading: false,
+        errorMessage: event.message,
+      ));
+    });
   }
 
   // Load registers
@@ -98,43 +94,43 @@ on<WatchRegistersFailed>((event, emit) {
   }
 
   // Watch registers
-Future<void> _onWatch(
-  WatchCashRegisters event,
-  Emitter<CashRegistersState> emit,
-) async {
-  await _registersSubscription?.cancel();
+  Future<void> _onWatch(
+    WatchCashRegisters event,
+    Emitter<CashRegistersState> emit,
+  ) async {
+    await _registersSubscription?.cancel();
 
-  emit(state.copyWith(
-    isLoading: true,
-    errorMessage: null,
-  ));
+    emit(state.copyWith(
+      isLoading: true,
+      errorMessage: null,
+    ));
 
-  _registersSubscription = _watchRegisters(
-    storeId: event.storeId,
-    terminalId: event.terminalId,
-    activeOnly: event.activeOnly,
-  ).listen(
-    (result) {
-      result.match(
-        (error) => add(
-          CashRegistersEvent.watchFailed(
-            message: error.toString(),
+    _registersSubscription = _watchRegisters(
+      storeId: event.storeId,
+      terminalId: event.terminalId,
+      activeOnly: event.activeOnly,
+    ).listen(
+      (result) {
+        result.match(
+          (error) => add(
+            CashRegistersEvent.watchFailed(
+              message: error.toString(),
+            ),
           ),
-        ),
-        (registers) => add(
-          CashRegistersEvent.registersUpdated(
-            registers: registers,
+          (registers) => add(
+            CashRegistersEvent.registersUpdated(
+              registers: registers,
+            ),
           ),
-        ),
-      );
-    },
-    onError: (Object error) {
-      add(CashRegistersEvent.watchFailed(
-        message: error.toString(),
-      ));
-    },
-  );
-}
+        );
+      },
+      onError: (Object error) {
+        add(CashRegistersEvent.watchFailed(
+          message: error.toString(),
+        ));
+      },
+    );
+  }
 
   // Get register by ID
   Future<void> _onGetById(
@@ -183,13 +179,6 @@ Future<void> _onWatch(
         successMessage: 'تم إنشاء صندوق الكاشير بنجاح.',
       )),
     );
-
-    if (result.isRight()) {
-      add(CashRegistersEvent.load(
-        storeId: event.register.storeId,
-        terminalId: event.register.terminalId,
-      ));
-    }
   }
 
   // Update register
@@ -217,13 +206,6 @@ Future<void> _onWatch(
             : 'لم يتم العثور على صندوق الكاشير.',
       )),
     );
-
-    if (result.isRight()) {
-      add(CashRegistersEvent.load(
-        storeId: event.register.storeId,
-        terminalId: event.register.terminalId,
-      ));
-    }
   }
 
   // Activate / Deactivate
@@ -254,10 +236,6 @@ Future<void> _onWatch(
             : 'لم يتم العثور على الصندوق.',
       )),
     );
-
-    if (result.isRight()) {
-      add(const CashRegistersEvent.load());
-    }
   }
 
   // Set default
@@ -288,12 +266,6 @@ Future<void> _onWatch(
             : 'تعذر تعيين الصندوق الافتراضي.',
       )),
     );
-
-    if (result.isRight()) {
-      add(CashRegistersEvent.load(
-        terminalId: event.terminalId,
-      ));
-    }
   }
 
   // Delete register
@@ -322,10 +294,6 @@ Future<void> _onWatch(
         selectedRegister: null,
       )),
     );
-
-    if (result.isRight()) {
-      add(const CashRegistersEvent.load());
-    }
   }
 
   // Stop watching
@@ -337,11 +305,6 @@ Future<void> _onWatch(
     _registersSubscription = null;
 
     emit(state.copyWith(isLoading: false));
-  }
-
-  // Stream state helper
-  void emitFromStream(List<CashRegister> registers) {
-    // This method is intentionally not used.
   }
 
   @override

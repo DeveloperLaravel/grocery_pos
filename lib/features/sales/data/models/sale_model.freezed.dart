@@ -30,7 +30,6 @@ mixin _$SaleModel {
   String get status;
   String? get cancellationReason;
   String? get note;
-  int? get createdBy;
   DateTime get createdAt;
   DateTime? get updatedAt;
 
@@ -73,8 +72,6 @@ mixin _$SaleModel {
             (identical(other.cancellationReason, cancellationReason) ||
                 other.cancellationReason == cancellationReason) &&
             (identical(other.note, note) || other.note == note) &&
-            (identical(other.createdBy, createdBy) ||
-                other.createdBy == createdBy) &&
             (identical(other.createdAt, createdAt) ||
                 other.createdAt == createdAt) &&
             (identical(other.updatedAt, updatedAt) ||
@@ -82,32 +79,30 @@ mixin _$SaleModel {
   }
 
   @override
-  int get hashCode => Object.hashAll([
-        runtimeType,
-        id,
-        invoiceNumber,
-        customerId,
-        storeId,
-        saleDate,
-        subtotal,
-        discountAmount,
-        taxAmount,
-        total,
-        paidAmount,
-        remainingAmount,
-        paymentStatus,
-        paymentMethod,
-        status,
-        cancellationReason,
-        note,
-        createdBy,
-        createdAt,
-        updatedAt
-      ]);
+  int get hashCode => Object.hash(
+      runtimeType,
+      id,
+      invoiceNumber,
+      customerId,
+      storeId,
+      saleDate,
+      subtotal,
+      discountAmount,
+      taxAmount,
+      total,
+      paidAmount,
+      remainingAmount,
+      paymentStatus,
+      paymentMethod,
+      status,
+      cancellationReason,
+      note,
+      createdAt,
+      updatedAt);
 
   @override
   String toString() {
-    return 'SaleModel(id: $id, invoiceNumber: $invoiceNumber, customerId: $customerId, storeId: $storeId, saleDate: $saleDate, subtotal: $subtotal, discountAmount: $discountAmount, taxAmount: $taxAmount, total: $total, paidAmount: $paidAmount, remainingAmount: $remainingAmount, paymentStatus: $paymentStatus, paymentMethod: $paymentMethod, status: $status, cancellationReason: $cancellationReason, note: $note, createdBy: $createdBy, createdAt: $createdAt, updatedAt: $updatedAt)';
+    return 'SaleModel(id: $id, invoiceNumber: $invoiceNumber, customerId: $customerId, storeId: $storeId, saleDate: $saleDate, subtotal: $subtotal, discountAmount: $discountAmount, taxAmount: $taxAmount, total: $total, paidAmount: $paidAmount, remainingAmount: $remainingAmount, paymentStatus: $paymentStatus, paymentMethod: $paymentMethod, status: $status, cancellationReason: $cancellationReason, note: $note, createdAt: $createdAt, updatedAt: $updatedAt)';
   }
 }
 
@@ -133,7 +128,6 @@ abstract mixin class $SaleModelCopyWith<$Res> {
       String status,
       String? cancellationReason,
       String? note,
-      int? createdBy,
       DateTime createdAt,
       DateTime? updatedAt});
 }
@@ -166,7 +160,6 @@ class _$SaleModelCopyWithImpl<$Res> implements $SaleModelCopyWith<$Res> {
     Object? status = null,
     Object? cancellationReason = freezed,
     Object? note = freezed,
-    Object? createdBy = freezed,
     Object? createdAt = null,
     Object? updatedAt = freezed,
   }) {
@@ -235,10 +228,6 @@ class _$SaleModelCopyWithImpl<$Res> implements $SaleModelCopyWith<$Res> {
           ? _self.note
           : note // ignore: cast_nullable_to_non_nullable
               as String?,
-      createdBy: freezed == createdBy
-          ? _self.createdBy
-          : createdBy // ignore: cast_nullable_to_non_nullable
-              as int?,
       createdAt: null == createdAt
           ? _self.createdAt
           : createdAt // ignore: cast_nullable_to_non_nullable
@@ -361,7 +350,6 @@ extension SaleModelPatterns on SaleModel {
             String status,
             String? cancellationReason,
             String? note,
-            int? createdBy,
             DateTime createdAt,
             DateTime? updatedAt)?
         $default, {
@@ -387,7 +375,6 @@ extension SaleModelPatterns on SaleModel {
             _that.status,
             _that.cancellationReason,
             _that.note,
-            _that.createdBy,
             _that.createdAt,
             _that.updatedAt);
       case _:
@@ -427,7 +414,6 @@ extension SaleModelPatterns on SaleModel {
             String status,
             String? cancellationReason,
             String? note,
-            int? createdBy,
             DateTime createdAt,
             DateTime? updatedAt)
         $default,
@@ -452,7 +438,6 @@ extension SaleModelPatterns on SaleModel {
             _that.status,
             _that.cancellationReason,
             _that.note,
-            _that.createdBy,
             _that.createdAt,
             _that.updatedAt);
       case _:
@@ -491,7 +476,6 @@ extension SaleModelPatterns on SaleModel {
             String status,
             String? cancellationReason,
             String? note,
-            int? createdBy,
             DateTime createdAt,
             DateTime? updatedAt)?
         $default,
@@ -516,7 +500,6 @@ extension SaleModelPatterns on SaleModel {
             _that.status,
             _that.cancellationReason,
             _that.note,
-            _that.createdBy,
             _that.createdAt,
             _that.updatedAt);
       case _:
@@ -545,7 +528,6 @@ class _SaleModel extends SaleModel {
       this.status = 'completed',
       this.cancellationReason,
       this.note,
-      this.createdBy,
       required this.createdAt,
       this.updatedAt})
       : super._();
@@ -592,8 +574,6 @@ class _SaleModel extends SaleModel {
   @override
   final String? note;
   @override
-  final int? createdBy;
-  @override
   final DateTime createdAt;
   @override
   final DateTime? updatedAt;
@@ -638,8 +618,6 @@ class _SaleModel extends SaleModel {
             (identical(other.cancellationReason, cancellationReason) ||
                 other.cancellationReason == cancellationReason) &&
             (identical(other.note, note) || other.note == note) &&
-            (identical(other.createdBy, createdBy) ||
-                other.createdBy == createdBy) &&
             (identical(other.createdAt, createdAt) ||
                 other.createdAt == createdAt) &&
             (identical(other.updatedAt, updatedAt) ||
@@ -647,32 +625,30 @@ class _SaleModel extends SaleModel {
   }
 
   @override
-  int get hashCode => Object.hashAll([
-        runtimeType,
-        id,
-        invoiceNumber,
-        customerId,
-        storeId,
-        saleDate,
-        subtotal,
-        discountAmount,
-        taxAmount,
-        total,
-        paidAmount,
-        remainingAmount,
-        paymentStatus,
-        paymentMethod,
-        status,
-        cancellationReason,
-        note,
-        createdBy,
-        createdAt,
-        updatedAt
-      ]);
+  int get hashCode => Object.hash(
+      runtimeType,
+      id,
+      invoiceNumber,
+      customerId,
+      storeId,
+      saleDate,
+      subtotal,
+      discountAmount,
+      taxAmount,
+      total,
+      paidAmount,
+      remainingAmount,
+      paymentStatus,
+      paymentMethod,
+      status,
+      cancellationReason,
+      note,
+      createdAt,
+      updatedAt);
 
   @override
   String toString() {
-    return 'SaleModel(id: $id, invoiceNumber: $invoiceNumber, customerId: $customerId, storeId: $storeId, saleDate: $saleDate, subtotal: $subtotal, discountAmount: $discountAmount, taxAmount: $taxAmount, total: $total, paidAmount: $paidAmount, remainingAmount: $remainingAmount, paymentStatus: $paymentStatus, paymentMethod: $paymentMethod, status: $status, cancellationReason: $cancellationReason, note: $note, createdBy: $createdBy, createdAt: $createdAt, updatedAt: $updatedAt)';
+    return 'SaleModel(id: $id, invoiceNumber: $invoiceNumber, customerId: $customerId, storeId: $storeId, saleDate: $saleDate, subtotal: $subtotal, discountAmount: $discountAmount, taxAmount: $taxAmount, total: $total, paidAmount: $paidAmount, remainingAmount: $remainingAmount, paymentStatus: $paymentStatus, paymentMethod: $paymentMethod, status: $status, cancellationReason: $cancellationReason, note: $note, createdAt: $createdAt, updatedAt: $updatedAt)';
   }
 }
 
@@ -701,7 +677,6 @@ abstract mixin class _$SaleModelCopyWith<$Res>
       String status,
       String? cancellationReason,
       String? note,
-      int? createdBy,
       DateTime createdAt,
       DateTime? updatedAt});
 }
@@ -734,7 +709,6 @@ class __$SaleModelCopyWithImpl<$Res> implements _$SaleModelCopyWith<$Res> {
     Object? status = null,
     Object? cancellationReason = freezed,
     Object? note = freezed,
-    Object? createdBy = freezed,
     Object? createdAt = null,
     Object? updatedAt = freezed,
   }) {
@@ -803,10 +777,6 @@ class __$SaleModelCopyWithImpl<$Res> implements _$SaleModelCopyWith<$Res> {
           ? _self.note
           : note // ignore: cast_nullable_to_non_nullable
               as String?,
-      createdBy: freezed == createdBy
-          ? _self.createdBy
-          : createdBy // ignore: cast_nullable_to_non_nullable
-              as int?,
       createdAt: null == createdAt
           ? _self.createdAt
           : createdAt // ignore: cast_nullable_to_non_nullable

@@ -1,7 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../features/pos/cashier_shifts/domain/entities/sale_receipt.dart';
 import 'app_routes.dart';
 
 class AppNavigation {
@@ -116,7 +115,11 @@ class AppNavigation {
   static void stockCounts(BuildContext context) {
     context.pushNamed(AppRoutes.stockCounts);
   }
+// POS Terminals
 
+static void posTerminals(BuildContext context) {
+  context.goNamed(AppRoutes.posTerminals);
+}
   static void stockAdjustments(BuildContext context) {
     context.pushNamed(AppRoutes.stockAdjustments);
   }
@@ -149,15 +152,15 @@ class AppNavigation {
 
   // Receipt
 
-  static void receipt(
-    BuildContext context,
-    SaleReceipt receipt,
-  ) {
-    context.pushNamed(
-      AppRoutes.saleReceipt,
-      extra: receipt,
-    );
-  }
+  // static void receipt(
+  //   BuildContext context,
+  //   SaleReceipt receipt,
+  // ) {
+  //   context.pushNamed(
+  //     AppRoutes.saleReceipt,
+  //     extra: receipt,
+  //   );
+  // }
 
   // Sales
 

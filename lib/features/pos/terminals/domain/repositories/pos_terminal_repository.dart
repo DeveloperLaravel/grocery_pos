@@ -1,70 +1,58 @@
 
 import 'package:fpdart/fpdart.dart';
 
-import '../entities/purchase_order.dart';
-import '../enums/purchase_order.dart';
+import '../entities/pos_terminal.dart';
 
-abstract class PurchaseOrderRepository {
-  // Orders
 
-  Future<Either<String, int>> insertOrder(
-    PurchaseOrder order,
+abstract class PosTerminalsRepository {
+  Future<Either<Exception, List<PosTerminal>>> getAllTerminals({
+    int? storeId,
+    bool activeOnly = false,
+  });
+
+  Stream<Either<Exception, List<PosTerminal>>> watchAllTerminals({
+    int? storeId,
+    bool activeOnly = false,
+  });
+
+  Future<Either<Exception, PosTerminal?>> getTerminalById(int id);
+
+  Future<Either<Exception, PosTerminal?>> getTerminalByCode(
+    String code,
   );
 
-  Future<Either<String, bool>> updateOrder(
-    PurchaseOrder order,
+  Future<Either<Exception, PosTerminal?>> getTerminalByDeviceId(
+    String deviceId,
   );
 
-  Future<Either<String, bool>> deleteOrder(int id);
+  Future<Either<Exception, int>> createTerminal({
+    required int storeId,
+    required String terminalCode,
+    required String name,
+    String? deviceId,
+    String? description,
+    String? deviceName,
+    String? operatingSystem,
+    String? appVersion,
+    bool isActive = true,
+    bool isDefault = false,
+    int? createdBy,
+    String? notes,
+  });
 
-  Future<Either<String, PurchaseOrder?>> getOrderById(
-    int id,
+  Future<Either<Exception, bool>> updateTerminal(
+    PosTerminal terminal,
   );
 
-  Future<Either<String, List<PurchaseOrder>>> getAllOrders();
+  Future<Either<Exception, int>> setTerminalActive({
+    required int id,
+    required bool isActive,
+  });
 
-  Stream<List<PurchaseOrder>> watchAllOrders();
+  Future<Either<Exception, int>> setDefaultTerminal({
+    required int storeId,
+    required int terminalId,
+  });
 
-  Future<Either<String, List<PurchaseOrder>>> getOrdersBySupplier(
-    int supplierId,
-  );
-
-  Stream<List<PurchaseOrder>> watchOrdersBySupplier(
-    int supplierId,
-  );
-
-  Future<Either<String, List<PurchaseOrder>>> getOrdersByStatus(
-    PurchaseOrderStatus status,
-  );
-
-  // Items
-
-  Future<Either<String, List<PurchaseItem>>> getOrderItems(
-    int orderId,
-  );
-
-  Stream<List<PurchaseItem>> watchOrderItems(
-    int orderId,
-  );
-
-  Future<Either<String, bool>> updateOrderItem(
-    int id,
-    PurchaseItem item,
-  );
-
-  Future<Either<String, bool>> deleteOrderItem(int id);
-
-  Future<Either<String, int>> deleteItemsByOrderId(
-    int orderId,
-  );
-
-  // Statistics
-
-  Future<Either<String, int>> getPurchaseItemsCount(
-    int orderId,
-  );
-
-  Future<Either<String, double>> getPurchaseOrderItemsTotal(
-    int orderId,
-  );
+  Future<Either<Exception, int>> deleteTerminal(int id);
 }

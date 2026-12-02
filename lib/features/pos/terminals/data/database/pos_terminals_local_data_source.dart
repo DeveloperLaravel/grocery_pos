@@ -1,78 +1,49 @@
 
 import '../models/pos_terminal_model.dart';
 
-abstract class ProductStocksLocalDataSource {
-  // CRUD
-
-  Future<int> insertStock(ProductStockModel stock);
-
-  Future<bool> updateStock(ProductStockModel stock);
-
-  Future<int> deactivateStock(int id);
-
-  Future<int> activateStock(int id);
-
-  // Queries
-
-  Future<List<ProductStockModel>> getAllStocks();
-
-  Future<List<ProductStockModel>> getActiveStocks();
-
-  Future<ProductStockModel?> getStockById(int id);
-
-  Future<ProductStockModel?> getProductStock({
-    required int storeId,
-    required int productId,
-  });
-
-  Future<List<ProductStockModel>> getStocksByStore(
-    int storeId, {
+abstract class PosTerminalsLocalDataSource {
+  Future<List<PosTerminalModel>> getAllTerminals({
+    int? storeId,
     bool activeOnly = false,
   });
 
-  Future<List<ProductStockModel>> getStocksByProduct(
-    int productId, {
+  Stream<List<PosTerminalModel>> watchAllTerminals({
+    int? storeId,
     bool activeOnly = false,
   });
 
-  Future<List<ProductStockModel>> getLowStocks({
-    int? storeId,
-  });
+  Future<PosTerminalModel?> getTerminalById(int id);
 
-  Future<List<ProductStockModel>> getOutOfStock({
-    int? storeId,
-  });
+  Future<PosTerminalModel?> getTerminalByCode(String code);
 
-  // Streams
+  Future<PosTerminalModel?> getTerminalByDeviceId(String deviceId);
 
-  Stream<List<ProductStockModel>> watchAllStocks();
-
-  Stream<List<ProductStockModel>> watchActiveStocks();
-
-  Stream<List<ProductStockModel>> watchStocksByStore(int storeId);
-
-  Stream<ProductStockModel?> watchProductStock({
+  Future<int> createTerminal({
     required int storeId,
-    required int productId,
+    required String terminalCode,
+    required String name,
+    String? deviceId,
+    String? description,
+    String? deviceName,
+    String? operatingSystem,
+    String? appVersion,
+    bool isActive = true,
+    bool isDefault = false,
+    int? createdBy,
+    String? notes,
   });
 
-  Stream<List<ProductStockModel>> watchLowStocks({
-    int? storeId,
+  Future<bool> updateTerminal(PosTerminalModel terminal);
+
+  Future<int> setTerminalActive({
+    required int id,
+    required bool isActive,
   });
 
-  Stream<List<ProductStockModel>> watchOutOfStock({
-    int? storeId,
+  Future<int> setDefaultTerminal({
+    required int storeId,
+    required int terminalId,
   });
 
-  // Statistics
-
-  Future<int> countProductsInStore(int storeId);
-
-  Future<int> countLowStocks({
-    int? storeId,
-  });
-
-  Future<int> countOutOfStock({
-    int? storeId,
-  });
+  Future<int> deleteTerminal(int id);
 }

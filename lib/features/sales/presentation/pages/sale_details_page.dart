@@ -1,10 +1,12 @@
 
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
-import '../../../../core/database/app_database.dart';
 import '../../../../app/di/injection.dart';
-import 'receipt_print_preview_page.dart';
+import '../../domain/entities/sale.dart';
+import '../../domain/entities/sale_item.dart';
+import '../../domain/repositories/sales_repository.dart';
 
 class SaleDetailsPage extends StatefulWidget {
   final int saleId;
@@ -19,10 +21,10 @@ class SaleDetailsPage extends StatefulWidget {
 }
 
 class _SaleDetailsPageState extends State<SaleDetailsPage> {
-  final AppDatabase _db = getIt<AppDatabase>();
+  final SalesRepository _repository = getIt<SalesRepository>();
 
-  SaleDb? _sale;
-  List<SaleItemDb> _items = [];
+  Sale? _sale;
+  List<SaleItem> _items = [];
   bool _loading = true;
   String? _error;
 
@@ -39,17 +41,21 @@ class _SaleDetailsPageState extends State<SaleDetailsPage> {
     });
 
     try {
-      final sale = await (_db.select(_db.sales)
-            ..where((t) => t.id.equals(widget.saleId)))
-          .getSingleOrNull();
+      final saleResult = await _repository.getSaleById(widget.saleId);
+      final sale = saleResult.fold<Sale?>(
+        (failure) => throw Exception(failure.toString()),
+        (value) => value,
+      );
 
       if (sale == null) {
         throw Exception('الفاتورة غير موجودة');
       }
 
-      final items = await (_db.select(_db.saleItems)
-            ..where((t) => t.saleId.equals(widget.saleId)))
-          .get();
+      final itemsResult = await _repository.getItemsBySaleId(widget.saleId);
+      final items = itemsResult.fold<List<SaleItem>>(
+        (failure) => throw Exception(failure.toString()),
+        (value) => value,
+      );
 
       if (!mounted) return;
 
@@ -161,7 +167,7 @@ class _SaleDetailsPageState extends State<SaleDetailsPage> {
     );
   }
 
-  Widget _buildInvoiceHeader(ColorScheme colors, SaleDb sale) {
+  Widget _buildInvoiceHeader(ColorScheme colors, Sale sale) {
     return Card(
       elevation: 0,
       color: colors.primaryContainer,
@@ -270,7 +276,7 @@ class _SaleDetailsPageState extends State<SaleDetailsPage> {
     );
   }
 
-  Widget _buildItem(SaleItemDb item) {
+  Widget _buildItem(SaleItem item) {
     final colors = Theme.of(context).colorScheme;
 
     return Padding(
@@ -317,7 +323,7 @@ class _SaleDetailsPageState extends State<SaleDetailsPage> {
     );
   }
 
-  Widget _buildTotalCard(ColorScheme colors, SaleDb sale) {
+  Widget _buildTotalCard(ColorScheme colors, Sale sale) {
     return Card(
       elevation: 0,
       color: colors.surfaceContainerHighest,
@@ -364,13 +370,6 @@ class _SaleDetailsPageState extends State<SaleDetailsPage> {
 
   void _openPrintPreview() {
     if (_sale == null) return;
-
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => ReceiptPrintPreviewPage(
-          saleId: _sale!.id,
-        ),
-      ),
-    );
+    context.push('/sales/${_sale!.id}/print');
   }
 }

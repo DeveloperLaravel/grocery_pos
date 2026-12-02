@@ -1,179 +1,178 @@
+
+import 'package:drift/drift.dart';
 import 'package:injectable/injectable.dart';
 
+
 import '../../../../../core/database/app_database.dart';
-import '../../../../../core/database/daos/inventory/product_stocks_dao.dart';
+import '../../../../../core/database/daos/pos/pos_terminals_dao.dart';
 import '../mappers/pos_terminal_mapper.dart';
 import '../models/pos_terminal_model.dart';
 import 'pos_terminals_local_data_source.dart';
 
-@LazySingleton(as: ProductStocksLocalDataSource)
-class ProductStocksLocalDataSourceImpl
-    implements ProductStocksLocalDataSource {
-  final AppDatabase _database;
+@LazySingleton(as: PosTerminalsLocalDataSource)
+class PosTerminalsLocalDataSourceImpl
+    implements PosTerminalsLocalDataSource {
+  final PosTerminalsDao _dao;
 
-  ProductStocksLocalDataSourceImpl(this._database);
+  PosTerminalsLocalDataSourceImpl(this._dao);
 
-  ProductStocksDao get _dao => _database.productStocksDao;
+  // =====================================================
+  // Get All Terminals
+  // =====================================================
 
   @override
-  Future<int> insertStock(ProductStockModel stock) {
-    return _dao.insertStock(ProductStockMapper.toCompanion(stock));
+  Future<List<PosTerminalModel>> getAllTerminals({
+    int? storeId,
+    bool activeOnly = false,
+  }) async {
+    final result = await _dao.getAllTerminals(
+      storeId: storeId,
+      activeOnly: activeOnly,
+    );
+    return result.map(PosTerminalMapper.fromDb).toList();
   }
 
+  // =====================================================
+  // Watch All Terminals
+  // =====================================================
+
   @override
-  Future<bool> updateStock(ProductStockModel stock) {
-    return _dao.updateStock(
-      ProductStockDb(
-        id: stock.id,
-        storeId: stock.storeId,
-        productId: stock.productId,
-        quantity: stock.quantity,
-        reservedQuantity: stock.reservedQuantity,
-        availableQuantity: stock.availableQuantity,
-        minStock: stock.minStock,
-        maxStock: stock.maxStock,
-        averageCost: stock.averageCost,
-        totalCost: stock.totalCost,
-        isActive: stock.isActive,
-        lastMovementAt: stock.lastMovementAt,
-        createdAt: stock.createdAt,
-        updatedAt: stock.updatedAt,
+  Stream<List<PosTerminalModel>> watchAllTerminals({
+    int? storeId,
+    bool activeOnly = false,
+  }) {
+    return _dao.watchAllTerminals(
+      storeId: storeId,
+      activeOnly: activeOnly,
+    ).map(
+      (terminals) =>
+          terminals.map(PosTerminalMapper.fromDb).toList(),
+    );
+  }
+
+  // =====================================================
+  // Get Terminal By ID
+  // =====================================================
+
+  @override
+  Future<PosTerminalModel?> getTerminalById(int id) async {
+    final result = await _dao.getTerminalById(id);
+    return result == null ? null : PosTerminalMapper.fromDb(result);
+  }
+
+  // =====================================================
+  // Get Terminal By Code
+  // =====================================================
+
+  @override
+  Future<PosTerminalModel?> getTerminalByCode(String code) async {
+    final result = await _dao.getTerminalByCode(code);
+    return result == null ? null : PosTerminalMapper.fromDb(result);
+  }
+
+  // =====================================================
+  // Get Terminal By Device ID
+  // =====================================================
+
+  @override
+  Future<PosTerminalModel?> getTerminalByDeviceId(String deviceId) async {
+    final result = await _dao.getTerminalByDeviceId(deviceId);
+    return result == null ? null : PosTerminalMapper.fromDb(result);
+  }
+
+  // =====================================================
+  // Create Terminal
+  // =====================================================
+
+  @override
+  Future<int> createTerminal({
+    required int storeId,
+    required String terminalCode,
+    required String name,
+    String? deviceId,
+    String? description,
+    String? deviceName,
+    String? operatingSystem,
+    String? appVersion,
+    bool isActive = true,
+    bool isDefault = false,
+    int? createdBy,
+    String? notes,
+  }) async {
+    final id = await _dao.insertTerminal(
+      PosTerminalsCompanion.insert(
+        storeId: storeId,
+        terminalCode: terminalCode,
+        name: name,
+        deviceId: Value(deviceId),
+        description: Value(description),
+        deviceName: Value(deviceName),
+        operatingSystem: Value(operatingSystem),
+        appVersion: Value(appVersion),
+        isActive: Value(isActive),
+        isDefault: Value(isDefault),
+        createdBy: Value(createdBy),
+        notes: Value(notes),
       ),
     );
+
+    if (isDefault) {
+      await _dao.setDefaultTerminal(
+        storeId: storeId,
+        terminalId: id,
+      );
+    }
+
+    return id;
   }
 
-  @override
-  Future<int> deactivateStock(int id) => _dao.deactivateStock(id);
+  // =====================================================
+  // Update Terminal
+  // =====================================================
 
   @override
-  Future<int> activateStock(int id) => _dao.activateStock(id);
-
-  @override
-  Future<List<ProductStockModel>> getAllStocks() async {
-    final stocks = await _dao.getAllStocks();
-    return stocks.map(ProductStockMapper.fromDb).toList();
-  }
-
-  @override
-  Future<List<ProductStockModel>> getActiveStocks() async {
-    final stocks = await _dao.getActiveStocks();
-    return stocks.map(ProductStockMapper.fromDb).toList();
-  }
-
-  @override
-  Future<ProductStockModel?> getStockById(int id) async {
-    final stock = await _dao.getStockById(id);
-    return stock == null ? null : ProductStockMapper.fromDb(stock);
-  }
-
-  @override
-  Future<ProductStockModel?> getProductStock({
-    required int storeId,
-    required int productId,
-  }) async {
-    final stock = await _dao.getProductStock(
-      storeId: storeId,
-      productId: productId,
+  Future<bool> updateTerminal(PosTerminalModel terminal) {
+    return _dao.updateTerminal(
+      PosTerminalMapper.toDb(terminal),
     );
-    return stock == null ? null : ProductStockMapper.fromDb(stock);
   }
 
-  @override
-  Future<List<ProductStockModel>> getStocksByStore(
-    int storeId, {
-    bool activeOnly = false,
-  }) async {
-    final stocks = await _dao.getStocksByStore(
-      storeId,
-      activeOnly: activeOnly,
-    );
-    return stocks.map(ProductStockMapper.fromDb).toList();
-  }
+  // =====================================================
+  // Set Terminal Active
+  // =====================================================
 
   @override
-  Future<List<ProductStockModel>> getStocksByProduct(
-    int productId, {
-    bool activeOnly = false,
-  }) async {
-    final stocks = await _dao.getStocksByProduct(
-      productId,
-      activeOnly: activeOnly,
-    );
-    return stocks.map(ProductStockMapper.fromDb).toList();
-  }
-
-  @override
-  Future<List<ProductStockModel>> getLowStocks({int? storeId}) async {
-    final stocks = await _dao.getLowStocks(storeId: storeId);
-    return stocks.map(ProductStockMapper.fromDb).toList();
-  }
-
-  @override
-  Future<List<ProductStockModel>> getOutOfStock({int? storeId}) async {
-    final stocks = await _dao.getOutOfStock(storeId: storeId);
-    return stocks.map(ProductStockMapper.fromDb).toList();
-  }
-
-  @override
-  Stream<List<ProductStockModel>> watchAllStocks() {
-    return _dao.watchAllStocks().map(
-          (stocks) => stocks.map(ProductStockMapper.fromDb).toList(),
-        );
-  }
-
-  @override
-  Stream<List<ProductStockModel>> watchActiveStocks() {
-    return _dao.watchActiveStocks().map(
-          (stocks) => stocks.map(ProductStockMapper.fromDb).toList(),
-        );
-  }
-
-  @override
-  Stream<List<ProductStockModel>> watchStocksByStore(int storeId) {
-    return _dao.watchStocksByStore(storeId).map(
-          (stocks) => stocks.map(ProductStockMapper.fromDb).toList(),
-        );
-  }
-
-  @override
-  Stream<ProductStockModel?> watchProductStock({
-    required int storeId,
-    required int productId,
+  Future<int> setTerminalActive({
+    required int id,
+    required bool isActive,
   }) {
-    return _dao
-        .watchProductStock(storeId: storeId, productId: productId)
-        .map(
-          (stock) =>
-              stock == null ? null : ProductStockMapper.fromDb(stock),
-        );
+    return _dao.setTerminalActive(
+      id,
+      isActive: isActive,
+    );
   }
 
-  @override
-  Stream<List<ProductStockModel>> watchLowStocks({int? storeId}) {
-    return _dao.watchLowStocks(storeId: storeId).map(
-          (stocks) => stocks.map(ProductStockMapper.fromDb).toList(),
-        );
-  }
+  // =====================================================
+  // Set Default Terminal
+  // =====================================================
 
   @override
-  Stream<List<ProductStockModel>> watchOutOfStock({int? storeId}) {
-    return _dao.watchOutOfStock(storeId: storeId).map(
-          (stocks) => stocks.map(ProductStockMapper.fromDb).toList(),
-        );
+  Future<int> setDefaultTerminal({
+    required int storeId,
+    required int terminalId,
+  }) {
+    return _dao.setDefaultTerminal(
+      storeId: storeId,
+      terminalId: terminalId,
+    );
   }
 
-  @override
-  Future<int> countProductsInStore(int storeId) {
-    return _dao.countProductsInStore(storeId);
-  }
+  // =====================================================
+  // Delete Terminal
+  // =====================================================
 
   @override
-  Future<int> countLowStocks({int? storeId}) {
-    return _dao.countLowStocks(storeId: storeId);
-  }
-
-  @override
-  Future<int> countOutOfStock({int? storeId}) {
-    return _dao.countOutOfStock(storeId: storeId);
+  Future<int> deleteTerminal(int id) {
+    return _dao.deleteTerminal(id);
   }
 }

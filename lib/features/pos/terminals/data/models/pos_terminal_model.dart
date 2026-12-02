@@ -1,33 +1,26 @@
 
 import 'package:freezed_annotation/freezed_annotation.dart';
 
-part 'product_stock_model.freezed.dart';
-part 'product_stock_model.g.dart';
+part 'pos_terminal_model.freezed.dart';
 
 @freezed
-abstract class ProductStockModel with _$ProductStockModel {
-  const factory ProductStockModel({
+abstract class PosTerminalModel with _$PosTerminalModel {
+  const factory PosTerminalModel({
     required int id,
     required int storeId,
-    required int productId,
-
-    @Default(0.0) double quantity,
-    @Default(0.0) double reservedQuantity,
-    @Default(0.0) double availableQuantity,
-
-    @Default(0.0) double minStock,
-    double? maxStock,
-
-    @Default(0.0) double averageCost,
-    @Default(0.0) double totalCost,
-
+    required String terminalCode,
+    required String name,
+    String? deviceId,
+    String? description,
+    String? deviceName,
+    String? operatingSystem,
+    String? appVersion,
     @Default(true) bool isActive,
-
-    DateTime? lastMovementAt,
+    @Default(false) bool isDefault,
+    int? createdBy,
+    int? updatedBy,
     required DateTime createdAt,
     DateTime? updatedAt,
-  }) = _ProductStockModel;
-
-  factory ProductStockModel.fromJson(Map<String, dynamic> json) =>
-      _$ProductStockModelFromJson(json);
+    String? notes,
+  }) = _PosTerminalModel;
 }

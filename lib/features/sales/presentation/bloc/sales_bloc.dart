@@ -6,26 +6,26 @@ import 'package:bloc/bloc.dart';
 import 'package:injectable/injectable.dart';
 
 import '../../domain/entities/sale.dart';
-import '../../domain/usecases/get_sales_usecase.dart';
-import '../../domain/usecases/watch_sales_usecase.dart';
-import '../../domain/usecases/get_sale_details_usecase.dart';
-import '../../domain/usecases/cancel_sale_usecase.dart';
+import '../../domain/usecases/get_all_sales.dart';
+import '../../domain/usecases/add_sale_payment.dart';
+import '../../domain/usecases/get_sale_by_id.dart.dart';
+import '../../domain/usecases/cancel_sale.dart';
 
 import 'sales_event.dart';
 import 'sales_state.dart';
 
 @injectable
 class SalesBloc extends Bloc<SalesEvent, SalesState> {
-  final GetSalesUseCase _getSalesUseCase;
-  final WatchSalesUseCase _watchSalesUseCase;
-  final GetSaleDetailsUseCase _getSaleDetailsUseCase;
-  final CancelSaleUseCase _cancelSaleUseCase;
+  final GetAllSales _getSalesUseCase;
+  final AddSalePayment _addSalePaymentUseCase;
+  final GetSaleById _getSaleDetailsUseCase;
+  final CancelSale _cancelSaleUseCase;
 
   StreamSubscription<List<Sale>>? _salesSubscription;
 
   SalesBloc(
     this._getSalesUseCase,
-    this._watchSalesUseCase,
+    this._addSalePaymentUseCase,
     this._getSaleDetailsUseCase,
     this._cancelSaleUseCase,
   ) : super(const SalesState()) {
@@ -84,7 +84,7 @@ class SalesBloc extends Bloc<SalesEvent, SalesState> {
     try {
       final result = await _getSalesUseCase(
         limit: state.limit,
-      ).run();
+      );
 
       result.fold(
         (failure) {
@@ -128,7 +128,7 @@ class SalesBloc extends Bloc<SalesEvent, SalesState> {
       ),
     );
 
-    _salesSubscription = _watchSalesUseCase(
+    _salesSubscription = _getSalesUseCase.watch(
       limit: state.limit,
     ).listen(
       (sales) {
@@ -218,7 +218,7 @@ class SalesBloc extends Bloc<SalesEvent, SalesState> {
     try {
       final result = await _getSaleDetailsUseCase(
         saleId,
-      ).run();
+      );
 
       result.fold(
         (failure) {
@@ -273,8 +273,9 @@ class SalesBloc extends Bloc<SalesEvent, SalesState> {
 
     try {
       final result = await _cancelSaleUseCase(
-        saleId,
-      ).run();
+        saleId: saleId,
+        reason: 'إلغاء الفاتورة',
+      );
 
       await result.fold(
         (failure) async {

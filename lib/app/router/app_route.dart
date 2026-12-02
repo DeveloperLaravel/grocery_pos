@@ -23,6 +23,8 @@ import '../../features/master_data/products/presentation/bloc/products_event.dar
 import '../../features/master_data/products/presentation/pages/products_page.dart';
 import '../../features/master_data/suppliers/presentation/bloc/supplier_bloc.dart';
 import '../../features/master_data/suppliers/presentation/pages/supplier_page.dart';
+import '../../features/pos/terminals/presentation/bloc/pos_terminals_bloc.dart';
+import '../../features/pos/terminals/presentation/pages/pos_terminals_pages.dart';
 import '../../features/purchases/supplier_products/domain/entities/supplier_product.dart';
 import '../../features/purchases/supplier_products/presentation/bloc/supplier_products_bloc.dart';
 import '../../features/purchases/supplier_products/presentation/pages/supplier_product_details_page.dart';
@@ -32,7 +34,6 @@ import '../../features/purchases/purchase_orders/presentation/bloc/purchase_orde
 import '../../features/purchases/purchase_orders/presentation/pages/purchase_orders_pages.dart';
 import '../../features/purchases/purchase_receipts/presentation/bloc/purchase_receipt_bloc.dart';
 import '../../features/purchases/purchase_receipts/presentation/pages/purchase_receipts_pages.dart';
-import '../../features/sales/presentation/pages/receipt_page.dart';
 import '../di/injection.dart';
 import '../../core/widgets/main_shell_page.dart';
 import 'app_routes.dart';
@@ -40,7 +41,6 @@ import '../../features/sales/presentation/pages/receipt_print_preview_page.dart'
 // Home
 
 // POS
-import '../../features/pos/presentation/pages/pos_page.dart';
 
 // Inventory
 import '../../features/inventory/stores/presentation/pages/stores_page.dart';
@@ -51,10 +51,8 @@ import '../../features/sales/presentation/pages/sales_page.dart';
 import '../../features/sales/presentation/pages/sale_details_page.dart';
 
 // Reports
-import '../../features/pos/reports/presentation/pages/reports_page.dart';
 
 // Settings
-import '../../features/pos/cashier_shifts/data/settings/pages/settings_page.dart';
 
 class AppRouter {
   AppRouter._();
@@ -451,6 +449,20 @@ class AppRouter {
             ],
           ),
 
+StatefulShellBranch(
+  routes: [
+    GoRoute(
+      path: '/pos-terminals',
+      name: AppRoutes.posTerminals,
+      builder: (context, state) {
+        return BlocProvider(
+          create: (_) => getIt<PosTerminalsBloc>(),
+          child: const PosTerminalsPage(),
+        );
+      },
+    ),
+  ],
+),
           // =====================================
           // 7 - Sales
           // =====================================
@@ -507,17 +519,17 @@ class AppRouter {
       // Pages Outside Main Shell
       // =========================================
 
-      GoRoute(
-        path: '/reports',
-        name: AppRoutes.reports,
-        builder: (context, state) => const ReportsPage(),
-      ),
+      // GoRoute(
+      //   path: '/reports',
+      //   name: AppRoutes.reports,
+      //   builder: (context, state) => const ReportsPage(),
+      // ),
 
-      GoRoute(
-        path: '/settings',
-        name: AppRoutes.settings,
-        builder: (context, state) => const SettingsPage(),
-      ),
+      // GoRoute(
+      //   path: '/settings',
+      //   name: AppRoutes.settings,
+      //   builder: (context, state) => const SettingsPage(),
+      // ),
     ],
 
     // =========================================

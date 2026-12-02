@@ -1,96 +1,120 @@
 
-import 'package:drift/drift.dart';
-
 import '../../../../../core/database/app_database.dart';
-import '../../domain/entities/product_stock.dart';
+import '../../domain/entities/pos_terminal.dart';
 import '../models/pos_terminal_model.dart';
 
+// استيراد PosTerminalDb من قاعدة البيانات.
 
-class ProductStockMapper {
-  const ProductStockMapper._();
+class PosTerminalMapper {
+  const PosTerminalMapper._();
 
-  // Model -> Entity
+  // =====================================================
+  // Database -> Model
+  // =====================================================
 
-  static ProductStock toEntity(ProductStockModel model) {
-    return ProductStock(
-      id: model.id,
-      storeId: model.storeId,
-      productId: model.productId,
-      quantity: model.quantity,
-      reservedQuantity: model.reservedQuantity,
-      availableQuantity: model.availableQuantity,
-      minStock: model.minStock,
-      maxStock: model.maxStock,
-      averageCost: model.averageCost,
-      totalCost: model.totalCost,
-      isActive: model.isActive,
-      lastMovementAt: model.lastMovementAt,
-      createdAt: model.createdAt,
-      updatedAt: model.updatedAt,
-    );
-  }
-
-  // Entity -> Model
-
-  static ProductStockModel fromEntity(ProductStock entity) {
-    return ProductStockModel(
-      id: entity.id,
-      storeId: entity.storeId,
-      productId: entity.productId,
-      quantity: entity.quantity,
-      reservedQuantity: entity.reservedQuantity,
-      availableQuantity: entity.availableQuantity,
-      minStock: entity.minStock,
-      maxStock: entity.maxStock,
-      averageCost: entity.averageCost,
-      totalCost: entity.totalCost,
-      isActive: entity.isActive,
-      lastMovementAt: entity.lastMovementAt,
-      createdAt: entity.createdAt,
-      updatedAt: entity.updatedAt,
-    );
-  }
-
-  // Drift -> Model
-
-  static ProductStockModel fromDb(ProductStockDb db) {
-    return ProductStockModel(
+  static PosTerminalModel fromDb(PosTerminalDb db) {
+    return PosTerminalModel(
       id: db.id,
       storeId: db.storeId,
-      productId: db.productId,
-      quantity: db.quantity,
-      reservedQuantity: db.reservedQuantity,
-      availableQuantity: db.availableQuantity,
-      minStock: db.minStock,
-      maxStock: db.maxStock,
-      averageCost: db.averageCost,
-      totalCost: db.totalCost,
+      terminalCode: db.terminalCode,
+      name: db.name,
+      deviceId: db.deviceId,
+      description: db.description,
+      deviceName: db.deviceName,
+      operatingSystem: db.operatingSystem,
+      appVersion: db.appVersion,
       isActive: db.isActive,
-      lastMovementAt: db.lastMovementAt,
+      isDefault: db.isDefault,
+      createdBy: db.createdBy,
+      updatedBy: db.updatedBy,
       createdAt: db.createdAt,
       updatedAt: db.updatedAt,
+      notes: db.notes,
     );
   }
 
-  // Model -> Drift Companion
+  // =====================================================
+  // Model -> Entity
+  // =====================================================
 
-  static ProductStocksCompanion toCompanion(
-    ProductStockModel model,
-  ) {
-    return ProductStocksCompanion(
-      storeId: Value(model.storeId),
-      productId: Value(model.productId),
-      quantity: Value(model.quantity),
-      reservedQuantity: Value(model.reservedQuantity),
-      availableQuantity: Value(model.availableQuantity),
-      minStock: Value(model.minStock),
-      maxStock: Value(model.maxStock),
-      averageCost: Value(model.averageCost),
-      totalCost: Value(model.totalCost),
-      isActive: Value(model.isActive),
-      lastMovementAt: Value(model.lastMovementAt),
-      createdAt: Value(model.createdAt),
-      updatedAt: Value(model.updatedAt),
+  static PosTerminal toEntity(PosTerminalModel model) {
+    return PosTerminal(
+      id: model.id,
+      storeId: model.storeId,
+      terminalCode: model.terminalCode,
+      name: model.name,
+      deviceId: model.deviceId,
+      description: model.description,
+      deviceName: model.deviceName,
+      operatingSystem: model.operatingSystem,
+      appVersion: model.appVersion,
+      isActive: model.isActive,
+      isDefault: model.isDefault,
+      createdBy: model.createdBy,
+      updatedBy: model.updatedBy,
+      createdAt: model.createdAt,
+      updatedAt: model.updatedAt,
+      notes: model.notes,
     );
+  }
+
+  // =====================================================
+  // Entity -> Model
+  // =====================================================
+
+  static PosTerminalModel fromEntity(PosTerminal entity) {
+    return PosTerminalModel(
+      id: entity.id,
+      storeId: entity.storeId,
+      terminalCode: entity.terminalCode,
+      name: entity.name,
+      deviceId: entity.deviceId,
+      description: entity.description,
+      deviceName: entity.deviceName,
+      operatingSystem: entity.operatingSystem,
+      appVersion: entity.appVersion,
+      isActive: entity.isActive,
+      isDefault: entity.isDefault,
+      createdBy: entity.createdBy,
+      updatedBy: entity.updatedBy,
+      createdAt: entity.createdAt,
+      updatedAt: entity.updatedAt,
+      notes: entity.notes,
+    );
+  }
+
+  // =====================================================
+  // Model -> Database
+  // =====================================================
+
+  static PosTerminalDb toDb(PosTerminalModel model) {
+    return PosTerminalDb(
+      id: model.id,
+      storeId: model.storeId,
+      terminalCode: model.terminalCode,
+      name: model.name,
+      deviceId: model.deviceId,
+      description: model.description,
+      deviceName: model.deviceName,
+      operatingSystem: model.operatingSystem,
+      appVersion: model.appVersion,
+      isActive: model.isActive,
+      isDefault: model.isDefault,
+      createdBy: model.createdBy,
+      updatedBy: model.updatedBy,
+      createdAt: model.createdAt,
+      updatedAt: model.updatedAt,
+      notes: model.notes,
+    );
+  }
+
+  // =====================================================
+  // Model -> Entity List
+  // =====================================================
+
+  static List<PosTerminal> toEntityList(
+    List<PosTerminalModel> models,
+  ) {
+    return models.map(toEntity).toList();
   }
 }

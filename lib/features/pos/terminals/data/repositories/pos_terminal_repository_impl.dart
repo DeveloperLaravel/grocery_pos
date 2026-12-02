@@ -1,301 +1,265 @@
 
-import 'dart:async';
-
 import 'package:fpdart/fpdart.dart';
 import 'package:injectable/injectable.dart';
 
-import '../../domain/entities/product_stock.dart';
+import '../../domain/entities/pos_terminal.dart';
 
-import '../../domain/repositories/product_stocks_repository_impl.dart';
+import '../../domain/repositories/pos_terminal_repository.dart';
 import '../database/pos_terminals_local_data_source.dart';
 import '../mappers/pos_terminal_mapper.dart';
 
-@LazySingleton(as: ProductStocksRepository)
-class ProductStocksRepositoryImpl
-    implements ProductStocksRepository {
-  final ProductStocksLocalDataSource _localDataSource;
+@LazySingleton(as: PosTerminalsRepository)
+class PosTerminalsRepositoryImpl
+    implements PosTerminalsRepository {
+  final PosTerminalsLocalDataSource _localDataSource;
 
-  ProductStocksRepositoryImpl(this._localDataSource);
+  PosTerminalsRepositoryImpl(this._localDataSource);
 
-  // Error handling
+  // =====================================================
+  // Get All
+  // =====================================================
 
-  Future<Either<Exception, T>> _handle<T>(
-    Future<T> Function() action,
-  ) async {
+  @override
+  Future<Either<Exception, List<PosTerminal>>> getAllTerminals({
+    int? storeId,
+    bool activeOnly = false,
+  }) async {
     try {
-      return Right(await action());
-    } on Exception catch (e) {
-      return Left(e);
+      final result = await _localDataSource.getAllTerminals(
+        storeId: storeId,
+        activeOnly: activeOnly,
+      );
+
+      final terminals = result
+          .map(PosTerminalMapper.toEntity)
+          .toList();
+
+      return Right(terminals);
     } catch (e) {
-      return Left(Exception(e.toString()));
+      return Left(_toException(e));
     }
   }
 
-  Stream<Either<Exception, T>> _handleStream<T>(
-    Stream<T> stream,
-  ) {
-    return stream.transform(
-      StreamTransformer<T, Either<Exception, T>>.fromHandlers(
-        handleData: (data, sink) {
-          sink.add(Right(data));
-        },
-        handleError: (error, stackTrace, sink) {
-          sink.add(
-            Left(
-              error is Exception
-                  ? error
-                  : Exception(error.toString()),
-            ),
-          );
-        },
-      ),
-    );
-  }
-
-  List<ProductStock> _toEntities(
-    List<dynamic> models,
-  ) {
-    return models
-        .map(
-          (model) => ProductStockMapper.toEntity(model),
-        )
-        .toList();
-  }
-
-  // CRUD
+  // =====================================================
+  // Watch All
+  // =====================================================
 
   @override
-  Future<Either<Exception, int>> insertStock(
-    ProductStock stock,
-  ) {
-    return _handle(
-      () => _localDataSource.insertStock(
-        ProductStockMapper.fromEntity(stock),
-      ),
-    );
-  }
-
-  @override
-  Future<Either<Exception, bool>> updateStock(
-    ProductStock stock,
-  ) {
-    return _handle(
-      () => _localDataSource.updateStock(
-        ProductStockMapper.fromEntity(stock),
-      ),
-    );
-  }
-
-  @override
-  Future<Either<Exception, int>> deactivateStock(int id) {
-    return _handle(
-      () => _localDataSource.deactivateStock(id),
-    );
-  }
-
-  @override
-  Future<Either<Exception, int>> activateStock(int id) {
-    return _handle(
-      () => _localDataSource.activateStock(id),
-    );
-  }
-
-  // Queries
-
-  @override
-  Future<Either<Exception, List<ProductStock>>> getAllStocks() {
-    return _handle(
-      () async => _toEntities(
-        await _localDataSource.getAllStocks(),
-      ),
-    );
-  }
-
-  @override
-  Future<Either<Exception, List<ProductStock>>> getActiveStocks() {
-    return _handle(
-      () async => _toEntities(
-        await _localDataSource.getActiveStocks(),
-      ),
-    );
-  }
-
-  @override
-  Future<Either<Exception, ProductStock?>> getStockById(int id) {
-    return _handle(
-      () async {
-        final model = await _localDataSource.getStockById(id);
-
-        return model == null
-            ? null
-            : ProductStockMapper.toEntity(model);
-      },
-    );
-  }
-
-  @override
-  Future<Either<Exception, ProductStock?>> getProductStock({
-    required int storeId,
-    required int productId,
-  }) {
-    return _handle(
-      () async {
-        final model = await _localDataSource.getProductStock(
-          storeId: storeId,
-          productId: productId,
-        );
-
-        return model == null
-            ? null
-            : ProductStockMapper.toEntity(model);
-      },
-    );
-  }
-
-  @override
-  Future<Either<Exception, List<ProductStock>>> getStocksByStore(
-    int storeId, {
+  Stream<Either<Exception, List<PosTerminal>>> watchAllTerminals({
+    int? storeId,
     bool activeOnly = false,
-  }) {
-    return _handle(
-      () async => _toEntities(
-        await _localDataSource.getStocksByStore(
-          storeId,
-          activeOnly: activeOnly,
-        ),
-      ),
-    );
+  }) async* {
+    try {
+      await for (final result
+          in _localDataSource.watchAllTerminals(
+        storeId: storeId,
+        activeOnly: activeOnly,
+      )) {
+        final terminals = result
+            .map(PosTerminalMapper.toEntity)
+            .toList();
+
+        yield Right(terminals);
+      }
+    } catch (e) {
+      yield Left(_toException(e));
+    }
   }
 
+  // =====================================================
+  // Get By ID
+  // =====================================================
+
   @override
-  Future<Either<Exception, List<ProductStock>>> getStocksByProduct(
-    int productId, {
-    bool activeOnly = false,
-  }) {
-    return _handle(
-      () async => _toEntities(
-        await _localDataSource.getStocksByProduct(
-          productId,
-          activeOnly: activeOnly,
-        ),
-      ),
-    );
+  Future<Either<Exception, PosTerminal?>> getTerminalById(
+    int id,
+  ) async {
+    try {
+      final result = await _localDataSource.getTerminalById(id);
+
+      if (result == null) {
+        return const Right(null);
+      }
+
+      return Right(
+        PosTerminalMapper.toEntity(result),
+      );
+    } catch (e) {
+      return Left(_toException(e));
+    }
   }
 
+  // =====================================================
+  // Get By Code
+  // =====================================================
+
   @override
-  Future<Either<Exception, List<ProductStock>>> getLowStocks({
-    int? storeId,
-  }) {
-    return _handle(
-      () async => _toEntities(
-        await _localDataSource.getLowStocks(
-          storeId: storeId,
-        ),
-      ),
-    );
+  Future<Either<Exception, PosTerminal?>> getTerminalByCode(
+    String code,
+  ) async {
+    try {
+      final result = await _localDataSource.getTerminalByCode(code);
+
+      if (result == null) {
+        return const Right(null);
+      }
+
+      return Right(
+        PosTerminalMapper.toEntity(result),
+      );
+    } catch (e) {
+      return Left(_toException(e));
+    }
   }
 
+  // =====================================================
+  // Get By Device ID
+  // =====================================================
+
   @override
-  Future<Either<Exception, List<ProductStock>>> getOutOfStock({
-    int? storeId,
-  }) {
-    return _handle(
-      () async => _toEntities(
-        await _localDataSource.getOutOfStock(
-          storeId: storeId,
-        ),
-      ),
-    );
+  Future<Either<Exception, PosTerminal?>> getTerminalByDeviceId(
+    String deviceId,
+  ) async {
+    try {
+      final result =
+          await _localDataSource.getTerminalByDeviceId(deviceId);
+
+      if (result == null) {
+        return const Right(null);
+      }
+
+      return Right(
+        PosTerminalMapper.toEntity(result),
+      );
+    } catch (e) {
+      return Left(_toException(e));
+    }
   }
 
-  // Streams
+  // =====================================================
+  // Create
+  // =====================================================
 
   @override
-  Stream<Either<Exception, List<ProductStock>>> watchAllStocks() {
-    return _handleStream(
-      _localDataSource.watchAllStocks().map(_toEntities),
-    );
-  }
-
-  @override
-  Stream<Either<Exception, List<ProductStock>>> watchActiveStocks() {
-    return _handleStream(
-      _localDataSource.watchActiveStocks().map(_toEntities),
-    );
-  }
-
-  @override
-  Stream<Either<Exception, List<ProductStock>>> watchStocksByStore(
-    int storeId,
-  ) {
-    return _handleStream(
-      _localDataSource.watchStocksByStore(storeId).map(_toEntities),
-    );
-  }
-
-  @override
-  Stream<Either<Exception, ProductStock?>> watchProductStock({
+  Future<Either<Exception, int>> createTerminal({
     required int storeId,
-    required int productId,
-  }) {
-    return _handleStream(
-      _localDataSource
-          .watchProductStock(
-            storeId: storeId,
-            productId: productId,
-          )
-          .map(
-            (model) => model == null
-                ? null
-                : ProductStockMapper.toEntity(model),
-          ),
-    );
+    required String terminalCode,
+    required String name,
+    String? deviceId,
+    String? description,
+    String? deviceName,
+    String? operatingSystem,
+    String? appVersion,
+    bool isActive = true,
+    bool isDefault = false,
+    int? createdBy,
+    String? notes,
+  }) async {
+    try {
+      final id = await _localDataSource.createTerminal(
+        storeId: storeId,
+        terminalCode: terminalCode,
+        name: name,
+        deviceId: deviceId,
+        description: description,
+        deviceName: deviceName,
+        operatingSystem: operatingSystem,
+        appVersion: appVersion,
+        isActive: isActive,
+        isDefault: isDefault,
+        createdBy: createdBy,
+        notes: notes,
+      );
+
+      return Right(id);
+    } catch (e) {
+      return Left(_toException(e));
+    }
   }
 
+  // =====================================================
+  // Update
+  // =====================================================
+
   @override
-  Stream<Either<Exception, List<ProductStock>>> watchLowStocks({
-    int? storeId,
-  }) {
-    return _handleStream(
-      _localDataSource.watchLowStocks(storeId: storeId).map(_toEntities),
-    );
+  Future<Either<Exception, bool>> updateTerminal(
+    PosTerminal terminal,
+  ) async {
+    try {
+      final model = PosTerminalMapper.fromEntity(terminal);
+
+      final result = await _localDataSource.updateTerminal(model);
+
+      return Right(result);
+    } catch (e) {
+      return Left(_toException(e));
+    }
   }
 
+  // =====================================================
+  // Set Active
+  // =====================================================
+
   @override
-  Stream<Either<Exception, List<ProductStock>>> watchOutOfStock({
-    int? storeId,
-  }) {
-    return _handleStream(
-      _localDataSource
-          .watchOutOfStock(storeId: storeId)
-          .map(_toEntities),
-    );
+  Future<Either<Exception, int>> setTerminalActive({
+    required int id,
+    required bool isActive,
+  }) async {
+    try {
+      final result = await _localDataSource.setTerminalActive(
+        id: id,
+        isActive: isActive,
+      );
+
+      return Right(result);
+    } catch (e) {
+      return Left(_toException(e));
+    }
   }
 
-  // Statistics
+  // =====================================================
+  // Set Default
+  // =====================================================
 
   @override
-  Future<Either<Exception, int>> countProductsInStore(int storeId) {
-    return _handle(
-      () => _localDataSource.countProductsInStore(storeId),
-    );
+  Future<Either<Exception, int>> setDefaultTerminal({
+    required int storeId,
+    required int terminalId,
+  }) async {
+    try {
+      final result = await _localDataSource.setDefaultTerminal(
+        storeId: storeId,
+        terminalId: terminalId,
+      );
+
+      return Right(result);
+    } catch (e) {
+      return Left(_toException(e));
+    }
   }
 
-  @override
-  Future<Either<Exception, int>> countLowStocks({
-    int? storeId,
-  }) {
-    return _handle(
-      () => _localDataSource.countLowStocks(storeId: storeId),
-    );
-  }
+  // =====================================================
+  // Delete
+  // =====================================================
 
   @override
-  Future<Either<Exception, int>> countOutOfStock({
-    int? storeId,
-  }) {
-    return _handle(
-      () => _localDataSource.countOutOfStock(storeId: storeId),
-    );
+  Future<Either<Exception, int>> deleteTerminal(int id) async {
+    try {
+      final result = await _localDataSource.deleteTerminal(id);
+
+      return Right(result);
+    } catch (e) {
+      return Left(_toException(e));
+    }
+  }
+
+  // =====================================================
+  // Exception Handler
+  // =====================================================
+
+  Exception _toException(Object error) {
+    if (error is Exception) return error;
+
+    return Exception(error.toString());
   }
 }

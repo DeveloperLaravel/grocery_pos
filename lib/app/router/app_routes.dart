@@ -42,7 +42,7 @@ class AppRoutes {
 
   static const stores = 'stores';
   static const productStocks = 'productStocks';
-
+static const posTerminals = 'posTerminals';
   // Sales
   static const saleDetails = 'saleDetails';
   static const saleReceipt = 'saleReceipt';

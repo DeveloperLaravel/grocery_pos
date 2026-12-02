@@ -2,7 +2,7 @@
 import 'package:fpdart/fpdart.dart';
 import 'package:injectable/injectable.dart';
 
-import '../repositories/purchase_orders_repository.dart';
+import '../repositories/cashier_shift_repository.dart';
 
 @lazySingleton
 class GetPurchaseOrderItemsCount {

@@ -216,7 +216,7 @@ class _PosSettingsViewState extends State<_PosSettingsView>
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
+    // final colors = Theme.of(context).colorScheme;
 
     return BlocConsumer<PosSettingsBloc, PosSettingsState>(
       listener: (context, state) {
@@ -1021,6 +1021,7 @@ class _PosSettingsViewState extends State<_PosSettingsView>
       contentPadding: const EdgeInsets.symmetric(horizontal: 2),
       value: value,
       onChanged: onChanged,
+      // ignore: deprecated_member_use
       activeColor: colors.primary,
       title: Text(
         title,
@@ -1087,6 +1088,7 @@ class _PosSettingsViewState extends State<_PosSettingsView>
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: DropdownButtonFormField<T>(
+        // ignore: deprecated_member_use
         value: value,
         isExpanded: true,
         decoration: InputDecoration(

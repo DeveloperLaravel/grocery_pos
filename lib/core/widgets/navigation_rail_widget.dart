@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'navigation_drawer_widget.dart';
+import 'navigation_item.dart';
 
 class NavigationRailWidget extends StatelessWidget {
   final int selectedIndex;
@@ -58,7 +58,7 @@ class NavigationRailWidget extends StatelessWidget {
               color: colors.primary,
             ),
           ),
-          destinations: NavigationDrawerWidget.items.map((item) {
+          destinations: navigationItems.map((item) {
             return NavigationRailDestination(
               icon: Icon(item.icon),
               selectedIcon: Icon(item.selectedIcon),

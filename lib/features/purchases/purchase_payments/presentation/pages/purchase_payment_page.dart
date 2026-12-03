@@ -287,7 +287,7 @@ class _StatisticsSection extends StatelessWidget {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final compact = constraints.maxWidth < 420;
+        // final compact = constraints.maxWidth < 420;
 
         final paidCard = _StatisticCard(
           title: 'إجمالي المدفوع',

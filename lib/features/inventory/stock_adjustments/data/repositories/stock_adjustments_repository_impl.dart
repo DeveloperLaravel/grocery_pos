@@ -1,4 +1,3 @@
-
 import 'package:fpdart/fpdart.dart';
 import 'package:injectable/injectable.dart';
 
@@ -10,8 +9,7 @@ import '../../domain/repositories/stock_adjustments_repository.dart';
 import '../database/stock_adjustments_local_datasource.dart';
 
 @LazySingleton(as: StockAdjustmentsRepository)
-class StockAdjustmentsRepositoryImpl
-    implements StockAdjustmentsRepository {
+class StockAdjustmentsRepositoryImpl implements StockAdjustmentsRepository {
   final StockAdjustmentsLocalDataSource _localDataSource;
 
   StockAdjustmentsRepositoryImpl(this._localDataSource);
@@ -27,9 +25,7 @@ class StockAdjustmentsRepositoryImpl
       return Right(await action());
     } catch (error) {
       return Left(
-        error is Exception
-            ? error
-            : Exception(error.toString()),
+        error is Exception ? error : Exception(error.toString()),
       );
     }
   }

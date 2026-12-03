@@ -11,6 +11,10 @@ import '../../features/inventory/stock_adjustments/presentation/pages/stock_adju
 import '../../features/inventory/stock_movements/presentation/bloc/stock_movements_bloc.dart';
 import '../../features/inventory/stock_movements/presentation/pages/stock_movements_page.dart';
 import '../../features/inventory/stock_transfers/presentation/pages/stock_transfers_page.dart';
+import '../../features/master_data/products/product_images/presentation/bloc/product_images_bloc.dart';
+import '../../features/master_data/products/product_images/presentation/pages/product_images_page.dart';
+import '../../features/master_data/products/product_units/presentation/bloc/product_units_bloc.dart';
+import '../../features/master_data/products/product_units/presentation/pages/product_units_pages.dart';
 import '../../features/pos/cash_movements/presentation/bloc/cash_movements_bloc.dart';
 import '../../features/pos/cash_movements/presentation/bloc/cash_movements_event.dart';
 import '../../features/pos/cash_movements/presentation/pages/add_cash_movement_page.dart';
@@ -304,6 +308,42 @@ class AppRouter {
                       child: const ProductsPage(),
                     ),
                   ),
+                  GoRoute(
+                    path: ':id/images',
+                    name: AppRoutes.productImages,
+                    builder: (context, state) {
+                      final productId = _tryParsePositiveInt(
+                        state.pathParameters['id'],
+                      );
+                      if (productId == null) {
+                        return const _InvalidRouteParameterPage();
+                      }
+
+                      return ProductImagesPage(
+                        productId: productId,
+                        bloc: getIt<ProductImagesBloc>(),
+                      );
+                    },
+                  ),
+                  GoRoute(
+                    path: ':id/units',
+                    name: AppRoutes.productUnits,
+                    builder: (context, state) {
+                      final productId = _tryParsePositiveInt(
+                        state.pathParameters['id'],
+                      );
+                      final extra = state.extra;
+                      if (productId == null) {
+                        return const _InvalidRouteParameterPage();
+                      }
+
+                      return ProductUnitsPage(
+                        productId: productId,
+                        productName: extra is String ? extra : '',
+                        bloc: getIt<ProductUnitsBloc>(),
+                      );
+                    },
+                  ),
 
                   GoRoute(
                     path: 'categories',
@@ -474,7 +514,6 @@ class AppRouter {
               ),
             ],
           ),
-
           StatefulShellBranch(
             routes: [
               GoRoute(

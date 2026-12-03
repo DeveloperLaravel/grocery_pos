@@ -1459,7 +1459,7 @@ class _TransferDetailsSheet extends StatelessWidget {
     StockTransfer transfer,
     StockTransfersState state,
   ) {
-    final bloc = context.read<StockTransfersBloc>();
+    // final bloc = context.read<StockTransfersBloc>();
 
     return Container(
       padding: const EdgeInsets.all(16),

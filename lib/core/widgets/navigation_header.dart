@@ -23,23 +23,23 @@ class NavigationHeader extends StatelessWidget {
               color: colors.onSurface,
               borderRadius: BorderRadius.circular(14),
             ),
-            child:   ClipRRect(
-  borderRadius: BorderRadius.circular(1),
-  child: Image.asset(
-    'assets/images/10.png',
-    width: 27,
-    height: 27,
-    fit: BoxFit.contain,
-    errorBuilder: (context, error, stackTrace) {
-      return Icon(
-        Icons.storefront_rounded,
-        color: colors.primary,
-        size: 27,
-      );
-    },
-  ),
-),
-),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(1),
+              child: Image.asset(
+                'assets/images/10.png',
+                width: 27,
+                height: 27,
+                fit: BoxFit.contain,
+                errorBuilder: (context, error, stackTrace) {
+                  return Icon(
+                    Icons.storefront_rounded,
+                    color: colors.primary,
+                    size: 27,
+                  );
+                },
+              ),
+            ),
+          ),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -55,7 +55,7 @@ class NavigationHeader extends StatelessWidget {
                 ),
                 const SizedBox(height: 3),
                 Text(
-                  ' نظام إدارة المتجر كامل',
+                  'نظام إدارة المتجر كامل',
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
                         color: colors.onSurfaceVariant,
                       ),

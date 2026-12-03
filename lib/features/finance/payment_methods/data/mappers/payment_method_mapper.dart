@@ -1,7 +1,6 @@
 
 import '../../../../../core/database/app_database.dart';
 import '../../domain/entities/payment_method.dart';
-import '../../domain/entities/payment_method.dart' show PaymentMethodType;
 import '../models/payment_method_model.dart';
 
 class PaymentMethodMapper {

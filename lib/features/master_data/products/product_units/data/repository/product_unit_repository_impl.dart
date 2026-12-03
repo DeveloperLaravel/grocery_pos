@@ -1,46 +1,56 @@
-
 import 'package:injectable/injectable.dart';
 
-
-import '../../../../../../core/database/app_database.dart';
-import '../../../../../../core/database/daos/master_data/products/product_units_dao.dart';
+import '../../domain/entities/product_unit.dart';
+import '../../domain/repositories/product_unit_repository.dart';
 import '../database/product_unit_local_repository.dart';
+import '../mappers/product_unit_mapper.dart';
 
-@LazySingleton(as: ProductUnitLocalRepository)
-class ProductUnitLocalRepositoryImpl
-    implements ProductUnitLocalRepository {
-  final ProductUnitsDao _dao;
+@LazySingleton(as: ProductUnitRepository)
+class ProductUnitRepositoryImpl implements ProductUnitRepository {
+  final ProductUnitLocalRepository _localRepository;
 
-  ProductUnitLocalRepositoryImpl(this._dao);
+  ProductUnitRepositoryImpl(this._localRepository);
 
   @override
-  Future<List<ProductUnitDb>> getProductUnits(int productId) {
-    return _dao.getProductUnits(productId);
+  Future<List<ProductUnit>> getProductUnits(int productId) async {
+    final rows = await _localRepository.getProductUnits(productId);
+    return rows
+        .map(ProductUnitMapper.fromDb)
+        .map(ProductUnitMapper.toEntity)
+        .toList();
   }
 
   @override
-  Stream<List<ProductUnitDb>> watchProductUnits(int productId) {
-    return _dao.watchProductUnits(productId);
+  Stream<List<ProductUnit>> watchProductUnits(int productId) {
+    return _localRepository.watchProductUnits(productId).map(
+          (rows) => rows
+              .map(ProductUnitMapper.fromDb)
+              .map(ProductUnitMapper.toEntity)
+              .toList(),
+        );
   }
 
   @override
-  Future<ProductUnitDb?> getUnitById(int id) {
-    return _dao.getUnitById(id);
+  Future<ProductUnit?> getUnitById(int id) async {
+    final row = await _localRepository.getUnitById(id);
+    if (row == null) return null;
+
+    return ProductUnitMapper.toEntity(ProductUnitMapper.fromDb(row));
   }
 
   @override
-  Future<int> insertProductUnit(
-    ProductUnitsCompanion entry,
-  ) {
-    return _dao.insertProductUnit(entry);
+  Future<int> insertProductUnit(ProductUnit unit) {
+    return _localRepository.insertProductUnit(
+      ProductUnitMapper.toInsertCompanion(unit),
+    );
   }
 
   @override
-  Future<bool> updateProductUnit(
-    int id,
-    ProductUnitsCompanion entry,
-  ) {
-    return _dao.updateProductUnit(id, entry);
+  Future<bool> updateProductUnit(ProductUnit unit) {
+    return _localRepository.updateProductUnit(
+      unit.id,
+      ProductUnitMapper.toUpdateCompanion(unit),
+    );
   }
 
   @override
@@ -48,7 +58,7 @@ class ProductUnitLocalRepositoryImpl
     required int productId,
     required int unitId,
   }) {
-    return _dao.setBaseUnit(
+    return _localRepository.setBaseUnit(
       productId: productId,
       unitId: unitId,
     );
@@ -59,15 +69,15 @@ class ProductUnitLocalRepositoryImpl
     required int productId,
     required int unitId,
   }) {
-    return _dao.setDefaultUnit(
+    return _localRepository.setDefaultUnit(
       productId: productId,
       unitId: unitId,
     );
   }
 
   @override
-  Future<int> deleteProductUnit(int id) {
-    return _dao.deleteProductUnit(id);
+  Future<bool> deleteProductUnit(int id) async {
+    return await _localRepository.deleteProductUnit(id) > 0;
   }
 
   @override
@@ -75,7 +85,7 @@ class ProductUnitLocalRepositoryImpl
     required int id,
     required bool isActive,
   }) {
-    return _dao.toggleProductUnit(
+    return _localRepository.toggleProductUnit(
       id: id,
       isActive: isActive,
     );

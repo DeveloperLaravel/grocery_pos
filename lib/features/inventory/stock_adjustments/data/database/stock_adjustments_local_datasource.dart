@@ -1,6 +1,6 @@
 
-import '../..//domain/entities/stock_adjustment.dart';
-import '../..//domain/entities/stock_adjustment_item.dart';
+import '../../domain/entities/stock_adjustment.dart';
+import '../../domain/entities/stock_adjustment_item.dart';
 
 abstract class StockAdjustmentsLocalDataSource {
   // Adjustment CRUD

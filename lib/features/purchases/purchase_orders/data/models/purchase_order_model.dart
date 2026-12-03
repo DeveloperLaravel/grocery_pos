@@ -1,7 +1,6 @@
 
 import 'package:freezed_annotation/freezed_annotation.dart';
 
-import '../../domain/entities/purchase_order.dart';
 import 'purchase_item_model.dart';
 
 part 'purchase_order_model.freezed.dart';

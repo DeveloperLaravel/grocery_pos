@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../../app/router/app_navigation.dart';
+import '../../../../../core/widgets/products_empty_state.dart';
 import '../../domain/entities/product/product.dart';
 import '../bloc/products_bloc.dart';
 import '../bloc/products_event.dart';
@@ -130,6 +131,18 @@ class _ProductsPageState extends State<ProductsPage> {
                     AppNavigation.editProduct(
                       context,
                       product.id,
+                    );
+                  },
+                ),
+                ListTile(
+                  leading: const Icon(Icons.straighten_outlined),
+                  title: const Text('إدارة وحدات المنتج'),
+                  onTap: () {
+                    Navigator.pop(sheetContext);
+                    AppNavigation.productUnits(
+                      context,
+                      product.id,
+                      productName: product.name,
                     );
                   },
                 ),
@@ -519,8 +532,8 @@ class _ProductsPageState extends State<ProductsPage> {
     if (state.products.isEmpty) {
       return SliverFillRemaining(
         hasScrollBody: false,
-        child: _EmptyProductsView(
-          hasSearch: state.searchQuery.isNotEmpty,
+        child: ProductsEmptyState(
+          searching: state.searchQuery.isNotEmpty,
           onClear: _clearFilters,
           onAdd: () => AppNavigation.addProduct(context),
         ),
@@ -907,83 +920,6 @@ class _StatusBadge extends StatelessWidget {
           color: color,
           fontSize: 10,
           fontWeight: FontWeight.w800,
-        ),
-      ),
-    );
-  }
-}
-
-// =============================================================
-// EMPTY VIEW
-// =============================================================
-
-class _EmptyProductsView extends StatelessWidget {
-  final bool hasSearch;
-  final VoidCallback onClear;
-  final VoidCallback onAdd;
-
-  const _EmptyProductsView({
-    required this.hasSearch,
-    required this.onClear,
-    required this.onAdd,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(28),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 100,
-              height: 100,
-              decoration: BoxDecoration(
-                color: colors.primaryContainer,
-                shape: BoxShape.circle,
-              ),
-              child: Icon(
-                hasSearch
-                    ? Icons.search_off_rounded
-                    : Icons.inventory_2_outlined,
-                size: 45,
-                color: colors.primary,
-              ),
-            ),
-            const SizedBox(height: 20),
-            Text(
-              hasSearch ? 'لا توجد نتائج' : 'لا توجد منتجات حتى الآن',
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.w800,
-                  ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              hasSearch
-                  ? 'جرّب تغيير عبارة البحث أو إزالة الفلاتر'
-                  : 'ابدأ بإضافة أول منتج إلى مخزون متجرك',
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: colors.onSurfaceVariant,
-                  ),
-            ),
-            const SizedBox(height: 20),
-            if (hasSearch)
-              OutlinedButton.icon(
-                onPressed: onClear,
-                icon: const Icon(Icons.filter_alt_off_outlined),
-                label: const Text('إزالة البحث والفلاتر'),
-              )
-            else
-              FilledButton.icon(
-                onPressed: onAdd,
-                icon: const Icon(Icons.add_rounded),
-                label: const Text('إضافة أول منتج'),
-              ),
-          ],
         ),
       ),
     );

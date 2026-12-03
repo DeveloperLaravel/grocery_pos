@@ -84,13 +84,15 @@ class AppNavigation {
 
   static void productUnits(
     BuildContext context,
-    int productId,
-  ) {
+    int productId, {
+    String? productName,
+  }) {
     context.pushNamed(
       AppRoutes.productUnits,
       pathParameters: {
         'id': productId.toString(),
       },
+      extra: productName,
     );
   }
 
@@ -195,6 +197,17 @@ static void posSettings(
     pathParameters: {
       'terminalId': terminalId.toString(),
       'storeId': storeId.toString(),
+    },
+  );
+}
+static void productImages(
+  BuildContext context,
+  int productId,
+) {
+  context.pushNamed(
+    AppRoutes.productImages,
+    pathParameters: {
+      'id': productId.toString(),
     },
   );
 }

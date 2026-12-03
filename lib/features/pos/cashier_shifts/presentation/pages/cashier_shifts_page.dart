@@ -335,6 +335,7 @@ class _CashierShiftsViewState extends State<_CashierShiftsView> {
             ),
             const SizedBox(height: 12),
             DropdownButtonFormField<String?>(
+              // ignore: deprecated_member_use
               value: _selectedStatus,
               isExpanded: true,
               decoration: const InputDecoration(

@@ -5,7 +5,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../domain/entities/supplier.dart';
 import '../../bloc/supplier_bloc.dart';
 import '../../bloc/supplier_event.dart';
-import '../../bloc/supplier_event.dart';
 import '../../bloc/supplier_state.dart';
 
 class SupplierFormDialog extends StatefulWidget {

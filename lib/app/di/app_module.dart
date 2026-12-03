@@ -12,7 +12,7 @@ abstract class AppModule {
   @lazySingleton
   AppDatabase get appDatabase => AppDatabase();
 
- 
+
   @preResolve
   Future<SharedPreferences> get sharedPreferences =>
       SharedPreferences.getInstance();

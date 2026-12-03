@@ -12,6 +12,54 @@ class NavigationItem {
   });
 }
 
+const navigationItems = <NavigationItem>[
+  NavigationItem(
+    label: 'الرئيسية',
+    icon: Icons.home_outlined,
+    selectedIcon: Icons.home_rounded,
+  ),
+  NavigationItem(
+    label: 'نقطة البيع',
+    icon: Icons.point_of_sale_outlined,
+    selectedIcon: Icons.point_of_sale_rounded,
+  ),
+  NavigationItem(
+    label: 'المخازن',
+    icon: Icons.warehouse_outlined,
+    selectedIcon: Icons.warehouse_rounded,
+  ),
+  NavigationItem(
+    label: 'المنتجات',
+    icon: Icons.inventory_2_outlined,
+    selectedIcon: Icons.inventory_2_rounded,
+  ),
+  NavigationItem(
+    label: 'العملاء',
+    icon: Icons.people_alt_outlined,
+    selectedIcon: Icons.people_alt_rounded,
+  ),
+  NavigationItem(
+    label: 'الموردون',
+    icon: Icons.local_shipping_outlined,
+    selectedIcon: Icons.local_shipping_rounded,
+  ),
+  NavigationItem(
+    label: 'المشتريات',
+    icon: Icons.shopping_cart_outlined,
+    selectedIcon: Icons.shopping_cart_rounded,
+  ),
+  NavigationItem(
+    label: 'المخزون',
+    icon: Icons.warehouse_outlined,
+    selectedIcon: Icons.warehouse_rounded,
+  ),
+  NavigationItem(
+    label: 'المبيعات',
+    icon: Icons.receipt_long_outlined,
+    selectedIcon: Icons.receipt_long_rounded,
+  ),
+];
+
 class NavigationItemWidget extends StatelessWidget {
   final NavigationItem item;
   final bool selected;

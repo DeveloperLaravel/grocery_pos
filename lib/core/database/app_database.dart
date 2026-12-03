@@ -10,11 +10,6 @@ import 'daos/accounting/journal_entries_dao.dart';
 import 'daos/accounting/journal_entry_lines_dao.dart';
 import 'daos/database_maintenance_dao.dart';
 import 'daos/finance/expense_categories_dao.dart';
-import 'daos/finance/expense_categories_dao.dart';
-import 'daos/finance/expense_categories_dao.dart';
-import 'daos/finance/expense_categories_dao.dart';
-import 'daos/finance/expense_categories_dao.dart';
-import 'daos/finance/expenses_dao.dart';
 import 'daos/finance/expenses_dao.dart';
 import 'daos/finance/payment_methods_dao.dart';
 import 'daos/inventory/product_stocks_dao.dart';
@@ -33,29 +28,20 @@ import 'daos/master_data/products/product_units_dao.dart';
 import 'daos/pos/cash_movements_dao.dart';
 import 'daos/pos/cash_registers_dao.dart';
 import 'daos/pos/cashier_shifts_dao.dart';
-import 'daos/pos/cashier_shifts_dao.dart';
 import 'daos/pos/pos_held_sale_items_dao.dart';
-import 'daos/pos/pos_held_sale_items_dao.dart';
-import 'daos/pos/pos_held_sale_items_dao.dart';
-import 'daos/pos/pos_held_sale_items_dao.dart';
-import 'daos/pos/pos_held_sales_dao.dart';
 import 'daos/pos/pos_held_sales_dao.dart';
 import 'daos/pos/pos_settings_dao.dart';
 import 'daos/pos/pos_terminals_dao.dart';
 import 'daos/pricing/coupon_usages_dao.dart';
-import 'daos/pricing/coupon_usages_dao.dart';
 import 'daos/pricing/coupons_dao.dart';
 import 'daos/pricing/discount_rules_dao.dart';
 import 'daos/pricing/price_list_items_dao.dart';
-import 'daos/pricing/price_lists_dao.dart';
-import 'daos/pricing/price_lists_dao.dart';
 import 'daos/pricing/price_lists_dao.dart';
 import 'daos/pricing/product_taxes_dao.dart';
 import 'daos/pricing/sale_taxes_dao.dart';
 import 'daos/pricing/taxes_dao.dart';
 import 'daos/purchases/purchase_items_dao.dart';
 import 'daos/purchases/purchase_orders_dao.dart';
-import 'daos/purchases/purchase_payments_dao.dart';
 import 'daos/purchases/purchase_payments_dao.dart';
 import 'daos/purchases/purchase_receipt_items_dao.dart';
 import 'daos/purchases/purchase_receipts_dao.dart';
@@ -298,8 +284,6 @@ part 'app_database.g.dart';
     ReportsDao,
     HomeDao,
     DatabaseMaintenanceDao,
-
-
     StockCountsDao,
     StockAdjustmentsDao,
   ],

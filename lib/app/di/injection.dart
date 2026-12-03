@@ -12,7 +12,7 @@ final GetIt getIt = GetIt.instance;
   asExtension: true,
 )
 Future<void> configureDependencies() async {
-  await getIt.instance.init();
+  await getIt.init();
 }
 Future<void> resetDependencies() async {
   await getIt.reset();

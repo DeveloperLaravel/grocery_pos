@@ -50,6 +50,7 @@ static const cashMovements = 'cashMovements';
 static const addCashMovement = 'addCashMovement';
 static const cashMovementDetails = 'cashMovementDetails';
 // POS Settings
+static const productImages = 'productImages';
 static const posSettings = 'posSettings';
   // Sales
   static const saleDetails = 'saleDetails';

@@ -8,7 +8,6 @@ import 'package:injectable/injectable.dart';
 import '../../../../../core/error/failure.dart';
 
 import '../../domain/entities/pos_held_sale.dart';
-import '../../domain/entities/pos_held_sale_item.dart';
 
 import '../../domain/usecases/get_held_sales.dart';
 import '../../domain/usecases/watch_held_sales.dart';

@@ -477,6 +477,7 @@ class _StockCountsViewState extends State<_StockCountsView> {
     if (!mounted) return;
 
     if (result == true) {
+      // ignore: use_build_context_synchronously
       context.read<StockCountsBloc>().add(
             StockCountsEvent.create(
               countNumber: numberController.text.trim(),

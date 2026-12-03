@@ -1,0 +1,1538 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// dart format width=80
+
+// **************************************************************************
+// InjectableConfigGenerator
+// **************************************************************************
+
+// ignore_for_file: type=lint
+// coverage:ignore-file
+
+// ignore_for_file: no_leading_underscores_for_library_prefixes
+import 'package:get_it/get_it.dart' as _i174;
+import 'package:injectable/injectable.dart' as _i526;
+import 'package:shared_preferences/shared_preferences.dart' as _i460;
+
+import '../../core/database/app_database.dart' as _i50;
+import '../../core/database/daos/database_maintenance_dao.dart' as _i664;
+import '../../core/database/daos/home_dao.dart' as _i226;
+import '../../core/database/daos/inventory/stock_counts_dao.dart' as _i24;
+import '../../core/database/daos/inventory/stock_movements_dao.dart' as _i74;
+import '../../core/database/daos/inventory/stock_transfers_dao.dart' as _i85;
+import '../../core/database/daos/inventory/stores_dao.dart' as _i880;
+import '../../core/database/daos/master_data/parties/suppliers_dao.dart'
+    as _i70;
+import '../../core/database/daos/master_data/products/categories_dao.dart'
+    as _i50;
+import '../../core/database/daos/master_data/products/product_barcodes_dao.dart'
+    as _i731;
+import '../../core/database/daos/master_data/products/product_images_dao.dart'
+    as _i897;
+import '../../core/database/daos/master_data/products/product_units_dao.dart'
+    as _i911;
+import '../../core/database/daos/pos/cash_registers_dao.dart' as _i285;
+import '../../core/database/daos/pos/cashier_shifts_dao.dart' as _i62;
+import '../../core/database/daos/pos/pos_held_sale_items_dao.dart' as _i533;
+import '../../core/database/daos/pos/pos_held_sales_dao.dart' as _i451;
+import '../../core/database/daos/pos/pos_terminals_dao.dart' as _i53;
+import '../../core/database/daos/purchases/purchase_items_dao.dart' as _i647;
+import '../../core/database/daos/purchases/purchase_orders_dao.dart' as _i174;
+import '../../core/database/daos/purchases/purchase_receipt_items_dao.dart'
+    as _i816;
+import '../../core/database/daos/purchases/purchase_receipts_dao.dart' as _i961;
+import '../../core/database/daos/reports_dao.dart' as _i984;
+import '../../core/settings/app_settings_controller.dart' as _i315;
+import '../../features/backup/data/datasources/google_auth_datasource.dart'
+    as _i85;
+import '../../features/backup/data/datasources/google_drive_datasource.dart'
+    as _i958;
+import '../../features/backup/data/datasources/local_backup_datasource.dart'
+    as _i44;
+import '../../features/backup/data/repositories/backup_repository_impl.dart'
+    as _i143;
+import '../../features/backup/domain/repositories/backup_repository.dart'
+    as _i979;
+import '../../features/backup/domain/usecases/backup_usecases.dart' as _i105;
+import '../../features/backup/presentation/bloc/backup_bloc.dart' as _i894;
+import '../../features/finance/customer_payments/data/database/pos_terminals_local_data_source.dart'
+    as _i880;
+import '../../features/finance/customer_payments/data/database/pos_terminals_local_data_source_impl.dart'
+    as _i239;
+import '../../features/finance/customer_payments/data/repositories/pos_terminal_repository_impl.dart'
+    as _i201;
+import '../../features/finance/customer_payments/domain/repositories/pos_terminal_repository.dart'
+    as _i272;
+import '../../features/finance/expenses/data/database/pos_terminals_local_data_source.dart'
+    as _i674;
+import '../../features/finance/expenses/data/database/pos_terminals_local_data_source_impl.dart'
+    as _i663;
+import '../../features/finance/expenses/data/repositories/pos_terminal_repository_impl.dart'
+    as _i1042;
+import '../../features/finance/expenses/domain/repositories/pos_terminal_repository.dart'
+    as _i924;
+import '../../features/finance/payment_methods/data/database/payment_methods_local_data_source.dart'
+    as _i1062;
+import '../../features/finance/payment_methods/data/database/payment_methods_local_data_source_impl.dart'
+    as _i1017;
+import '../../features/finance/payment_methods/data/repositories/payment_method_repository_impl.dart'
+    as _i673;
+import '../../features/finance/payment_methods/domain/repositories/payment_method_repository.dart'
+    as _i122;
+import '../../features/home/data/database/home_local_data_source.dart' as _i735;
+import '../../features/home/data/database/home_local_data_source_impl.dart'
+    as _i139;
+import '../../features/home/data/repositories/home_repository_impl.dart'
+    as _i76;
+import '../../features/home/domain/repositories/home_repository.dart' as _i0;
+import '../../features/home/domain/usecases/get_home_dashboard_usecase.dart'
+    as _i871;
+import '../../features/home/presentation/bloc/home_bloc.dart' as _i202;
+import '../../features/inventory/product_stocks/data/database/product_stocks_local_data_source.dart'
+    as _i986;
+import '../../features/inventory/product_stocks/data/database/product_stocks_local_data_source_impl.dart'
+    as _i119;
+import '../../features/inventory/product_stocks/data/repositories/product_stocks_repository_impl.dart'
+    as _i690;
+import '../../features/inventory/product_stocks/domain/repositories/product_stocks_repository_impl.dart'
+    as _i394;
+import '../../features/inventory/product_stocks/domain/usecases/product_stock_crud_usecases.dart'
+    as _i910;
+import '../../features/inventory/product_stocks/domain/usecases/product_stock_query_usecases.dart'
+    as _i243;
+import '../../features/inventory/product_stocks/domain/usecases/product_stock_statistics_usecases.dart'
+    as _i594;
+import '../../features/inventory/product_stocks/presentation/bloc/product_stocks_bloc.dart'
+    as _i192;
+import '../../features/inventory/stock_adjustments/data/database/stock_adjustments_local_datasource.dart'
+    as _i795;
+import '../../features/inventory/stock_adjustments/data/database/stock_adjustments_local_datasource_impl.dart'
+    as _i689;
+import '../../features/inventory/stock_adjustments/data/repositories/stock_adjustments_repository_impl.dart'
+    as _i138;
+import '../../features/inventory/stock_adjustments/domain/repositories/stock_adjustments_repository.dart'
+    as _i804;
+import '../../features/inventory/stock_adjustments/domain/usecases/stock_adjustment_crud_usecases.dart'
+    as _i711;
+import '../../features/inventory/stock_adjustments/domain/usecases/stock_adjustment_items_usecases.dart'
+    as _i161;
+import '../../features/inventory/stock_adjustments/domain/usecases/stock_adjustment_query_usecases.dart'
+    as _i311;
+import '../../features/inventory/stock_adjustments/domain/usecases/stock_adjustment_workflow_usecases.dart'
+    as _i869;
+import '../../features/inventory/stock_adjustments/presentation/bloc/stock_adjustments_bloc.dart'
+    as _i533;
+import '../../features/inventory/stock_counts/data/database/stock_counts_local_data_source.dart'
+    as _i944;
+import '../../features/inventory/stock_counts/data/database/stock_counts_local_data_source_impl.dart'
+    as _i633;
+import '../../features/inventory/stock_counts/data/repositories/stock_count_repository_impl.dart'
+    as _i298;
+import '../../features/inventory/stock_counts/domain/repositories/stock_counts_repository.dart'
+    as _i383;
+import '../../features/inventory/stock_counts/domain/usecases/stock_count_crud_usecases.dart'
+    as _i970;
+import '../../features/inventory/stock_counts/domain/usecases/stock_count_item_usecases.dart'
+    as _i549;
+import '../../features/inventory/stock_counts/domain/usecases/stock_count_query_usecases.dart'
+    as _i82;
+import '../../features/inventory/stock_counts/domain/usecases/stock_count_statistics_usecases.dart'
+    as _i207;
+import '../../features/inventory/stock_counts/domain/usecases/stock_count_workflow_usecases.dart'
+    as _i767;
+import '../../features/inventory/stock_counts/presentation/bloc/stock_counts_bloc.dart'
+    as _i1024;
+import '../../features/inventory/stock_movements/data/database/stock_movements_local_datasource.dart'
+    as _i151;
+import '../../features/inventory/stock_movements/data/database/stock_movements_local_datasource_impl.dart'
+    as _i178;
+import '../../features/inventory/stock_movements/data/repositories/stock_movements_repository_impl.dart'
+    as _i1046;
+import '../../features/inventory/stock_movements/domain/repositories/stock_movements_repository.dart'
+    as _i866;
+import '../../features/inventory/stock_movements/domain/usecases/stock_movement_crud_usecases.dart'
+    as _i78;
+import '../../features/inventory/stock_movements/domain/usecases/stock_movement_query_usecases.dart'
+    as _i707;
+import '../../features/inventory/stock_movements/domain/usecases/stock_movement_statistics_usecases.dart'
+    as _i445;
+import '../../features/inventory/stock_movements/presentation/bloc/stock_movements_bloc.dart'
+    as _i179;
+import '../../features/inventory/stock_transfers/data/database/stock_transfers_local_data_source.dart'
+    as _i433;
+import '../../features/inventory/stock_transfers/data/database/stock_transfers_local_data_source_impl.dart'
+    as _i270;
+import '../../features/inventory/stock_transfers/data/repositories/stock_transfer_repository_impl.dart'
+    as _i246;
+import '../../features/inventory/stock_transfers/domain/repositories/stock_transfer_repository.dart'
+    as _i68;
+import '../../features/inventory/stock_transfers/domain/usecases/stock_transfer_crud_usecases.dart'
+    as _i401;
+import '../../features/inventory/stock_transfers/domain/usecases/stock_transfer_query_usecases.dart'
+    as _i552;
+import '../../features/inventory/stock_transfers/domain/usecases/stock_transfer_statistics_usecases.dart'
+    as _i1009;
+import '../../features/inventory/stock_transfers/domain/usecases/stock_transfer_workflow_usecases.dart'
+    as _i193;
+import '../../features/inventory/stock_transfers/presentation/bloc/stock_transfers_bloc.dart'
+    as _i4;
+import '../../features/inventory/stores/data/database/stores_local_data_source_impl.dart'
+    as _i655;
+import '../../features/inventory/stores/data/database/stores_local_datasource.dart'
+    as _i272;
+import '../../features/inventory/stores/data/repositories/stores_repository_impl.dart'
+    as _i211;
+import '../../features/inventory/stores/domain/repositories/stores_repository.dart'
+    as _i897;
+import '../../features/inventory/stores/domain/usecases/store_crud_usecases.dart'
+    as _i149;
+import '../../features/inventory/stores/domain/usecases/store_query_usecases.dart'
+    as _i88;
+import '../../features/inventory/stores/domain/usecases/store_statistics_usecases.dart'
+    as _i499;
+import '../../features/inventory/stores/domain/usecases/watch_stores.dart'
+    as _i593;
+import '../../features/inventory/stores/presentation/bloc/stores_bloc.dart'
+    as _i12;
+import '../../features/master_data/barcodes/data/database/product_barcode_local_repository.dart'
+    as _i47;
+import '../../features/master_data/barcodes/data/database/product_barcode_local_repository_impl.dart'
+    as _i689;
+import '../../features/master_data/barcodes/data/repositories/product_barcode_repository_impl.dart.dart'
+    as _i614;
+import '../../features/master_data/barcodes/domain/repositories/product_barcode_repository.dart'
+    as _i226;
+import '../../features/master_data/brands/data/database/brand_local_repository.dart'
+    as _i154;
+import '../../features/master_data/brands/data/database/brand_local_repository_impl.dart'
+    as _i245;
+import '../../features/master_data/brands/data/repositories/brand_repository_impl.dart'
+    as _i631;
+import '../../features/master_data/brands/domain/repositories/brand_repository.dart'
+    as _i266;
+import '../../features/master_data/brands/domain/usecases/create_brand.dart'
+    as _i432;
+import '../../features/master_data/brands/domain/usecases/delete_brand.dart'
+    as _i725;
+import '../../features/master_data/brands/domain/usecases/get_all_brands.dart'
+    as _i167;
+import '../../features/master_data/brands/domain/usecases/get_brand_by_id.dart'
+    as _i470;
+import '../../features/master_data/brands/domain/usecases/update_brand.dart'
+    as _i1028;
+import '../../features/master_data/brands/domain/usecases/watch_all_brands.dart'
+    as _i64;
+import '../../features/master_data/brands/presentation/brand/brand_bloc.dart'
+    as _i384;
+import '../../features/master_data/categories/data/database/categories_local_datasource.dart'
+    as _i559;
+import '../../features/master_data/categories/data/database/categories_local_datasource_impl.dart'
+    as _i88;
+import '../../features/master_data/categories/data/repositories/category_repository_impl.dart'
+    as _i221;
+import '../../features/master_data/categories/domain/repositories/category_repository.dart'
+    as _i228;
+import '../../features/master_data/categories/domain/usecases/create_category.dart'
+    as _i744;
+import '../../features/master_data/categories/domain/usecases/delete_category.dart'
+    as _i235;
+import '../../features/master_data/categories/domain/usecases/get_all_categories.dart'
+    as _i377;
+import '../../features/master_data/categories/domain/usecases/get_category_by_id.dart'
+    as _i255;
+import '../../features/master_data/categories/domain/usecases/get_child_categories.dart'
+    as _i694;
+import '../../features/master_data/categories/domain/usecases/get_root_categories.dart'
+    as _i463;
+import '../../features/master_data/categories/domain/usecases/update_category.dart'
+    as _i926;
+import '../../features/master_data/categories/domain/usecases/watch_all_categories.dart'
+    as _i514;
+import '../../features/master_data/categories/presentation/bloc/category_bloc.dart'
+    as _i189;
+import '../../features/master_data/customers/data/database/customer_local_data_source.dart'
+    as _i442;
+import '../../features/master_data/customers/data/database/customer_local_data_source_impl.dart'
+    as _i882;
+import '../../features/master_data/customers/data/repositories/customer_repository_impl.dart'
+    as _i866;
+import '../../features/master_data/customers/domain/repositories/customer_repository.dart'
+    as _i874;
+import '../../features/master_data/customers/domain/usecases/delete_customer_usecase.dart'
+    as _i502;
+import '../../features/master_data/customers/domain/usecases/get_customer_by_id_usecase.dart'
+    as _i50;
+import '../../features/master_data/customers/domain/usecases/get_customers_usecase.dart'
+    as _i819;
+import '../../features/master_data/customers/domain/usecases/insert_customer_usecase.dart'
+    as _i925;
+import '../../features/master_data/customers/domain/usecases/search_customers_usecase.dart'
+    as _i684;
+import '../../features/master_data/customers/domain/usecases/toggle_customer_status_usecase.dart'
+    as _i503;
+import '../../features/master_data/customers/domain/usecases/update_customer_usecase.dart'
+    as _i445;
+import '../../features/master_data/customers/domain/usecases/watch_customers_usecase.dart'
+    as _i996;
+import '../../features/master_data/customers/presentation/customer/customer_bloc.dart'
+    as _i189;
+import '../../features/master_data/products/data/database/product_barcodes_local_data_source.dart'
+    as _i27;
+import '../../features/master_data/products/data/database/product_barcodes_local_data_source_impl.dart'
+    as _i632;
+import '../../features/master_data/products/data/database/product_images_local_data_source.dart'
+    as _i1014;
+import '../../features/master_data/products/data/database/product_images_local_data_source_impl.dart'
+    as _i980;
+import '../../features/master_data/products/data/database/product_local_data_source.dart'
+    as _i32;
+import '../../features/master_data/products/data/database/product_local_data_source_impl.dart'
+    as _i1025;
+import '../../features/master_data/products/data/database/product_units_local_data_source.dart'
+    as _i689;
+import '../../features/master_data/products/data/database/product_units_local_data_source_impl.dart'
+    as _i347;
+import '../../features/master_data/products/data/repositories/product_repository_impl.dart'
+    as _i651;
+import '../../features/master_data/products/domain/repositories/product_repository.dart'
+    as _i96;
+import '../../features/master_data/products/domain/usecases/barcodes/delete_product_barcode_usecase.dart'
+    as _i99;
+import '../../features/master_data/products/domain/usecases/barcodes/get_product_by_barcode_usecase.dart'
+    as _i143;
+import '../../features/master_data/products/domain/usecases/barcodes/set_default_barcode_usecase.dart'
+    as _i617;
+import '../../features/master_data/products/domain/usecases/brands/delete_brand_usecase.dart'
+    as _i630;
+import '../../features/master_data/products/domain/usecases/brands/get_all_brands_usecase.dart'
+    as _i957;
+import '../../features/master_data/products/domain/usecases/brands/insert_brand_usecase.dart'
+    as _i121;
+import '../../features/master_data/products/domain/usecases/brands/update_brand_usecase.dart'
+    as _i281;
+import '../../features/master_data/products/domain/usecases/brands/watch_all_brands_usecase.dart'
+    as _i149;
+import '../../features/master_data/products/domain/usecases/images/delete_product_image.dart'
+    as _i668;
+import '../../features/master_data/products/domain/usecases/images/set_primary_image.dart'
+    as _i862;
+import '../../features/master_data/products/domain/usecases/product/delete_product.dart'
+    as _i878;
+import '../../features/master_data/products/domain/usecases/product/get_all_products.dart'
+    as _i41;
+import '../../features/master_data/products/domain/usecases/product/get_product_by_id.dart'
+    as _i716;
+import '../../features/master_data/products/domain/usecases/product/insert_product.dart'
+    as _i222;
+import '../../features/master_data/products/domain/usecases/product/product_usecases.dart'
+    as _i81;
+import '../../features/master_data/products/domain/usecases/product/search_products.dart'
+    as _i701;
+import '../../features/master_data/products/domain/usecases/product/update_product.dart'
+    as _i880;
+import '../../features/master_data/products/domain/usecases/product/watch_all_products.dart'
+    as _i915;
+import '../../features/master_data/products/domain/usecases/product/watch_product_by_id.dart'
+    as _i779;
+import '../../features/master_data/products/domain/usecases/product/watch_products_by_brand.dart'
+    as _i64;
+import '../../features/master_data/products/presentation/bloc/products_bloc.dart'
+    as _i40;
+import '../../features/master_data/products/product_images/data/database/product_image_local_repository.dart'
+    as _i576;
+import '../../features/master_data/products/product_images/data/database/product_image_local_repository_impl.dart'
+    as _i13;
+import '../../features/master_data/products/product_images/data/repositories/product_image_repository_impl.dart'
+    as _i418;
+import '../../features/master_data/products/product_images/domain/repositories/product_image_repository.dart'
+    as _i123;
+import '../../features/master_data/products/product_images/domain/usecases/delete_product_image.dart'
+    as _i565;
+import '../../features/master_data/products/product_images/domain/usecases/get_product_images.dart'
+    as _i435;
+import '../../features/master_data/products/product_images/domain/usecases/insert_product_image.dart'
+    as _i975;
+import '../../features/master_data/products/product_images/domain/usecases/set_primary_product_image.dart'
+    as _i752;
+import '../../features/master_data/products/product_images/domain/usecases/update_product_image.dart'
+    as _i756;
+import '../../features/master_data/products/product_images/domain/usecases/watch_product_images.dart'
+    as _i234;
+import '../../features/master_data/products/product_images/presentation/bloc/product_images_bloc.dart'
+    as _i835;
+import '../../features/master_data/products/product_units/data/database/product_unit_local_repository.dart'
+    as _i540;
+import '../../features/master_data/products/product_units/data/database/product_unit_local_repository_impl.dart'
+    as _i552;
+import '../../features/master_data/products/product_units/data/repository/product_unit_repository_impl.dart'
+    as _i561;
+import '../../features/master_data/products/product_units/domain/repositories/product_unit_repository.dart'
+    as _i56;
+import '../../features/master_data/products/product_units/domain/usecases/delete_product_unit.dart'
+    as _i101;
+import '../../features/master_data/products/product_units/domain/usecases/get_product_unit_by_id.dart'
+    as _i541;
+import '../../features/master_data/products/product_units/domain/usecases/insert_product_unit.dart'
+    as _i869;
+import '../../features/master_data/products/product_units/domain/usecases/product_units.dart'
+    as _i306;
+import '../../features/master_data/products/product_units/domain/usecases/set_base_product_unit.dart'
+    as _i525;
+import '../../features/master_data/products/product_units/domain/usecases/set_default_product_unit.dart'
+    as _i704;
+import '../../features/master_data/products/product_units/domain/usecases/toggle_product_unit.dart'
+    as _i820;
+import '../../features/master_data/products/product_units/domain/usecases/update_product_unit.dart'
+    as _i444;
+import '../../features/master_data/products/product_units/domain/usecases/watch_product_units.dart'
+    as _i15;
+import '../../features/master_data/products/product_units/presentation/bloc/product_units_bloc.dart'
+    as _i861;
+import '../../features/master_data/suppliers/data/database/supplier_local_datasource_impl.dart'
+    as _i838;
+import '../../features/master_data/suppliers/data/database/suppliers_local_data_source.dart'
+    as _i1021;
+import '../../features/master_data/suppliers/data/mappers/supplier_mapper.dart'
+    as _i541;
+import '../../features/master_data/suppliers/data/repository/supplier_repository_impl.dart'
+    as _i993;
+import '../../features/master_data/suppliers/domain/repositories/supplier_repository.dart'
+    as _i543;
+import '../../features/master_data/suppliers/domain/usecases/supplier_crud_usecases.dart'
+    as _i812;
+import '../../features/master_data/suppliers/domain/usecases/supplier_filter_usecases.dart'
+    as _i349;
+import '../../features/master_data/suppliers/domain/usecases/supplier_financial_usecases.dart'
+    as _i689;
+import '../../features/master_data/suppliers/domain/usecases/supplier_pagination_usecases.dart'
+    as _i935;
+import '../../features/master_data/suppliers/domain/usecases/supplier_search_usecases.dart'
+    as _i411;
+import '../../features/master_data/suppliers/domain/usecases/supplier_statistics_usecases.dart'
+    as _i581;
+import '../../features/master_data/suppliers/domain/usecases/supplier_status_usecases.dart'
+    as _i370;
+import '../../features/master_data/suppliers/domain/usecases/supplier_usecases.dart'
+    as _i534;
+import '../../features/master_data/suppliers/domain/usecases/supplier_validation_usecases.dart'
+    as _i50;
+import '../../features/master_data/suppliers/domain/usecases/supplier_watch_usecases.dart'
+    as _i620;
+import '../../features/master_data/suppliers/presentation/bloc/supplier_bloc.dart'
+    as _i880;
+import '../../features/pos/cash_movements/data/database/cash_movements_local_data_source.dart'
+    as _i1058;
+import '../../features/pos/cash_movements/data/database/cash_movements_local_data_source_impl.dart'
+    as _i1043;
+import '../../features/pos/cash_movements/data/repositories/cash_movement_repository_impl.dart'
+    as _i574;
+import '../../features/pos/cash_movements/domain/repositories/cash_movements_repository.dart'
+    as _i266;
+import '../../features/pos/cash_movements/domain/usecases/cancel_cash_movement_usecase.dart'
+    as _i182;
+import '../../features/pos/cash_movements/domain/usecases/create_cash_movement_usecase.dart'
+    as _i609;
+import '../../features/pos/cash_movements/domain/usecases/get_cash_movement_by_id_usecase.dart'
+    as _i323;
+import '../../features/pos/cash_movements/domain/usecases/get_cash_movements_usecase.dart'
+    as _i978;
+import '../../features/pos/cash_movements/domain/usecases/get_net_cash_for_shift_usecase.dart'
+    as _i335;
+import '../../features/pos/cash_movements/domain/usecases/watch_cash_movements_usecase.dart'
+    as _i1056;
+import '../../features/pos/cash_movements/presentation/bloc/cash_movements_bloc.dart'
+    as _i700;
+import '../../features/pos/cash_registers/data/database/cash_registers_local_data_source.dart'
+    as _i735;
+import '../../features/pos/cash_registers/data/database/cash_registers_local_data_source_impl.dart'
+    as _i1054;
+import '../../features/pos/cash_registers/data/repositories/cash_register_repository_impl.dart'
+    as _i122;
+import '../../features/pos/cash_registers/domain/repositories/cash_registers_repository.dart'
+    as _i35;
+import '../../features/pos/cash_registers/domain/usecases/create_register_usecase.dart'
+    as _i791;
+import '../../features/pos/cash_registers/domain/usecases/delete_register_usecase.dart'
+    as _i1027;
+import '../../features/pos/cash_registers/domain/usecases/get_all_registers_usecase.dart'
+    as _i678;
+import '../../features/pos/cash_registers/domain/usecases/get_register_by_id_usecase.dart'
+    as _i207;
+import '../../features/pos/cash_registers/domain/usecases/set_default_register_usecase.dart'
+    as _i344;
+import '../../features/pos/cash_registers/domain/usecases/set_register_active_usecase.dart'
+    as _i939;
+import '../../features/pos/cash_registers/domain/usecases/update_register_usecase.dart'
+    as _i844;
+import '../../features/pos/cash_registers/domain/usecases/watch_registers_usecase.dart'
+    as _i520;
+import '../../features/pos/cash_registers/presentation/bloc/cash_registers_bloc.dart'
+    as _i674;
+import '../../features/pos/cashier_shifts/data/database/cashier_shifts_local_data_source.dart'
+    as _i624;
+import '../../features/pos/cashier_shifts/data/database/cashier_shifts_local_data_source_impl.dart'
+    as _i945;
+import '../../features/pos/cashier_shifts/data/repositories/cashier_shift_repository_impl.dart'
+    as _i87;
+import '../../features/pos/cashier_shifts/domain/repositories/cashier_shift_repository.dart'
+    as _i753;
+import '../../features/pos/cashier_shifts/domain/usecases/cancel_cashier_shift.dart'
+    as _i953;
+import '../../features/pos/cashier_shifts/domain/usecases/close_cashier_shift.dart'
+    as _i941;
+import '../../features/pos/cashier_shifts/domain/usecases/get_cashier_shift_by_id.dart'
+    as _i691;
+import '../../features/pos/cashier_shifts/domain/usecases/get_cashier_shifts.dart'
+    as _i769;
+import '../../features/pos/cashier_shifts/domain/usecases/get_open_shift_for_register.dart'
+    as _i7;
+import '../../features/pos/cashier_shifts/domain/usecases/open_cashier_shift.dart'
+    as _i471;
+import '../../features/pos/cashier_shifts/domain/usecases/watch_cashier_shifts.dart'
+    as _i813;
+import '../../features/pos/cashier_shifts/presentation/bloc/cashier_shifts_bloc.dart'
+    as _i156;
+import '../../features/pos/held_sales/data/database/pos_held_sales_local_data_source.dart'
+    as _i463;
+import '../../features/pos/held_sales/data/database/pos_held_sales_local_data_source_impl.dart'
+    as _i731;
+import '../../features/pos/held_sales/data/repositories/pos_held_sale_repository_impl.dart'
+    as _i736;
+import '../../features/pos/held_sales/domain/repositories/pos_held_sale_repository.dart'
+    as _i388;
+import '../../features/pos/held_sales/domain/usecases/cancel_held_sale.dart'
+    as _i875;
+import '../../features/pos/held_sales/domain/usecases/create_held_sale.dart'
+    as _i460;
+import '../../features/pos/held_sales/domain/usecases/delete_held_sale.dart'
+    as _i631;
+import '../../features/pos/held_sales/domain/usecases/delete_held_sale_item.dart'
+    as _i449;
+import '../../features/pos/held_sales/domain/usecases/get_held_sale_by_id.dart'
+    as _i800;
+import '../../features/pos/held_sales/domain/usecases/get_held_sale_details.dart'
+    as _i1047;
+import '../../features/pos/held_sales/domain/usecases/get_held_sale_items.dart'
+    as _i64;
+import '../../features/pos/held_sales/domain/usecases/get_held_sales.dart'
+    as _i802;
+import '../../features/pos/held_sales/domain/usecases/insert_held_sale_item.dart'
+    as _i443;
+import '../../features/pos/held_sales/domain/usecases/resume_held_sale.dart'
+    as _i586;
+import '../../features/pos/held_sales/domain/usecases/update_held_sale_item.dart'
+    as _i536;
+import '../../features/pos/held_sales/domain/usecases/watch_held_sales.dart'
+    as _i253;
+import '../../features/pos/held_sales/presentation/bloc/pos_held_sales_bloc.dart'
+    as _i212;
+import '../../features/pos/settings/data/database/pos_settings_local_data_source.dart'
+    as _i468;
+import '../../features/pos/settings/data/database/pos_settings_local_data_source_impl.dart'
+    as _i541;
+import '../../features/pos/settings/data/mappers/pos_settings_mapper.dart'
+    as _i788;
+import '../../features/pos/settings/data/repositories/pos_settings_repository_impl.dart'
+    as _i358;
+import '../../features/pos/settings/domain/repositories/pos_settings_repository.dart'
+    as _i996;
+import '../../features/pos/settings/domain/usecases/delete_pos_settings.dart'
+    as _i960;
+import '../../features/pos/settings/domain/usecases/get_pos_settings.dart'
+    as _i838;
+import '../../features/pos/settings/domain/usecases/save_pos_settings.dart'
+    as _i763;
+import '../../features/pos/settings/domain/usecases/update_pos_settings.dart'
+    as _i469;
+import '../../features/pos/settings/domain/usecases/watch_pos_settings.dart'
+    as _i968;
+import '../../features/pos/settings/presentation/bloc/pos_settings_bloc.dart'
+    as _i481;
+import '../../features/pos/terminals/data/database/pos_terminals_local_data_source.dart'
+    as _i339;
+import '../../features/pos/terminals/data/database/pos_terminals_local_data_source_impl.dart'
+    as _i797;
+import '../../features/pos/terminals/data/repositories/pos_terminal_repository_impl.dart'
+    as _i486;
+import '../../features/pos/terminals/domain/repositories/pos_terminal_repository.dart'
+    as _i793;
+import '../../features/pos/terminals/presentation/bloc/pos_terminals_bloc.dart'
+    as _i499;
+import '../../features/purchases/purchase_orders/data/database/purchase_orders_local_datasource.dart'
+    as _i611;
+import '../../features/purchases/purchase_orders/data/repositories/purchase_orders_repository_impl.dart'
+    as _i1058;
+import '../../features/purchases/purchase_orders/domain/repositories/purchase_orders_repository.dart'
+    as _i584;
+import '../../features/purchases/purchase_orders/domain/usecases/purchase_order_crud_usecases.dart'
+    as _i1054;
+import '../../features/purchases/purchase_orders/domain/usecases/purchase_order_items_usecases.dart'
+    as _i469;
+import '../../features/purchases/purchase_orders/domain/usecases/purchase_order_query_usecases.dart'
+    as _i62;
+import '../../features/purchases/purchase_orders/domain/usecases/purchase_order_statistics_usecases.dart'
+    as _i208;
+import '../../features/purchases/purchase_orders/presentation/bloc/purchase_order_bloc.dart'
+    as _i283;
+import '../../features/purchases/purchase_payments/data/database/purchase_payment_local_datasource_impl.dart'
+    as _i128;
+import '../../features/purchases/purchase_payments/data/database/purchase_payments_local_data_source.dart'
+    as _i815;
+import '../../features/purchases/purchase_payments/data/repositories/purchase_payment_repository_impl.dart'
+    as _i869;
+import '../../features/purchases/purchase_payments/domain/repositories/purchase_payment_repository.dart'
+    as _i349;
+import '../../features/purchases/purchase_payments/domain/usecases/purchase_payment_crud_usecases.dart'
+    as _i645;
+import '../../features/purchases/purchase_payments/domain/usecases/purchase_payment_query_usecases.dart'
+    as _i334;
+import '../../features/purchases/purchase_payments/domain/usecases/purchase_payment_statistics_usecases.dart'
+    as _i857;
+import '../../features/purchases/purchase_payments/presentation/bloc/purchase_payment_bloc.dart'
+    as _i200;
+import '../../features/purchases/purchase_receipts/data/database/purchase_receipts_local_datasource.dart'
+    as _i832;
+import '../../features/purchases/purchase_receipts/data/repositories/purchase_receipts_repository_impl.dart'
+    as _i686;
+import '../../features/purchases/purchase_receipts/domain/repositories/purchase_receipts_repository.dart'
+    as _i907;
+import '../../features/purchases/purchase_receipts/domain/usecases/confirm_purchase_receipt.dart'
+    as _i526;
+import '../../features/purchases/purchase_receipts/domain/usecases/create_purchase_receipt.dart'
+    as _i698;
+import '../../features/purchases/purchase_receipts/domain/usecases/get_purchase_receipt_by_id.dart'
+    as _i181;
+import '../../features/purchases/purchase_receipts/domain/usecases/get_purchase_receipts.dart'
+    as _i92;
+import '../../features/purchases/purchase_receipts/domain/usecases/receive_purchase_items.dart'
+    as _i220;
+import '../../features/purchases/purchase_receipts/presentation/bloc/purchase_receipt_bloc.dart'
+    as _i585;
+import '../../features/purchases/supplier_products/data/database/supplier_product_local_datasource_impl.dart'
+    as _i623;
+import '../../features/purchases/supplier_products/data/database/supplier_products_local_datasource.dart'
+    as _i627;
+import '../../features/purchases/supplier_products/data/repositories/supplier_products_repository_impl.dart'
+    as _i1011;
+import '../../features/purchases/supplier_products/domain/repositories/supplier_products_repository.dart'
+    as _i21;
+import '../../features/purchases/supplier_products/domain/usecases/supplier_product_crud_usecases.dart'
+    as _i920;
+import '../../features/purchases/supplier_products/domain/usecases/supplier_product_history_usecases.dart.dart'
+    as _i789;
+import '../../features/purchases/supplier_products/domain/usecases/supplier_product_query_usecases.dart'
+    as _i488;
+import '../../features/purchases/supplier_products/presentation/bloc/supplier_products_bloc.dart'
+    as _i976;
+import '../../features/sales/data/database/sales_local_data_source.dart'
+    as _i1035;
+import '../../features/sales/data/database/sales_local_data_source_impl.dart'
+    as _i1012;
+import '../../features/sales/data/repositories/sales_repository_impl.dart'
+    as _i779;
+import '../../features/sales/domain/repositories/sales_repository.dart'
+    as _i434;
+import '../../features/sales/domain/usecases/add_sale_payment.dart' as _i747;
+import '../../features/sales/domain/usecases/cancel_sale.dart' as _i934;
+import '../../features/sales/domain/usecases/create_sale.dart' as _i102;
+import '../../features/sales/domain/usecases/get_all_sales.dart' as _i276;
+import '../../features/sales/domain/usecases/get_sale_by_id.dart.dart' as _i90;
+import '../../features/sales/presentation/bloc/sales_bloc.dart' as _i249;
+import '../../features/system/number_sequences/domain/repositories/sales_repository.dart'
+    as _i328;
+import '../../features/system/number_sequences/domain/usecases/cancel_sale_usecase.dart'
+    as _i924;
+import '../../features/system/number_sequences/domain/usecases/create_sale_usecase.dart'
+    as _i559;
+import '../../features/system/number_sequences/domain/usecases/get_sale_details_usecase.dart'
+    as _i923;
+import '../../features/system/number_sequences/domain/usecases/get_sales_usecase.dart'
+    as _i300;
+import '../../features/system/number_sequences/domain/usecases/watch_sales_usecase.dart'
+    as _i204;
+import 'app_module.dart' as _i460;
+
+extension GetItInjectableX on _i174.GetIt {
+// initializes the registration of main-scope dependencies inside of GetIt
+  Future<_i174.GetIt> init({
+    String? environment,
+    _i526.EnvironmentFilter? environmentFilter,
+  }) async {
+    final gh = _i526.GetItHelper(
+      this,
+      environment,
+      environmentFilter,
+    );
+    final appModule = _$AppModule();
+    await gh.factoryAsync<_i460.SharedPreferences>(
+      () => appModule.sharedPreferences,
+      preResolve: true,
+    );
+    gh.lazySingleton<_i50.AppDatabase>(() => appModule.appDatabase);
+    gh.lazySingleton<_i85.GoogleAuthDataSource>(
+        () => _i85.GoogleAuthDataSource());
+    gh.lazySingleton<_i44.LocalBackupDataSource>(
+        () => _i44.LocalBackupDataSource());
+    gh.lazySingleton<_i788.PosSettingsMapper>(() => _i788.PosSettingsMapper());
+    gh.lazySingleton<_i1014.ProductImagesLocalDataSource>(() =>
+        _i980.ProductImagesLocalDataSourceImpl(gh<_i897.ProductImagesDao>()));
+    gh.lazySingleton<_i815.PurchasePaymentLocalDataSource>(
+        () => _i128.PurchasePaymentLocalDataSourceImpl(gh<_i50.AppDatabase>()));
+    gh.lazySingleton<_i944.StockCountsLocalDataSource>(
+        () => _i633.StockCountsLocalDataSourceImpl(gh<_i24.StockCountsDao>()));
+    gh.lazySingleton<_i27.ProductBarcodesLocalDataSource>(() =>
+        _i632.ProductBarcodesLocalDataSourceImpl(
+            gh<_i731.ProductBarcodesDao>()));
+    gh.lazySingleton<_i1021.SupplierLocalDataSource>(
+        () => _i838.SupplierLocalDataSourceImpl(
+              gh<_i70.SuppliersDao>(),
+              gh<_i541.SupplierMapper>(),
+            ));
+    gh.lazySingleton<_i611.PurchaseOrdersLocalDataSource>(
+        () => _i611.PurchaseOrdersLocalDataSourceImpl(
+              gh<_i174.PurchaseOrdersDao>(),
+              gh<_i647.PurchaseItemsDao>(),
+            ));
+    gh.lazySingleton<_i627.SupplierProductLocalDataSource>(
+        () => _i623.SupplierProductLocalDataSourceImpl(gh<_i50.AppDatabase>()));
+    gh.lazySingleton<_i880.PosTerminalsLocalDataSource>(() =>
+        _i239.PosTerminalsLocalDataSourceImpl(gh<_i53.PosTerminalsDao>()));
+    gh.lazySingleton<_i339.PosTerminalsLocalDataSource>(() =>
+        _i797.PosTerminalsLocalDataSourceImpl(gh<_i53.PosTerminalsDao>()));
+    gh.lazySingleton<_i664.DatabaseMaintenanceDao>(
+        () => _i664.DatabaseMaintenanceDao(gh<_i50.AppDatabase>()));
+    gh.lazySingleton<_i226.HomeDao>(
+        () => _i226.HomeDao(gh<_i50.AppDatabase>()));
+    gh.lazySingleton<_i984.ReportsDao>(
+        () => _i984.ReportsDao(gh<_i50.AppDatabase>()));
+    gh.lazySingleton<_i123.ProductImageRepository>(() =>
+        _i418.ProductImageRepositoryImpl(
+            gh<_i1014.ProductImagesLocalDataSource>()));
+    gh.lazySingleton<_i576.ProductImageLocalRepository>(() =>
+        _i13.ProductImageLocalRepositoryImpl(gh<_i897.ProductImagesDao>()));
+    gh.lazySingleton<_i543.SupplierRepository>(() =>
+        _i993.SupplierRepositoryImpl(gh<_i1021.SupplierLocalDataSource>()));
+    gh.lazySingleton<_i463.PosHeldSalesLocalDataSource>(
+        () => _i731.PosHeldSalesLocalDataSourceImpl(
+              gh<_i451.PosHeldSalesDao>(),
+              gh<_i533.PosHeldSaleItemsDao>(),
+            ));
+    gh.lazySingleton<_i433.StockTransfersLocalDataSource>(() =>
+        _i270.StockTransfersLocalDataSourceImpl(gh<_i85.StockTransfersDao>()));
+    gh.lazySingleton<_i584.PurchaseOrderRepository>(() =>
+        _i1058.PurchaseOrderRepositoryImpl(
+            gh<_i611.PurchaseOrdersLocalDataSource>()));
+    gh.lazySingleton<_i47.ProductBarcodeLocalRepository>(() =>
+        _i689.ProductBarcodeLocalRepositoryImpl(
+            gh<_i731.ProductBarcodesDao>()));
+    gh.singleton<_i315.AppSettingsController>(
+        () => _i315.AppSettingsController(gh<_i460.SharedPreferences>()));
+    gh.lazySingleton<_i832.PurchaseReceiptsLocalDataSource>(
+        () => _i832.PurchaseReceiptsLocalDataSourceImpl(
+              gh<_i50.AppDatabase>(),
+              gh<_i961.PurchaseReceiptsDao>(),
+              gh<_i816.PurchaseReceiptItemsDao>(),
+            ));
+    gh.lazySingleton<_i958.GoogleDriveDataSource>(
+        () => _i958.GoogleDriveDataSource(gh<_i85.GoogleAuthDataSource>()));
+    gh.lazySingleton<_i540.ProductUnitLocalRepository>(() =>
+        _i552.ProductUnitLocalRepositoryImpl(gh<_i911.ProductUnitsDao>()));
+    gh.lazySingleton<_i735.HomeLocalDataSource>(
+        () => _i139.HomeLocalDataSourceImpl(gh<_i226.HomeDao>()));
+    gh.lazySingleton<_i674.PosTerminalsLocalDataSource>(() =>
+        _i663.PosTerminalsLocalDataSourceImpl(gh<_i53.PosTerminalsDao>()));
+    gh.lazySingleton<_i151.StockMovementsLocalDataSource>(() =>
+        _i178.StockMovementsLocalDataSourceImpl(gh<_i74.StockMovementsDao>()));
+    gh.lazySingleton<_i689.ProductUnitsLocalDataSource>(() =>
+        _i347.ProductUnitsLocalDataSourceImpl(gh<_i911.ProductUnitsDao>()));
+    gh.lazySingleton<_i793.PosTerminalsRepository>(() =>
+        _i486.PosTerminalsRepositoryImpl(
+            gh<_i339.PosTerminalsLocalDataSource>()));
+    gh.lazySingleton<_i0.HomeRepository>(
+        () => _i76.HomeRepositoryImpl(gh<_i735.HomeLocalDataSource>()));
+    gh.lazySingleton<_i924.CancelSaleUseCase>(
+        () => _i924.CancelSaleUseCase(gh<_i328.SalesRepository>()));
+    gh.lazySingleton<_i559.CreateSaleUseCase>(
+        () => _i559.CreateSaleUseCase(gh<_i328.SalesRepository>()));
+    gh.lazySingleton<_i923.GetSaleDetailsUseCase>(
+        () => _i923.GetSaleDetailsUseCase(gh<_i328.SalesRepository>()));
+    gh.lazySingleton<_i300.GetSalesUseCase>(
+        () => _i300.GetSalesUseCase(gh<_i328.SalesRepository>()));
+    gh.lazySingleton<_i204.WatchSalesUseCase>(
+        () => _i204.WatchSalesUseCase(gh<_i328.SalesRepository>()));
+    gh.lazySingleton<_i442.CustomerLocalDataSource>(
+        () => _i882.CustomerLocalDataSourceImpl(gh<_i50.AppDatabase>()));
+    gh.lazySingleton<_i871.GetHomeDashboardUseCase>(
+        () => _i871.GetHomeDashboardUseCase(gh<_i0.HomeRepository>()));
+    gh.lazySingleton<_i986.ProductStocksLocalDataSource>(
+        () => _i119.ProductStocksLocalDataSourceImpl(gh<_i50.AppDatabase>()));
+    gh.lazySingleton<_i1035.SalesLocalDataSource>(
+        () => _i1012.SalesLocalDataSourceImpl(gh<_i50.AppDatabase>()));
+    gh.lazySingleton<_i272.StoresLocalDataSource>(
+        () => _i655.StoresLocalDataSourceImpl(gh<_i880.StoresDao>()));
+    gh.lazySingleton<_i383.StockCountsRepository>(() =>
+        _i298.StockCountsRepositoryImpl(
+            gh<_i944.StockCountsLocalDataSource>()));
+    gh.lazySingleton<_i154.BrandLocalRepository>(
+        () => _i245.BrandLocalRepositoryImpl(gh<_i50.AppDatabase>()));
+    gh.lazySingleton<_i1058.CashMovementsLocalDataSource>(
+        () => _i1043.CashMovementsLocalDataSourceImpl(gh<_i50.AppDatabase>()));
+    gh.lazySingleton<_i21.SupplierProductsRepository>(() =>
+        _i1011.SupplierProductsRepositoryImpl(
+            gh<_i627.SupplierProductLocalDataSource>()));
+    gh.lazySingleton<_i349.SupplierFilterUseCases>(
+        () => _i349.SupplierFilterUseCases(gh<_i543.SupplierRepository>()));
+    gh.lazySingleton<_i689.SupplierFinancialUseCases>(
+        () => _i689.SupplierFinancialUseCases(gh<_i543.SupplierRepository>()));
+    gh.lazySingleton<_i935.SupplierPaginationUseCases>(
+        () => _i935.SupplierPaginationUseCases(gh<_i543.SupplierRepository>()));
+    gh.lazySingleton<_i581.SupplierStatisticsUseCases>(
+        () => _i581.SupplierStatisticsUseCases(gh<_i543.SupplierRepository>()));
+    gh.lazySingleton<_i370.SupplierStatusUseCases>(
+        () => _i370.SupplierStatusUseCases(gh<_i543.SupplierRepository>()));
+    gh.lazySingleton<_i50.SupplierValidationUseCases>(
+        () => _i50.SupplierValidationUseCases(gh<_i543.SupplierRepository>()));
+    gh.lazySingleton<_i620.SupplierWatchUseCases>(
+        () => _i620.SupplierWatchUseCases(gh<_i543.SupplierRepository>()));
+    gh.lazySingleton<_i565.DeleteProductImage>(
+        () => _i565.DeleteProductImage(gh<_i123.ProductImageRepository>()));
+    gh.lazySingleton<_i435.GetProductImages>(
+        () => _i435.GetProductImages(gh<_i123.ProductImageRepository>()));
+    gh.lazySingleton<_i975.InsertProductImage>(
+        () => _i975.InsertProductImage(gh<_i123.ProductImageRepository>()));
+    gh.lazySingleton<_i752.SetPrimaryProductImage>(
+        () => _i752.SetPrimaryProductImage(gh<_i123.ProductImageRepository>()));
+    gh.lazySingleton<_i756.UpdateProductImage>(
+        () => _i756.UpdateProductImage(gh<_i123.ProductImageRepository>()));
+    gh.lazySingleton<_i234.WatchProductImages>(
+        () => _i234.WatchProductImages(gh<_i123.ProductImageRepository>()));
+    gh.lazySingleton<_i32.ProductsLocalDataSource>(
+        () => _i1025.ProductsLocalDataSourceImpl(gh<_i50.AppDatabase>()));
+    gh.lazySingleton<_i559.CategoryLocalDataSource>(
+        () => _i88.CategoryLocalDataSourceImpl(dao: gh<_i50.CategoriesDao>()));
+    gh.lazySingleton<_i907.PurchaseReceiptRepository>(() =>
+        _i686.PurchaseReceiptRepositoryImpl(
+            gh<_i832.PurchaseReceiptsLocalDataSource>()));
+    gh.lazySingleton<_i349.PurchasePaymentRepository>(() =>
+        _i869.PurchasePaymentRepositoryImpl(
+            gh<_i815.PurchasePaymentLocalDataSource>()));
+    gh.lazySingleton<_i735.CashRegistersLocalDataSource>(() =>
+        _i1054.CashRegistersLocalDataSourceImpl(gh<_i285.CashRegistersDao>()));
+    gh.lazySingleton<_i394.ProductStocksRepository>(() =>
+        _i690.ProductStocksRepositoryImpl(
+            gh<_i986.ProductStocksLocalDataSource>()));
+    gh.lazySingleton<_i979.BackupRepository>(() => _i143.BackupRepositoryImpl(
+          gh<_i85.GoogleAuthDataSource>(),
+          gh<_i958.GoogleDriveDataSource>(),
+          gh<_i44.LocalBackupDataSource>(),
+          gh<_i50.AppDatabase>(),
+        ));
+    gh.lazySingleton<_i924.PosTerminalsRepository>(() =>
+        _i1042.PosTerminalsRepositoryImpl(
+            gh<_i674.PosTerminalsLocalDataSource>()));
+    gh.lazySingleton<_i795.StockAdjustmentsLocalDataSource>(() =>
+        _i689.StockAdjustmentsLocalDataSourceImpl(gh<_i50.AppDatabase>()));
+    gh.lazySingleton<_i1062.PaymentMethodsLocalDataSource>(
+        () => _i1017.PaymentMethodsLocalDataSourceImpl(gh<_i50.AppDatabase>()));
+    gh.factory<_i202.HomeBloc>(
+        () => _i202.HomeBloc(gh<_i871.GetHomeDashboardUseCase>()));
+    gh.lazySingleton<_i388.PosHeldSalesRepository>(() =>
+        _i736.PosHeldSalesRepositoryImpl(
+            gh<_i463.PosHeldSalesLocalDataSource>()));
+    gh.lazySingleton<_i897.StoresRepository>(
+        () => _i211.StoresRepositoryImpl(gh<_i272.StoresLocalDataSource>()));
+    gh.lazySingleton<_i624.CashierShiftsLocalDataSource>(() =>
+        _i945.CashierShiftsLocalDataSourceImpl(gh<_i62.CashierShiftsDao>()));
+    gh.lazySingleton<_i468.PosSettingsLocalDataSource>(
+        () => _i541.PosSettingsLocalDataSourceImpl(
+              database: gh<_i50.AppDatabase>(),
+              mapper: gh<_i788.PosSettingsMapper>(),
+            ));
+    gh.lazySingleton<_i526.ConfirmPurchaseReceipt>(() =>
+        _i526.ConfirmPurchaseReceipt(gh<_i907.PurchaseReceiptRepository>()));
+    gh.lazySingleton<_i698.CreatePurchaseReceipt>(() =>
+        _i698.CreatePurchaseReceipt(gh<_i907.PurchaseReceiptRepository>()));
+    gh.lazySingleton<_i181.GetPurchaseReceiptById>(() =>
+        _i181.GetPurchaseReceiptById(gh<_i907.PurchaseReceiptRepository>()));
+    gh.lazySingleton<_i92.GetPurchaseReceipts>(
+        () => _i92.GetPurchaseReceipts(gh<_i907.PurchaseReceiptRepository>()));
+    gh.lazySingleton<_i220.ReceivePurchaseItems>(() =>
+        _i220.ReceivePurchaseItems(gh<_i907.PurchaseReceiptRepository>()));
+    gh.lazySingleton<_i812.SupplierCrudUseCases>(
+        () => _i812.SupplierCrudUseCases(gh<_i543.SupplierRepository>()));
+    gh.lazySingleton<_i411.SupplierSearchUseCases>(
+        () => _i411.SupplierSearchUseCases(gh<_i543.SupplierRepository>()));
+    gh.lazySingleton<_i534.SupplierCrudUseCases>(
+        () => _i534.SupplierCrudUseCases(gh<_i543.SupplierRepository>()));
+    gh.lazySingleton<_i534.SupplierQueryUseCases>(
+        () => _i534.SupplierQueryUseCases(gh<_i543.SupplierRepository>()));
+    gh.lazySingleton<_i534.SupplierSearchUseCases>(
+        () => _i534.SupplierSearchUseCases(gh<_i543.SupplierRepository>()));
+    gh.lazySingleton<_i534.SupplierClassificationUseCases>(() =>
+        _i534.SupplierClassificationUseCases(gh<_i543.SupplierRepository>()));
+    gh.lazySingleton<_i534.SupplierFinancialUseCases>(
+        () => _i534.SupplierFinancialUseCases(gh<_i543.SupplierRepository>()));
+    gh.lazySingleton<_i534.SupplierManagementUseCases>(
+        () => _i534.SupplierManagementUseCases(gh<_i543.SupplierRepository>()));
+    gh.lazySingleton<_i534.SupplierStatisticsUseCases>(
+        () => _i534.SupplierStatisticsUseCases(gh<_i543.SupplierRepository>()));
+    gh.lazySingleton<_i534.SupplierValidationUseCases>(
+        () => _i534.SupplierValidationUseCases(gh<_i543.SupplierRepository>()));
+    gh.lazySingleton<_i434.SalesRepository>(
+        () => _i779.SalesRepositoryImpl(gh<_i1035.SalesLocalDataSource>()));
+    gh.lazySingleton<_i272.PosTerminalsRepository>(() =>
+        _i201.PosTerminalsRepositoryImpl(
+            gh<_i880.PosTerminalsLocalDataSource>()));
+    gh.factory<_i469.DeletePurchaseOrderItem>(() =>
+        _i469.DeletePurchaseOrderItem(gh<_i584.PurchaseOrderRepository>()));
+    gh.lazySingleton<_i1054.InsertPurchaseOrder>(
+        () => _i1054.InsertPurchaseOrder(gh<_i584.PurchaseOrderRepository>()));
+    gh.lazySingleton<_i1054.UpdatePurchaseOrder>(
+        () => _i1054.UpdatePurchaseOrder(gh<_i584.PurchaseOrderRepository>()));
+    gh.lazySingleton<_i1054.DeletePurchaseOrder>(
+        () => _i1054.DeletePurchaseOrder(gh<_i584.PurchaseOrderRepository>()));
+    gh.lazySingleton<_i1054.GetPurchaseOrderById>(
+        () => _i1054.GetPurchaseOrderById(gh<_i584.PurchaseOrderRepository>()));
+    gh.lazySingleton<_i1054.GetAllPurchaseOrders>(
+        () => _i1054.GetAllPurchaseOrders(gh<_i584.PurchaseOrderRepository>()));
+    gh.lazySingleton<_i1054.WatchAllPurchaseOrders>(() =>
+        _i1054.WatchAllPurchaseOrders(gh<_i584.PurchaseOrderRepository>()));
+    gh.lazySingleton<_i469.GetPurchaseOrderItems>(
+        () => _i469.GetPurchaseOrderItems(gh<_i584.PurchaseOrderRepository>()));
+    gh.lazySingleton<_i469.WatchPurchaseOrderItems>(() =>
+        _i469.WatchPurchaseOrderItems(gh<_i584.PurchaseOrderRepository>()));
+    gh.lazySingleton<_i469.UpdatePurchaseOrderItem>(() =>
+        _i469.UpdatePurchaseOrderItem(gh<_i584.PurchaseOrderRepository>()));
+    gh.lazySingleton<_i469.DeletePurchaseOrderItems>(() =>
+        _i469.DeletePurchaseOrderItems(gh<_i584.PurchaseOrderRepository>()));
+    gh.lazySingleton<_i62.GetPurchaseOrdersBySupplier>(() =>
+        _i62.GetPurchaseOrdersBySupplier(gh<_i584.PurchaseOrderRepository>()));
+    gh.lazySingleton<_i62.WatchPurchaseOrdersBySupplier>(() =>
+        _i62.WatchPurchaseOrdersBySupplier(
+            gh<_i584.PurchaseOrderRepository>()));
+    gh.lazySingleton<_i62.GetPurchaseOrdersByStatus>(() =>
+        _i62.GetPurchaseOrdersByStatus(gh<_i584.PurchaseOrderRepository>()));
+    gh.lazySingleton<_i208.GetPurchaseOrderItemsCount>(() =>
+        _i208.GetPurchaseOrderItemsCount(gh<_i584.PurchaseOrderRepository>()));
+    gh.lazySingleton<_i208.GetPurchaseOrderItemsTotal>(() =>
+        _i208.GetPurchaseOrderItemsTotal(gh<_i584.PurchaseOrderRepository>()));
+    gh.factory<_i499.PosTerminalsBloc>(
+        () => _i499.PosTerminalsBloc(gh<_i793.PosTerminalsRepository>()));
+    gh.lazySingleton<_i747.AddSalePayment>(
+        () => _i747.AddSalePayment(gh<_i434.SalesRepository>()));
+    gh.lazySingleton<_i934.CancelSale>(
+        () => _i934.CancelSale(gh<_i434.SalesRepository>()));
+    gh.lazySingleton<_i102.CreateSale>(
+        () => _i102.CreateSale(gh<_i434.SalesRepository>()));
+    gh.lazySingleton<_i276.GetAllSales>(
+        () => _i276.GetAllSales(gh<_i434.SalesRepository>()));
+    gh.lazySingleton<_i90.GetSaleById>(
+        () => _i90.GetSaleById(gh<_i434.SalesRepository>()));
+    gh.lazySingleton<_i266.BrandRepository>(
+        () => _i631.BrandRepositoryImpl(gh<_i154.BrandLocalRepository>()));
+    gh.factory<_i105.ConnectGoogleDrive>(
+        () => _i105.ConnectGoogleDrive(gh<_i979.BackupRepository>()));
+    gh.factory<_i105.DisconnectGoogleDrive>(
+        () => _i105.DisconnectGoogleDrive(gh<_i979.BackupRepository>()));
+    gh.factory<_i105.IsGoogleDriveConnected>(
+        () => _i105.IsGoogleDriveConnected(gh<_i979.BackupRepository>()));
+    gh.factory<_i105.GetBackups>(
+        () => _i105.GetBackups(gh<_i979.BackupRepository>()));
+    gh.factory<_i105.CreateBackup>(
+        () => _i105.CreateBackup(gh<_i979.BackupRepository>()));
+    gh.factory<_i105.RestoreBackup>(
+        () => _i105.RestoreBackup(gh<_i979.BackupRepository>()));
+    gh.factory<_i105.DeleteBackup>(
+        () => _i105.DeleteBackup(gh<_i979.BackupRepository>()));
+    gh.factory<_i249.SalesBloc>(() => _i249.SalesBloc(
+          gh<_i276.GetAllSales>(),
+          gh<_i747.AddSalePayment>(),
+          gh<_i90.GetSaleById>(),
+          gh<_i934.CancelSale>(),
+        ));
+    gh.lazySingleton<_i226.ProductBarcodeRepository>(() =>
+        _i614.ProductBarcodeRepositoryImpl(
+            gh<_i47.ProductBarcodeLocalRepository>()));
+    gh.lazySingleton<_i874.CustomerRepository>(() =>
+        _i866.CustomersRepositoryImpl(gh<_i442.CustomerLocalDataSource>()));
+    gh.lazySingleton<_i56.ProductUnitRepository>(() =>
+        _i561.ProductUnitRepositoryImpl(
+            gh<_i540.ProductUnitLocalRepository>()));
+    gh.lazySingleton<_i68.StockTransfersRepository>(() =>
+        _i246.StockTransfersRepositoryImpl(
+            gh<_i433.StockTransfersLocalDataSource>()));
+    gh.lazySingleton<_i228.CategoryRepository>(() =>
+        _i221.CategoryRepositoryImpl(
+            localDataSource: gh<_i559.CategoryLocalDataSource>()));
+    gh.lazySingleton<_i753.CashierShiftsRepository>(() =>
+        _i87.CashierShiftsRepositoryImpl(
+            gh<_i624.CashierShiftsLocalDataSource>()));
+    gh.lazySingleton<_i920.SupplierProductCrudUseCases>(() =>
+        _i920.SupplierProductCrudUseCases(
+            gh<_i21.SupplierProductsRepository>()));
+    gh.lazySingleton<_i789.SupplierProductHistoryUseCases>(() =>
+        _i789.SupplierProductHistoryUseCases(
+            gh<_i21.SupplierProductsRepository>()));
+    gh.lazySingleton<_i488.SupplierProductQueryUseCases>(() =>
+        _i488.SupplierProductQueryUseCases(
+            gh<_i21.SupplierProductsRepository>()));
+    gh.lazySingleton<_i645.PurchasePaymentCrudUseCases>(() =>
+        _i645.PurchasePaymentCrudUseCases(
+            gh<_i349.PurchasePaymentRepository>()));
+    gh.lazySingleton<_i334.PurchasePaymentQueryUseCases>(() =>
+        _i334.PurchasePaymentQueryUseCases(
+            gh<_i349.PurchasePaymentRepository>()));
+    gh.lazySingleton<_i334.GetAllPurchasePayments>(() =>
+        _i334.GetAllPurchasePayments(gh<_i349.PurchasePaymentRepository>()));
+    gh.lazySingleton<_i334.WatchPurchasePayments>(() =>
+        _i334.WatchPurchasePayments(gh<_i349.PurchasePaymentRepository>()));
+    gh.lazySingleton<_i334.GetPurchasePaymentsByOrder>(() =>
+        _i334.GetPurchasePaymentsByOrder(
+            gh<_i349.PurchasePaymentRepository>()));
+    gh.lazySingleton<_i334.WatchPurchasePaymentsByOrder>(() =>
+        _i334.WatchPurchasePaymentsByOrder(
+            gh<_i349.PurchasePaymentRepository>()));
+    gh.lazySingleton<_i334.GetPurchaseOrderTotalPaid>(() =>
+        _i334.GetPurchaseOrderTotalPaid(gh<_i349.PurchasePaymentRepository>()));
+    gh.lazySingleton<_i334.GetPurchaseOrderPaymentCount>(() =>
+        _i334.GetPurchaseOrderPaymentCount(
+            gh<_i349.PurchasePaymentRepository>()));
+    gh.lazySingleton<_i857.PurchasePaymentStatisticsUseCases>(() =>
+        _i857.PurchasePaymentStatisticsUseCases(
+            gh<_i349.PurchasePaymentRepository>()));
+    gh.factory<_i835.ProductImagesBloc>(() => _i835.ProductImagesBloc(
+          gh<_i435.GetProductImages>(),
+          gh<_i234.WatchProductImages>(),
+          gh<_i975.InsertProductImage>(),
+          gh<_i756.UpdateProductImage>(),
+          gh<_i752.SetPrimaryProductImage>(),
+          gh<_i565.DeleteProductImage>(),
+        ));
+    gh.lazySingleton<_i866.StockMovementsRepository>(() =>
+        _i1046.StockMovementsRepositoryImpl(
+            gh<_i151.StockMovementsLocalDataSource>()));
+    gh.lazySingleton<_i970.StockCountCrudUseCases>(
+        () => _i970.StockCountCrudUseCases(gh<_i383.StockCountsRepository>()));
+    gh.lazySingleton<_i549.StockCountItemUseCases>(
+        () => _i549.StockCountItemUseCases(gh<_i383.StockCountsRepository>()));
+    gh.lazySingleton<_i82.StockCountQueryUseCases>(
+        () => _i82.StockCountQueryUseCases(gh<_i383.StockCountsRepository>()));
+    gh.lazySingleton<_i207.StockCountStatisticsUseCases>(() =>
+        _i207.StockCountStatisticsUseCases(gh<_i383.StockCountsRepository>()));
+    gh.lazySingleton<_i767.StockCountWorkflowUseCases>(() =>
+        _i767.StockCountWorkflowUseCases(gh<_i383.StockCountsRepository>()));
+    gh.lazySingleton<_i266.CashMovementsRepository>(() =>
+        _i574.CashMovementsRepositoryImpl(
+            gh<_i1058.CashMovementsLocalDataSource>()));
+    gh.lazySingleton<_i502.DeleteCustomerUseCase>(
+        () => _i502.DeleteCustomerUseCase(gh<_i874.CustomerRepository>()));
+    gh.lazySingleton<_i50.GetCustomerByIdUseCase>(
+        () => _i50.GetCustomerByIdUseCase(gh<_i874.CustomerRepository>()));
+    gh.lazySingleton<_i925.InsertCustomerUseCase>(
+        () => _i925.InsertCustomerUseCase(gh<_i874.CustomerRepository>()));
+    gh.lazySingleton<_i684.SearchCustomersUseCase>(
+        () => _i684.SearchCustomersUseCase(gh<_i874.CustomerRepository>()));
+    gh.lazySingleton<_i503.ToggleCustomerStatusUseCase>(() =>
+        _i503.ToggleCustomerStatusUseCase(gh<_i874.CustomerRepository>()));
+    gh.lazySingleton<_i445.UpdateCustomerUseCase>(
+        () => _i445.UpdateCustomerUseCase(gh<_i874.CustomerRepository>()));
+    gh.lazySingleton<_i996.WatchCustomersUseCase>(
+        () => _i996.WatchCustomersUseCase(gh<_i874.CustomerRepository>()));
+    gh.factory<_i283.PurchaseOrderBloc>(() => _i283.PurchaseOrderBloc(
+          insertOrder: gh<_i1054.InsertPurchaseOrder>(),
+          updateOrder: gh<_i1054.UpdatePurchaseOrder>(),
+          deleteOrder: gh<_i1054.DeletePurchaseOrder>(),
+          getOrderById: gh<_i1054.GetPurchaseOrderById>(),
+          getAllOrders: gh<_i1054.GetAllPurchaseOrders>(),
+          watchAllOrders: gh<_i1054.WatchAllPurchaseOrders>(),
+          getBySupplier: gh<_i62.GetPurchaseOrdersBySupplier>(),
+          watchBySupplier: gh<_i62.WatchPurchaseOrdersBySupplier>(),
+          getByStatus: gh<_i62.GetPurchaseOrdersByStatus>(),
+          getItems: gh<_i469.GetPurchaseOrderItems>(),
+          watchItems: gh<_i469.WatchPurchaseOrderItems>(),
+          updateItem: gh<_i469.UpdatePurchaseOrderItem>(),
+          deleteItem: gh<_i469.DeletePurchaseOrderItem>(),
+          deleteItems: gh<_i469.DeletePurchaseOrderItems>(),
+          getItemsCount: gh<_i208.GetPurchaseOrderItemsCount>(),
+          getItemsTotal: gh<_i208.GetPurchaseOrderItemsTotal>(),
+        ));
+    gh.lazySingleton<_i953.CancelCashierShift>(
+        () => _i953.CancelCashierShift(gh<_i753.CashierShiftsRepository>()));
+    gh.lazySingleton<_i941.CloseCashierShift>(
+        () => _i941.CloseCashierShift(gh<_i753.CashierShiftsRepository>()));
+    gh.lazySingleton<_i691.GetCashierShiftById>(
+        () => _i691.GetCashierShiftById(gh<_i753.CashierShiftsRepository>()));
+    gh.lazySingleton<_i769.GetCashierShifts>(
+        () => _i769.GetCashierShifts(gh<_i753.CashierShiftsRepository>()));
+    gh.lazySingleton<_i7.GetOpenShiftForRegister>(
+        () => _i7.GetOpenShiftForRegister(gh<_i753.CashierShiftsRepository>()));
+    gh.lazySingleton<_i471.OpenCashierShift>(
+        () => _i471.OpenCashierShift(gh<_i753.CashierShiftsRepository>()));
+    gh.lazySingleton<_i813.WatchCashierShifts>(
+        () => _i813.WatchCashierShifts(gh<_i753.CashierShiftsRepository>()));
+    gh.factory<_i1024.StockCountsBloc>(() => _i1024.StockCountsBloc(
+          crud: gh<_i970.StockCountCrudUseCases>(),
+          query: gh<_i82.StockCountQueryUseCases>(),
+          items: gh<_i549.StockCountItemUseCases>(),
+          workflow: gh<_i767.StockCountWorkflowUseCases>(),
+          statistics: gh<_i207.StockCountStatisticsUseCases>(),
+        ));
+    gh.lazySingleton<_i875.CancelHeldSale>(
+        () => _i875.CancelHeldSale(gh<_i388.PosHeldSalesRepository>()));
+    gh.lazySingleton<_i460.CreateHeldSale>(
+        () => _i460.CreateHeldSale(gh<_i388.PosHeldSalesRepository>()));
+    gh.lazySingleton<_i631.DeleteHeldSale>(
+        () => _i631.DeleteHeldSale(gh<_i388.PosHeldSalesRepository>()));
+    gh.lazySingleton<_i449.DeleteHeldSaleItem>(
+        () => _i449.DeleteHeldSaleItem(gh<_i388.PosHeldSalesRepository>()));
+    gh.lazySingleton<_i800.GetHeldSaleById>(
+        () => _i800.GetHeldSaleById(gh<_i388.PosHeldSalesRepository>()));
+    gh.lazySingleton<_i1047.GetHeldSaleDetails>(
+        () => _i1047.GetHeldSaleDetails(gh<_i388.PosHeldSalesRepository>()));
+    gh.lazySingleton<_i64.GetHeldSaleItems>(
+        () => _i64.GetHeldSaleItems(gh<_i388.PosHeldSalesRepository>()));
+    gh.lazySingleton<_i802.GetHeldSales>(
+        () => _i802.GetHeldSales(gh<_i388.PosHeldSalesRepository>()));
+    gh.lazySingleton<_i443.InsertHeldSaleItem>(
+        () => _i443.InsertHeldSaleItem(gh<_i388.PosHeldSalesRepository>()));
+    gh.lazySingleton<_i586.ResumeHeldSale>(
+        () => _i586.ResumeHeldSale(gh<_i388.PosHeldSalesRepository>()));
+    gh.lazySingleton<_i536.UpdateHeldSaleItem>(
+        () => _i536.UpdateHeldSaleItem(gh<_i388.PosHeldSalesRepository>()));
+    gh.lazySingleton<_i253.WatchHeldSales>(
+        () => _i253.WatchHeldSales(gh<_i388.PosHeldSalesRepository>()));
+    gh.lazySingleton<_i819.GetCustomersUseCase>(
+        () => _i819.GetCustomersUseCase(gh<_i874.CustomerRepository>()));
+    gh.lazySingleton<_i996.PosSettingsRepository>(() =>
+        _i358.PosSettingsRepositoryImpl(
+            localDataSource: gh<_i468.PosSettingsLocalDataSource>()));
+    gh.lazySingleton<_i122.PaymentMethodsRepository>(() =>
+        _i673.PaymentMethodsRepositoryImpl(
+            gh<_i1062.PaymentMethodsLocalDataSource>()));
+    gh.factory<_i894.BackupBloc>(() => _i894.BackupBloc(
+          gh<_i105.ConnectGoogleDrive>(),
+          gh<_i105.DisconnectGoogleDrive>(),
+          gh<_i105.IsGoogleDriveConnected>(),
+          gh<_i105.GetBackups>(),
+          gh<_i105.CreateBackup>(),
+          gh<_i105.RestoreBackup>(),
+          gh<_i105.DeleteBackup>(),
+        ));
+    gh.lazySingleton<_i35.CashRegistersRepository>(() =>
+        _i122.CashRegistersRepositoryImpl(
+            gh<_i735.CashRegistersLocalDataSource>()));
+    gh.factory<_i880.SupplierBloc>(() => _i880.SupplierBloc(
+          gh<_i812.SupplierCrudUseCases>(),
+          gh<_i534.SupplierQueryUseCases>(),
+          gh<_i411.SupplierSearchUseCases>(),
+          gh<_i534.SupplierClassificationUseCases>(),
+          gh<_i534.SupplierFinancialUseCases>(),
+          gh<_i534.SupplierManagementUseCases>(),
+          gh<_i534.SupplierStatisticsUseCases>(),
+          gh<_i534.SupplierValidationUseCases>(),
+        ));
+    gh.factory<_i156.CashierShiftsBloc>(() => _i156.CashierShiftsBloc(
+          gh<_i769.GetCashierShifts>(),
+          gh<_i813.WatchCashierShifts>(),
+          gh<_i691.GetCashierShiftById>(),
+          gh<_i7.GetOpenShiftForRegister>(),
+          gh<_i471.OpenCashierShift>(),
+          gh<_i941.CloseCashierShift>(),
+          gh<_i953.CancelCashierShift>(),
+        ));
+    gh.lazySingleton<_i804.StockAdjustmentsRepository>(() =>
+        _i138.StockAdjustmentsRepositoryImpl(
+            gh<_i795.StockAdjustmentsLocalDataSource>()));
+    gh.lazySingleton<_i910.ProductStockCrudUseCases>(() =>
+        _i910.ProductStockCrudUseCases(gh<_i394.ProductStocksRepository>()));
+    gh.lazySingleton<_i243.ProductStockQueryUseCases>(() =>
+        _i243.ProductStockQueryUseCases(gh<_i394.ProductStocksRepository>()));
+    gh.lazySingleton<_i594.ProductStockStatisticsUseCases>(() =>
+        _i594.ProductStockStatisticsUseCases(
+            gh<_i394.ProductStocksRepository>()));
+    gh.factory<_i192.ProductStocksBloc>(() => _i192.ProductStocksBloc(
+          gh<_i910.ProductStockCrudUseCases>(),
+          gh<_i243.ProductStockQueryUseCases>(),
+          gh<_i594.ProductStockStatisticsUseCases>(),
+        ));
+    gh.factory<_i585.PurchaseReceiptBloc>(() => _i585.PurchaseReceiptBloc(
+          gh<_i698.CreatePurchaseReceipt>(),
+          gh<_i220.ReceivePurchaseItems>(),
+          gh<_i92.GetPurchaseReceipts>(),
+          gh<_i181.GetPurchaseReceiptById>(),
+          gh<_i526.ConfirmPurchaseReceipt>(),
+        ));
+    gh.lazySingleton<_i960.DeletePosSettings>(
+        () => _i960.DeletePosSettings(gh<_i996.PosSettingsRepository>()));
+    gh.lazySingleton<_i838.GetPosSettings>(
+        () => _i838.GetPosSettings(gh<_i996.PosSettingsRepository>()));
+    gh.lazySingleton<_i763.SavePosSettings>(
+        () => _i763.SavePosSettings(gh<_i996.PosSettingsRepository>()));
+    gh.lazySingleton<_i469.UpdatePosSettings>(
+        () => _i469.UpdatePosSettings(gh<_i996.PosSettingsRepository>()));
+    gh.lazySingleton<_i968.WatchPosSettings>(
+        () => _i968.WatchPosSettings(gh<_i996.PosSettingsRepository>()));
+    gh.lazySingleton<_i182.CancelCashMovementUseCase>(() =>
+        _i182.CancelCashMovementUseCase(gh<_i266.CashMovementsRepository>()));
+    gh.lazySingleton<_i609.CreateCashMovementUseCase>(() =>
+        _i609.CreateCashMovementUseCase(gh<_i266.CashMovementsRepository>()));
+    gh.lazySingleton<_i323.GetCashMovementByIdUseCase>(() =>
+        _i323.GetCashMovementByIdUseCase(gh<_i266.CashMovementsRepository>()));
+    gh.lazySingleton<_i978.GetCashMovementsUseCase>(() =>
+        _i978.GetCashMovementsUseCase(gh<_i266.CashMovementsRepository>()));
+    gh.lazySingleton<_i335.GetNetCashForShiftUseCase>(() =>
+        _i335.GetNetCashForShiftUseCase(gh<_i266.CashMovementsRepository>()));
+    gh.lazySingleton<_i1056.WatchCashMovementsUseCase>(() =>
+        _i1056.WatchCashMovementsUseCase(gh<_i266.CashMovementsRepository>()));
+    gh.lazySingleton<_i78.StockMovementCrudUseCases>(() =>
+        _i78.StockMovementCrudUseCases(gh<_i866.StockMovementsRepository>()));
+    gh.lazySingleton<_i707.StockMovementQueryUseCases>(() =>
+        _i707.StockMovementQueryUseCases(gh<_i866.StockMovementsRepository>()));
+    gh.lazySingleton<_i445.StockMovementStatisticsUseCases>(() =>
+        _i445.StockMovementStatisticsUseCases(
+            gh<_i866.StockMovementsRepository>()));
+    gh.lazySingleton<_i96.ProductsRepository>(() => _i651.ProductRepositoryImpl(
+          gh<_i32.ProductsLocalDataSource>(),
+          gh<_i689.ProductUnitsLocalDataSource>(),
+          gh<_i27.ProductBarcodesLocalDataSource>(),
+          gh<_i1014.ProductImagesLocalDataSource>(),
+          gh<_i228.CategoryRepository>(),
+          gh<_i266.BrandRepository>(),
+        ));
+    gh.lazySingleton<_i149.StoreCrudUseCases>(
+        () => _i149.StoreCrudUseCases(gh<_i897.StoresRepository>()));
+    gh.lazySingleton<_i88.StoreQueryUseCases>(
+        () => _i88.StoreQueryUseCases(gh<_i897.StoresRepository>()));
+    gh.lazySingleton<_i499.StoreStatisticsUseCases>(
+        () => _i499.StoreStatisticsUseCases(gh<_i897.StoresRepository>()));
+    gh.lazySingleton<_i593.StoreWatchUseCases>(
+        () => _i593.StoreWatchUseCases(gh<_i897.StoresRepository>()));
+    gh.lazySingleton<_i432.CreateBrand>(
+        () => _i432.CreateBrand(gh<_i266.BrandRepository>()));
+    gh.lazySingleton<_i725.DeleteBrand>(
+        () => _i725.DeleteBrand(gh<_i266.BrandRepository>()));
+    gh.lazySingleton<_i167.GetAllBrands>(
+        () => _i167.GetAllBrands(gh<_i266.BrandRepository>()));
+    gh.lazySingleton<_i470.GetBrandById>(
+        () => _i470.GetBrandById(gh<_i266.BrandRepository>()));
+    gh.lazySingleton<_i1028.UpdateBrand>(
+        () => _i1028.UpdateBrand(gh<_i266.BrandRepository>()));
+    gh.lazySingleton<_i64.WatchAllBrands>(
+        () => _i64.WatchAllBrands(gh<_i266.BrandRepository>()));
+    gh.lazySingleton<_i744.CreateCategory>(
+        () => _i744.CreateCategory(gh<_i228.CategoryRepository>()));
+    gh.lazySingleton<_i235.DeleteCategory>(
+        () => _i235.DeleteCategory(gh<_i228.CategoryRepository>()));
+    gh.lazySingleton<_i377.GetAllCategories>(
+        () => _i377.GetAllCategories(gh<_i228.CategoryRepository>()));
+    gh.lazySingleton<_i255.GetCategoryById>(
+        () => _i255.GetCategoryById(gh<_i228.CategoryRepository>()));
+    gh.lazySingleton<_i694.GetChildCategories>(
+        () => _i694.GetChildCategories(gh<_i228.CategoryRepository>()));
+    gh.lazySingleton<_i463.GetRootCategories>(
+        () => _i463.GetRootCategories(gh<_i228.CategoryRepository>()));
+    gh.lazySingleton<_i926.UpdateCategory>(
+        () => _i926.UpdateCategory(gh<_i228.CategoryRepository>()));
+    gh.lazySingleton<_i514.WatchAllCategories>(
+        () => _i514.WatchAllCategories(gh<_i228.CategoryRepository>()));
+    gh.lazySingleton<_i101.DeleteProductUnit>(
+        () => _i101.DeleteProductUnit(gh<_i56.ProductUnitRepository>()));
+    gh.lazySingleton<_i541.GetProductUnitById>(
+        () => _i541.GetProductUnitById(gh<_i56.ProductUnitRepository>()));
+    gh.lazySingleton<_i869.InsertProductUnit>(
+        () => _i869.InsertProductUnit(gh<_i56.ProductUnitRepository>()));
+    gh.lazySingleton<_i306.GetProductUnits>(
+        () => _i306.GetProductUnits(gh<_i56.ProductUnitRepository>()));
+    gh.lazySingleton<_i525.SetBaseProductUnit>(
+        () => _i525.SetBaseProductUnit(gh<_i56.ProductUnitRepository>()));
+    gh.lazySingleton<_i704.SetDefaultProductUnit>(
+        () => _i704.SetDefaultProductUnit(gh<_i56.ProductUnitRepository>()));
+    gh.lazySingleton<_i820.ToggleProductUnit>(
+        () => _i820.ToggleProductUnit(gh<_i56.ProductUnitRepository>()));
+    gh.lazySingleton<_i444.UpdateProductUnit>(
+        () => _i444.UpdateProductUnit(gh<_i56.ProductUnitRepository>()));
+    gh.lazySingleton<_i15.WatchProductUnits>(
+        () => _i15.WatchProductUnits(gh<_i56.ProductUnitRepository>()));
+    gh.factory<_i976.SupplierProductsBloc>(() => _i976.SupplierProductsBloc(
+          gh<_i920.SupplierProductCrudUseCases>(),
+          gh<_i488.SupplierProductQueryUseCases>(),
+          gh<_i789.SupplierProductHistoryUseCases>(),
+        ));
+    gh.lazySingleton<_i401.CreateStockTransferUseCase>(() =>
+        _i401.CreateStockTransferUseCase(gh<_i68.StockTransfersRepository>()));
+    gh.lazySingleton<_i401.AddStockTransferItemUseCase>(() =>
+        _i401.AddStockTransferItemUseCase(gh<_i68.StockTransfersRepository>()));
+    gh.lazySingleton<_i401.UpdateStockTransferItemUseCase>(() =>
+        _i401.UpdateStockTransferItemUseCase(
+            gh<_i68.StockTransfersRepository>()));
+    gh.lazySingleton<_i401.RemoveStockTransferItemUseCase>(() =>
+        _i401.RemoveStockTransferItemUseCase(
+            gh<_i68.StockTransfersRepository>()));
+    gh.lazySingleton<_i401.DeleteDraftStockTransferUseCase>(() =>
+        _i401.DeleteDraftStockTransferUseCase(
+            gh<_i68.StockTransfersRepository>()));
+    gh.lazySingleton<_i552.GetAllStockTransfersUseCase>(() =>
+        _i552.GetAllStockTransfersUseCase(gh<_i68.StockTransfersRepository>()));
+    gh.lazySingleton<_i552.GetStockTransferByIdUseCase>(() =>
+        _i552.GetStockTransferByIdUseCase(gh<_i68.StockTransfersRepository>()));
+    gh.lazySingleton<_i552.GetStockTransferByNumberUseCase>(() =>
+        _i552.GetStockTransferByNumberUseCase(
+            gh<_i68.StockTransfersRepository>()));
+    gh.lazySingleton<_i552.GetStockTransferItemsUseCase>(() =>
+        _i552.GetStockTransferItemsUseCase(
+            gh<_i68.StockTransfersRepository>()));
+    gh.lazySingleton<_i552.GetStockTransfersByStatusUseCase>(() =>
+        _i552.GetStockTransfersByStatusUseCase(
+            gh<_i68.StockTransfersRepository>()));
+    gh.lazySingleton<_i552.GetStockTransfersByStoreUseCase>(() =>
+        _i552.GetStockTransfersByStoreUseCase(
+            gh<_i68.StockTransfersRepository>()));
+    gh.lazySingleton<_i552.WatchAllStockTransfersUseCase>(() =>
+        _i552.WatchAllStockTransfersUseCase(
+            gh<_i68.StockTransfersRepository>()));
+    gh.lazySingleton<_i552.WatchStockTransfersByStatusUseCase>(() =>
+        _i552.WatchStockTransfersByStatusUseCase(
+            gh<_i68.StockTransfersRepository>()));
+    gh.lazySingleton<_i552.WatchStockTransferItemsUseCase>(() =>
+        _i552.WatchStockTransferItemsUseCase(
+            gh<_i68.StockTransfersRepository>()));
+    gh.lazySingleton<_i1009.CountStockTransfersUseCase>(() =>
+        _i1009.CountStockTransfersUseCase(gh<_i68.StockTransfersRepository>()));
+    gh.lazySingleton<_i1009.CountStockTransfersByStatusUseCase>(() =>
+        _i1009.CountStockTransfersByStatusUseCase(
+            gh<_i68.StockTransfersRepository>()));
+    gh.lazySingleton<_i193.ApproveStockTransferUseCase>(() =>
+        _i193.ApproveStockTransferUseCase(gh<_i68.StockTransfersRepository>()));
+    gh.lazySingleton<_i193.ShipStockTransferUseCase>(() =>
+        _i193.ShipStockTransferUseCase(gh<_i68.StockTransfersRepository>()));
+    gh.lazySingleton<_i193.ReceiveStockTransferItemUseCase>(() =>
+        _i193.ReceiveStockTransferItemUseCase(
+            gh<_i68.StockTransfersRepository>()));
+    gh.lazySingleton<_i193.CancelStockTransferUseCase>(() =>
+        _i193.CancelStockTransferUseCase(gh<_i68.StockTransfersRepository>()));
+    gh.factory<_i12.StoresBloc>(() => _i12.StoresBloc(
+          gh<_i149.StoreCrudUseCases>(),
+          gh<_i88.StoreQueryUseCases>(),
+          gh<_i593.StoreWatchUseCases>(),
+          gh<_i499.StoreStatisticsUseCases>(),
+        ));
+    gh.factory<_i200.PurchasePaymentBloc>(() => _i200.PurchasePaymentBloc(
+          gh<_i645.PurchasePaymentCrudUseCases>(),
+          gh<_i334.PurchasePaymentQueryUseCases>(),
+          gh<_i857.PurchasePaymentStatisticsUseCases>(),
+        ));
+    gh.factory<_i179.StockMovementsBloc>(() => _i179.StockMovementsBloc(
+          gh<_i78.StockMovementCrudUseCases>(),
+          gh<_i707.StockMovementQueryUseCases>(),
+          gh<_i445.StockMovementStatisticsUseCases>(),
+        ));
+    gh.factory<_i189.CategoryBloc>(() => _i189.CategoryBloc(
+          getCategoryById: gh<_i255.GetCategoryById>(),
+          getAllCategories: gh<_i377.GetAllCategories>(),
+          watchAllCategories: gh<_i514.WatchAllCategories>(),
+          getRootCategories: gh<_i463.GetRootCategories>(),
+          getChildCategories: gh<_i694.GetChildCategories>(),
+          createCategory: gh<_i744.CreateCategory>(),
+          updateCategory: gh<_i926.UpdateCategory>(),
+          deleteCategory: gh<_i235.DeleteCategory>(),
+        ));
+    gh.factory<_i791.CreateRegisterUseCase>(
+        () => _i791.CreateRegisterUseCase(gh<_i35.CashRegistersRepository>()));
+    gh.factory<_i1027.DeleteRegisterUseCase>(
+        () => _i1027.DeleteRegisterUseCase(gh<_i35.CashRegistersRepository>()));
+    gh.factory<_i678.GetAllRegistersUseCase>(
+        () => _i678.GetAllRegistersUseCase(gh<_i35.CashRegistersRepository>()));
+    gh.factory<_i207.GetRegisterByIdUseCase>(
+        () => _i207.GetRegisterByIdUseCase(gh<_i35.CashRegistersRepository>()));
+    gh.factory<_i344.SetDefaultRegisterUseCase>(() =>
+        _i344.SetDefaultRegisterUseCase(gh<_i35.CashRegistersRepository>()));
+    gh.factory<_i939.SetRegisterActiveUseCase>(() =>
+        _i939.SetRegisterActiveUseCase(gh<_i35.CashRegistersRepository>()));
+    gh.factory<_i844.UpdateRegisterUseCase>(
+        () => _i844.UpdateRegisterUseCase(gh<_i35.CashRegistersRepository>()));
+    gh.factory<_i520.WatchRegistersUseCase>(
+        () => _i520.WatchRegistersUseCase(gh<_i35.CashRegistersRepository>()));
+    gh.factory<_i4.StockTransfersBloc>(() => _i4.StockTransfersBloc(
+          createTransfer: gh<_i401.CreateStockTransferUseCase>(),
+          addItem: gh<_i401.AddStockTransferItemUseCase>(),
+          updateItem: gh<_i401.UpdateStockTransferItemUseCase>(),
+          removeItem: gh<_i401.RemoveStockTransferItemUseCase>(),
+          deleteDraft: gh<_i401.DeleteDraftStockTransferUseCase>(),
+          approveTransfer: gh<_i193.ApproveStockTransferUseCase>(),
+          shipTransfer: gh<_i193.ShipStockTransferUseCase>(),
+          receiveItem: gh<_i193.ReceiveStockTransferItemUseCase>(),
+          cancelTransfer: gh<_i193.CancelStockTransferUseCase>(),
+          getAll: gh<_i552.GetAllStockTransfersUseCase>(),
+          getById: gh<_i552.GetStockTransferByIdUseCase>(),
+          getByNumber: gh<_i552.GetStockTransferByNumberUseCase>(),
+          getItems: gh<_i552.GetStockTransferItemsUseCase>(),
+          getByStatus: gh<_i552.GetStockTransfersByStatusUseCase>(),
+          getByStore: gh<_i552.GetStockTransfersByStoreUseCase>(),
+          watchAll: gh<_i552.WatchAllStockTransfersUseCase>(),
+          watchByStatus: gh<_i552.WatchStockTransfersByStatusUseCase>(),
+          watchItems: gh<_i552.WatchStockTransferItemsUseCase>(),
+          countAll: gh<_i1009.CountStockTransfersUseCase>(),
+          countByStatus: gh<_i1009.CountStockTransfersByStatusUseCase>(),
+        ));
+    gh.factory<_i674.CashRegistersBloc>(() => _i674.CashRegistersBloc(
+          gh<_i678.GetAllRegistersUseCase>(),
+          gh<_i520.WatchRegistersUseCase>(),
+          gh<_i207.GetRegisterByIdUseCase>(),
+          gh<_i791.CreateRegisterUseCase>(),
+          gh<_i844.UpdateRegisterUseCase>(),
+          gh<_i939.SetRegisterActiveUseCase>(),
+          gh<_i344.SetDefaultRegisterUseCase>(),
+          gh<_i1027.DeleteRegisterUseCase>(),
+        ));
+    gh.lazySingleton<_i711.StockAdjustmentCrudUseCases>(() =>
+        _i711.StockAdjustmentCrudUseCases(
+            gh<_i804.StockAdjustmentsRepository>()));
+    gh.lazySingleton<_i161.StockAdjustmentItemsUseCases>(() =>
+        _i161.StockAdjustmentItemsUseCases(
+            gh<_i804.StockAdjustmentsRepository>()));
+    gh.lazySingleton<_i311.StockAdjustmentQueryUseCases>(() =>
+        _i311.StockAdjustmentQueryUseCases(
+            gh<_i804.StockAdjustmentsRepository>()));
+    gh.lazySingleton<_i869.StockAdjustmentWorkflowUseCases>(() =>
+        _i869.StockAdjustmentWorkflowUseCases(
+            gh<_i804.StockAdjustmentsRepository>()));
+    gh.factory<_i189.CustomerBloc>(() => _i189.CustomerBloc(
+          gh<_i819.GetCustomersUseCase>(),
+          gh<_i996.WatchCustomersUseCase>(),
+          gh<_i50.GetCustomerByIdUseCase>(),
+          gh<_i684.SearchCustomersUseCase>(),
+          gh<_i925.InsertCustomerUseCase>(),
+          gh<_i445.UpdateCustomerUseCase>(),
+          gh<_i502.DeleteCustomerUseCase>(),
+          gh<_i503.ToggleCustomerStatusUseCase>(),
+        ));
+    gh.factory<_i700.CashMovementsBloc>(() => _i700.CashMovementsBloc(
+          gh<_i978.GetCashMovementsUseCase>(),
+          gh<_i1056.WatchCashMovementsUseCase>(),
+          gh<_i323.GetCashMovementByIdUseCase>(),
+          gh<_i609.CreateCashMovementUseCase>(),
+          gh<_i182.CancelCashMovementUseCase>(),
+          gh<_i335.GetNetCashForShiftUseCase>(),
+        ));
+    gh.lazySingleton<_i81.GetAllProducts>(
+        () => _i81.GetAllProducts(gh<_i96.ProductsRepository>()));
+    gh.lazySingleton<_i81.WatchAllProducts>(
+        () => _i81.WatchAllProducts(gh<_i96.ProductsRepository>()));
+    gh.lazySingleton<_i81.GetProductById>(
+        () => _i81.GetProductById(gh<_i96.ProductsRepository>()));
+    gh.lazySingleton<_i81.WatchProductById>(
+        () => _i81.WatchProductById(gh<_i96.ProductsRepository>()));
+    gh.lazySingleton<_i81.SearchProducts>(
+        () => _i81.SearchProducts(gh<_i96.ProductsRepository>()));
+    gh.lazySingleton<_i81.WatchProductsByCategory>(
+        () => _i81.WatchProductsByCategory(gh<_i96.ProductsRepository>()));
+    gh.lazySingleton<_i81.WatchProductsByBrand>(
+        () => _i81.WatchProductsByBrand(gh<_i96.ProductsRepository>()));
+    gh.lazySingleton<_i81.InsertProduct>(
+        () => _i81.InsertProduct(gh<_i96.ProductsRepository>()));
+    gh.lazySingleton<_i81.CreateProductWithBaseUnit>(
+        () => _i81.CreateProductWithBaseUnit(gh<_i96.ProductsRepository>()));
+    gh.lazySingleton<_i81.UpdateProduct>(
+        () => _i81.UpdateProduct(gh<_i96.ProductsRepository>()));
+    gh.lazySingleton<_i81.DeleteProduct>(
+        () => _i81.DeleteProduct(gh<_i96.ProductsRepository>()));
+    gh.factory<_i384.BrandBloc>(() => _i384.BrandBloc(
+          gh<_i167.GetAllBrands>(),
+          gh<_i470.GetBrandById>(),
+          gh<_i64.WatchAllBrands>(),
+          gh<_i432.CreateBrand>(),
+          gh<_i1028.UpdateBrand>(),
+          gh<_i725.DeleteBrand>(),
+        ));
+    gh.factory<_i212.PosHeldSalesBloc>(() => _i212.PosHeldSalesBloc(
+          gh<_i802.GetHeldSales>(),
+          gh<_i253.WatchHeldSales>(),
+          gh<_i800.GetHeldSaleById>(),
+          gh<_i64.GetHeldSaleItems>(),
+          gh<_i1047.GetHeldSaleDetails>(),
+          gh<_i460.CreateHeldSale>(),
+          gh<_i586.ResumeHeldSale>(),
+          gh<_i875.CancelHeldSale>(),
+          gh<_i631.DeleteHeldSale>(),
+          gh<_i443.InsertHeldSaleItem>(),
+          gh<_i536.UpdateHeldSaleItem>(),
+          gh<_i449.DeleteHeldSaleItem>(),
+        ));
+    gh.factory<_i861.ProductUnitsBloc>(() => _i861.ProductUnitsBloc(
+          gh<_i306.GetProductUnits>(),
+          gh<_i15.WatchProductUnits>(),
+          gh<_i541.GetProductUnitById>(),
+          gh<_i869.InsertProductUnit>(),
+          gh<_i444.UpdateProductUnit>(),
+          gh<_i525.SetBaseProductUnit>(),
+          gh<_i704.SetDefaultProductUnit>(),
+          gh<_i101.DeleteProductUnit>(),
+          gh<_i820.ToggleProductUnit>(),
+        ));
+    gh.factory<_i481.PosSettingsBloc>(() => _i481.PosSettingsBloc(
+          getPosSettings: gh<_i838.GetPosSettings>(),
+          watchPosSettings: gh<_i968.WatchPosSettings>(),
+          savePosSettings: gh<_i763.SavePosSettings>(),
+          updatePosSettings: gh<_i469.UpdatePosSettings>(),
+          deletePosSettings: gh<_i960.DeletePosSettings>(),
+        ));
+    gh.lazySingleton<_i99.DeleteProductBarcodeUseCase>(
+        () => _i99.DeleteProductBarcodeUseCase(gh<_i96.ProductsRepository>()));
+    gh.lazySingleton<_i143.GetProductByBarcodeUseCase>(
+        () => _i143.GetProductByBarcodeUseCase(gh<_i96.ProductsRepository>()));
+    gh.lazySingleton<_i617.SetDefaultBarcodeUseCase>(
+        () => _i617.SetDefaultBarcodeUseCase(gh<_i96.ProductsRepository>()));
+    gh.lazySingleton<_i630.DeleteBrandUseCase>(
+        () => _i630.DeleteBrandUseCase(gh<_i96.ProductsRepository>()));
+    gh.lazySingleton<_i957.GetAllBrandsUseCase>(
+        () => _i957.GetAllBrandsUseCase(gh<_i96.ProductsRepository>()));
+    gh.lazySingleton<_i121.InsertBrandUseCase>(
+        () => _i121.InsertBrandUseCase(gh<_i96.ProductsRepository>()));
+    gh.lazySingleton<_i281.UpdateBrandUseCase>(
+        () => _i281.UpdateBrandUseCase(gh<_i96.ProductsRepository>()));
+    gh.lazySingleton<_i149.WatchAllBrandsUseCase>(
+        () => _i149.WatchAllBrandsUseCase(gh<_i96.ProductsRepository>()));
+    gh.lazySingleton<_i668.DeleteProductImageUseCase>(
+        () => _i668.DeleteProductImageUseCase(gh<_i96.ProductsRepository>()));
+    gh.lazySingleton<_i862.SetPrimaryImageUseCase>(
+        () => _i862.SetPrimaryImageUseCase(gh<_i96.ProductsRepository>()));
+    gh.lazySingleton<_i878.WatchProductByIdUseCase>(
+        () => _i878.WatchProductByIdUseCase(gh<_i96.ProductsRepository>()));
+    gh.lazySingleton<_i41.DeleteProductUseCase>(
+        () => _i41.DeleteProductUseCase(gh<_i96.ProductsRepository>()));
+    gh.lazySingleton<_i716.GetProductByBarcodeUseCase>(
+        () => _i716.GetProductByBarcodeUseCase(gh<_i96.ProductsRepository>()));
+    gh.lazySingleton<_i222.GetAllProductsUseCase>(
+        () => _i222.GetAllProductsUseCase(gh<_i96.ProductsRepository>()));
+    gh.lazySingleton<_i701.CreateProductUseCase>(
+        () => _i701.CreateProductUseCase(gh<_i96.ProductsRepository>()));
+    gh.lazySingleton<_i880.SearchProductsUseCase>(
+        () => _i880.SearchProductsUseCase(gh<_i96.ProductsRepository>()));
+    gh.lazySingleton<_i915.UpdateProductUsecase>(
+        () => _i915.UpdateProductUsecase(gh<_i96.ProductsRepository>()));
+    gh.lazySingleton<_i779.WatchAllProductsUseCase>(
+        () => _i779.WatchAllProductsUseCase(gh<_i96.ProductsRepository>()));
+    gh.lazySingleton<_i64.GetProductByIdUseCase>(
+        () => _i64.GetProductByIdUseCase(gh<_i96.ProductsRepository>()));
+    gh.factory<_i533.StockAdjustmentsBloc>(() => _i533.StockAdjustmentsBloc(
+          gh<_i711.StockAdjustmentCrudUseCases>(),
+          gh<_i311.StockAdjustmentQueryUseCases>(),
+          gh<_i161.StockAdjustmentItemsUseCases>(),
+          gh<_i869.StockAdjustmentWorkflowUseCases>(),
+        ));
+    gh.factory<_i40.ProductsBloc>(() => _i40.ProductsBloc(
+          getAllProducts: gh<_i81.GetAllProducts>(),
+          watchAllProducts: gh<_i81.WatchAllProducts>(),
+          getProductById: gh<_i81.GetProductById>(),
+          searchProducts: gh<_i81.SearchProducts>(),
+          watchProductsByCategory: gh<_i81.WatchProductsByCategory>(),
+          watchProductsByBrand: gh<_i81.WatchProductsByBrand>(),
+          insertProduct: gh<_i81.InsertProduct>(),
+          createProductWithBaseUnit: gh<_i81.CreateProductWithBaseUnit>(),
+          updateProduct: gh<_i81.UpdateProduct>(),
+          deleteProduct: gh<_i81.DeleteProduct>(),
+        ));
+    return this;
+  }
+}
+
+class _$AppModule extends _i460.AppModule {}

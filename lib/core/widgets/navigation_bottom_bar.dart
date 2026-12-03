@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'navigation_drawer_widget.dart';
+import 'navigation_item.dart';
 
 class NavigationBottomBar extends StatelessWidget {
   final int selectedIndex;
@@ -34,7 +34,7 @@ class NavigationBottomBar extends StatelessWidget {
           backgroundColor: colors.surface,
           indicatorColor: colors.primary.withValues(alpha: 0.12),
           labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-          destinations: NavigationDrawerWidget.items.map((item) {
+          destinations: navigationItems.map((item) {
             return NavigationDestination(
               icon: Icon(item.icon),
               selectedIcon: Icon(item.selectedIcon),

@@ -3,7 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import 'package:grocery_pos/app/di/injection.dart';
 
+import '../../domain/entities/pos_settings.dart';
+import '../bloc/pos_settings_bloc.dart';
+import '../bloc/pos_settings_event.dart';
 import '../bloc/pos_settings_state.dart';
 
 class PosSettingsPage extends StatelessWidget {
@@ -50,8 +54,6 @@ class _PosSettingsViewState extends State<_PosSettingsView>
   late final TextEditingController _maxDiscountController;
 
   late final TabController _tabController;
-
-  bool _initialized = false;
 
   @override
   void initState() {

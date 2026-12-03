@@ -11,6 +11,8 @@ import '../../domain/usecases/delete_pos_settings.dart';
 import '../../domain/usecases/get_pos_settings.dart';
 import '../../domain/usecases/save_pos_settings.dart';
 import '../../domain/usecases/update_pos_settings.dart';
+import '../../domain/usecases/watch_pos_settings.dart'
+    as watch_pos_settings;
 import 'pos_settings_event.dart';
 import 'pos_settings_state.dart';
 
@@ -18,7 +20,7 @@ import 'pos_settings_state.dart';
 class PosSettingsBloc
     extends Bloc<PosSettingsEvent, PosSettingsState> {
   final GetPosSettings _getPosSettings;
-  final WatchPosSettings _watchPosSettings;
+  final watch_pos_settings.WatchPosSettings _watchPosSettings;
   final SavePosSettings _savePosSettings;
   final UpdatePosSettings _updatePosSettings;
   final DeletePosSettings _deletePosSettings;
@@ -27,7 +29,7 @@ class PosSettingsBloc
 
   PosSettingsBloc({
     required GetPosSettings getPosSettings,
-    required WatchPosSettings watchPosSettings,
+    required watch_pos_settings.WatchPosSettings watchPosSettings,
     required SavePosSettings savePosSettings,
     required UpdatePosSettings updatePosSettings,
     required DeletePosSettings deletePosSettings,

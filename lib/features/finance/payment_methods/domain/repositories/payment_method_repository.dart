@@ -1,58 +1,55 @@
 
 import 'package:fpdart/fpdart.dart';
 
-import '../entities/pos_terminal.dart';
+import '../entities/payment_method.dart';
 
-
-abstract class PosTerminalsRepository {
-  Future<Either<Exception, List<PosTerminal>>> getAllTerminals({
-    int? storeId,
-    bool activeOnly = false,
-  });
-
-  Stream<Either<Exception, List<PosTerminal>>> watchAllTerminals({
-    int? storeId,
-    bool activeOnly = false,
-  });
-
-  Future<Either<Exception, PosTerminal?>> getTerminalById(int id);
-
-  Future<Either<Exception, PosTerminal?>> getTerminalByCode(
-    String code,
+abstract class PaymentMethodsRepository {
+  // CREATE
+  Future<Either<String, int>> createPaymentMethod(
+    PaymentMethod paymentMethod,
   );
 
-  Future<Either<Exception, PosTerminal?>> getTerminalByDeviceId(
-    String deviceId,
+  // UPDATE
+  Future<Either<String, bool>> updatePaymentMethod(
+    PaymentMethod paymentMethod,
   );
 
-  Future<Either<Exception, int>> createTerminal({
-    required int storeId,
-    required String terminalCode,
-    required String name,
-    String? deviceId,
-    String? description,
-    String? deviceName,
-    String? operatingSystem,
-    String? appVersion,
-    bool isActive = true,
-    bool isDefault = false,
-    int? createdBy,
-    String? notes,
-  });
+  // READ
+  Future<Either<String, List<PaymentMethod>>> getAllPaymentMethods();
 
-  Future<Either<Exception, bool>> updateTerminal(
-    PosTerminal terminal,
+  Future<Either<String, PaymentMethod?>> getPaymentMethodById(
+    int id,
   );
 
-  Future<Either<Exception, int>> setTerminalActive({
-    required int id,
-    required bool isActive,
+  Future<Either<String, PaymentMethod?>> getDefaultPaymentMethod();
+
+  // WATCH
+  Stream<Either<String, List<PaymentMethod>>> watchAllPaymentMethods();
+
+  Stream<Either<String, List<PaymentMethod>>> watchActivePaymentMethods();
+
+  // SEARCH
+  Future<Either<String, List<PaymentMethod>>> searchPaymentMethods(
+    String query,
+  );
+
+  // DEFAULT
+  Future<Either<String, Unit>> setDefaultPaymentMethod(int id);
+
+  // ACTIVATE / DEACTIVATE
+  Future<Either<String, Unit>> activatePaymentMethod(int id);
+
+  Future<Either<String, Unit>> deactivatePaymentMethod(int id);
+
+  // DELETE
+  Future<Either<String, Unit>> deletePaymentMethod(int id);
+
+  // VALIDATION
+  Future<Either<String, bool>> isCodeExists(
+    String code, {
+    int? excludeId,
   });
 
-  Future<Either<Exception, int>> setDefaultTerminal({
-    required int storeId,
-    required int terminalId,
-  });
-
-  Future<Either<Exception, int>> deleteTerminal(int id);
+  // COUNT
+  Future<Either<String, int>> countPaymentMethods();
 }

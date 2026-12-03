@@ -1,120 +1,115 @@
 
 import '../../../../../core/database/app_database.dart';
-import '../../domain/entities/pos_terminal.dart';
-import '../models/pos_terminal_model.dart';
+import '../../domain/entities/payment_method.dart';
+import '../../domain/entities/payment_method.dart' show PaymentMethodType;
+import '../models/payment_method_model.dart';
 
-// استيراد PosTerminalDb من قاعدة البيانات.
+class PaymentMethodMapper {
+  PaymentMethodMapper._();
 
-class PosTerminalMapper {
-  const PosTerminalMapper._();
+  static PaymentMethodType typeFromString(String value) {
+    switch (value) {
+      case 'cash':
+        return PaymentMethodType.cash;
+      case 'card':
+        return PaymentMethodType.card;
+      case 'bank_transfer':
+        return PaymentMethodType.bankTransfer;
+      case 'cheque':
+        return PaymentMethodType.cheque;
+      case 'wallet':
+        return PaymentMethodType.wallet;
+      default:
+        return PaymentMethodType.other;
+    }
+  }
 
-  // =====================================================
-  // Database -> Model
-  // =====================================================
+  static String typeToString(PaymentMethodType type) {
+    switch (type) {
+      case PaymentMethodType.cash:
+        return 'cash';
+      case PaymentMethodType.card:
+        return 'card';
+      case PaymentMethodType.bankTransfer:
+        return 'bank_transfer';
+      case PaymentMethodType.cheque:
+        return 'cheque';
+      case PaymentMethodType.wallet:
+        return 'wallet';
+      case PaymentMethodType.other:
+        return 'other';
+    }
+  }
 
-  static PosTerminalModel fromDb(PosTerminalDb db) {
-    return PosTerminalModel(
+  static PaymentMethodModel fromDb(PaymentMethodDb db) {
+    return PaymentMethodModel(
       id: db.id,
-      storeId: db.storeId,
-      terminalCode: db.terminalCode,
       name: db.name,
-      deviceId: db.deviceId,
+      code: db.code,
       description: db.description,
-      deviceName: db.deviceName,
-      operatingSystem: db.operatingSystem,
-      appVersion: db.appVersion,
-      isActive: db.isActive,
+      type: db.type,
+      accountName: db.accountName,
+      accountNumber: db.accountNumber,
+      bankName: db.bankName,
       isDefault: db.isDefault,
-      createdBy: db.createdBy,
-      updatedBy: db.updatedBy,
+      isActive: db.isActive,
+      sortOrder: db.sortOrder,
       createdAt: db.createdAt,
       updatedAt: db.updatedAt,
-      notes: db.notes,
     );
   }
 
-  // =====================================================
-  // Model -> Entity
-  // =====================================================
-
-  static PosTerminal toEntity(PosTerminalModel model) {
-    return PosTerminal(
+  static PaymentMethod toEntity(PaymentMethodModel model) {
+    return PaymentMethod(
       id: model.id,
-      storeId: model.storeId,
-      terminalCode: model.terminalCode,
       name: model.name,
-      deviceId: model.deviceId,
+      code: model.code,
       description: model.description,
-      deviceName: model.deviceName,
-      operatingSystem: model.operatingSystem,
-      appVersion: model.appVersion,
-      isActive: model.isActive,
+      type: typeFromString(model.type),
+      accountName: model.accountName,
+      accountNumber: model.accountNumber,
+      bankName: model.bankName,
       isDefault: model.isDefault,
-      createdBy: model.createdBy,
-      updatedBy: model.updatedBy,
+      isActive: model.isActive,
+      sortOrder: model.sortOrder,
       createdAt: model.createdAt,
       updatedAt: model.updatedAt,
-      notes: model.notes,
     );
   }
 
-  // =====================================================
-  // Entity -> Model
-  // =====================================================
-
-  static PosTerminalModel fromEntity(PosTerminal entity) {
-    return PosTerminalModel(
+  static PaymentMethodModel toModel(PaymentMethod entity) {
+    return PaymentMethodModel(
       id: entity.id,
-      storeId: entity.storeId,
-      terminalCode: entity.terminalCode,
       name: entity.name,
-      deviceId: entity.deviceId,
+      code: entity.code,
       description: entity.description,
-      deviceName: entity.deviceName,
-      operatingSystem: entity.operatingSystem,
-      appVersion: entity.appVersion,
-      isActive: entity.isActive,
+      type: typeToString(entity.type),
+      accountName: entity.accountName,
+      accountNumber: entity.accountNumber,
+      bankName: entity.bankName,
       isDefault: entity.isDefault,
-      createdBy: entity.createdBy,
-      updatedBy: entity.updatedBy,
+      isActive: entity.isActive,
+      sortOrder: entity.sortOrder,
       createdAt: entity.createdAt,
       updatedAt: entity.updatedAt,
-      notes: entity.notes,
     );
   }
 
-  // =====================================================
-  // Model -> Database
-  // =====================================================
-
-  static PosTerminalDb toDb(PosTerminalModel model) {
-    return PosTerminalDb(
+  static PaymentMethodDb toDb(PaymentMethodModel model) {
+    return PaymentMethodDb(
       id: model.id,
-      storeId: model.storeId,
-      terminalCode: model.terminalCode,
       name: model.name,
-      deviceId: model.deviceId,
+      code: model.code,
       description: model.description,
-      deviceName: model.deviceName,
-      operatingSystem: model.operatingSystem,
-      appVersion: model.appVersion,
-      isActive: model.isActive,
+      type: model.type,
+      accountName: model.accountName,
+      accountNumber: model.accountNumber,
+      bankName: model.bankName,
       isDefault: model.isDefault,
-      createdBy: model.createdBy,
-      updatedBy: model.updatedBy,
+      isActive: model.isActive,
+      sortOrder: model.sortOrder,
       createdAt: model.createdAt,
       updatedAt: model.updatedAt,
-      notes: model.notes,
     );
-  }
-
-  // =====================================================
-  // Model -> Entity List
-  // =====================================================
-
-  static List<PosTerminal> toEntityList(
-    List<PosTerminalModel> models,
-  ) {
-    return models.map(toEntity).toList();
   }
 }

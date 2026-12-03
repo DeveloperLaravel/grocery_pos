@@ -19,7 +19,7 @@ class BackupRepositoryImpl implements BackupRepository {
 
   BackupRepositoryImpl(this.auth, this.drive, this.local, this.database);
 
-  Failure _f(Object e) => Failure(e.toString());
+  Failure _f(Object e) => UnknownFailure(message: e.toString());
 
   @override
   TaskEither<Failure, Unit> connect() => TaskEither.tryCatch(

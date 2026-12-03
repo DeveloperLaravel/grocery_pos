@@ -482,12 +482,12 @@ class PosSettingsStreamUpdated implements PosSettingsEvent {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is PosSettingsStreamUpdated &&
-            const DeepCollectionEquality().equals(other.settings, settings));
+            (identical(other.settings, settings) ||
+                other.settings == settings));
   }
 
   @override
-  int get hashCode =>
-      Object.hash(runtimeType, const DeepCollectionEquality().hash(settings));
+  int get hashCode => Object.hash(runtimeType, settings);
 
   @override
   String toString() {
@@ -503,6 +503,8 @@ abstract mixin class $PosSettingsStreamUpdatedCopyWith<$Res>
       _$PosSettingsStreamUpdatedCopyWithImpl;
   @useResult
   $Res call({PosSetting? settings});
+
+  $PosSettingCopyWith<$Res>? get settings;
 }
 
 /// @nodoc
@@ -525,6 +527,20 @@ class _$PosSettingsStreamUpdatedCopyWithImpl<$Res>
           : settings // ignore: cast_nullable_to_non_nullable
               as PosSetting?,
     ));
+  }
+
+  /// Create a copy of PosSettingsEvent
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $PosSettingCopyWith<$Res>? get settings {
+    if (_self.settings == null) {
+      return null;
+    }
+
+    return $PosSettingCopyWith<$Res>(_self.settings!, (value) {
+      return _then(_self.copyWith(settings: value));
+    });
   }
 }
 
@@ -613,12 +629,12 @@ class SavePosSettingsRequested implements PosSettingsEvent {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is SavePosSettingsRequested &&
-            const DeepCollectionEquality().equals(other.settings, settings));
+            (identical(other.settings, settings) ||
+                other.settings == settings));
   }
 
   @override
-  int get hashCode =>
-      Object.hash(runtimeType, const DeepCollectionEquality().hash(settings));
+  int get hashCode => Object.hash(runtimeType, settings);
 
   @override
   String toString() {
@@ -634,6 +650,8 @@ abstract mixin class $SavePosSettingsRequestedCopyWith<$Res>
       _$SavePosSettingsRequestedCopyWithImpl;
   @useResult
   $Res call({PosSetting settings});
+
+  $PosSettingCopyWith<$Res> get settings;
 }
 
 /// @nodoc
@@ -648,14 +666,24 @@ class _$SavePosSettingsRequestedCopyWithImpl<$Res>
   /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   $Res call({
-    Object? settings = freezed,
+    Object? settings = null,
   }) {
     return _then(SavePosSettingsRequested(
-      settings: freezed == settings
+      settings: null == settings
           ? _self.settings
           : settings // ignore: cast_nullable_to_non_nullable
               as PosSetting,
     ));
+  }
+
+  /// Create a copy of PosSettingsEvent
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $PosSettingCopyWith<$Res> get settings {
+    return $PosSettingCopyWith<$Res>(_self.settings, (value) {
+      return _then(_self.copyWith(settings: value));
+    });
   }
 }
 
@@ -680,12 +708,12 @@ class UpdatePosSettingsRequested implements PosSettingsEvent {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is UpdatePosSettingsRequested &&
-            const DeepCollectionEquality().equals(other.settings, settings));
+            (identical(other.settings, settings) ||
+                other.settings == settings));
   }
 
   @override
-  int get hashCode =>
-      Object.hash(runtimeType, const DeepCollectionEquality().hash(settings));
+  int get hashCode => Object.hash(runtimeType, settings);
 
   @override
   String toString() {
@@ -701,6 +729,8 @@ abstract mixin class $UpdatePosSettingsRequestedCopyWith<$Res>
       _$UpdatePosSettingsRequestedCopyWithImpl;
   @useResult
   $Res call({PosSetting settings});
+
+  $PosSettingCopyWith<$Res> get settings;
 }
 
 /// @nodoc
@@ -715,14 +745,24 @@ class _$UpdatePosSettingsRequestedCopyWithImpl<$Res>
   /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   $Res call({
-    Object? settings = freezed,
+    Object? settings = null,
   }) {
     return _then(UpdatePosSettingsRequested(
-      settings: freezed == settings
+      settings: null == settings
           ? _self.settings
           : settings // ignore: cast_nullable_to_non_nullable
               as PosSetting,
     ));
+  }
+
+  /// Create a copy of PosSettingsEvent
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $PosSettingCopyWith<$Res> get settings {
+    return $PosSettingCopyWith<$Res>(_self.settings, (value) {
+      return _then(_self.copyWith(settings: value));
+    });
   }
 }
 

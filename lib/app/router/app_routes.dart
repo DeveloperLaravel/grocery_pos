@@ -59,4 +59,5 @@ static const posSettings = 'posSettings';
   // Other
   static const reports = 'reports';
   static const settings = 'settings';
+  static const backup = 'backup';
 }

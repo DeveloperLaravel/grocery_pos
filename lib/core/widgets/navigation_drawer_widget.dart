@@ -70,6 +70,10 @@ class NavigationDrawerWidget extends StatelessWidget {
     AppNavigation.settings(context);
   }
 
+  void _openBackup(BuildContext context) {
+    AppNavigation.backup(context);
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
@@ -133,6 +137,11 @@ class NavigationDrawerWidget extends StatelessWidget {
                     icon: Icons.settings_outlined,
                     label: 'الإعدادات',
                     onTap: () => _openSettings(context),
+                  ),
+                  _DrawerAction(
+                    icon: Icons.backup_outlined,
+                    label: 'النسخ الاحتياطي',
+                    onTap: () => _openBackup(context),
                   ),
                 ],
               ),

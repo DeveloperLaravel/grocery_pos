@@ -284,6 +284,10 @@ static void cashMovementDetails(
     context.pushNamed(AppRoutes.settings);
   }
 
+  static void backup(BuildContext context) {
+    context.pushNamed(AppRoutes.backup);
+  }
+
   // Back
 
   static void back(BuildContext context) {

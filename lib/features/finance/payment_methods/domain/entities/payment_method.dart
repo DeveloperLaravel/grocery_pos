@@ -1,32 +1,32 @@
 
 import 'package:freezed_annotation/freezed_annotation.dart';
 
-part 'pos_terminal.freezed.dart';
+part 'payment_method.freezed.dart';
+
+enum PaymentMethodType {
+  cash,
+  card,
+  bankTransfer,
+  cheque,
+  wallet,
+  other,
+}
 
 @freezed
-abstract class PosTerminal with _$PosTerminal {
-  const factory PosTerminal({
+abstract class PaymentMethod with _$PaymentMethod {
+  const factory PaymentMethod({
     required int id,
-    required int storeId,
-    required String terminalCode,
     required String name,
-
-    String? deviceId,
+    required String code,
     String? description,
-
-    String? deviceName,
-    String? operatingSystem,
-    String? appVersion,
-
-    @Default(true) bool isActive,
+    @Default(PaymentMethodType.cash) PaymentMethodType type,
+    String? accountName,
+    String? accountNumber,
+    String? bankName,
     @Default(false) bool isDefault,
-
-    int? createdBy,
-    int? updatedBy,
-
+    @Default(true) bool isActive,
+    @Default(0) int sortOrder,
     required DateTime createdAt,
     DateTime? updatedAt,
-
-    String? notes,
-  }) = _PosTerminal;
+  }) = _PaymentMethod;
 }

@@ -2,11 +2,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../../app/router/app_navigation.dart';
 import '../../domain/entities/pos_terminal.dart';
 import '../bloc/pos_terminals_bloc.dart';
 import '../bloc/pos_terminals_event.dart';
 import '../bloc/pos_terminals_state.dart';
-import 'pos_terminal_details_page.dart';
 import '../widgets/pos_terminal_form_dialog.dart';
 
 class PosTerminalsPage extends StatefulWidget {
@@ -156,18 +156,14 @@ class _PosTerminalsPageState extends State<PosTerminalsPage> {
     );
   }
 
-  void _showDetails(PosTerminal terminal) {
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => PosTerminalDetailsPage(
-          terminal: terminal,
-          onEdit: () {
-            Navigator.pop(context);
-            _openEditDialog(terminal);
-          },
-        ),
-      ),
+  Future<void> _showDetails(PosTerminal terminal) async {
+    final editRequested = await AppNavigation.posTerminalDetails(
+      context,
+      terminal,
     );
+    if (editRequested == true && mounted) {
+      _openEditDialog(terminal);
+    }
   }
 
   @override

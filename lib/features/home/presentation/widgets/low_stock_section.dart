@@ -1,6 +1,8 @@
 
 import 'package:flutter/material.dart';
 
+import '../../../../app/router/app_navigation.dart';
+import '../../../../app/theme/app_colors.dart';
 import '../../domain/entities/home_dashboard.dart';
 
 class LowStockSection extends StatelessWidget {
@@ -13,91 +15,138 @@ class LowStockSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
     if (products.isEmpty) {
-      return Container(
-        width: double.infinity,
-        padding: const EdgeInsets.all(20),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(15),
-        ),
-        child: const Text(
-          'جميع المنتجات متوفرة بمستوى مخزون جيد',
-          textAlign: TextAlign.center,
+      return Card(
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                Icons.check_circle_outline_rounded,
+                color: AppColors.success,
+              ),
+              const SizedBox(width: 10),
+              Flexible(
+                child: Text(
+                  'جميع المنتجات متوفرة بمستوى مخزون جيد',
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       );
     }
 
     return Column(
       children: products.map((product) {
-        return Container(
+        final isOutOfStock = product.quantity <= 0;
+        final indicatorColor = isOutOfStock ? colors.error : AppColors.warning;
+
+        return Card(
           margin: const EdgeInsets.only(bottom: 10),
-          padding: const EdgeInsets.all(13),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(14),
-          ),
-          child: Row(
-            children: [
-              Container(
-                width: 42,
-                height: 42,
-                decoration: BoxDecoration(
-                  color: const Color(0xFFFFF1DC),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: const Icon(
-                  Icons.inventory_2_outlined,
-                  color: Color(0xFFD18B27),
-                ),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: () => AppNavigation.productDetails(context, product.id),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: 14,
+                vertical: 12,
               ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      product.name,
-                      style: const TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 13,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      product.barcode,
-                      style: TextStyle(
-                        color: Colors.grey.shade500,
-                        fontSize: 11,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
+              child: Row(
                 children: [
-                  Text(
-                    '${product.quantity}',
-                    style: const TextStyle(
-                      color: Color(0xFFD18B27),
-                      fontWeight: FontWeight.bold,
-                      fontSize: 16,
+                  Container(
+                    width: 42,
+                    height: 42,
+                    decoration: BoxDecoration(
+                      color: indicatorColor.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Icon(
+                      isOutOfStock
+                          ? Icons.remove_shopping_cart_outlined
+                          : Icons.inventory_2_outlined,
+                      color: indicatorColor,
                     ),
                   ),
-                  Text(
-                    'الحد الأدنى ${product.minStock}',
-                    style: TextStyle(
-                      color: Colors.grey.shade500,
-                      fontSize: 10,
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          product.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: colors.onSurface,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        if (product.barcode.isNotEmpty) ...[
+                          const SizedBox(height: 4),
+                          Text(
+                            product.barcode,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: colors.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                      ],
                     ),
+                  ),
+                  const SizedBox(width: 12),
+                  SizedBox(
+                    width: 110,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Text(
+                          _formatQuantity(product.quantity),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            color: indicatorColor,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        Text(
+                          'الحد الأدنى ${_formatQuantity(product.minStock)}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: colors.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                  Icon(
+                    Icons.chevron_left_rounded,
+                    color: colors.onSurfaceVariant,
                   ),
                 ],
               ),
-            ],
+            ),
           ),
         );
       }).toList(),
     );
+  }
+
+  String _formatQuantity(double quantity) {
+    return quantity == quantity.truncateToDouble()
+        ? quantity.toInt().toString()
+        : quantity.toStringAsFixed(2);
   }
 }

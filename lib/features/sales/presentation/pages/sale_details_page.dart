@@ -1,9 +1,8 @@
-
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../app/di/injection.dart';
+import '../../../../app/router/app_navigation.dart';
 import '../../domain/entities/sale.dart';
 import '../../domain/entities/sale_item.dart';
 import '../../domain/repositories/sales_repository.dart';
@@ -204,9 +203,9 @@ class _SaleDetailsPageState extends State<SaleDetailsPage> {
                   ),
             ),
             const SizedBox(height: 12),
- Divider(
-  color: colors.onPrimaryContainer.withValues(alpha: 0.2),
-),
+            Divider(
+              color: colors.onPrimaryContainer.withValues(alpha: 0.2),
+            ),
             Row(
               children: [
                 Icon(
@@ -370,6 +369,6 @@ class _SaleDetailsPageState extends State<SaleDetailsPage> {
 
   void _openPrintPreview() {
     if (_sale == null) return;
-    context.push('/sales/${_sale!.id}/print');
+    AppNavigation.salePrint(context, _sale!.id);
   }
 }

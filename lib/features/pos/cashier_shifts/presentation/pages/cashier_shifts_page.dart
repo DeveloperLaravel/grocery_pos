@@ -585,6 +585,17 @@ class _CashierShiftsViewState extends State<_CashierShiftsView> {
                   ),
                   const SizedBox(width: 8),
                   IconButton.filledTonal(
+                    tooltip: 'الفواتير المعلّقة',
+                    onPressed: () => AppNavigation.posHeldSales(
+                      context,
+                      terminalId: shift.terminalId,
+                      registerId: shift.registerId,
+                      cashierId: shift.cashierId,
+                    ),
+                    icon: const Icon(Icons.pause_circle_outline_rounded),
+                  ),
+                  const SizedBox(width: 8),
+                  IconButton.filledTonal(
                     tooltip: 'إلغاء الوردية',
                     onPressed: state.isCancelling
                         ? null

@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../features/home/presentation/pages/home_page.dart';
 import '../../features/inventory/product_stocks/presentation/pages/product_stores_page.dart';
 import '../../features/inventory/product_stocks/presentation/bloc/product_stocks_bloc.dart';
+import '../../features/inventory/product_stocks/presentation/pages/low_stock_page.dart';
 import '../../features/inventory/stock_counts/presentation/pages/stock_counts_page.dart';
 import '../../features/inventory/stock_adjustments/presentation/pages/stock_adjustments_page.dart';
 import '../../features/inventory/stock_movements/presentation/bloc/stock_movements_bloc.dart';
@@ -26,6 +27,9 @@ import '../../features/pos/cash_movements/domain/entities/cash_movement_filter.d
 import '../../features/pos/cashier_shifts/presentation/bloc/cashier_shifts_bloc.dart';
 import '../../features/pos/cashier_shifts/presentation/bloc/cashier_shifts_event.dart';
 import '../../features/pos/cashier_shifts/presentation/pages/cashier_shifts_page.dart';
+import '../../features/pos/held_sales/presentation/bloc/pos_held_sales_bloc.dart';
+import '../../features/pos/held_sales/presentation/pages/pos_held_sale_details_page.dart';
+import '../../features/pos/held_sales/presentation/pages/pos_held_sales_pages.dart';
 import '../../features/master_data/brands/presentation/brand/brand_bloc.dart';
 import '../../features/master_data/brands/presentation/pages/brand_page.dart';
 import '../../features/master_data/categories/presentation/bloc/category_bloc.dart';
@@ -34,12 +38,19 @@ import '../../features/master_data/customers/presentation/customer/customer_bloc
 import '../../features/master_data/customers/presentation/pages/customer_page.dart';
 import '../../features/master_data/products/presentation/bloc/products_bloc.dart';
 import '../../features/master_data/products/presentation/bloc/products_event.dart';
+import '../../features/master_data/products/presentation/pages/product_barcodes_page.dart';
+import '../../features/master_data/products/presentation/pages/product_details_page.dart';
+import '../../features/master_data/products/presentation/pages/product_form_page.dart';
 import '../../features/master_data/products/presentation/pages/products_page.dart';
+import '../../features/master_data/barcodes/domain/repositories/product_barcode_repository.dart';
 import '../../features/master_data/suppliers/presentation/bloc/supplier_bloc.dart';
 import '../../features/master_data/suppliers/presentation/pages/supplier_page.dart';
 import '../../features/pos/terminals/presentation/bloc/pos_terminals_bloc.dart';
 import '../../features/pos/terminals/presentation/pages/pos_terminals_pages.dart';
+import '../../features/pos/terminals/domain/entities/pos_terminal.dart';
+import '../../features/pos/terminals/presentation/pages/pos_terminal_details_page.dart';
 import '../../features/pos/settings/presentation/pages/pos_settings_pages.dart';
+import '../../features/purchases/purchase_orders/domain/enums/purchase_order.dart';
 import '../../features/purchases/supplier_products/domain/entities/supplier_product.dart';
 import '../../features/purchases/supplier_products/presentation/bloc/supplier_products_bloc.dart';
 import '../../features/purchases/supplier_products/presentation/pages/supplier_product_details_page.dart';
@@ -49,6 +60,9 @@ import '../../features/purchases/purchase_orders/presentation/bloc/purchase_orde
 import '../../features/purchases/purchase_orders/presentation/pages/purchase_orders_pages.dart';
 import '../../features/purchases/purchase_receipts/presentation/bloc/purchase_receipt_bloc.dart';
 import '../../features/purchases/purchase_receipts/presentation/pages/purchase_receipts_pages.dart';
+import '../../features/purchases/purchase_payments/presentation/bloc/purchase_payment_bloc.dart';
+import '../../features/purchases/purchase_payments/presentation/bloc/purchase_payment_event.dart';
+import '../../features/purchases/purchase_payments/presentation/pages/purchase_payment_page.dart';
 import '../di/injection.dart';
 import '../../core/widgets/main_shell_page.dart';
 import 'app_routes.dart';
@@ -203,6 +217,87 @@ class AppRouter {
                     ),
                   ),
                   GoRoute(
+                    path: 'terminals/:id',
+                    name: AppRoutes.posTerminalDetails,
+                    builder: (context, state) {
+                      final id = _tryParsePositiveInt(
+                        state.pathParameters['id'],
+                      );
+                      final terminal = state.extra;
+                      if (id == null ||
+                          terminal is! PosTerminal ||
+                          terminal.id != id) {
+                        return const _InvalidRouteParameterPage();
+                      }
+
+                      return PosTerminalDetailsPage(
+                        terminal: terminal,
+                        onEdit: () => context.pop(true),
+                      );
+                    },
+                  ),
+                  GoRoute(
+                    path: 'held-sales/:terminalId/:registerId/:cashierId',
+                    name: AppRoutes.posHeldSales,
+                    builder: (context, state) {
+                      final terminalId = _tryParsePositiveInt(
+                        state.pathParameters['terminalId'],
+                      );
+                      final registerId = _tryParsePositiveInt(
+                        state.pathParameters['registerId'],
+                      );
+                      final cashierId = _tryParsePositiveInt(
+                        state.pathParameters['cashierId'],
+                      );
+                      if (terminalId == null ||
+                          registerId == null ||
+                          cashierId == null) {
+                        return const _InvalidRouteParameterPage();
+                      }
+
+                      return BlocProvider(
+                        create: (_) => getIt<PosHeldSalesBloc>(),
+                        child: PosHeldSalesPage(
+                          terminalId: terminalId,
+                          registerId: registerId,
+                          cashierId: cashierId,
+                        ),
+                      );
+                    },
+                  ),
+                  GoRoute(
+                    path:
+                        'held-sales/:terminalId/:registerId/:cashierId/:heldSaleId',
+                    name: AppRoutes.posHeldSaleDetails,
+                    builder: (context, state) {
+                      final terminalId = _tryParsePositiveInt(
+                        state.pathParameters['terminalId'],
+                      );
+                      final registerId = _tryParsePositiveInt(
+                        state.pathParameters['registerId'],
+                      );
+                      final cashierId = _tryParsePositiveInt(
+                        state.pathParameters['cashierId'],
+                      );
+                      final heldSaleId = _tryParsePositiveInt(
+                        state.pathParameters['heldSaleId'],
+                      );
+                      if (terminalId == null ||
+                          registerId == null ||
+                          cashierId == null ||
+                          heldSaleId == null) {
+                        return const _InvalidRouteParameterPage();
+                      }
+
+                      return BlocProvider(
+                        create: (_) => getIt<PosHeldSalesBloc>(),
+                        child: PosHeldSaleDetailsPage(
+                          heldSaleId: heldSaleId,
+                        ),
+                      );
+                    },
+                  ),
+                  GoRoute(
                     path: 'settings/:terminalId/:storeId',
                     name: AppRoutes.posSettings,
                     builder: (context, state) {
@@ -287,7 +382,7 @@ class AppRouter {
             ],
           ),
           // =====================================
-          // 2 - Products
+          // 3 - Products
           // =====================================
 
           StatefulShellBranch(
@@ -305,12 +400,12 @@ class AppRouter {
                     name: AppRoutes.addProduct,
                     builder: (context, state) => BlocProvider(
                       create: (_) => getIt<ProductsBloc>(),
-                      child: const ProductsPage(),
+                      child: const ProductFormPage(),
                     ),
                   ),
                   GoRoute(
-                    path: ':id/images',
-                    name: AppRoutes.productImages,
+                    path: ':id',
+                    name: AppRoutes.productDetails,
                     builder: (context, state) {
                       final productId = _tryParsePositiveInt(
                         state.pathParameters['id'],
@@ -319,32 +414,88 @@ class AppRouter {
                         return const _InvalidRouteParameterPage();
                       }
 
-                      return ProductImagesPage(
-                        productId: productId,
-                        bloc: getIt<ProductImagesBloc>(),
+                      return BlocProvider(
+                        create: (_) => getIt<ProductsBloc>()
+                          ..add(ProductsEvent.getById(id: productId)),
+                        child: ProductDetailsPage(productId: productId),
                       );
                     },
-                  ),
-                  GoRoute(
-                    path: ':id/units',
-                    name: AppRoutes.productUnits,
-                    builder: (context, state) {
-                      final productId = _tryParsePositiveInt(
-                        state.pathParameters['id'],
-                      );
-                      final extra = state.extra;
-                      if (productId == null) {
-                        return const _InvalidRouteParameterPage();
-                      }
+                    routes: [
+                      GoRoute(
+                        path: 'edit',
+                        name: AppRoutes.editProduct,
+                        builder: (context, state) {
+                          final productId = _tryParsePositiveInt(
+                            state.pathParameters['id'],
+                          );
+                          if (productId == null) {
+                            return const _InvalidRouteParameterPage();
+                          }
 
-                      return ProductUnitsPage(
-                        productId: productId,
-                        productName: extra is String ? extra : '',
-                        bloc: getIt<ProductUnitsBloc>(),
-                      );
-                    },
-                  ),
+                          return BlocProvider(
+                            create: (_) => getIt<ProductsBloc>()
+                              ..add(ProductsEvent.getById(id: productId)),
+                            child: ProductFormPage(productId: productId),
+                          );
+                        },
+                      ),
+                      GoRoute(
+                        path: 'images',
+                        name: AppRoutes.productImages,
+                        builder: (context, state) {
+                          final productId = _tryParsePositiveInt(
+                            state.pathParameters['id'],
+                          );
+                          if (productId == null) {
+                            return const _InvalidRouteParameterPage();
+                          }
 
+                          return ProductImagesPage(
+                            productId: productId,
+                            bloc: getIt<ProductImagesBloc>(),
+                          );
+                        },
+                      ),
+                      GoRoute(
+                        path: 'units',
+                        name: AppRoutes.productUnits,
+                        builder: (context, state) {
+                          final productId = _tryParsePositiveInt(
+                            state.pathParameters['id'],
+                          );
+                          final extra = state.extra;
+                          if (productId == null) {
+                            return const _InvalidRouteParameterPage();
+                          }
+
+                          return ProductUnitsPage(
+                            productId: productId,
+                            productName: extra is String ? extra : '',
+                            bloc: getIt<ProductUnitsBloc>(),
+                          );
+                        },
+                      ),
+                      GoRoute(
+                        path: 'barcodes',
+                        name: AppRoutes.productBarcodes,
+                        builder: (context, state) {
+                          final productId = _tryParsePositiveInt(
+                            state.pathParameters['id'],
+                          );
+                          if (productId == null) {
+                            return const _InvalidRouteParameterPage();
+                          }
+
+                          final extra = state.extra;
+                          return ProductBarcodesPage(
+                            productId: productId,
+                            productName: extra is String ? extra : null,
+                            repository: getIt<ProductBarcodeRepository>(),
+                          );
+                        },
+                      ),
+                    ],
+                  ),
                   GoRoute(
                     path: 'categories',
                     name: AppRoutes.categories,
@@ -361,8 +512,6 @@ class AppRouter {
                       child: const BrandPage(),
                     ),
                   ),
-                  // أضف تفاصيل المنتج وتعديله هنا
-                  // بعد إنشاء ProductDetailsPage و EditProductPage.
                 ],
               ),
             ],
@@ -525,6 +674,26 @@ class AppRouter {
                 ),
                 routes: [
                   GoRoute(
+                    path: ':orderId/details',
+                    name: AppRoutes.purchaseOrderDetails,
+                    builder: (context, state) {
+                      final orderId = _tryParsePositiveInt(
+                        state.pathParameters['orderId'],
+                      );
+                      final order = state.extra;
+                      if (orderId == null ||
+                          order is! PurchaseOrder ||
+                          order.id != orderId) {
+                        return const _InvalidRouteParameterPage();
+                      }
+
+                      return BlocProvider(
+                        create: (_) => getIt<PurchaseOrderBloc>(),
+                        child: PurchaseOrderDetailsPage(order: order),
+                      );
+                    },
+                  ),
+                  GoRoute(
                     path: ':orderId/receipts',
                     name: AppRoutes.purchaseReceipts,
                     builder: (context, state) {
@@ -547,6 +716,28 @@ class AppRouter {
                         child: PurchaseReceiptPage(
                           purchaseOrderId: orderId,
                         ),
+                      );
+                    },
+                  ),
+                  GoRoute(
+                    path: ':orderId/payments',
+                    name: AppRoutes.purchasePayments,
+                    builder: (context, state) {
+                      final orderId = _tryParsePositiveInt(
+                        state.pathParameters['orderId'],
+                      );
+                      if (orderId == null) {
+                        return const _InvalidRouteParameterPage();
+                      }
+
+                      return BlocProvider(
+                        create: (_) => getIt<PurchasePaymentBloc>()
+                          ..add(
+                            PurchasePaymentEvent.watchByOrder(
+                              orderId: orderId,
+                            ),
+                          ),
+                        child: PurchasePaymentPage(orderId: orderId),
                       );
                     },
                   ),
@@ -595,14 +786,10 @@ class AppRouter {
                   GoRoute(
                     path: 'low-stock',
                     name: AppRoutes.lowStock,
-                    builder: (context, state) {
-                      return BlocProvider(
+                    builder: (context, state) => BlocProvider(
                         create: (_) => getIt<ProductStocksBloc>(),
-                        child: const _FeatureUnavailablePage(
-                          title: 'المنتجات منخفضة المخزون',
-                        ),
-                      );
-                    },
+                        child: const LowStockPage(),
+                      ),
                   ),
                   GoRoute(
                     path: 'counts',

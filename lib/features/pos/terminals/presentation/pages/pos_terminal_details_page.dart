@@ -35,6 +35,15 @@ class PosTerminalDetailsPage extends StatelessWidget {
             tooltip: 'صناديق الكاشير',
             icon: const Icon(Icons.point_of_sale_rounded),
           ),
+          IconButton(
+            onPressed: () => AppNavigation.posSettings(
+              context,
+              terminalId: terminal.id,
+              storeId: terminal.storeId,
+            ),
+            tooltip: 'إعدادات نقطة البيع',
+            icon: const Icon(Icons.settings_outlined),
+          ),
           if (onEdit != null)
             IconButton(
               onPressed: onEdit,

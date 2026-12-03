@@ -3,11 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../../app/router/app_navigation.dart';
 import '../bloc/pos_held_sales_bloc.dart';
 import '../../domain/entities/pos_held_sale.dart';
 import '../bloc/pos_held_sales_event.dart';
 import '../bloc/pos_held_sales_state.dart';
-import 'pos_held_sale_details_page.dart';
 
 class PosHeldSalesPage extends StatefulWidget {
   final int terminalId;
@@ -93,12 +93,12 @@ class _PosHeldSalesPageState extends State<PosHeldSalesPage> {
   }
 
   void _openDetails(int id) {
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => PosHeldSaleDetailsPage(
-          heldSaleId: id,
-        ),
-      ),
+    AppNavigation.posHeldSaleDetails(
+      context,
+      terminalId: widget.terminalId,
+      registerId: widget.registerId,
+      cashierId: widget.cashierId,
+      heldSaleId: id,
     );
   }
 

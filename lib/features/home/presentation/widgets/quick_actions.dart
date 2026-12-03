@@ -1,5 +1,7 @@
-
 import 'package:flutter/material.dart';
+
+import '../../../../app/theme/app_colors.dart';
+import 'cards/quick_action_card.dart';
 
 class QuickActions extends StatelessWidget {
   final VoidCallback onNewSale;
@@ -18,90 +20,53 @@ class QuickActions extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final actions = [
-      _ActionItem(
+      QuickActionCard(
         title: 'بيع جديد',
         icon: Icons.point_of_sale_rounded,
-        color: const Color(0xFF156B4B),
+        color: AppColors.primary,
         onTap: onNewSale,
       ),
-      _ActionItem(
+      QuickActionCard(
         title: 'المنتجات',
         icon: Icons.inventory_2_outlined,
-        color: const Color(0xFF2878C7),
+        color: AppColors.info,
         onTap: onProducts,
       ),
-      _ActionItem(
+      QuickActionCard(
         title: 'المخزون',
         icon: Icons.warehouse_outlined,
-        color: const Color(0xFFD18B27),
+        color: AppColors.warning,
         onTap: onInventory,
       ),
-      _ActionItem(
+      QuickActionCard(
         title: 'التقارير',
         icon: Icons.bar_chart_rounded,
-        color: const Color(0xFF8656B6),
+        color: AppColors.secondary,
         onTap: onReports,
       ),
     ];
 
-    return GridView.builder(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      itemCount: actions.length,
-      gridDelegate:
-          const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 4,
-        crossAxisSpacing: 10,
-        childAspectRatio: 0.82,
-      ),
-      itemBuilder: (context, index) {
-        final action = actions[index];
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        const spacing = 12.0;
+        final columns = constraints.maxWidth >= 760 ? 4 : 2;
+        final itemWidth =
+            (constraints.maxWidth - spacing * (columns - 1)) / columns;
 
-        return InkWell(
-          onTap: action.onTap,
-          borderRadius: BorderRadius.circular(15),
-          child: Column(
-            children: [
-              Container(
-                width: 57,
-                height: 57,
-                decoration: BoxDecoration(
-                  color: action.color.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(17),
+        return Wrap(
+          spacing: spacing,
+          runSpacing: spacing,
+          children: actions
+              .map(
+                (action) => SizedBox(
+                  width: itemWidth,
+                  height: 72,
+                  child: action,
                 ),
-                child: Icon(
-                  action.icon,
-                  color: action.color,
-                  size: 26,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                action.title,
-                style: const TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600,
-                ),
-                textAlign: TextAlign.center,
-              ),
-            ],
-          ),
+              )
+              .toList(),
         );
       },
     );
   }
-}
-
-class _ActionItem {
-  final String title;
-  final IconData icon;
-  final Color color;
-  final VoidCallback onTap;
-
-  const _ActionItem({
-    required this.title,
-    required this.icon,
-    required this.color,
-    required this.onTap,
-  });
 }

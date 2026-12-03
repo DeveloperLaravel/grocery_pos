@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:grocery_pos/app/di/injection.dart';
 
+import '../../../../app/router/app_navigation.dart';
 import '../../domain/entities/sale.dart';
 import '../../domain/repositories/sales_repository.dart';
 
@@ -108,7 +108,7 @@ class _SalesPageState extends State<SalesPage> {
                 DateFormat('yyyy-MM-dd HH:mm').format(sale.createdAt),
               ),
               trailing: Text('${sale.total.toStringAsFixed(2)} د.ل'),
-              onTap: () => context.push('/sales/${sale.id}'),
+              onTap: () => AppNavigation.saleDetails(context, sale.id),
             );
           },
         ),

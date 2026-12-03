@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
 
+import '../../../../../app/router/app_navigation.dart';
 import '../../../../master_data/products/presentation/bloc/products_bloc.dart';
 import '../../../../master_data/products/presentation/bloc/products_state.dart';
 import '../../domain/entities/supplier_product.dart';
@@ -53,34 +53,15 @@ class _SupplierProductsPageState extends State<SupplierProductsPage> {
   }
 
   void _addProduct() {
-    context.pushNamed(
-      'supplierProductAdd',
-      pathParameters: {
-        'supplierId': widget.supplierId.toString(),
-      },
-    );
+    AppNavigation.supplierProductAdd(context, widget.supplierId);
   }
 
   void _editProduct(SupplierProduct product) {
-    context.pushNamed(
-      'supplierProductEdit',
-      pathParameters: {
-        'supplierId': widget.supplierId.toString(),
-        'id': product.id.toString(),
-      },
-      extra: product,
-    );
+    AppNavigation.supplierProductEdit(context, product);
   }
 
   void _showDetails(SupplierProduct product) {
-    context.pushNamed(
-      'supplierProductDetails',
-      pathParameters: {
-        'supplierId': widget.supplierId.toString(),
-        'id': product.id.toString(),
-      },
-      extra: product,
-    );
+    AppNavigation.supplierProductDetails(context, product);
   }
 
   Future<void> _deleteProduct(SupplierProduct product) async {

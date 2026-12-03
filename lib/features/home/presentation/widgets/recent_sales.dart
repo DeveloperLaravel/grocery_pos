@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../app/router/app_navigation.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../domain/entities/home_dashboard.dart';
 
@@ -63,9 +64,7 @@ class _SaleItem extends StatelessWidget {
         borderRadius: BorderRadius.circular(18),
         child: InkWell(
           borderRadius: BorderRadius.circular(18),
-          onTap: () {
-            // ربط صفحة التفاصيل بعد التأكد من وجود sale.id في HomeSale.
-          },
+          onTap: () => AppNavigation.saleDetails(context, sale.id),
           child: Padding(
             padding: const EdgeInsets.all(14),
             child: Row(
@@ -123,7 +122,7 @@ class _SaleItem extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
                     Text(
-                      sale.total.toStringAsFixed(2),
+                      '${sale.total.toStringAsFixed(2)} د.ل',
                       maxLines: 1,
                       style: theme.textTheme.titleSmall?.copyWith(
                         color: AppColors.revenue,
@@ -179,7 +178,7 @@ class _SaleItem extends StatelessWidget {
   }
 
   _PaymentInfo _paymentInfo(String method) {
-    switch (method.toLowerCase()) {
+    switch (method.trim().toLowerCase()) {
       case 'cash':
         return const _PaymentInfo(
           label: 'نقداً',
@@ -211,7 +210,7 @@ class _SaleItem extends StatelessWidget {
 
       default:
         return _PaymentInfo(
-          label: method,
+          label: method.trim().isEmpty ? 'غير محدد' : method.trim(),
           icon: Icons.payment_rounded,
           color: AppColors.info,
         );

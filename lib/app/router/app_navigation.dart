@@ -1,6 +1,9 @@
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/pos/terminals/domain/entities/pos_terminal.dart';
+import '../../features/purchases/purchase_orders/domain/enums/purchase_order.dart';
+import '../../features/purchases/supplier_products/domain/entities/supplier_product.dart';
 import 'app_routes.dart';
 
 class AppNavigation {
@@ -24,6 +27,27 @@ class AppNavigation {
     );
   }
 
+  static void purchaseOrderDetails(
+    BuildContext context,
+    PurchaseOrder order,
+  ) {
+    context.pushNamed(
+      AppRoutes.purchaseOrderDetails,
+      pathParameters: {'orderId': order.id.toString()},
+      extra: order,
+    );
+  }
+
+  static void purchasePayments(
+    BuildContext context,
+    int purchaseOrderId,
+  ) {
+    context.pushNamed(
+      AppRoutes.purchasePayments,
+      pathParameters: {'orderId': purchaseOrderId.toString()},
+    );
+  }
+
   static void supplierProducts(
     BuildContext context,
     int supplierId,
@@ -33,6 +57,44 @@ class AppNavigation {
       pathParameters: {
         'supplierId': supplierId.toString(),
       },
+    );
+  }
+
+  static void supplierProductAdd(
+    BuildContext context,
+    int supplierId,
+  ) {
+    context.pushNamed(
+      AppRoutes.supplierProductAdd,
+      pathParameters: {'supplierId': supplierId.toString()},
+    );
+  }
+
+  static void supplierProductDetails(
+    BuildContext context,
+    SupplierProduct product,
+  ) {
+    context.pushNamed(
+      AppRoutes.supplierProductDetails,
+      pathParameters: {
+        'supplierId': product.supplierId.toString(),
+        'id': product.id.toString(),
+      },
+      extra: product,
+    );
+  }
+
+  static void supplierProductEdit(
+    BuildContext context,
+    SupplierProduct product,
+  ) {
+    context.pushNamed(
+      AppRoutes.supplierProductEdit,
+      pathParameters: {
+        'supplierId': product.supplierId.toString(),
+        'id': product.id.toString(),
+      },
+      extra: product,
     );
   }
 
@@ -60,6 +122,51 @@ class AppNavigation {
     context.goNamed(AppRoutes.pos);
   }
 
+  static Future<bool?> posTerminalDetails(
+    BuildContext context,
+    PosTerminal terminal,
+  ) {
+    return context.pushNamed<bool>(
+      AppRoutes.posTerminalDetails,
+      pathParameters: {'id': terminal.id.toString()},
+      extra: terminal,
+    );
+  }
+
+  static void posHeldSales(
+    BuildContext context, {
+    required int terminalId,
+    required int registerId,
+    required int cashierId,
+  }) {
+    context.pushNamed(
+      AppRoutes.posHeldSales,
+      pathParameters: {
+        'terminalId': terminalId.toString(),
+        'registerId': registerId.toString(),
+        'cashierId': cashierId.toString(),
+      },
+    );
+  }
+
+  static void posHeldSaleDetails(
+    BuildContext context, {
+    required int terminalId,
+    required int registerId,
+    required int cashierId,
+    required int heldSaleId,
+  }) {
+    context.pushNamed(
+      AppRoutes.posHeldSaleDetails,
+      pathParameters: {
+        'terminalId': terminalId.toString(),
+        'registerId': registerId.toString(),
+        'cashierId': cashierId.toString(),
+        'heldSaleId': heldSaleId.toString(),
+      },
+    );
+  }
+
   // Master Data
 
   static void brands(BuildContext context) {
@@ -72,13 +179,15 @@ class AppNavigation {
 
   static void productBarcodes(
     BuildContext context,
-    int productId,
-  ) {
+    int productId, {
+    String? productName,
+  }) {
     context.pushNamed(
       AppRoutes.productBarcodes,
       pathParameters: {
         'id': productId.toString(),
       },
+      extra: productName,
     );
   }
 
@@ -151,18 +260,6 @@ static void posTerminals(BuildContext context) {
       pathParameters: {'id': productId.toString()},
     );
   }
-
-  // Receipt
-
-  // static void receipt(
-  //   BuildContext context,
-  //   SaleReceipt receipt,
-  // ) {
-  //   context.pushNamed(
-  //     AppRoutes.saleReceipt,
-  //     extra: receipt,
-  //   );
-  // }
 
   // Sales
 static void cashRegisters(

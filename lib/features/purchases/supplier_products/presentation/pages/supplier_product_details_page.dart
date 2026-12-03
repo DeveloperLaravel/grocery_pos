@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
 
+import '../../../../../app/router/app_navigation.dart';
 import '../../domain/entities/supplier_product.dart';
 import '../bloc/supplier_products_bloc.dart';
 import '../bloc/supplier_products_event.dart';
@@ -57,24 +57,16 @@ class _SupplierProductDetailsPageState
   }
 
   void _edit(SupplierProduct product) {
-    context.pushNamed(
-      'supplierProductEdit',
-      pathParameters: {
-        'supplierId': widget.supplierId.toString(),
-        'id': product.id.toString(),
-      },
-      extra: product,
-    );
+    AppNavigation.supplierProductEdit(context, product);
   }
 
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<SupplierProductsBloc, SupplierProductsState>(
       builder: (context, state) {
-        final initialProduct =
-            widget.initialProduct?.id == widget.productId
-                ? widget.initialProduct
-                : null;
+        final initialProduct = widget.initialProduct?.id == widget.productId
+            ? widget.initialProduct
+            : null;
         final product = state.selectedProduct ??
             (state.status == SupplierProductsStatus.success
                 ? null
@@ -177,10 +169,10 @@ class _SupplierProductDetailsPageState
                         const SizedBox(height: 14),
                         Text(
                           'المنتج رقم ${product.productId}',
-                          style: Theme.of(context).textTheme.titleLarge
-                              ?.copyWith(
-                            fontWeight: FontWeight.bold,
-                          ),
+                          style:
+                              Theme.of(context).textTheme.titleLarge?.copyWith(
+                                    fontWeight: FontWeight.bold,
+                                  ),
                         ),
                         const SizedBox(height: 6),
                         Text(
@@ -195,9 +187,7 @@ class _SupplierProductDetailsPageState
                     ),
                   ),
                 ),
-
                 const SizedBox(height: 16),
-
                 _DetailsSection(
                   title: 'بيانات المنتج',
                   icon: Icons.inventory_outlined,
@@ -224,9 +214,7 @@ class _SupplierProductDetailsPageState
                     ),
                   ],
                 ),
-
                 const SizedBox(height: 16),
-
                 _DetailsSection(
                   title: 'الأسعار',
                   icon: Icons.payments_outlined,
@@ -241,9 +229,7 @@ class _SupplierProductDetailsPageState
                     ),
                   ],
                 ),
-
                 const SizedBox(height: 16),
-
                 _DetailsSection(
                   title: 'الطلب والتوصيل',
                   icon: Icons.local_shipping_outlined,
@@ -264,9 +250,7 @@ class _SupplierProductDetailsPageState
                     ),
                   ],
                 ),
-
                 const SizedBox(height: 16),
-
                 _DetailsSection(
                   title: 'سجل الشراء',
                   icon: Icons.history,
@@ -289,7 +273,6 @@ class _SupplierProductDetailsPageState
                     ),
                   ],
                 ),
-
                 if (product.notes != null &&
                     product.notes!.trim().isNotEmpty) ...[
                   const SizedBox(height: 16),
@@ -304,9 +287,7 @@ class _SupplierProductDetailsPageState
                     ],
                   ),
                 ],
-
                 const SizedBox(height: 25),
-
                 FilledButton.icon(
                   onPressed: () => _edit(product),
                   icon: const Icon(Icons.edit_outlined),

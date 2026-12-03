@@ -18,7 +18,6 @@ class AppRoutes {
 
 // Brands
   static const brands = 'brands';
-  static const productBrands = 'productBrands';
   static const categories = 'categories';
   static const productBarcodes = 'productBarcodes';
   static const productUnits = 'productUnits';
@@ -43,8 +42,11 @@ class AppRoutes {
   static const stores = 'stores';
   static const productStocks = 'productStocks';
 static const posTerminals = 'posTerminals';
+static const posTerminalDetails = 'posTerminalDetails';
 static const String cashRegisters = 'cash-registers';
 static const String cashierShifts = 'cashier-shifts';
+static const posHeldSales = 'posHeldSales';
+static const posHeldSaleDetails = 'posHeldSaleDetails';
 // Cash Movements
 static const cashMovements = 'cashMovements';
 static const addCashMovement = 'addCashMovement';
@@ -54,8 +56,11 @@ static const productImages = 'productImages';
 static const posSettings = 'posSettings';
   // Sales
   static const saleDetails = 'saleDetails';
-  static const saleReceipt = 'saleReceipt';
   static const salePrint = 'salePrint';
+
+  // Purchase Orders
+  static const purchaseOrderDetails = 'purchaseOrderDetails';
+  static const purchasePayments = 'purchasePayments';
 
   // Other
   static const reports = 'reports';

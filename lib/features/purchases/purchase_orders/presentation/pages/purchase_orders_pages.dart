@@ -98,18 +98,7 @@ class _PurchaseOrdersPageState extends State<PurchaseOrdersPage> {
   }
 
   void _openDetails(PurchaseOrder order) {
-    final bloc = context.read<PurchaseOrderBloc>();
-
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => BlocProvider.value(
-          value: bloc,
-          child: PurchaseOrderDetailsPage(
-            order: order,
-          ),
-        ),
-      ),
-    );
+    AppNavigation.purchaseOrderDetails(context, order);
   }
 
   Future<void> _confirmDelete(PurchaseOrder order) async {
@@ -2285,16 +2274,27 @@ class _PurchaseOrderDetailsPageState extends State<PurchaseOrderDetailsPage> {
                     const SizedBox(height: 20),
                     _OrderInformationCard(order: order),
                     const SizedBox(height: 18),
-                    Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: FilledButton.tonalIcon(
-                        onPressed: () => AppNavigation.purchaseReceipts(
-                          context,
-                          order.id,
+                    Wrap(
+                      spacing: 10,
+                      runSpacing: 10,
+                      children: [
+                        FilledButton.tonalIcon(
+                          onPressed: () => AppNavigation.purchaseReceipts(
+                            context,
+                            order.id,
+                          ),
+                          icon: const Icon(Icons.receipt_long_outlined),
+                          label: const Text('سندات الاستلام'),
                         ),
-                        icon: const Icon(Icons.receipt_long_outlined),
-                        label: const Text('سندات الاستلام'),
-                      ),
+                        OutlinedButton.icon(
+                          onPressed: () => AppNavigation.purchasePayments(
+                            context,
+                            order.id,
+                          ),
+                          icon: const Icon(Icons.payments_outlined),
+                          label: const Text('الدفعات'),
+                        ),
+                      ],
                     ),
                     const SizedBox(height: 18),
                     _DetailsStatistics(

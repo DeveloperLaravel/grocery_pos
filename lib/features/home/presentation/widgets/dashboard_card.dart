@@ -5,20 +5,22 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../app/router/app_navigation.dart';
 import '../../../../app/theme/app_colors.dart';
 
+import '../../domain/entities/home_dashboard.dart';
 import '../bloc/home_bloc.dart';
 import '../bloc/home_event.dart';
 
+import '../bloc/home_state.dart';
 import 'header/dashboard_header.dart';
 import 'sections/welcome_section.dart';
 import 'sections/section_header.dart';
 import 'cards/stat_card.dart';
-import 'cards/quick_action_card.dart';
+import 'quick_actions.dart';
 
 import 'recent_sales.dart';
 import 'low_stock_section.dart';
 
 class DashboardView extends StatelessWidget {
-  final dynamic dashboard;
+  final HomeDashboard dashboard;
 
   const DashboardView({
     super.key,
@@ -26,17 +28,14 @@ class DashboardView extends StatelessWidget {
   });
 
   int _getGridColumns(double width) {
-     if (width >= 1800) return 4;
     if (width >= 850) return 4;
-    if (width >= 600) return 2;
     return 2;
   }
 
   double _getHorizontalPadding(double width) {
-    if (width >= 1400) return 18;
-    if (width >= 1100) return 26;
-    if (width >= 800) return 22;
-    if (width >= 600) return 18;
+    if (width >= 1100) return 32;
+    if (width >= 800) return 24;
+    if (width >= 600) return 20;
     return 14;
   }
 
@@ -44,6 +43,19 @@ class DashboardView extends StatelessWidget {
     if (width >= 1000) return 32;
     if (width >= 600) return 26;
     return 22;
+  }
+
+  Future<void> _refresh(BuildContext context) async {
+    final bloc = context.read<HomeBloc>();
+    final refreshComplete = bloc.stream.firstWhere(
+      (state) => state.maybeMap(
+        loaded: (_) => true,
+        error: (_) => true,
+        orElse: () => false,
+      ),
+    );
+    bloc.add(const HomeEvent.refresh());
+    await refreshComplete;
   }
 
   @override
@@ -95,133 +107,80 @@ class DashboardView extends StatelessWidget {
           ),
         ];
 
-        final quickActions = [
-          QuickActionCard(
-            title: 'عملية بيع جديدة',
-            icon: Icons.point_of_sale_rounded,
-            color: colors.primary,
-            onTap: () => AppNavigation.pos(context),
-          ),
-          QuickActionCard(
-            title: 'إدارة المنتجات',
-            icon: Icons.inventory_2_rounded,
-            color: AppColors.info,
-            onTap: () => AppNavigation.products(context),
-          ),
-          QuickActionCard(
-            title: 'إدارة المخزون',
-            icon: Icons.warehouse_rounded,
-            color: AppColors.warning,
-            onTap: () => AppNavigation.inventory(context),
-          ),
-          QuickActionCard(
-            title: 'التقارير',
-            icon: Icons.bar_chart_rounded,
-            color: AppColors.secondary,
-            onTap: () => AppNavigation.reports(context),
-          ),
-        ];
-
         return RefreshIndicator(
           color: colors.primary,
           backgroundColor: colors.surface,
-          onRefresh: () async {
-            context.read<HomeBloc>().add(
-                  const HomeEvent.refresh(),
-                );
-          },
-          child: ListView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: EdgeInsets.fromLTRB(
-              horizontalPadding,
-              width >= 900 ? 24 : 16,
-              horizontalPadding,
-              30,
+          onRefresh: () => _refresh(context),
+          child: Align(
+            alignment: Alignment.topCenter,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 1440),
+              child: ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: EdgeInsets.fromLTRB(
+                  horizontalPadding,
+                  width >= 900 ? 24 : 16,
+                  horizontalPadding,
+                  30,
+                ),
+                children: [
+                  const DashboardHeader(),
+                  SizedBox(height: sectionSpacing),
+                  const WelcomeSection(),
+                  SizedBox(height: sectionSpacing),
+                  const SectionHeader(
+                    title: 'نظرة عامة',
+                    subtitle: 'ملخص نشاط المتجر',
+                    icon: Icons.analytics_outlined,
+                  ),
+                  const SizedBox(height: 16),
+                  _ResponsiveGrid(
+                    columns: columns,
+                    aspectRatio: width >= 1400
+                        ? 1.05
+                        : width >= 600
+                            ? 1.12
+                            : 1.02,
+                    spacing: width >= 600 ? 14 : 10,
+                    children: statCards,
+                  ),
+                  SizedBox(height: sectionSpacing),
+                  const SectionHeader(
+                    title: 'الوصول السريع',
+                    subtitle: 'اختصارات المهام اليومية',
+                    icon: Icons.bolt_rounded,
+                  ),
+                  const SizedBox(height: 16),
+                  QuickActions(
+                    onNewSale: () => AppNavigation.pos(context),
+                    onProducts: () => AppNavigation.products(context),
+                    onInventory: () => AppNavigation.inventory(context),
+                    onReports: () => AppNavigation.reports(context),
+                  ),
+                  SizedBox(height: sectionSpacing),
+                  SectionHeader(
+                    title: 'آخر المبيعات',
+                    subtitle: 'أحدث عمليات البيع في المتجر',
+                    icon: Icons.receipt_long_rounded,
+                    actionText: 'عرض الكل',
+                    onAction: () => AppNavigation.sales(context),
+                  ),
+                  const SizedBox(height: 14),
+                  RecentSales(sales: dashboard.recentSales),
+                  SizedBox(height: sectionSpacing),
+                  SectionHeader(
+                    title: 'تنبيهات المخزون',
+                    subtitle: 'المنتجات التي تحتاج إلى إعادة طلب',
+                    icon: Icons.notifications_active_rounded,
+                    actionText: 'عرض الكل',
+                    onAction: () => AppNavigation.lowStock(context),
+                  ),
+                  const SizedBox(height: 14),
+                  LowStockSection(products: dashboard.lowStockProducts),
+                  const SizedBox(height: 20),
+                ],
+              ),
             ),
-            children: [
-              const DashboardHeader(),
-
-              SizedBox(height: sectionSpacing),
-
-              const WelcomeSection(),
-
-              SizedBox(height: sectionSpacing),
-
-              const SectionHeader(
-                title: 'نظرة عامة',
-                subtitle: 'ملخص نشاط المتجر',
-                icon: Icons.analytics_outlined,
-              ),
-
-              const SizedBox(height: 16),
-
-           _ResponsiveGrid(
-  columns: columns,
-  width: width,
-  aspectRatio: width >= 1400
-      ? 1.05
-      : width >= 600
-          ? 1.12
-          : 1.02,
-  spacing: width >= 600 ? 14 : 10,
-  children: statCards,
-),
-              SizedBox(height: sectionSpacing),
-
-              const SectionHeader(
-                title: 'الوصول السريع',
-                subtitle: 'اختصارات المهام اليومية',
-                icon: Icons.bolt_rounded,
-              ),
-
-              const SizedBox(height: 16),
-
-            _ResponsiveGrid(
-  columns: columns,
-  width: width,
-  aspectRatio: width >= 1100
-      ? 1.25
-      : width >= 600
-          ? 1.15
-          : 1.08,
-  spacing: width >= 600 ? 14 : 10,
-  children: quickActions,
-),
-
-              SizedBox(height: sectionSpacing),
-
-              SectionHeader(
-                title: 'آخر المبيعات',
-                subtitle: 'أحدث عمليات البيع في المتجر',
-                icon: Icons.receipt_long_rounded,
-                actionText: 'عرض الكل',
-                onAction: () => AppNavigation.sales(context),
-              ),
-
-              const SizedBox(height: 14),
-
-              RecentSales(
-                sales: dashboard.recentSales,
-              ),
-
-              SizedBox(height: sectionSpacing),
-
-              SectionHeader(
-                title: 'تنبيهات المخزون',
-                subtitle: 'المنتجات التي تحتاج إلى إعادة طلب',
-                icon: Icons.notifications_active_rounded,
-                actionText: 'عرض الكل',
-                onAction: () => AppNavigation.inventory(context),
-              ),
-
-              const SizedBox(height: 14),
-
-              LowStockSection(
-                products: dashboard.lowStockProducts,
-              ),
-
-              const SizedBox(height: 20),
-            ],
           ),
         );
       },
@@ -231,14 +190,12 @@ class DashboardView extends StatelessWidget {
 
 class _ResponsiveGrid extends StatelessWidget {
   final int columns;
-  final double width;
   final double aspectRatio;
   final double spacing;
   final List<Widget> children;
 
   const _ResponsiveGrid({
     required this.columns,
-    required this.width,
     required this.aspectRatio,
     required this.spacing,
     required this.children,

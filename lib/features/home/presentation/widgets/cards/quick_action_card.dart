@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 class QuickActionCard extends StatelessWidget {
@@ -27,10 +26,7 @@ class QuickActionCard extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(17),
         child: Container(
-          padding: const EdgeInsets.symmetric(
-            horizontal: 12,
-            vertical: 13,
-          ),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(17),
             border: Border.all(
@@ -39,7 +35,6 @@ class QuickActionCard extends StatelessWidget {
           ),
           child: Row(
             children: [
-                const SizedBox(width: 15),
               Container(
                 width: 42,
                 height: 42,
@@ -53,9 +48,7 @@ class QuickActionCard extends StatelessWidget {
                   size: 22,
                 ),
               ),
-
               const SizedBox(width: 10),
-
               Expanded(
                 child: Text(
                   title,
@@ -67,8 +60,6 @@ class QuickActionCard extends StatelessWidget {
                   ),
                 ),
               ),
-
-            
             ],
           ),
         ),

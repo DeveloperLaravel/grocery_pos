@@ -7,7 +7,6 @@ import 'package:injectable/injectable.dart';
 
 import '../../domain/entities/sale.dart';
 import '../../domain/usecases/get_all_sales.dart';
-import '../../domain/usecases/add_sale_payment.dart';
 import '../../domain/usecases/get_sale_by_id.dart.dart';
 import '../../domain/usecases/cancel_sale.dart';
 
@@ -17,7 +16,6 @@ import 'sales_state.dart';
 @injectable
 class SalesBloc extends Bloc<SalesEvent, SalesState> {
   final GetAllSales _getSalesUseCase;
-  final AddSalePayment _addSalePaymentUseCase;
   final GetSaleById _getSaleDetailsUseCase;
   final CancelSale _cancelSaleUseCase;
 
@@ -25,7 +23,6 @@ class SalesBloc extends Bloc<SalesEvent, SalesState> {
 
   SalesBloc(
     this._getSalesUseCase,
-    this._addSalePaymentUseCase,
     this._getSaleDetailsUseCase,
     this._cancelSaleUseCase,
   ) : super(const SalesState()) {

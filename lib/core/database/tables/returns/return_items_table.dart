@@ -119,8 +119,16 @@ class ReturnItems extends Table {
   TextColumn get itemCondition => text()
       .withDefault(const Constant('good'))
       .customConstraint(
-        "CHECK (item_condition IN "
-        "('good', 'damaged', 'expired', 'defective', 'opened', 'other'))",
+        '''CHECK (
+          item_condition IN (
+            'good',
+            'damaged',
+            'expired',
+            'defective',
+            'opened',
+            'other'
+          )
+        )''',
       )();
 
   // =====================================================
@@ -130,8 +138,14 @@ class ReturnItems extends Table {
   TextColumn get inventoryDisposition => text()
       .withDefault(const Constant('restock'))
       .customConstraint(
-        "CHECK (inventory_disposition IN "
-        "('restock', 'damaged', 'scrapped', 'inspection'))",
+        '''CHECK (
+          inventory_disposition IN (
+            'restock',
+            'damaged',
+            'scrapped',
+            'inspection'
+          )
+        )''',
       )();
 
   BoolColumn get addedToStock =>

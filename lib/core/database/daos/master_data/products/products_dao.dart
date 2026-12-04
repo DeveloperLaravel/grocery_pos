@@ -282,14 +282,7 @@ Future<bool> updateProductUnit(
     );
 
     if (rows > 0 && willBeBase) {
-      await (update(products)
-            ..where((t) => t.id.equals(current.productId)))
-          .write(
-        ProductsCompanion(
-          baseUnit: Value(newUnitName),
-          updatedAt: Value(DateTime.now()),
-        ),
-      );
+      await _syncProductBaseUnit(current.productId, newUnitName);
     }
 
     return rows > 0;
@@ -326,14 +319,7 @@ Future<bool> updateProductUnit(
         ),
       );
 
-      await (update(products)
-            ..where((t) => t.id.equals(productId)))
-          .write(
-        ProductsCompanion(
-          baseUnit: Value(unit.unitName),
-          updatedAt: Value(DateTime.now()),
-        ),
-      );
+      await _syncProductBaseUnit(productId, unit.unitName);
     });
   }
 

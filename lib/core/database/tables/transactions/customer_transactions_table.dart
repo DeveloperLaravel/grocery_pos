@@ -142,15 +142,17 @@ class CustomerTransactions extends Table {
   List<String> get customConstraints => [
         'UNIQUE(transaction_number)',
 
-        "CHECK (transaction_type IN ("
-            "'sale_invoice', "
-            "'customer_payment', "
-            "'sales_return', "
-            "'opening_balance', "
-            "'debit_note', "
-            "'credit_note', "
-            "'adjustment'"
-            "))",
+        '''CHECK (
+          transaction_type IN (
+            'sale_invoice',
+            'customer_payment',
+            'sales_return',
+            'opening_balance',
+            'debit_note',
+            'credit_note',
+            'adjustment'
+          )
+        )''',
 
         "CHECK (status IN ('posted', 'reversed'))",
 

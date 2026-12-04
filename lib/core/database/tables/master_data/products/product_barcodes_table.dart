@@ -53,6 +53,6 @@ class ProductBarcodes extends Table {
 
   @override
   List<String> get customConstraints => [
-        "CHECK (barcodeType IN ('internal', 'external'))",
+        "CHECK (barcode_type IN ('internal', 'external'))",
       ];
 }

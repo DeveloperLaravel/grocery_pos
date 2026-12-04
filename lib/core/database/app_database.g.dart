@@ -34551,7 +34551,7 @@ class $ReturnsTable extends Returns with TableInfo<$ReturnsTable, ReturnDb> {
       type: DriftSqlType.string,
       requiredDuringInsert: false,
       $customConstraints:
-          'CHECK (refund_method IS NULL OR refund_method IN (\'cash\', \'card\', \'bank_transfer\', \'store_credit\', \'original_payment\', \'other\'))');
+          'CHECK (\n          refund_method IS NULL OR refund_method IN (\n            \'cash\',\n            \'card\',\n            \'bank_transfer\',\n            \'store_credit\',\n            \'original_payment\',\n            \'other\'\n          )\n        )');
   static const VerificationMeta _refundStatusMeta =
       const VerificationMeta('refundStatus');
   @override
@@ -35756,7 +35756,7 @@ class $ReturnItemsTable extends ReturnItems
       type: DriftSqlType.string,
       requiredDuringInsert: false,
       $customConstraints:
-          'CHECK (item_condition IN (\'good\', \'damaged\', \'expired\', \'defective\', \'opened\', \'other\'))',
+          'CHECK (\n          item_condition IN (\n            \'good\',\n            \'damaged\',\n            \'expired\',\n            \'defective\',\n            \'opened\',\n            \'other\'\n          )\n        )',
       defaultValue: const Constant('good'));
   static const VerificationMeta _inventoryDispositionMeta =
       const VerificationMeta('inventoryDisposition');
@@ -35766,7 +35766,7 @@ class $ReturnItemsTable extends ReturnItems
       type: DriftSqlType.string,
       requiredDuringInsert: false,
       $customConstraints:
-          'CHECK (inventory_disposition IN (\'restock\', \'damaged\', \'scrapped\', \'inspection\'))',
+          'CHECK (\n          inventory_disposition IN (\n            \'restock\',\n            \'damaged\',\n            \'scrapped\',\n            \'inspection\'\n          )\n        )',
       defaultValue: const Constant('restock'));
   static const VerificationMeta _addedToStockMeta =
       const VerificationMeta('addedToStock');

@@ -57,8 +57,16 @@ class Returns extends Table {
   // =====================================================
 
   TextColumn get refundMethod => text().nullable().customConstraint(
-        "CHECK (refund_method IS NULL OR refund_method IN "
-        "('cash', 'card', 'bank_transfer', 'store_credit', 'original_payment', 'other'))",
+        '''CHECK (
+          refund_method IS NULL OR refund_method IN (
+            'cash',
+            'card',
+            'bank_transfer',
+            'store_credit',
+            'original_payment',
+            'other'
+          )
+        )''',
       )();
 
   TextColumn get refundStatus =>

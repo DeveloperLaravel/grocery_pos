@@ -668,49 +668,60 @@ extension GetItInjectableX on _i174.GetIt {
       preResolve: true,
     );
     gh.lazySingleton<_i50.AppDatabase>(() => appModule.appDatabase);
+    gh.lazySingleton<_i541.SupplierMapper>(() => appModule.supplierMapper);
     gh.lazySingleton<_i85.GoogleAuthDataSource>(
         () => _i85.GoogleAuthDataSource());
     gh.lazySingleton<_i44.LocalBackupDataSource>(
         () => _i44.LocalBackupDataSource());
     gh.lazySingleton<_i788.PosSettingsMapper>(() => _i788.PosSettingsMapper());
-    gh.lazySingleton<_i1014.ProductImagesLocalDataSource>(() =>
-        _i980.ProductImagesLocalDataSourceImpl(gh<_i897.ProductImagesDao>()));
     gh.lazySingleton<_i815.PurchasePaymentLocalDataSource>(
         () => _i128.PurchasePaymentLocalDataSourceImpl(gh<_i50.AppDatabase>()));
-    gh.lazySingleton<_i944.StockCountsLocalDataSource>(
-        () => _i633.StockCountsLocalDataSourceImpl(gh<_i24.StockCountsDao>()));
-    gh.lazySingleton<_i27.ProductBarcodesLocalDataSource>(() =>
-        _i632.ProductBarcodesLocalDataSourceImpl(
-            gh<_i731.ProductBarcodesDao>()));
-    gh.lazySingleton<_i1021.SupplierLocalDataSource>(
-        () => _i838.SupplierLocalDataSourceImpl(
-              gh<_i70.SuppliersDao>(),
-              gh<_i541.SupplierMapper>(),
-            ));
-    gh.lazySingleton<_i611.PurchaseOrdersLocalDataSource>(
-        () => _i611.PurchaseOrdersLocalDataSourceImpl(
-              gh<_i174.PurchaseOrdersDao>(),
-              gh<_i647.PurchaseItemsDao>(),
-            ));
     gh.lazySingleton<_i627.SupplierProductLocalDataSource>(
         () => _i623.SupplierProductLocalDataSourceImpl(gh<_i50.AppDatabase>()));
-    gh.lazySingleton<_i880.PosTerminalsLocalDataSource>(() =>
-        _i239.PosTerminalsLocalDataSourceImpl(gh<_i53.PosTerminalsDao>()));
-    gh.lazySingleton<_i339.PosTerminalsLocalDataSource>(() =>
-        _i797.PosTerminalsLocalDataSourceImpl(gh<_i53.PosTerminalsDao>()));
     gh.lazySingleton<_i664.DatabaseMaintenanceDao>(
         () => _i664.DatabaseMaintenanceDao(gh<_i50.AppDatabase>()));
     gh.lazySingleton<_i226.HomeDao>(
         () => _i226.HomeDao(gh<_i50.AppDatabase>()));
     gh.lazySingleton<_i984.ReportsDao>(
         () => _i984.ReportsDao(gh<_i50.AppDatabase>()));
-    gh.lazySingleton<_i123.ProductImageRepository>(() =>
-        _i418.ProductImageRepositoryImpl(
-            gh<_i1014.ProductImagesLocalDataSource>()));
+    gh.lazySingleton<_i897.ProductImagesDao>(
+        () => appModule.productImagesDao(gh<_i50.AppDatabase>()));
+    gh.lazySingleton<_i24.StockCountsDao>(
+        () => appModule.stockCountsDao(gh<_i50.AppDatabase>()));
+    gh.lazySingleton<_i731.ProductBarcodesDao>(
+        () => appModule.productBarcodesDao(gh<_i50.AppDatabase>()));
+    gh.lazySingleton<_i70.SuppliersDao>(
+        () => appModule.suppliersDao(gh<_i50.AppDatabase>()));
+    gh.lazySingleton<_i451.PosHeldSalesDao>(
+        () => appModule.posHeldSalesDao(gh<_i50.AppDatabase>()));
+    gh.lazySingleton<_i533.PosHeldSaleItemsDao>(
+        () => appModule.posHeldSaleItemsDao(gh<_i50.AppDatabase>()));
+    gh.lazySingleton<_i85.StockTransfersDao>(
+        () => appModule.stockTransfersDao(gh<_i50.AppDatabase>()));
+    gh.lazySingleton<_i961.PurchaseReceiptsDao>(
+        () => appModule.purchaseReceiptsDao(gh<_i50.AppDatabase>()));
+    gh.lazySingleton<_i816.PurchaseReceiptItemsDao>(
+        () => appModule.purchaseReceiptItemsDao(gh<_i50.AppDatabase>()));
+    gh.lazySingleton<_i911.ProductUnitsDao>(
+        () => appModule.productUnitsDao(gh<_i50.AppDatabase>()));
+    gh.lazySingleton<_i74.StockMovementsDao>(
+        () => appModule.stockMovementsDao(gh<_i50.AppDatabase>()));
+    gh.lazySingleton<_i880.StoresDao>(
+        () => appModule.storesDao(gh<_i50.AppDatabase>()));
+    gh.lazySingleton<_i50.CategoriesDao>(
+        () => appModule.categoriesDao(gh<_i50.AppDatabase>()));
+    gh.lazySingleton<_i285.CashRegistersDao>(
+        () => appModule.cashRegistersDao(gh<_i50.AppDatabase>()));
+    gh.lazySingleton<_i62.CashierShiftsDao>(
+        () => appModule.cashierShiftsDao(gh<_i50.AppDatabase>()));
+    gh.lazySingleton<_i53.PosTerminalsDao>(
+        () => appModule.posTerminalsDao(gh<_i50.AppDatabase>()));
+    gh.lazySingleton<_i174.PurchaseOrdersDao>(
+        () => appModule.purchaseOrdersDao(gh<_i50.AppDatabase>()));
+    gh.lazySingleton<_i647.PurchaseItemsDao>(
+        () => appModule.purchaseItemsDao(gh<_i50.AppDatabase>()));
     gh.lazySingleton<_i576.ProductImageLocalRepository>(() =>
         _i13.ProductImageLocalRepositoryImpl(gh<_i897.ProductImagesDao>()));
-    gh.lazySingleton<_i543.SupplierRepository>(() =>
-        _i993.SupplierRepositoryImpl(gh<_i1021.SupplierLocalDataSource>()));
     gh.lazySingleton<_i463.PosHeldSalesLocalDataSource>(
         () => _i731.PosHeldSalesLocalDataSourceImpl(
               gh<_i451.PosHeldSalesDao>(),
@@ -718,9 +729,6 @@ extension GetItInjectableX on _i174.GetIt {
             ));
     gh.lazySingleton<_i433.StockTransfersLocalDataSource>(() =>
         _i270.StockTransfersLocalDataSourceImpl(gh<_i85.StockTransfersDao>()));
-    gh.lazySingleton<_i584.PurchaseOrderRepository>(() =>
-        _i1058.PurchaseOrderRepositoryImpl(
-            gh<_i611.PurchaseOrdersLocalDataSource>()));
     gh.lazySingleton<_i47.ProductBarcodeLocalRepository>(() =>
         _i689.ProductBarcodeLocalRepositoryImpl(
             gh<_i731.ProductBarcodesDao>()));
@@ -744,9 +752,6 @@ extension GetItInjectableX on _i174.GetIt {
         _i178.StockMovementsLocalDataSourceImpl(gh<_i74.StockMovementsDao>()));
     gh.lazySingleton<_i689.ProductUnitsLocalDataSource>(() =>
         _i347.ProductUnitsLocalDataSourceImpl(gh<_i911.ProductUnitsDao>()));
-    gh.lazySingleton<_i793.PosTerminalsRepository>(() =>
-        _i486.PosTerminalsRepositoryImpl(
-            gh<_i339.PosTerminalsLocalDataSource>()));
     gh.lazySingleton<_i0.HomeRepository>(
         () => _i76.HomeRepositoryImpl(gh<_i735.HomeLocalDataSource>()));
     gh.lazySingleton<_i924.CancelSaleUseCase>(
@@ -769,9 +774,6 @@ extension GetItInjectableX on _i174.GetIt {
         () => _i1012.SalesLocalDataSourceImpl(gh<_i50.AppDatabase>()));
     gh.lazySingleton<_i272.StoresLocalDataSource>(
         () => _i655.StoresLocalDataSourceImpl(gh<_i880.StoresDao>()));
-    gh.lazySingleton<_i383.StockCountsRepository>(() =>
-        _i298.StockCountsRepositoryImpl(
-            gh<_i944.StockCountsLocalDataSource>()));
     gh.lazySingleton<_i154.BrandLocalRepository>(
         () => _i245.BrandLocalRepositoryImpl(gh<_i50.AppDatabase>()));
     gh.lazySingleton<_i1058.CashMovementsLocalDataSource>(
@@ -779,32 +781,6 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i21.SupplierProductsRepository>(() =>
         _i1011.SupplierProductsRepositoryImpl(
             gh<_i627.SupplierProductLocalDataSource>()));
-    gh.lazySingleton<_i349.SupplierFilterUseCases>(
-        () => _i349.SupplierFilterUseCases(gh<_i543.SupplierRepository>()));
-    gh.lazySingleton<_i689.SupplierFinancialUseCases>(
-        () => _i689.SupplierFinancialUseCases(gh<_i543.SupplierRepository>()));
-    gh.lazySingleton<_i935.SupplierPaginationUseCases>(
-        () => _i935.SupplierPaginationUseCases(gh<_i543.SupplierRepository>()));
-    gh.lazySingleton<_i581.SupplierStatisticsUseCases>(
-        () => _i581.SupplierStatisticsUseCases(gh<_i543.SupplierRepository>()));
-    gh.lazySingleton<_i370.SupplierStatusUseCases>(
-        () => _i370.SupplierStatusUseCases(gh<_i543.SupplierRepository>()));
-    gh.lazySingleton<_i50.SupplierValidationUseCases>(
-        () => _i50.SupplierValidationUseCases(gh<_i543.SupplierRepository>()));
-    gh.lazySingleton<_i620.SupplierWatchUseCases>(
-        () => _i620.SupplierWatchUseCases(gh<_i543.SupplierRepository>()));
-    gh.lazySingleton<_i565.DeleteProductImage>(
-        () => _i565.DeleteProductImage(gh<_i123.ProductImageRepository>()));
-    gh.lazySingleton<_i435.GetProductImages>(
-        () => _i435.GetProductImages(gh<_i123.ProductImageRepository>()));
-    gh.lazySingleton<_i975.InsertProductImage>(
-        () => _i975.InsertProductImage(gh<_i123.ProductImageRepository>()));
-    gh.lazySingleton<_i752.SetPrimaryProductImage>(
-        () => _i752.SetPrimaryProductImage(gh<_i123.ProductImageRepository>()));
-    gh.lazySingleton<_i756.UpdateProductImage>(
-        () => _i756.UpdateProductImage(gh<_i123.ProductImageRepository>()));
-    gh.lazySingleton<_i234.WatchProductImages>(
-        () => _i234.WatchProductImages(gh<_i123.ProductImageRepository>()));
     gh.lazySingleton<_i32.ProductsLocalDataSource>(
         () => _i1025.ProductsLocalDataSourceImpl(gh<_i50.AppDatabase>()));
     gh.lazySingleton<_i559.CategoryLocalDataSource>(
@@ -857,66 +833,32 @@ extension GetItInjectableX on _i174.GetIt {
         () => _i92.GetPurchaseReceipts(gh<_i907.PurchaseReceiptRepository>()));
     gh.lazySingleton<_i220.ReceivePurchaseItems>(() =>
         _i220.ReceivePurchaseItems(gh<_i907.PurchaseReceiptRepository>()));
-    gh.lazySingleton<_i812.SupplierCrudUseCases>(
-        () => _i812.SupplierCrudUseCases(gh<_i543.SupplierRepository>()));
-    gh.lazySingleton<_i411.SupplierSearchUseCases>(
-        () => _i411.SupplierSearchUseCases(gh<_i543.SupplierRepository>()));
-    gh.lazySingleton<_i534.SupplierCrudUseCases>(
-        () => _i534.SupplierCrudUseCases(gh<_i543.SupplierRepository>()));
-    gh.lazySingleton<_i534.SupplierQueryUseCases>(
-        () => _i534.SupplierQueryUseCases(gh<_i543.SupplierRepository>()));
-    gh.lazySingleton<_i534.SupplierSearchUseCases>(
-        () => _i534.SupplierSearchUseCases(gh<_i543.SupplierRepository>()));
-    gh.lazySingleton<_i534.SupplierClassificationUseCases>(() =>
-        _i534.SupplierClassificationUseCases(gh<_i543.SupplierRepository>()));
-    gh.lazySingleton<_i534.SupplierFinancialUseCases>(
-        () => _i534.SupplierFinancialUseCases(gh<_i543.SupplierRepository>()));
-    gh.lazySingleton<_i534.SupplierManagementUseCases>(
-        () => _i534.SupplierManagementUseCases(gh<_i543.SupplierRepository>()));
-    gh.lazySingleton<_i534.SupplierStatisticsUseCases>(
-        () => _i534.SupplierStatisticsUseCases(gh<_i543.SupplierRepository>()));
-    gh.lazySingleton<_i534.SupplierValidationUseCases>(
-        () => _i534.SupplierValidationUseCases(gh<_i543.SupplierRepository>()));
     gh.lazySingleton<_i434.SalesRepository>(
         () => _i779.SalesRepositoryImpl(gh<_i1035.SalesLocalDataSource>()));
-    gh.lazySingleton<_i272.PosTerminalsRepository>(() =>
-        _i201.PosTerminalsRepositoryImpl(
-            gh<_i880.PosTerminalsLocalDataSource>()));
-    gh.factory<_i469.DeletePurchaseOrderItem>(() =>
-        _i469.DeletePurchaseOrderItem(gh<_i584.PurchaseOrderRepository>()));
-    gh.lazySingleton<_i1054.InsertPurchaseOrder>(
-        () => _i1054.InsertPurchaseOrder(gh<_i584.PurchaseOrderRepository>()));
-    gh.lazySingleton<_i1054.UpdatePurchaseOrder>(
-        () => _i1054.UpdatePurchaseOrder(gh<_i584.PurchaseOrderRepository>()));
-    gh.lazySingleton<_i1054.DeletePurchaseOrder>(
-        () => _i1054.DeletePurchaseOrder(gh<_i584.PurchaseOrderRepository>()));
-    gh.lazySingleton<_i1054.GetPurchaseOrderById>(
-        () => _i1054.GetPurchaseOrderById(gh<_i584.PurchaseOrderRepository>()));
-    gh.lazySingleton<_i1054.GetAllPurchaseOrders>(
-        () => _i1054.GetAllPurchaseOrders(gh<_i584.PurchaseOrderRepository>()));
-    gh.lazySingleton<_i1054.WatchAllPurchaseOrders>(() =>
-        _i1054.WatchAllPurchaseOrders(gh<_i584.PurchaseOrderRepository>()));
-    gh.lazySingleton<_i469.GetPurchaseOrderItems>(
-        () => _i469.GetPurchaseOrderItems(gh<_i584.PurchaseOrderRepository>()));
-    gh.lazySingleton<_i469.WatchPurchaseOrderItems>(() =>
-        _i469.WatchPurchaseOrderItems(gh<_i584.PurchaseOrderRepository>()));
-    gh.lazySingleton<_i469.UpdatePurchaseOrderItem>(() =>
-        _i469.UpdatePurchaseOrderItem(gh<_i584.PurchaseOrderRepository>()));
-    gh.lazySingleton<_i469.DeletePurchaseOrderItems>(() =>
-        _i469.DeletePurchaseOrderItems(gh<_i584.PurchaseOrderRepository>()));
-    gh.lazySingleton<_i62.GetPurchaseOrdersBySupplier>(() =>
-        _i62.GetPurchaseOrdersBySupplier(gh<_i584.PurchaseOrderRepository>()));
-    gh.lazySingleton<_i62.WatchPurchaseOrdersBySupplier>(() =>
-        _i62.WatchPurchaseOrdersBySupplier(
-            gh<_i584.PurchaseOrderRepository>()));
-    gh.lazySingleton<_i62.GetPurchaseOrdersByStatus>(() =>
-        _i62.GetPurchaseOrdersByStatus(gh<_i584.PurchaseOrderRepository>()));
-    gh.lazySingleton<_i208.GetPurchaseOrderItemsCount>(() =>
-        _i208.GetPurchaseOrderItemsCount(gh<_i584.PurchaseOrderRepository>()));
-    gh.lazySingleton<_i208.GetPurchaseOrderItemsTotal>(() =>
-        _i208.GetPurchaseOrderItemsTotal(gh<_i584.PurchaseOrderRepository>()));
-    gh.factory<_i499.PosTerminalsBloc>(
-        () => _i499.PosTerminalsBloc(gh<_i793.PosTerminalsRepository>()));
+    gh.lazySingleton<_i1014.ProductImagesLocalDataSource>(() =>
+        _i980.ProductImagesLocalDataSourceImpl(gh<_i897.ProductImagesDao>()));
+    gh.lazySingleton<_i944.StockCountsLocalDataSource>(
+        () => _i633.StockCountsLocalDataSourceImpl(gh<_i24.StockCountsDao>()));
+    gh.lazySingleton<_i27.ProductBarcodesLocalDataSource>(() =>
+        _i632.ProductBarcodesLocalDataSourceImpl(
+            gh<_i731.ProductBarcodesDao>()));
+    gh.lazySingleton<_i1021.SupplierLocalDataSource>(
+        () => _i838.SupplierLocalDataSourceImpl(
+              gh<_i70.SuppliersDao>(),
+              gh<_i541.SupplierMapper>(),
+            ));
+    gh.lazySingleton<_i611.PurchaseOrdersLocalDataSource>(
+        () => _i611.PurchaseOrdersLocalDataSourceImpl(
+              gh<_i174.PurchaseOrdersDao>(),
+              gh<_i647.PurchaseItemsDao>(),
+            ));
+    gh.lazySingleton<_i880.PosTerminalsLocalDataSource>(() =>
+        _i239.PosTerminalsLocalDataSourceImpl(gh<_i53.PosTerminalsDao>()));
+    gh.lazySingleton<_i339.PosTerminalsLocalDataSource>(() =>
+        _i797.PosTerminalsLocalDataSourceImpl(gh<_i53.PosTerminalsDao>()));
+    gh.lazySingleton<_i123.ProductImageRepository>(() =>
+        _i418.ProductImageRepositoryImpl(
+            gh<_i1014.ProductImagesLocalDataSource>()));
     gh.lazySingleton<_i747.AddSalePayment>(
         () => _i747.AddSalePayment(gh<_i434.SalesRepository>()));
     gh.lazySingleton<_i934.CancelSale>(
@@ -943,12 +885,6 @@ extension GetItInjectableX on _i174.GetIt {
         () => _i105.RestoreBackup(gh<_i979.BackupRepository>()));
     gh.factory<_i105.DeleteBackup>(
         () => _i105.DeleteBackup(gh<_i979.BackupRepository>()));
-    gh.factory<_i249.SalesBloc>(() => _i249.SalesBloc(
-          gh<_i276.GetAllSales>(),
-          gh<_i747.AddSalePayment>(),
-          gh<_i90.GetSaleById>(),
-          gh<_i934.CancelSale>(),
-        ));
     gh.lazySingleton<_i226.ProductBarcodeRepository>(() =>
         _i614.ProductBarcodeRepositoryImpl(
             gh<_i47.ProductBarcodeLocalRepository>()));
@@ -960,6 +896,8 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i68.StockTransfersRepository>(() =>
         _i246.StockTransfersRepositoryImpl(
             gh<_i433.StockTransfersLocalDataSource>()));
+    gh.lazySingleton<_i543.SupplierRepository>(() =>
+        _i993.SupplierRepositoryImpl(gh<_i1021.SupplierLocalDataSource>()));
     gh.lazySingleton<_i228.CategoryRepository>(() =>
         _i221.CategoryRepositoryImpl(
             localDataSource: gh<_i559.CategoryLocalDataSource>()));
@@ -999,27 +937,12 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i857.PurchasePaymentStatisticsUseCases>(() =>
         _i857.PurchasePaymentStatisticsUseCases(
             gh<_i349.PurchasePaymentRepository>()));
-    gh.factory<_i835.ProductImagesBloc>(() => _i835.ProductImagesBloc(
-          gh<_i435.GetProductImages>(),
-          gh<_i234.WatchProductImages>(),
-          gh<_i975.InsertProductImage>(),
-          gh<_i756.UpdateProductImage>(),
-          gh<_i752.SetPrimaryProductImage>(),
-          gh<_i565.DeleteProductImage>(),
-        ));
     gh.lazySingleton<_i866.StockMovementsRepository>(() =>
         _i1046.StockMovementsRepositoryImpl(
             gh<_i151.StockMovementsLocalDataSource>()));
-    gh.lazySingleton<_i970.StockCountCrudUseCases>(
-        () => _i970.StockCountCrudUseCases(gh<_i383.StockCountsRepository>()));
-    gh.lazySingleton<_i549.StockCountItemUseCases>(
-        () => _i549.StockCountItemUseCases(gh<_i383.StockCountsRepository>()));
-    gh.lazySingleton<_i82.StockCountQueryUseCases>(
-        () => _i82.StockCountQueryUseCases(gh<_i383.StockCountsRepository>()));
-    gh.lazySingleton<_i207.StockCountStatisticsUseCases>(() =>
-        _i207.StockCountStatisticsUseCases(gh<_i383.StockCountsRepository>()));
-    gh.lazySingleton<_i767.StockCountWorkflowUseCases>(() =>
-        _i767.StockCountWorkflowUseCases(gh<_i383.StockCountsRepository>()));
+    gh.lazySingleton<_i584.PurchaseOrderRepository>(() =>
+        _i1058.PurchaseOrderRepositoryImpl(
+            gh<_i611.PurchaseOrdersLocalDataSource>()));
     gh.lazySingleton<_i266.CashMovementsRepository>(() =>
         _i574.CashMovementsRepositoryImpl(
             gh<_i1058.CashMovementsLocalDataSource>()));
@@ -1037,24 +960,9 @@ extension GetItInjectableX on _i174.GetIt {
         () => _i445.UpdateCustomerUseCase(gh<_i874.CustomerRepository>()));
     gh.lazySingleton<_i996.WatchCustomersUseCase>(
         () => _i996.WatchCustomersUseCase(gh<_i874.CustomerRepository>()));
-    gh.factory<_i283.PurchaseOrderBloc>(() => _i283.PurchaseOrderBloc(
-          insertOrder: gh<_i1054.InsertPurchaseOrder>(),
-          updateOrder: gh<_i1054.UpdatePurchaseOrder>(),
-          deleteOrder: gh<_i1054.DeletePurchaseOrder>(),
-          getOrderById: gh<_i1054.GetPurchaseOrderById>(),
-          getAllOrders: gh<_i1054.GetAllPurchaseOrders>(),
-          watchAllOrders: gh<_i1054.WatchAllPurchaseOrders>(),
-          getBySupplier: gh<_i62.GetPurchaseOrdersBySupplier>(),
-          watchBySupplier: gh<_i62.WatchPurchaseOrdersBySupplier>(),
-          getByStatus: gh<_i62.GetPurchaseOrdersByStatus>(),
-          getItems: gh<_i469.GetPurchaseOrderItems>(),
-          watchItems: gh<_i469.WatchPurchaseOrderItems>(),
-          updateItem: gh<_i469.UpdatePurchaseOrderItem>(),
-          deleteItem: gh<_i469.DeletePurchaseOrderItem>(),
-          deleteItems: gh<_i469.DeletePurchaseOrderItems>(),
-          getItemsCount: gh<_i208.GetPurchaseOrderItemsCount>(),
-          getItemsTotal: gh<_i208.GetPurchaseOrderItemsTotal>(),
-        ));
+    gh.lazySingleton<_i793.PosTerminalsRepository>(() =>
+        _i486.PosTerminalsRepositoryImpl(
+            gh<_i339.PosTerminalsLocalDataSource>()));
     gh.lazySingleton<_i953.CancelCashierShift>(
         () => _i953.CancelCashierShift(gh<_i753.CashierShiftsRepository>()));
     gh.lazySingleton<_i941.CloseCashierShift>(
@@ -1069,13 +977,6 @@ extension GetItInjectableX on _i174.GetIt {
         () => _i471.OpenCashierShift(gh<_i753.CashierShiftsRepository>()));
     gh.lazySingleton<_i813.WatchCashierShifts>(
         () => _i813.WatchCashierShifts(gh<_i753.CashierShiftsRepository>()));
-    gh.factory<_i1024.StockCountsBloc>(() => _i1024.StockCountsBloc(
-          crud: gh<_i970.StockCountCrudUseCases>(),
-          query: gh<_i82.StockCountQueryUseCases>(),
-          items: gh<_i549.StockCountItemUseCases>(),
-          workflow: gh<_i767.StockCountWorkflowUseCases>(),
-          statistics: gh<_i207.StockCountStatisticsUseCases>(),
-        ));
     gh.lazySingleton<_i875.CancelHeldSale>(
         () => _i875.CancelHeldSale(gh<_i388.PosHeldSalesRepository>()));
     gh.lazySingleton<_i460.CreateHeldSale>(
@@ -1102,6 +1003,9 @@ extension GetItInjectableX on _i174.GetIt {
         () => _i253.WatchHeldSales(gh<_i388.PosHeldSalesRepository>()));
     gh.lazySingleton<_i819.GetCustomersUseCase>(
         () => _i819.GetCustomersUseCase(gh<_i874.CustomerRepository>()));
+    gh.lazySingleton<_i383.StockCountsRepository>(() =>
+        _i298.StockCountsRepositoryImpl(
+            gh<_i944.StockCountsLocalDataSource>()));
     gh.lazySingleton<_i996.PosSettingsRepository>(() =>
         _i358.PosSettingsRepositoryImpl(
             localDataSource: gh<_i468.PosSettingsLocalDataSource>()));
@@ -1117,19 +1021,35 @@ extension GetItInjectableX on _i174.GetIt {
           gh<_i105.RestoreBackup>(),
           gh<_i105.DeleteBackup>(),
         ));
+    gh.lazySingleton<_i349.SupplierFilterUseCases>(
+        () => _i349.SupplierFilterUseCases(gh<_i543.SupplierRepository>()));
+    gh.lazySingleton<_i689.SupplierFinancialUseCases>(
+        () => _i689.SupplierFinancialUseCases(gh<_i543.SupplierRepository>()));
+    gh.lazySingleton<_i935.SupplierPaginationUseCases>(
+        () => _i935.SupplierPaginationUseCases(gh<_i543.SupplierRepository>()));
+    gh.lazySingleton<_i581.SupplierStatisticsUseCases>(
+        () => _i581.SupplierStatisticsUseCases(gh<_i543.SupplierRepository>()));
+    gh.lazySingleton<_i370.SupplierStatusUseCases>(
+        () => _i370.SupplierStatusUseCases(gh<_i543.SupplierRepository>()));
+    gh.lazySingleton<_i50.SupplierValidationUseCases>(
+        () => _i50.SupplierValidationUseCases(gh<_i543.SupplierRepository>()));
+    gh.lazySingleton<_i620.SupplierWatchUseCases>(
+        () => _i620.SupplierWatchUseCases(gh<_i543.SupplierRepository>()));
+    gh.lazySingleton<_i565.DeleteProductImage>(
+        () => _i565.DeleteProductImage(gh<_i123.ProductImageRepository>()));
+    gh.lazySingleton<_i435.GetProductImages>(
+        () => _i435.GetProductImages(gh<_i123.ProductImageRepository>()));
+    gh.lazySingleton<_i975.InsertProductImage>(
+        () => _i975.InsertProductImage(gh<_i123.ProductImageRepository>()));
+    gh.lazySingleton<_i752.SetPrimaryProductImage>(
+        () => _i752.SetPrimaryProductImage(gh<_i123.ProductImageRepository>()));
+    gh.lazySingleton<_i756.UpdateProductImage>(
+        () => _i756.UpdateProductImage(gh<_i123.ProductImageRepository>()));
+    gh.lazySingleton<_i234.WatchProductImages>(
+        () => _i234.WatchProductImages(gh<_i123.ProductImageRepository>()));
     gh.lazySingleton<_i35.CashRegistersRepository>(() =>
         _i122.CashRegistersRepositoryImpl(
             gh<_i735.CashRegistersLocalDataSource>()));
-    gh.factory<_i880.SupplierBloc>(() => _i880.SupplierBloc(
-          gh<_i812.SupplierCrudUseCases>(),
-          gh<_i534.SupplierQueryUseCases>(),
-          gh<_i411.SupplierSearchUseCases>(),
-          gh<_i534.SupplierClassificationUseCases>(),
-          gh<_i534.SupplierFinancialUseCases>(),
-          gh<_i534.SupplierManagementUseCases>(),
-          gh<_i534.SupplierStatisticsUseCases>(),
-          gh<_i534.SupplierValidationUseCases>(),
-        ));
     gh.factory<_i156.CashierShiftsBloc>(() => _i156.CashierShiftsBloc(
           gh<_i769.GetCashierShifts>(),
           gh<_i813.WatchCashierShifts>(),
@@ -1218,6 +1138,11 @@ extension GetItInjectableX on _i174.GetIt {
         () => _i1028.UpdateBrand(gh<_i266.BrandRepository>()));
     gh.lazySingleton<_i64.WatchAllBrands>(
         () => _i64.WatchAllBrands(gh<_i266.BrandRepository>()));
+    gh.factory<_i249.SalesBloc>(() => _i249.SalesBloc(
+          gh<_i276.GetAllSales>(),
+          gh<_i90.GetSaleById>(),
+          gh<_i934.CancelSale>(),
+        ));
     gh.lazySingleton<_i744.CreateCategory>(
         () => _i744.CreateCategory(gh<_i228.CategoryRepository>()));
     gh.lazySingleton<_i235.DeleteCategory>(
@@ -1234,6 +1159,26 @@ extension GetItInjectableX on _i174.GetIt {
         () => _i926.UpdateCategory(gh<_i228.CategoryRepository>()));
     gh.lazySingleton<_i514.WatchAllCategories>(
         () => _i514.WatchAllCategories(gh<_i228.CategoryRepository>()));
+    gh.lazySingleton<_i812.SupplierCrudUseCases>(
+        () => _i812.SupplierCrudUseCases(gh<_i543.SupplierRepository>()));
+    gh.lazySingleton<_i411.SupplierSearchUseCases>(
+        () => _i411.SupplierSearchUseCases(gh<_i543.SupplierRepository>()));
+    gh.lazySingleton<_i534.SupplierCrudUseCases>(
+        () => _i534.SupplierCrudUseCases(gh<_i543.SupplierRepository>()));
+    gh.lazySingleton<_i534.SupplierQueryUseCases>(
+        () => _i534.SupplierQueryUseCases(gh<_i543.SupplierRepository>()));
+    gh.lazySingleton<_i534.SupplierSearchUseCases>(
+        () => _i534.SupplierSearchUseCases(gh<_i543.SupplierRepository>()));
+    gh.lazySingleton<_i534.SupplierClassificationUseCases>(() =>
+        _i534.SupplierClassificationUseCases(gh<_i543.SupplierRepository>()));
+    gh.lazySingleton<_i534.SupplierFinancialUseCases>(
+        () => _i534.SupplierFinancialUseCases(gh<_i543.SupplierRepository>()));
+    gh.lazySingleton<_i534.SupplierManagementUseCases>(
+        () => _i534.SupplierManagementUseCases(gh<_i543.SupplierRepository>()));
+    gh.lazySingleton<_i534.SupplierStatisticsUseCases>(
+        () => _i534.SupplierStatisticsUseCases(gh<_i543.SupplierRepository>()));
+    gh.lazySingleton<_i534.SupplierValidationUseCases>(
+        () => _i534.SupplierValidationUseCases(gh<_i543.SupplierRepository>()));
     gh.lazySingleton<_i101.DeleteProductUnit>(
         () => _i101.DeleteProductUnit(gh<_i56.ProductUnitRepository>()));
     gh.lazySingleton<_i541.GetProductUnitById>(
@@ -1309,6 +1254,44 @@ extension GetItInjectableX on _i174.GetIt {
             gh<_i68.StockTransfersRepository>()));
     gh.lazySingleton<_i193.CancelStockTransferUseCase>(() =>
         _i193.CancelStockTransferUseCase(gh<_i68.StockTransfersRepository>()));
+    gh.lazySingleton<_i272.PosTerminalsRepository>(() =>
+        _i201.PosTerminalsRepositoryImpl(
+            gh<_i880.PosTerminalsLocalDataSource>()));
+    gh.factory<_i469.DeletePurchaseOrderItem>(() =>
+        _i469.DeletePurchaseOrderItem(gh<_i584.PurchaseOrderRepository>()));
+    gh.lazySingleton<_i1054.InsertPurchaseOrder>(
+        () => _i1054.InsertPurchaseOrder(gh<_i584.PurchaseOrderRepository>()));
+    gh.lazySingleton<_i1054.UpdatePurchaseOrder>(
+        () => _i1054.UpdatePurchaseOrder(gh<_i584.PurchaseOrderRepository>()));
+    gh.lazySingleton<_i1054.DeletePurchaseOrder>(
+        () => _i1054.DeletePurchaseOrder(gh<_i584.PurchaseOrderRepository>()));
+    gh.lazySingleton<_i1054.GetPurchaseOrderById>(
+        () => _i1054.GetPurchaseOrderById(gh<_i584.PurchaseOrderRepository>()));
+    gh.lazySingleton<_i1054.GetAllPurchaseOrders>(
+        () => _i1054.GetAllPurchaseOrders(gh<_i584.PurchaseOrderRepository>()));
+    gh.lazySingleton<_i1054.WatchAllPurchaseOrders>(() =>
+        _i1054.WatchAllPurchaseOrders(gh<_i584.PurchaseOrderRepository>()));
+    gh.lazySingleton<_i469.GetPurchaseOrderItems>(
+        () => _i469.GetPurchaseOrderItems(gh<_i584.PurchaseOrderRepository>()));
+    gh.lazySingleton<_i469.WatchPurchaseOrderItems>(() =>
+        _i469.WatchPurchaseOrderItems(gh<_i584.PurchaseOrderRepository>()));
+    gh.lazySingleton<_i469.UpdatePurchaseOrderItem>(() =>
+        _i469.UpdatePurchaseOrderItem(gh<_i584.PurchaseOrderRepository>()));
+    gh.lazySingleton<_i469.DeletePurchaseOrderItems>(() =>
+        _i469.DeletePurchaseOrderItems(gh<_i584.PurchaseOrderRepository>()));
+    gh.lazySingleton<_i62.GetPurchaseOrdersBySupplier>(() =>
+        _i62.GetPurchaseOrdersBySupplier(gh<_i584.PurchaseOrderRepository>()));
+    gh.lazySingleton<_i62.WatchPurchaseOrdersBySupplier>(() =>
+        _i62.WatchPurchaseOrdersBySupplier(
+            gh<_i584.PurchaseOrderRepository>()));
+    gh.lazySingleton<_i62.GetPurchaseOrdersByStatus>(() =>
+        _i62.GetPurchaseOrdersByStatus(gh<_i584.PurchaseOrderRepository>()));
+    gh.lazySingleton<_i208.GetPurchaseOrderItemsCount>(() =>
+        _i208.GetPurchaseOrderItemsCount(gh<_i584.PurchaseOrderRepository>()));
+    gh.lazySingleton<_i208.GetPurchaseOrderItemsTotal>(() =>
+        _i208.GetPurchaseOrderItemsTotal(gh<_i584.PurchaseOrderRepository>()));
+    gh.factory<_i499.PosTerminalsBloc>(
+        () => _i499.PosTerminalsBloc(gh<_i793.PosTerminalsRepository>()));
     gh.factory<_i12.StoresBloc>(() => _i12.StoresBloc(
           gh<_i149.StoreCrudUseCases>(),
           gh<_i88.StoreQueryUseCases>(),
@@ -1383,6 +1366,14 @@ extension GetItInjectableX on _i174.GetIt {
           gh<_i344.SetDefaultRegisterUseCase>(),
           gh<_i1027.DeleteRegisterUseCase>(),
         ));
+    gh.factory<_i835.ProductImagesBloc>(() => _i835.ProductImagesBloc(
+          gh<_i435.GetProductImages>(),
+          gh<_i234.WatchProductImages>(),
+          gh<_i975.InsertProductImage>(),
+          gh<_i756.UpdateProductImage>(),
+          gh<_i752.SetPrimaryProductImage>(),
+          gh<_i565.DeleteProductImage>(),
+        ));
     gh.lazySingleton<_i711.StockAdjustmentCrudUseCases>(() =>
         _i711.StockAdjustmentCrudUseCases(
             gh<_i804.StockAdjustmentsRepository>()));
@@ -1395,6 +1386,16 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i869.StockAdjustmentWorkflowUseCases>(() =>
         _i869.StockAdjustmentWorkflowUseCases(
             gh<_i804.StockAdjustmentsRepository>()));
+    gh.lazySingleton<_i970.StockCountCrudUseCases>(
+        () => _i970.StockCountCrudUseCases(gh<_i383.StockCountsRepository>()));
+    gh.lazySingleton<_i549.StockCountItemUseCases>(
+        () => _i549.StockCountItemUseCases(gh<_i383.StockCountsRepository>()));
+    gh.lazySingleton<_i82.StockCountQueryUseCases>(
+        () => _i82.StockCountQueryUseCases(gh<_i383.StockCountsRepository>()));
+    gh.lazySingleton<_i207.StockCountStatisticsUseCases>(() =>
+        _i207.StockCountStatisticsUseCases(gh<_i383.StockCountsRepository>()));
+    gh.lazySingleton<_i767.StockCountWorkflowUseCases>(() =>
+        _i767.StockCountWorkflowUseCases(gh<_i383.StockCountsRepository>()));
     gh.factory<_i189.CustomerBloc>(() => _i189.CustomerBloc(
           gh<_i819.GetCustomersUseCase>(),
           gh<_i996.WatchCustomersUseCase>(),
@@ -1412,6 +1413,24 @@ extension GetItInjectableX on _i174.GetIt {
           gh<_i609.CreateCashMovementUseCase>(),
           gh<_i182.CancelCashMovementUseCase>(),
           gh<_i335.GetNetCashForShiftUseCase>(),
+        ));
+    gh.factory<_i283.PurchaseOrderBloc>(() => _i283.PurchaseOrderBloc(
+          insertOrder: gh<_i1054.InsertPurchaseOrder>(),
+          updateOrder: gh<_i1054.UpdatePurchaseOrder>(),
+          deleteOrder: gh<_i1054.DeletePurchaseOrder>(),
+          getOrderById: gh<_i1054.GetPurchaseOrderById>(),
+          getAllOrders: gh<_i1054.GetAllPurchaseOrders>(),
+          watchAllOrders: gh<_i1054.WatchAllPurchaseOrders>(),
+          getBySupplier: gh<_i62.GetPurchaseOrdersBySupplier>(),
+          watchBySupplier: gh<_i62.WatchPurchaseOrdersBySupplier>(),
+          getByStatus: gh<_i62.GetPurchaseOrdersByStatus>(),
+          getItems: gh<_i469.GetPurchaseOrderItems>(),
+          watchItems: gh<_i469.WatchPurchaseOrderItems>(),
+          updateItem: gh<_i469.UpdatePurchaseOrderItem>(),
+          deleteItem: gh<_i469.DeletePurchaseOrderItem>(),
+          deleteItems: gh<_i469.DeletePurchaseOrderItems>(),
+          getItemsCount: gh<_i208.GetPurchaseOrderItemsCount>(),
+          getItemsTotal: gh<_i208.GetPurchaseOrderItemsTotal>(),
         ));
     gh.lazySingleton<_i81.GetAllProducts>(
         () => _i81.GetAllProducts(gh<_i96.ProductsRepository>()));
@@ -1457,6 +1476,13 @@ extension GetItInjectableX on _i174.GetIt {
           gh<_i536.UpdateHeldSaleItem>(),
           gh<_i449.DeleteHeldSaleItem>(),
         ));
+    gh.factory<_i1024.StockCountsBloc>(() => _i1024.StockCountsBloc(
+          crud: gh<_i970.StockCountCrudUseCases>(),
+          query: gh<_i82.StockCountQueryUseCases>(),
+          items: gh<_i549.StockCountItemUseCases>(),
+          workflow: gh<_i767.StockCountWorkflowUseCases>(),
+          statistics: gh<_i207.StockCountStatisticsUseCases>(),
+        ));
     gh.factory<_i861.ProductUnitsBloc>(() => _i861.ProductUnitsBloc(
           gh<_i306.GetProductUnits>(),
           gh<_i15.WatchProductUnits>(),
@@ -1474,6 +1500,16 @@ extension GetItInjectableX on _i174.GetIt {
           savePosSettings: gh<_i763.SavePosSettings>(),
           updatePosSettings: gh<_i469.UpdatePosSettings>(),
           deletePosSettings: gh<_i960.DeletePosSettings>(),
+        ));
+    gh.factory<_i880.SupplierBloc>(() => _i880.SupplierBloc(
+          gh<_i812.SupplierCrudUseCases>(),
+          gh<_i534.SupplierQueryUseCases>(),
+          gh<_i411.SupplierSearchUseCases>(),
+          gh<_i534.SupplierClassificationUseCases>(),
+          gh<_i534.SupplierFinancialUseCases>(),
+          gh<_i534.SupplierManagementUseCases>(),
+          gh<_i534.SupplierStatisticsUseCases>(),
+          gh<_i534.SupplierValidationUseCases>(),
         ));
     gh.lazySingleton<_i99.DeleteProductBarcodeUseCase>(
         () => _i99.DeleteProductBarcodeUseCase(gh<_i96.ProductsRepository>()));

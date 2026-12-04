@@ -87,16 +87,6 @@ class PosHeldSalesBloc
     ));
   }
 
-  void _setSuccess(
-    Emitter<PosHeldSalesState> emit,
-    String message,
-  ) {
-    emit(state.copyWith(
-      successMessage: message,
-      errorMessage: null,
-    ));
-  }
-
   Future<void> _reloadSales(
     Emitter<PosHeldSalesState> emit,
   ) async {

@@ -292,15 +292,118 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(openConnection());
 
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
+
+  Future<void> _dropLegacyArchiveTables() async {
+    final rows = await customSelect('''
+      SELECT name
+      FROM sqlite_master
+      WHERE type = 'table'
+    ''').get();
+    final archivePattern =
+        RegExp(r'^legacy_(?:stock_movements|returns|return_items)(?:_\d+)?$');
+    final archiveTables = rows
+        .map((row) => row.read<String>('name'))
+        .where(archivePattern.hasMatch)
+        .toList();
+    archiveTables.sort((first, second) {
+      final firstIsReturnItem = first.startsWith('legacy_return_items');
+      final secondIsReturnItem = second.startsWith('legacy_return_items');
+      if (firstIsReturnItem == secondIsReturnItem) return 0;
+      return firstIsReturnItem ? -1 : 1;
+    });
+
+    for (final tableName in archiveTables) {
+      await customStatement('DROP TABLE IF EXISTS "$tableName"');
+    }
+  }
+
+  Future<Set<String>> _tableNames() async {
+    final rows = await customSelect('''
+      SELECT name
+      FROM sqlite_master
+      WHERE type = 'table'
+    ''').get();
+    return rows.map((row) => row.read<String>('name')).toSet();
+  }
+
+  Future<Set<String>> _columnNames(String tableName) async {
+    final rows = await customSelect('PRAGMA table_info("$tableName")').get();
+    return rows.map((row) => row.read<String>('name')).toSet();
+  }
+
+  Future<void> _archiveLegacyTableIfNeeded({
+    required String currentTable,
+    required String archiveTable,
+    required Set<String> targetColumns,
+    required Set<String> existingTables,
+  }) async {
+    if (!existingTables.contains(currentTable)) return;
+
+    final currentColumns = await _columnNames(currentTable);
+    if (targetColumns.every(currentColumns.contains)) return;
+
+    if (existingTables.contains(archiveTable)) {
+      await customStatement('DROP TABLE IF EXISTS "$archiveTable"');
+      existingTables.remove(archiveTable);
+    }
+
+    final conflictingIndexes = await customSelect('''
+      SELECT name
+      FROM sqlite_master
+      WHERE type = 'index' AND name = '$archiveTable'
+    ''').get();
+    if (conflictingIndexes.isNotEmpty) {
+      await customStatement('DROP INDEX "$archiveTable"');
+    }
+
+    await customStatement(
+      'ALTER TABLE "$currentTable" RENAME TO "$archiveTable"',
+    );
+    existingTables
+      ..remove(currentTable)
+      ..add(archiveTable);
+  }
 
   Future<void> _migrateLegacyReturns(Migrator migrator) async {
-    await customStatement(
-      'ALTER TABLE return_items RENAME TO legacy_return_items',
+    final existingTables = await _tableNames();
+    final returnsAreUpgraded = existingTables.contains('returns') &&
+        (await _columnNames('returns')).containsAll({
+          'return_number',
+          'remaining_refund_amount',
+        });
+    final returnItemsAreUpgraded = existingTables.contains('return_items') &&
+        (await _columnNames('return_items')).containsAll({
+          'sale_item_id',
+          'original_base_quantity',
+        });
+
+    if (returnsAreUpgraded &&
+        returnItemsAreUpgraded &&
+        !existingTables.contains('legacy_returns') &&
+        !existingTables.contains('legacy_return_items')) {
+      return;
+    }
+
+    await _archiveLegacyTableIfNeeded(
+      currentTable: 'return_items',
+      archiveTable: 'legacy_return_items',
+      targetColumns: {'sale_item_id', 'original_base_quantity'},
+      existingTables: existingTables,
     );
-    await customStatement(
-      'ALTER TABLE returns RENAME TO legacy_returns',
+    await _archiveLegacyTableIfNeeded(
+      currentTable: 'returns',
+      archiveTable: 'legacy_returns',
+      targetColumns: {'return_number', 'remaining_refund_amount'},
+      existingTables: existingTables,
     );
+
+    if (!existingTables.contains('legacy_returns') ||
+        !existingTables.contains('legacy_return_items')) {
+      throw StateError(
+        'Cannot migrate legacy returns: source tables are missing.',
+      );
+    }
 
     await migrator.createTable(returns);
     await migrator.createTable(returnItems);
@@ -319,6 +422,26 @@ class AppDatabase extends _$AppDatabase {
       );
     }
 
+    final saleItemColumnRows =
+        await customSelect('PRAGMA table_info(sale_items)').get();
+    final saleItemColumns =
+        saleItemColumnRows.map((row) => row.read<String>('name')).toSet();
+    if (!saleItemColumns.contains('quantity')) {
+      throw StateError(
+        'Cannot migrate legacy return items: '
+        'sale_items.quantity is missing.',
+      );
+    }
+
+    final conversionFactorExpression =
+        saleItemColumns.contains('conversion_factor')
+            ? 'sale_item.conversion_factor'
+            : '1.0';
+    final baseQuantityExpression = saleItemColumns.contains('base_quantity')
+        ? 'COALESCE(sale_item.base_quantity, '
+            'sale_item.quantity * $conversionFactorExpression)'
+        : 'sale_item.quantity * $conversionFactorExpression';
+
     final unmappableItems = await customSelect('''
       SELECT COUNT(*) AS count
       FROM (
@@ -335,8 +458,8 @@ class AppDatabase extends _$AppDatabase {
         HAVING COUNT(sale_item.id) != 1
           OR MAX(product.id) IS NULL
           OR MIN(sale_item.quantity) <= 0
-          OR MIN(sale_item.base_quantity) <= 0
-          OR MIN(sale_item.conversion_factor) <= 0
+          OR MIN($baseQuantityExpression) <= 0
+          OR MIN($conversionFactorExpression) <= 0
       )
     ''').getSingle();
 
@@ -373,6 +496,10 @@ class AppDatabase extends _$AppDatabase {
         old_return.created_at
       FROM legacy_returns AS old_return
       INNER JOIN sales AS sale ON sale.id = old_return.sale_id
+      WHERE NOT EXISTS (
+        SELECT 1 FROM returns AS existing_return
+        WHERE existing_return.id = old_return.id
+      )
     ''');
 
     await customStatement('''
@@ -393,12 +520,12 @@ class AppDatabase extends _$AppDatabase {
         product.name,
         sale_item.unit_name,
         old_item.quantity,
-        sale_item.conversion_factor,
-        old_item.quantity * sale_item.conversion_factor,
+        $conversionFactorExpression,
+        old_item.quantity * $conversionFactorExpression,
         product.base_unit,
         old_item.unit_price,
         sale_item.quantity,
-        sale_item.base_quantity,
+        $baseQuantityExpression,
         0,
         0,
         0,
@@ -416,6 +543,10 @@ class AppDatabase extends _$AppDatabase {
         AND sale_item.product_id = old_item.product_id
       INNER JOIN products AS product
         ON product.id = old_item.product_id
+      WHERE NOT EXISTS (
+        SELECT 1 FROM return_items AS existing_item
+        WHERE existing_item.id = old_item.id
+      )
     ''');
 
     await customStatement('DROP TABLE legacy_return_items');
@@ -515,6 +646,47 @@ class AppDatabase extends _$AppDatabase {
     }
   }
 
+  Future<void> _ensureLegacyProductTables(Migrator migrator) async {
+    final rows = await customSelect('''
+      SELECT name
+      FROM sqlite_master
+      WHERE type = 'table'
+        AND name IN ('product_units', 'product_barcodes', 'product_images')
+    ''').get();
+    final existingTables = rows.map((row) => row.read<String>('name')).toSet();
+
+    if (!existingTables.contains('product_units')) {
+      await migrator.createTable(productUnits);
+      await customStatement('''
+        INSERT INTO product_units (
+          product_id, unit_name, conversion_factor, cost_price, sale_price,
+          is_base_unit, is_default, is_active, sort_order, created_at, updated_at
+        )
+        SELECT
+          id,
+          COALESCE(NULLIF(TRIM(base_unit), ''), 'piece'),
+          1.0,
+          cost_price,
+          sale_price,
+          1,
+          1,
+          is_active,
+          0,
+          created_at,
+          updated_at
+        FROM products
+      ''');
+    }
+
+    if (!existingTables.contains('product_barcodes')) {
+      await migrator.createTable(productBarcodes);
+    }
+
+    if (!existingTables.contains('product_images')) {
+      await migrator.createTable(productImages);
+    }
+  }
+
   @override
   MigrationStrategy get migration => MigrationStrategy(
         onCreate: (migrator) async {
@@ -523,32 +695,44 @@ class AppDatabase extends _$AppDatabase {
         },
         onUpgrade: (migrator, from, to) async {
           if (from < 3) {
+            await _ensureLegacyProductTables(migrator);
             await _checkNoDuplicateProductFlags();
             await _createProductIndexes();
           }
 
           if (from < 4) {
-            final currentTable = await customSelect(
-              '''SELECT name FROM sqlite_master
-              WHERE type = 'table' AND name = 'stock_movements' ''',
-            ).get();
-            final legacyTable = await customSelect(
-              '''SELECT name FROM sqlite_master
-              WHERE type = 'table' AND name = 'legacy_stock_movements' ''',
-            ).get();
+            final tableRows = await customSelect('''
+              SELECT name
+              FROM sqlite_master
+              WHERE type = 'table'
+            ''').get();
+            final existingTables =
+                tableRows.map((row) => row.read<String>('name')).toSet();
 
-            if (currentTable.isNotEmpty) {
-              if (legacyTable.isNotEmpty) {
-                throw StateError(
-                  'Cannot archive stock_movements because '
-                  'legacy_stock_movements already exists.',
+            if (existingTables.contains('stock_movements')) {
+              final currentColumns =
+                  await customSelect('PRAGMA table_info(stock_movements)')
+                      .get();
+              final currentColumnNames =
+                  currentColumns.map((row) => row.read<String>('name')).toSet();
+              const upgradedColumns = {
+                'entered_quantity',
+                'unit_name',
+                'movement_date',
+              };
+
+              if (!upgradedColumns.every(currentColumnNames.contains)) {
+                var archiveTableName = 'legacy_stock_movements';
+                var suffix = 1;
+                while (existingTables.contains(archiveTableName)) {
+                  archiveTableName = 'legacy_stock_movements_$suffix';
+                  suffix++;
+                }
+
+                await customStatement(
+                  'ALTER TABLE stock_movements RENAME TO "$archiveTableName"',
                 );
               }
-
-              await customStatement(
-                'ALTER TABLE stock_movements '
-                'RENAME TO legacy_stock_movements',
-              );
             }
 
             await migrator.createTable(stores);
@@ -565,6 +749,10 @@ class AppDatabase extends _$AppDatabase {
           if (from < 5) {
             await _migrateLegacyReturns(migrator);
             await _createAccountingAndSystemTables(migrator);
+          }
+
+          if (from < 6) {
+            await _dropLegacyArchiveTables();
           }
         },
         beforeOpen: (details) async {

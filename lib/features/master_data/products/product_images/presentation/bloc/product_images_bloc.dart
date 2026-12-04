@@ -51,7 +51,7 @@ class ProductImagesBloc extends Bloc<ProductImagesEvent, ProductImagesState> {
       case WatchProductImagesEvent():
         await _onWatch(event, emit);
       case ProductImagesUpdated():
-        _onImagesUpdated(event);
+        _onImagesUpdated(event, emit);
       case InsertProductImageEvent():
         await _onInsert(event, emit);
       case UpdateProductImageEvent():
@@ -85,6 +85,7 @@ class ProductImagesBloc extends Bloc<ProductImagesEvent, ProductImagesState> {
   }
 
   void _emitLoaded({
+    required Emitter<ProductImagesState> emit,
     required int productId,
     required List<ProductImage> images,
     bool isWatching = false,
@@ -100,6 +101,7 @@ class ProductImagesBloc extends Bloc<ProductImagesEvent, ProductImagesState> {
   }
 
   void _emitError(
+    Emitter<ProductImagesState> emit,
     String message, {
     int? productId,
     List<ProductImage>? images,
@@ -137,11 +139,13 @@ class ProductImagesBloc extends Bloc<ProductImagesEvent, ProductImagesState> {
 
     result.match(
       (failure) => _emitError(
+        emit,
         failure,
         productId: event.productId,
         images: previousImages,
       ),
       (images) => _emitLoaded(
+        emit: emit,
         productId: event.productId,
         images: images,
         isWatching: isWatching,
@@ -166,6 +170,7 @@ class ProductImagesBloc extends Bloc<ProductImagesEvent, ProductImagesState> {
     if (result.isLeft()) {
       result.match(
         (failure) => _emitError(
+          emit,
           failure,
           productId: event.productId,
         ),
@@ -178,6 +183,7 @@ class ProductImagesBloc extends Bloc<ProductImagesEvent, ProductImagesState> {
 
     if (stream == null) {
       _emitError(
+        emit,
         'تعذر إنشاء مراقبة الصور',
         productId: event.productId,
       );
@@ -187,6 +193,7 @@ class ProductImagesBloc extends Bloc<ProductImagesEvent, ProductImagesState> {
     final currentImages = _imagesForProduct(event.productId);
 
     _emitLoaded(
+      emit: emit,
       productId: event.productId,
       images: currentImages,
       isWatching: true,
@@ -208,11 +215,15 @@ class ProductImagesBloc extends Bloc<ProductImagesEvent, ProductImagesState> {
     );
   }
 
-  void _onImagesUpdated(ProductImagesUpdated event) {
+  void _onImagesUpdated(
+    ProductImagesUpdated event,
+    Emitter<ProductImagesState> emit,
+  ) {
     final productId = _currentProductId;
     if (productId == null) return;
 
     _emitLoaded(
+      emit: emit,
       productId: productId,
       images: event.images,
       isWatching: true,
@@ -238,11 +249,13 @@ class ProductImagesBloc extends Bloc<ProductImagesEvent, ProductImagesState> {
 
     result.match(
       (failure) => _emitError(
+        emit,
         failure,
         productId: productId,
       ),
       (_) {
         _emitLoaded(
+          emit: emit,
           productId: productId,
           images: _imagesForProduct(productId),
           isWatching: _subscription != null,
@@ -273,10 +286,15 @@ class ProductImagesBloc extends Bloc<ProductImagesEvent, ProductImagesState> {
     if (isClosed) return;
 
     result.match(
-      (failure) => _emitError(failure, productId: productId),
+      (failure) => _emitError(
+        emit,
+        failure,
+        productId: productId,
+      ),
       (success) {
         if (!success) {
           _emitError(
+            emit,
             'لم يتم العثور على الصورة لتحديثها',
             productId: productId,
           );
@@ -284,6 +302,7 @@ class ProductImagesBloc extends Bloc<ProductImagesEvent, ProductImagesState> {
         }
 
         _emitLoaded(
+          emit: emit,
           productId: productId,
           images: _imagesForProduct(productId),
           isWatching: _subscription != null,
@@ -317,11 +336,13 @@ class ProductImagesBloc extends Bloc<ProductImagesEvent, ProductImagesState> {
 
     result.match(
       (failure) => _emitError(
+        emit,
         failure,
         productId: event.productId,
       ),
       (_) {
         _emitLoaded(
+          emit: emit,
           productId: event.productId,
           images: _imagesForProduct(event.productId),
           isWatching: _subscription != null,
@@ -343,7 +364,7 @@ class ProductImagesBloc extends Bloc<ProductImagesEvent, ProductImagesState> {
     final productId = _stateProductId;
 
     if (productId == null) {
-      _emitError('لم يتم تحديد المنتج');
+      _emitError(emit, 'لم يتم تحديد المنتج');
       return;
     }
 
@@ -361,12 +382,14 @@ class ProductImagesBloc extends Bloc<ProductImagesEvent, ProductImagesState> {
 
     result.match(
       (failure) => _emitError(
+        emit,
         failure,
         productId: productId,
       ),
       (success) {
         if (!success) {
           _emitError(
+            emit,
             'لم يتم العثور على الصورة لحذفها',
             productId: productId,
           );
@@ -374,6 +397,7 @@ class ProductImagesBloc extends Bloc<ProductImagesEvent, ProductImagesState> {
         }
 
         _emitLoaded(
+          emit: emit,
           productId: productId,
           images: _imagesForProduct(productId),
           isWatching: _subscription != null,
@@ -399,6 +423,7 @@ class ProductImagesBloc extends Bloc<ProductImagesEvent, ProductImagesState> {
 
     if (productId != null) {
       _emitLoaded(
+        emit: emit,
         productId: productId,
         images: _imagesForProduct(productId),
         isWatching: false,

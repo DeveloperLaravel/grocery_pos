@@ -15,6 +15,12 @@ import 'package:shared_preferences/shared_preferences.dart' as _i460;
 
 import '../../core/database/app_database.dart' as _i50;
 import '../../core/database/daos/database_maintenance_dao.dart' as _i664;
+import '../../core/database/daos/finance/customer_payments/customer_payment_allocations_dao.dart'
+    as _i603;
+import '../../core/database/daos/finance/customer_payments/customer_payments_dao.dart'
+    as _i407;
+import '../../core/database/daos/finance/expense_categories_dao.dart' as _i231;
+import '../../core/database/daos/finance/expenses_dao.dart' as _i788;
 import '../../core/database/daos/home_dao.dart' as _i226;
 import '../../core/database/daos/inventory/stock_counts_dao.dart' as _i24;
 import '../../core/database/daos/inventory/stock_movements_dao.dart' as _i74;
@@ -35,6 +41,10 @@ import '../../core/database/daos/pos/cashier_shifts_dao.dart' as _i62;
 import '../../core/database/daos/pos/pos_held_sale_items_dao.dart' as _i533;
 import '../../core/database/daos/pos/pos_held_sales_dao.dart' as _i451;
 import '../../core/database/daos/pos/pos_terminals_dao.dart' as _i53;
+import '../../core/database/daos/pricing/discount_rules_dao.dart' as _i923;
+import '../../core/database/daos/pricing/product_taxes_dao.dart' as _i584;
+import '../../core/database/daos/pricing/sale_taxes_dao.dart' as _i187;
+import '../../core/database/daos/pricing/taxes_dao.dart' as _i998;
 import '../../core/database/daos/purchases/purchase_items_dao.dart' as _i647;
 import '../../core/database/daos/purchases/purchase_orders_dao.dart' as _i174;
 import '../../core/database/daos/purchases/purchase_receipt_items_dao.dart'
@@ -54,22 +64,114 @@ import '../../features/backup/domain/repositories/backup_repository.dart'
     as _i979;
 import '../../features/backup/domain/usecases/backup_usecases.dart' as _i105;
 import '../../features/backup/presentation/bloc/backup_bloc.dart' as _i894;
-import '../../features/finance/customer_payments/data/database/pos_terminals_local_data_source.dart'
-    as _i880;
-import '../../features/finance/customer_payments/data/database/pos_terminals_local_data_source_impl.dart'
-    as _i239;
-import '../../features/finance/customer_payments/data/repositories/pos_terminal_repository_impl.dart'
-    as _i201;
-import '../../features/finance/customer_payments/domain/repositories/pos_terminal_repository.dart'
-    as _i272;
-import '../../features/finance/expenses/data/database/pos_terminals_local_data_source.dart'
-    as _i674;
-import '../../features/finance/expenses/data/database/pos_terminals_local_data_source_impl.dart'
-    as _i663;
-import '../../features/finance/expenses/data/repositories/pos_terminal_repository_impl.dart'
-    as _i1042;
-import '../../features/finance/expenses/domain/repositories/pos_terminal_repository.dart'
-    as _i924;
+import '../../features/finance/customer_payments/data/database/allocations/customer_payment_allocations_local_data_source.dart'
+    as _i308;
+import '../../features/finance/customer_payments/data/database/allocations/customer_payment_allocations_local_data_source_impl.dart'
+    as _i1021;
+import '../../features/finance/customer_payments/data/database/customer_payments/customer_payment_allocations_local_data_source_impl.dart'
+    as _i973;
+import '../../features/finance/customer_payments/data/database/customer_payments/customer_payments_local_data_source_impl.dart'
+    as _i934;
+import '../../features/finance/customer_payments/data/repositories/allocations/customer_payment_allocation_mapper.dart'
+    as _i379;
+import '../../features/finance/customer_payments/data/repositories/customer_payments/customer_payment_mapper.dart'
+    as _i181;
+import '../../features/finance/customer_payments/domain/repositories/customer_payment_allocation_repository.dart'
+    as _i420;
+import '../../features/finance/customer_payments/domain/repositories/customer_payment_repository.dart'
+    as _i686;
+import '../../features/finance/customer_payments/domain/usecases/allocations/allocate_customer_payment.dart'
+    as _i474;
+import '../../features/finance/customer_payments/domain/usecases/allocations/delete_customer_payment_allocation.dart'
+    as _i119;
+import '../../features/finance/customer_payments/domain/usecases/allocations/get_allocations_by_payment.dart'
+    as _i710;
+import '../../features/finance/customer_payments/domain/usecases/allocations/get_allocations_by_sale.dart'
+    as _i637;
+import '../../features/finance/customer_payments/domain/usecases/allocations/watch_allocations_by_payment.dart'
+    as _i116;
+import '../../features/finance/customer_payments/domain/usecases/customer_payments/get_all_customer_payments.dart'
+    as _i35;
+import '../../features/finance/customer_payments/domain/usecases/customer_payments/get_customer_payment_allocated_amount.dart'
+    as _i750;
+import '../../features/finance/customer_payments/domain/usecases/customer_payments/get_customer_payment_by_id.dart'
+    as _i221;
+import '../../features/finance/customer_payments/domain/usecases/customer_payments/get_customer_payment_unallocated_amount.dart'
+    as _i702;
+import '../../features/finance/customer_payments/domain/usecases/customer_payments/get_customer_payments_by_customer.dart'
+    as _i562;
+import '../../features/finance/customer_payments/domain/usecases/customer_payments/get_customer_total_payments.dart'
+    as _i637;
+import '../../features/finance/customer_payments/domain/usecases/customer_payments/insert_customer_payment.dart'
+    as _i3;
+import '../../features/finance/customer_payments/domain/usecases/customer_payments/void_customer_payment.dart'
+    as _i577;
+import '../../features/finance/customer_payments/domain/usecases/customer_payments/watch_customer_payments.dart'
+    as _i490;
+import '../../features/finance/customer_payments/presentation/bloc/customer_payment_allocations_bloc.dart'
+    as _i636;
+import '../../features/finance/customer_payments/presentation/bloc/customer_payments_bloc.dart'
+    as _i822;
+import '../../features/finance/expense_categories/data/database/expense_category_local_data_source.dart'
+    as _i999;
+import '../../features/finance/expense_categories/data/database/expense_category_local_data_source_impl.dart'
+    as _i204;
+import '../../features/finance/expense_categories/data/repositories/expense_category_repository_impl.dart'
+    as _i906;
+import '../../features/finance/expense_categories/domain/repositories/expense_category_repository.dart'
+    as _i718;
+import '../../features/finance/expense_categories/domain/usecases/expense_category_usecases.dart'
+    as _i302;
+import '../../features/finance/expense_categories/presentation/bloc/expense_categories_bloc.dart'
+    as _i430;
+import '../../features/finance/expenses/data/database/expenses_local_data_source.dart'
+    as _i402;
+import '../../features/finance/expenses/data/database/expenses_local_data_source_impl.dart'
+    as _i525;
+import '../../features/finance/expenses/data/repositories/expense_repository_impl.dart'
+    as _i703;
+import '../../features/finance/expenses/domain/repositories/expense_repository.dart'
+    as _i322;
+import '../../features/finance/expenses/domain/usecases/cancel_expense.dart'
+    as _i962;
+import '../../features/finance/expenses/domain/usecases/count_expenses.dart'
+    as _i811;
+import '../../features/finance/expenses/domain/usecases/count_expenses_by_status.dart'
+    as _i361;
+import '../../features/finance/expenses/domain/usecases/create_expense.dart'
+    as _i38;
+import '../../features/finance/expenses/domain/usecases/get_all_expenses.dart'
+    as _i1051;
+import '../../features/finance/expenses/domain/usecases/get_expense_by_id.dart'
+    as _i838;
+import '../../features/finance/expenses/domain/usecases/get_expenses_by_category.dart'
+    as _i796;
+import '../../features/finance/expenses/domain/usecases/get_expenses_by_date_range.dart'
+    as _i449;
+import '../../features/finance/expenses/domain/usecases/get_expenses_by_payment_method.dart'
+    as _i611;
+import '../../features/finance/expenses/domain/usecases/get_expenses_by_status.dart'
+    as _i242;
+import '../../features/finance/expenses/domain/usecases/get_total_by_category.dart'
+    as _i958;
+import '../../features/finance/expenses/domain/usecases/get_total_by_payment_method.dart'
+    as _i1063;
+import '../../features/finance/expenses/domain/usecases/get_total_expenses.dart'
+    as _i526;
+import '../../features/finance/expenses/domain/usecases/get_total_expenses_by_date_range.dart'
+    as _i204;
+import '../../features/finance/expenses/domain/usecases/search_expenses.dart'
+    as _i922;
+import '../../features/finance/expenses/domain/usecases/update_expense.dart'
+    as _i163;
+import '../../features/finance/expenses/domain/usecases/watch_all_expenses.dart'
+    as _i642;
+import '../../features/finance/expenses/domain/usecases/watch_expenses_by_category.dart'
+    as _i481;
+import '../../features/finance/expenses/domain/usecases/watch_expenses_by_date_range.dart'
+    as _i85;
+import '../../features/finance/expenses/presentation/bloc/expenses_bloc.dart'
+    as _i937;
 import '../../features/finance/payment_methods/data/database/payment_methods_local_data_source.dart'
     as _i1062;
 import '../../features/finance/payment_methods/data/database/payment_methods_local_data_source_impl.dart'
@@ -78,6 +180,10 @@ import '../../features/finance/payment_methods/data/repositories/payment_method_
     as _i673;
 import '../../features/finance/payment_methods/domain/repositories/payment_method_repository.dart'
     as _i122;
+import '../../features/finance/payment_methods/domain/usecases/payment_methods_usecases.dart'
+    as _i167;
+import '../../features/finance/payment_methods/presentation/bloc/payment_methods_bloc.dart'
+    as _i823;
 import '../../features/home/data/database/home_local_data_source.dart' as _i735;
 import '../../features/home/data/database/home_local_data_source_impl.dart'
     as _i139;
@@ -557,6 +663,90 @@ import '../../features/pos/terminals/domain/repositories/pos_terminal_repository
     as _i793;
 import '../../features/pos/terminals/presentation/bloc/pos_terminals_bloc.dart'
     as _i499;
+import '../../features/pricing/discount_rules/data/database/discount_rule_local_data_source.dart'
+    as _i727;
+import '../../features/pricing/discount_rules/data/database/discount_rule_local_data_source_impl.dart'
+    as _i908;
+import '../../features/pricing/discount_rules/data/repositories/discount_rule_repository_impl.dart'
+    as _i964;
+import '../../features/pricing/discount_rules/domain/repositories/discount_rule_repository.dart'
+    as _i379;
+import '../../features/pricing/discount_rules/domain/usecases/delete_discount_rule.dart'
+    as _i332;
+import '../../features/pricing/discount_rules/domain/usecases/get_active_discount_rules.dart'
+    as _i816;
+import '../../features/pricing/discount_rules/domain/usecases/get_discount_rule_by_code.dart'
+    as _i639;
+import '../../features/pricing/discount_rules/domain/usecases/get_discount_rule_by_id.dart'
+    as _i1067;
+import '../../features/pricing/discount_rules/domain/usecases/get_discount_rules.dart'
+    as _i80;
+import '../../features/pricing/discount_rules/domain/usecases/get_discount_rules_by_product.dart'
+    as _i321;
+import '../../features/pricing/discount_rules/domain/usecases/insert_discount_rule.dart'
+    as _i80;
+import '../../features/pricing/discount_rules/domain/usecases/search_discount_rules.dart'
+    as _i340;
+import '../../features/pricing/discount_rules/domain/usecases/set_discount_rule_active.dart'
+    as _i522;
+import '../../features/pricing/discount_rules/domain/usecases/update_discount_rule.dart'
+    as _i82;
+import '../../features/pricing/discount_rules/domain/usecases/watch_active_discount_rules.dart'
+    as _i17;
+import '../../features/pricing/discount_rules/domain/usecases/watch_discount_rules.dart'
+    as _i843;
+import '../../features/pricing/discount_rules/presentation/bloc/discount_rules_bloc.dart'
+    as _i66;
+import '../../features/pricing/product_taxes/data/database/product_taxes_local_data_source.dart'
+    as _i50;
+import '../../features/pricing/product_taxes/data/database/product_taxes_local_data_source_impl.dart'
+    as _i57;
+import '../../features/pricing/product_taxes/data/repositories/product_taxes_repository_impl.dart'
+    as _i690;
+import '../../features/pricing/product_taxes/domain/repositories/product_taxes_repository.dart'
+    as _i756;
+import '../../features/pricing/sale_taxes/data/database/sale_tax_local_data_source.dart'
+    as _i233;
+import '../../features/pricing/sale_taxes/data/database/sale_tax_local_data_source_impl.dart'
+    as _i931;
+import '../../features/pricing/sale_taxes/data/repositories/sale_tax_repository_impl.dart'
+    as _i159;
+import '../../features/pricing/sale_taxes/domain/repositories/sale_tax_repository.dart'
+    as _i211;
+import '../../features/pricing/sale_taxes/domain/usecases/delete_sale_taxes.dart'
+    as _i463;
+import '../../features/pricing/sale_taxes/domain/usecases/get_sale_tax_by_id.dart'
+    as _i97;
+import '../../features/pricing/sale_taxes/domain/usecases/get_sale_taxes.dart'
+    as _i622;
+import '../../features/pricing/sale_taxes/domain/usecases/get_sale_taxes_by_product.dart'
+    as _i783;
+import '../../features/pricing/sale_taxes/domain/usecases/get_total_sale_tax.dart'
+    as _i56;
+import '../../features/pricing/sale_taxes/domain/usecases/insert_many_sale_taxes.dart'
+    as _i445;
+import '../../features/pricing/sale_taxes/domain/usecases/insert_sale_tax.dart'
+    as _i610;
+import '../../features/pricing/sale_taxes/domain/usecases/replace_sale_taxes.dart'
+    as _i989;
+import '../../features/pricing/sale_taxes/domain/usecases/watch_sale_taxes.dart'
+    as _i986;
+import '../../features/pricing/sale_taxes/presentation/bloc/sale_taxes_bloc.dart'
+    as _i126;
+import '../../features/pricing/taxes/data/database/taxes_local_data_source.dart'
+    as _i386;
+import '../../features/pricing/taxes/data/database/taxes_local_data_source_impl.dart'
+    as _i150;
+import '../../features/pricing/taxes/data/repositories/taxes_local_data_source_impl.dart'
+    as _i607;
+import '../../features/pricing/taxes/domain/repositories/taxes_repository.dart'
+    as _i478;
+import '../../features/pricing/taxes/domain/usecases/taxes_crud_usecases.dart'
+    as _i215;
+import '../../features/pricing/taxes/domain/usecases/taxes_query_usecases.dart'
+    as _i94;
+import '../../features/pricing/taxes/presentation/bloc/taxes_bloc.dart'
+    as _i513;
 import '../../features/purchases/purchase_orders/data/database/purchase_orders_local_datasource.dart'
     as _i611;
 import '../../features/purchases/purchase_orders/data/repositories/purchase_orders_repository_impl.dart'
@@ -668,60 +858,65 @@ extension GetItInjectableX on _i174.GetIt {
       preResolve: true,
     );
     gh.lazySingleton<_i50.AppDatabase>(() => appModule.appDatabase);
-    gh.lazySingleton<_i541.SupplierMapper>(() => appModule.supplierMapper);
     gh.lazySingleton<_i85.GoogleAuthDataSource>(
         () => _i85.GoogleAuthDataSource());
     gh.lazySingleton<_i44.LocalBackupDataSource>(
         () => _i44.LocalBackupDataSource());
     gh.lazySingleton<_i788.PosSettingsMapper>(() => _i788.PosSettingsMapper());
+    gh.lazySingleton<_i1014.ProductImagesLocalDataSource>(() =>
+        _i980.ProductImagesLocalDataSourceImpl(gh<_i897.ProductImagesDao>()));
+    gh.factory<_i66.DiscountRulesBloc>(() => _i66.DiscountRulesBloc(
+          gh<InvalidType>(),
+          gh<InvalidType>(),
+          gh<InvalidType>(),
+          gh<InvalidType>(),
+          gh<InvalidType>(),
+          gh<InvalidType>(),
+          gh<InvalidType>(),
+          gh<InvalidType>(),
+          gh<InvalidType>(),
+          gh<InvalidType>(),
+          gh<InvalidType>(),
+          gh<InvalidType>(),
+        ));
     gh.lazySingleton<_i815.PurchasePaymentLocalDataSource>(
         () => _i128.PurchasePaymentLocalDataSourceImpl(gh<_i50.AppDatabase>()));
+    gh.lazySingleton<_i944.StockCountsLocalDataSource>(
+        () => _i633.StockCountsLocalDataSourceImpl(gh<_i24.StockCountsDao>()));
+    gh.lazySingleton<_i27.ProductBarcodesLocalDataSource>(() =>
+        _i632.ProductBarcodesLocalDataSourceImpl(
+            gh<_i731.ProductBarcodesDao>()));
+    gh.lazySingleton<_i1021.SupplierLocalDataSource>(
+        () => _i838.SupplierLocalDataSourceImpl(
+              gh<_i70.SuppliersDao>(),
+              gh<_i541.SupplierMapper>(),
+            ));
+    gh.lazySingleton<_i611.PurchaseOrdersLocalDataSource>(
+        () => _i611.PurchaseOrdersLocalDataSourceImpl(
+              gh<_i174.PurchaseOrdersDao>(),
+              gh<_i647.PurchaseItemsDao>(),
+            ));
     gh.lazySingleton<_i627.SupplierProductLocalDataSource>(
         () => _i623.SupplierProductLocalDataSourceImpl(gh<_i50.AppDatabase>()));
+    gh.lazySingleton<_i339.PosTerminalsLocalDataSource>(() =>
+        _i797.PosTerminalsLocalDataSourceImpl(gh<_i53.PosTerminalsDao>()));
     gh.lazySingleton<_i664.DatabaseMaintenanceDao>(
         () => _i664.DatabaseMaintenanceDao(gh<_i50.AppDatabase>()));
     gh.lazySingleton<_i226.HomeDao>(
         () => _i226.HomeDao(gh<_i50.AppDatabase>()));
     gh.lazySingleton<_i984.ReportsDao>(
         () => _i984.ReportsDao(gh<_i50.AppDatabase>()));
-    gh.lazySingleton<_i897.ProductImagesDao>(
-        () => appModule.productImagesDao(gh<_i50.AppDatabase>()));
-    gh.lazySingleton<_i24.StockCountsDao>(
-        () => appModule.stockCountsDao(gh<_i50.AppDatabase>()));
-    gh.lazySingleton<_i731.ProductBarcodesDao>(
-        () => appModule.productBarcodesDao(gh<_i50.AppDatabase>()));
-    gh.lazySingleton<_i70.SuppliersDao>(
-        () => appModule.suppliersDao(gh<_i50.AppDatabase>()));
-    gh.lazySingleton<_i451.PosHeldSalesDao>(
-        () => appModule.posHeldSalesDao(gh<_i50.AppDatabase>()));
-    gh.lazySingleton<_i533.PosHeldSaleItemsDao>(
-        () => appModule.posHeldSaleItemsDao(gh<_i50.AppDatabase>()));
-    gh.lazySingleton<_i85.StockTransfersDao>(
-        () => appModule.stockTransfersDao(gh<_i50.AppDatabase>()));
-    gh.lazySingleton<_i961.PurchaseReceiptsDao>(
-        () => appModule.purchaseReceiptsDao(gh<_i50.AppDatabase>()));
-    gh.lazySingleton<_i816.PurchaseReceiptItemsDao>(
-        () => appModule.purchaseReceiptItemsDao(gh<_i50.AppDatabase>()));
-    gh.lazySingleton<_i911.ProductUnitsDao>(
-        () => appModule.productUnitsDao(gh<_i50.AppDatabase>()));
-    gh.lazySingleton<_i74.StockMovementsDao>(
-        () => appModule.stockMovementsDao(gh<_i50.AppDatabase>()));
-    gh.lazySingleton<_i880.StoresDao>(
-        () => appModule.storesDao(gh<_i50.AppDatabase>()));
-    gh.lazySingleton<_i50.CategoriesDao>(
-        () => appModule.categoriesDao(gh<_i50.AppDatabase>()));
-    gh.lazySingleton<_i285.CashRegistersDao>(
-        () => appModule.cashRegistersDao(gh<_i50.AppDatabase>()));
-    gh.lazySingleton<_i62.CashierShiftsDao>(
-        () => appModule.cashierShiftsDao(gh<_i50.AppDatabase>()));
-    gh.lazySingleton<_i53.PosTerminalsDao>(
-        () => appModule.posTerminalsDao(gh<_i50.AppDatabase>()));
-    gh.lazySingleton<_i174.PurchaseOrdersDao>(
-        () => appModule.purchaseOrdersDao(gh<_i50.AppDatabase>()));
-    gh.lazySingleton<_i647.PurchaseItemsDao>(
-        () => appModule.purchaseItemsDao(gh<_i50.AppDatabase>()));
+    gh.lazySingleton<_i123.ProductImageRepository>(() =>
+        _i418.ProductImageRepositoryImpl(
+            gh<_i1014.ProductImagesLocalDataSource>()));
+    gh.lazySingleton<_i233.SaleTaxLocalDataSource>(
+        () => _i931.SaleTaxLocalDataSourceImpl(gh<_i187.SaleTaxesDao>()));
     gh.lazySingleton<_i576.ProductImageLocalRepository>(() =>
         _i13.ProductImageLocalRepositoryImpl(gh<_i897.ProductImagesDao>()));
+    gh.lazySingleton<_i402.ExpensesLocalDataSource>(
+        () => _i525.ExpensesLocalDataSourceImpl(gh<_i788.ExpensesDao>()));
+    gh.lazySingleton<_i543.SupplierRepository>(() =>
+        _i993.SupplierRepositoryImpl(gh<_i1021.SupplierLocalDataSource>()));
     gh.lazySingleton<_i463.PosHeldSalesLocalDataSource>(
         () => _i731.PosHeldSalesLocalDataSourceImpl(
               gh<_i451.PosHeldSalesDao>(),
@@ -729,6 +924,9 @@ extension GetItInjectableX on _i174.GetIt {
             ));
     gh.lazySingleton<_i433.StockTransfersLocalDataSource>(() =>
         _i270.StockTransfersLocalDataSourceImpl(gh<_i85.StockTransfersDao>()));
+    gh.lazySingleton<_i584.PurchaseOrderRepository>(() =>
+        _i1058.PurchaseOrderRepositoryImpl(
+            gh<_i611.PurchaseOrdersLocalDataSource>()));
     gh.lazySingleton<_i47.ProductBarcodeLocalRepository>(() =>
         _i689.ProductBarcodeLocalRepositoryImpl(
             gh<_i731.ProductBarcodesDao>()));
@@ -740,18 +938,63 @@ extension GetItInjectableX on _i174.GetIt {
               gh<_i961.PurchaseReceiptsDao>(),
               gh<_i816.PurchaseReceiptItemsDao>(),
             ));
+    gh.lazySingleton<_i703.UpdateExpense>(
+        () => _i703.UpdateExpense(gh<_i322.ExpenseRepository>()));
+    gh.lazySingleton<_i962.CancelExpense>(
+        () => _i962.CancelExpense(gh<_i322.ExpenseRepository>()));
+    gh.lazySingleton<_i811.CountExpenses>(
+        () => _i811.CountExpenses(gh<_i322.ExpenseRepository>()));
+    gh.lazySingleton<_i361.CountExpensesByStatus>(
+        () => _i361.CountExpensesByStatus(gh<_i322.ExpenseRepository>()));
+    gh.lazySingleton<_i38.CreateExpense>(
+        () => _i38.CreateExpense(gh<_i322.ExpenseRepository>()));
+    gh.lazySingleton<_i1051.GetAllExpenses>(
+        () => _i1051.GetAllExpenses(gh<_i322.ExpenseRepository>()));
+    gh.lazySingleton<_i838.GetExpenseById>(
+        () => _i838.GetExpenseById(gh<_i322.ExpenseRepository>()));
+    gh.lazySingleton<_i796.GetExpensesByCategory>(
+        () => _i796.GetExpensesByCategory(gh<_i322.ExpenseRepository>()));
+    gh.lazySingleton<_i449.GetExpensesByDateRange>(
+        () => _i449.GetExpensesByDateRange(gh<_i322.ExpenseRepository>()));
+    gh.lazySingleton<_i611.GetExpensesByPaymentMethod>(
+        () => _i611.GetExpensesByPaymentMethod(gh<_i322.ExpenseRepository>()));
+    gh.lazySingleton<_i242.GetExpensesByStatus>(
+        () => _i242.GetExpensesByStatus(gh<_i322.ExpenseRepository>()));
+    gh.lazySingleton<_i958.GetTotalByCategory>(
+        () => _i958.GetTotalByCategory(gh<_i322.ExpenseRepository>()));
+    gh.lazySingleton<_i1063.GetTotalByPaymentMethod>(
+        () => _i1063.GetTotalByPaymentMethod(gh<_i322.ExpenseRepository>()));
+    gh.lazySingleton<_i526.GetTotalExpenses>(
+        () => _i526.GetTotalExpenses(gh<_i322.ExpenseRepository>()));
+    gh.lazySingleton<_i204.GetTotalExpensesByDateRange>(
+        () => _i204.GetTotalExpensesByDateRange(gh<_i322.ExpenseRepository>()));
+    gh.lazySingleton<_i922.SearchExpenses>(
+        () => _i922.SearchExpenses(gh<_i322.ExpenseRepository>()));
+    gh.lazySingleton<_i163.UpdateExpense>(
+        () => _i163.UpdateExpense(gh<_i322.ExpenseRepository>()));
+    gh.lazySingleton<_i642.WatchAllExpenses>(
+        () => _i642.WatchAllExpenses(gh<_i322.ExpenseRepository>()));
+    gh.lazySingleton<_i481.WatchExpensesByCategory>(
+        () => _i481.WatchExpensesByCategory(gh<_i322.ExpenseRepository>()));
+    gh.lazySingleton<_i85.WatchExpensesByDateRange>(
+        () => _i85.WatchExpensesByDateRange(gh<_i322.ExpenseRepository>()));
     gh.lazySingleton<_i958.GoogleDriveDataSource>(
         () => _i958.GoogleDriveDataSource(gh<_i85.GoogleAuthDataSource>()));
+    gh.lazySingleton<_i50.ProductTaxesLocalDataSource>(() =>
+        _i57.ProductTaxesLocalDataSourceImpl(gh<_i584.ProductTaxesDao>()));
     gh.lazySingleton<_i540.ProductUnitLocalRepository>(() =>
         _i552.ProductUnitLocalRepositoryImpl(gh<_i911.ProductUnitsDao>()));
     gh.lazySingleton<_i735.HomeLocalDataSource>(
         () => _i139.HomeLocalDataSourceImpl(gh<_i226.HomeDao>()));
-    gh.lazySingleton<_i674.PosTerminalsLocalDataSource>(() =>
-        _i663.PosTerminalsLocalDataSourceImpl(gh<_i53.PosTerminalsDao>()));
     gh.lazySingleton<_i151.StockMovementsLocalDataSource>(() =>
         _i178.StockMovementsLocalDataSourceImpl(gh<_i74.StockMovementsDao>()));
     gh.lazySingleton<_i689.ProductUnitsLocalDataSource>(() =>
         _i347.ProductUnitsLocalDataSourceImpl(gh<_i911.ProductUnitsDao>()));
+    gh.lazySingleton<_i211.SaleTaxRepository>(
+        () => _i159.SaleTaxRepositoryImpl(gh<_i233.SaleTaxLocalDataSource>()));
+    gh.lazySingleton<_i793.PosTerminalsRepository>(() =>
+        _i486.PosTerminalsRepositoryImpl(
+            gh<_i339.PosTerminalsLocalDataSource>()));
     gh.lazySingleton<_i0.HomeRepository>(
         () => _i76.HomeRepositoryImpl(gh<_i735.HomeLocalDataSource>()));
     gh.lazySingleton<_i924.CancelSaleUseCase>(
@@ -774,6 +1017,9 @@ extension GetItInjectableX on _i174.GetIt {
         () => _i1012.SalesLocalDataSourceImpl(gh<_i50.AppDatabase>()));
     gh.lazySingleton<_i272.StoresLocalDataSource>(
         () => _i655.StoresLocalDataSourceImpl(gh<_i880.StoresDao>()));
+    gh.lazySingleton<_i383.StockCountsRepository>(() =>
+        _i298.StockCountsRepositoryImpl(
+            gh<_i944.StockCountsLocalDataSource>()));
     gh.lazySingleton<_i154.BrandLocalRepository>(
         () => _i245.BrandLocalRepositoryImpl(gh<_i50.AppDatabase>()));
     gh.lazySingleton<_i1058.CashMovementsLocalDataSource>(
@@ -781,18 +1027,79 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i21.SupplierProductsRepository>(() =>
         _i1011.SupplierProductsRepositoryImpl(
             gh<_i627.SupplierProductLocalDataSource>()));
+    gh.lazySingleton<_i349.SupplierFilterUseCases>(
+        () => _i349.SupplierFilterUseCases(gh<_i543.SupplierRepository>()));
+    gh.lazySingleton<_i689.SupplierFinancialUseCases>(
+        () => _i689.SupplierFinancialUseCases(gh<_i543.SupplierRepository>()));
+    gh.lazySingleton<_i935.SupplierPaginationUseCases>(
+        () => _i935.SupplierPaginationUseCases(gh<_i543.SupplierRepository>()));
+    gh.lazySingleton<_i581.SupplierStatisticsUseCases>(
+        () => _i581.SupplierStatisticsUseCases(gh<_i543.SupplierRepository>()));
+    gh.lazySingleton<_i370.SupplierStatusUseCases>(
+        () => _i370.SupplierStatusUseCases(gh<_i543.SupplierRepository>()));
+    gh.lazySingleton<_i50.SupplierValidationUseCases>(
+        () => _i50.SupplierValidationUseCases(gh<_i543.SupplierRepository>()));
+    gh.lazySingleton<_i620.SupplierWatchUseCases>(
+        () => _i620.SupplierWatchUseCases(gh<_i543.SupplierRepository>()));
+    gh.lazySingleton<_i565.DeleteProductImage>(
+        () => _i565.DeleteProductImage(gh<_i123.ProductImageRepository>()));
+    gh.lazySingleton<_i435.GetProductImages>(
+        () => _i435.GetProductImages(gh<_i123.ProductImageRepository>()));
+    gh.lazySingleton<_i975.InsertProductImage>(
+        () => _i975.InsertProductImage(gh<_i123.ProductImageRepository>()));
+    gh.lazySingleton<_i752.SetPrimaryProductImage>(
+        () => _i752.SetPrimaryProductImage(gh<_i123.ProductImageRepository>()));
+    gh.lazySingleton<_i756.UpdateProductImage>(
+        () => _i756.UpdateProductImage(gh<_i123.ProductImageRepository>()));
+    gh.lazySingleton<_i234.WatchProductImages>(
+        () => _i234.WatchProductImages(gh<_i123.ProductImageRepository>()));
+    gh.lazySingleton<_i727.DiscountRuleLocalDataSource>(() =>
+        _i908.DiscountRuleLocalDataSourceImpl(gh<_i923.DiscountRulesDao>()));
     gh.lazySingleton<_i32.ProductsLocalDataSource>(
         () => _i1025.ProductsLocalDataSourceImpl(gh<_i50.AppDatabase>()));
     gh.lazySingleton<_i559.CategoryLocalDataSource>(
         () => _i88.CategoryLocalDataSourceImpl(dao: gh<_i50.CategoriesDao>()));
+    gh.lazySingleton<_i934.CustomerPaymentsLocalDataSource>(() =>
+        _i973.CustomerPaymentsLocalDataSourceImpl(
+            gh<_i407.CustomerPaymentsDao>()));
     gh.lazySingleton<_i907.PurchaseReceiptRepository>(() =>
         _i686.PurchaseReceiptRepositoryImpl(
             gh<_i832.PurchaseReceiptsLocalDataSource>()));
+    gh.factory<_i937.ExpensesBloc>(() => _i937.ExpensesBloc(
+          gh<_i38.CreateExpense>(),
+          gh<_i163.UpdateExpense>(),
+          gh<_i838.GetExpenseById>(),
+          gh<_i1051.GetAllExpenses>(),
+          gh<_i642.WatchAllExpenses>(),
+          gh<_i796.GetExpensesByCategory>(),
+          gh<_i611.GetExpensesByPaymentMethod>(),
+          gh<_i242.GetExpensesByStatus>(),
+          gh<_i449.GetExpensesByDateRange>(),
+          gh<_i922.SearchExpenses>(),
+          gh<_i962.CancelExpense>(),
+          gh<_i526.GetTotalExpenses>(),
+          gh<_i204.GetTotalExpensesByDateRange>(),
+          gh<_i958.GetTotalByCategory>(),
+          gh<_i1063.GetTotalByPaymentMethod>(),
+          gh<_i811.CountExpenses>(),
+          gh<_i361.CountExpensesByStatus>(),
+        ));
+    gh.lazySingleton<_i999.ExpenseCategoryLocalDataSource>(() =>
+        _i204.ExpenseCategoryLocalDataSourceImpl(
+            gh<_i231.ExpenseCategoriesDao>()));
+    gh.lazySingleton<_i756.ProductTaxesRepository>(() =>
+        _i690.ProductTaxesRepositoryImpl(
+            gh<_i50.ProductTaxesLocalDataSource>()));
+    gh.lazySingleton<_i386.TaxesLocalDataSource>(
+        () => _i150.TaxesLocalDataSourceImpl(gh<_i998.TaxesDao>()));
     gh.lazySingleton<_i349.PurchasePaymentRepository>(() =>
         _i869.PurchasePaymentRepositoryImpl(
             gh<_i815.PurchasePaymentLocalDataSource>()));
     gh.lazySingleton<_i735.CashRegistersLocalDataSource>(() =>
         _i1054.CashRegistersLocalDataSourceImpl(gh<_i285.CashRegistersDao>()));
+    gh.lazySingleton<_i308.CustomerPaymentAllocationsLocalDataSource>(() =>
+        _i1021.CustomerPaymentAllocationsLocalDataSourceImpl(
+            gh<_i603.CustomerPaymentAllocationsDao>()));
     gh.lazySingleton<_i394.ProductStocksRepository>(() =>
         _i690.ProductStocksRepositoryImpl(
             gh<_i986.ProductStocksLocalDataSource>()));
@@ -802,9 +1109,6 @@ extension GetItInjectableX on _i174.GetIt {
           gh<_i44.LocalBackupDataSource>(),
           gh<_i50.AppDatabase>(),
         ));
-    gh.lazySingleton<_i924.PosTerminalsRepository>(() =>
-        _i1042.PosTerminalsRepositoryImpl(
-            gh<_i674.PosTerminalsLocalDataSource>()));
     gh.lazySingleton<_i795.StockAdjustmentsLocalDataSource>(() =>
         _i689.StockAdjustmentsLocalDataSourceImpl(gh<_i50.AppDatabase>()));
     gh.lazySingleton<_i1062.PaymentMethodsLocalDataSource>(
@@ -814,6 +1118,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i388.PosHeldSalesRepository>(() =>
         _i736.PosHeldSalesRepositoryImpl(
             gh<_i463.PosHeldSalesLocalDataSource>()));
+    gh.lazySingleton<_i420.CustomerPaymentAllocationRepository>(() =>
+        _i379.CustomerPaymentAllocationRepositoryImpl(
+            gh<_i308.CustomerPaymentAllocationsLocalDataSource>()));
     gh.lazySingleton<_i897.StoresRepository>(
         () => _i211.StoresRepositoryImpl(gh<_i272.StoresLocalDataSource>()));
     gh.lazySingleton<_i624.CashierShiftsLocalDataSource>(() =>
@@ -833,32 +1140,86 @@ extension GetItInjectableX on _i174.GetIt {
         () => _i92.GetPurchaseReceipts(gh<_i907.PurchaseReceiptRepository>()));
     gh.lazySingleton<_i220.ReceivePurchaseItems>(() =>
         _i220.ReceivePurchaseItems(gh<_i907.PurchaseReceiptRepository>()));
+    gh.lazySingleton<_i812.SupplierCrudUseCases>(
+        () => _i812.SupplierCrudUseCases(gh<_i543.SupplierRepository>()));
+    gh.lazySingleton<_i411.SupplierSearchUseCases>(
+        () => _i411.SupplierSearchUseCases(gh<_i543.SupplierRepository>()));
+    gh.lazySingleton<_i534.SupplierCrudUseCases>(
+        () => _i534.SupplierCrudUseCases(gh<_i543.SupplierRepository>()));
+    gh.lazySingleton<_i534.SupplierQueryUseCases>(
+        () => _i534.SupplierQueryUseCases(gh<_i543.SupplierRepository>()));
+    gh.lazySingleton<_i534.SupplierSearchUseCases>(
+        () => _i534.SupplierSearchUseCases(gh<_i543.SupplierRepository>()));
+    gh.lazySingleton<_i534.SupplierClassificationUseCases>(() =>
+        _i534.SupplierClassificationUseCases(gh<_i543.SupplierRepository>()));
+    gh.lazySingleton<_i534.SupplierFinancialUseCases>(
+        () => _i534.SupplierFinancialUseCases(gh<_i543.SupplierRepository>()));
+    gh.lazySingleton<_i534.SupplierManagementUseCases>(
+        () => _i534.SupplierManagementUseCases(gh<_i543.SupplierRepository>()));
+    gh.lazySingleton<_i534.SupplierStatisticsUseCases>(
+        () => _i534.SupplierStatisticsUseCases(gh<_i543.SupplierRepository>()));
+    gh.lazySingleton<_i534.SupplierValidationUseCases>(
+        () => _i534.SupplierValidationUseCases(gh<_i543.SupplierRepository>()));
     gh.lazySingleton<_i434.SalesRepository>(
         () => _i779.SalesRepositoryImpl(gh<_i1035.SalesLocalDataSource>()));
-    gh.lazySingleton<_i1014.ProductImagesLocalDataSource>(() =>
-        _i980.ProductImagesLocalDataSourceImpl(gh<_i897.ProductImagesDao>()));
-    gh.lazySingleton<_i944.StockCountsLocalDataSource>(
-        () => _i633.StockCountsLocalDataSourceImpl(gh<_i24.StockCountsDao>()));
-    gh.lazySingleton<_i27.ProductBarcodesLocalDataSource>(() =>
-        _i632.ProductBarcodesLocalDataSourceImpl(
-            gh<_i731.ProductBarcodesDao>()));
-    gh.lazySingleton<_i1021.SupplierLocalDataSource>(
-        () => _i838.SupplierLocalDataSourceImpl(
-              gh<_i70.SuppliersDao>(),
-              gh<_i541.SupplierMapper>(),
-            ));
-    gh.lazySingleton<_i611.PurchaseOrdersLocalDataSource>(
-        () => _i611.PurchaseOrdersLocalDataSourceImpl(
-              gh<_i174.PurchaseOrdersDao>(),
-              gh<_i647.PurchaseItemsDao>(),
-            ));
-    gh.lazySingleton<_i880.PosTerminalsLocalDataSource>(() =>
-        _i239.PosTerminalsLocalDataSourceImpl(gh<_i53.PosTerminalsDao>()));
-    gh.lazySingleton<_i339.PosTerminalsLocalDataSource>(() =>
-        _i797.PosTerminalsLocalDataSourceImpl(gh<_i53.PosTerminalsDao>()));
-    gh.lazySingleton<_i123.ProductImageRepository>(() =>
-        _i418.ProductImageRepositoryImpl(
-            gh<_i1014.ProductImagesLocalDataSource>()));
+    gh.lazySingleton<_i463.DeleteSaleTaxes>(
+        () => _i463.DeleteSaleTaxes(gh<_i211.SaleTaxRepository>()));
+    gh.lazySingleton<_i97.GetSaleTaxById>(
+        () => _i97.GetSaleTaxById(gh<_i211.SaleTaxRepository>()));
+    gh.lazySingleton<_i622.GetSaleTaxes>(
+        () => _i622.GetSaleTaxes(gh<_i211.SaleTaxRepository>()));
+    gh.lazySingleton<_i783.GetSaleTaxesByProduct>(
+        () => _i783.GetSaleTaxesByProduct(gh<_i211.SaleTaxRepository>()));
+    gh.lazySingleton<_i56.GetTotalSaleTax>(
+        () => _i56.GetTotalSaleTax(gh<_i211.SaleTaxRepository>()));
+    gh.lazySingleton<_i445.InsertManySaleTaxes>(
+        () => _i445.InsertManySaleTaxes(gh<_i211.SaleTaxRepository>()));
+    gh.lazySingleton<_i610.InsertSaleTax>(
+        () => _i610.InsertSaleTax(gh<_i211.SaleTaxRepository>()));
+    gh.lazySingleton<_i989.ReplaceSaleTaxes>(
+        () => _i989.ReplaceSaleTaxes(gh<_i211.SaleTaxRepository>()));
+    gh.lazySingleton<_i986.WatchSaleTaxes>(
+        () => _i986.WatchSaleTaxes(gh<_i211.SaleTaxRepository>()));
+    gh.factory<_i469.DeletePurchaseOrderItem>(() =>
+        _i469.DeletePurchaseOrderItem(gh<_i584.PurchaseOrderRepository>()));
+    gh.lazySingleton<_i1054.InsertPurchaseOrder>(
+        () => _i1054.InsertPurchaseOrder(gh<_i584.PurchaseOrderRepository>()));
+    gh.lazySingleton<_i1054.UpdatePurchaseOrder>(
+        () => _i1054.UpdatePurchaseOrder(gh<_i584.PurchaseOrderRepository>()));
+    gh.lazySingleton<_i1054.DeletePurchaseOrder>(
+        () => _i1054.DeletePurchaseOrder(gh<_i584.PurchaseOrderRepository>()));
+    gh.lazySingleton<_i1054.GetPurchaseOrderById>(
+        () => _i1054.GetPurchaseOrderById(gh<_i584.PurchaseOrderRepository>()));
+    gh.lazySingleton<_i1054.GetAllPurchaseOrders>(
+        () => _i1054.GetAllPurchaseOrders(gh<_i584.PurchaseOrderRepository>()));
+    gh.lazySingleton<_i1054.WatchAllPurchaseOrders>(() =>
+        _i1054.WatchAllPurchaseOrders(gh<_i584.PurchaseOrderRepository>()));
+    gh.lazySingleton<_i469.GetPurchaseOrderItems>(
+        () => _i469.GetPurchaseOrderItems(gh<_i584.PurchaseOrderRepository>()));
+    gh.lazySingleton<_i469.WatchPurchaseOrderItems>(() =>
+        _i469.WatchPurchaseOrderItems(gh<_i584.PurchaseOrderRepository>()));
+    gh.lazySingleton<_i469.UpdatePurchaseOrderItem>(() =>
+        _i469.UpdatePurchaseOrderItem(gh<_i584.PurchaseOrderRepository>()));
+    gh.lazySingleton<_i469.DeletePurchaseOrderItems>(() =>
+        _i469.DeletePurchaseOrderItems(gh<_i584.PurchaseOrderRepository>()));
+    gh.lazySingleton<_i62.GetPurchaseOrdersBySupplier>(() =>
+        _i62.GetPurchaseOrdersBySupplier(gh<_i584.PurchaseOrderRepository>()));
+    gh.lazySingleton<_i62.WatchPurchaseOrdersBySupplier>(() =>
+        _i62.WatchPurchaseOrdersBySupplier(
+            gh<_i584.PurchaseOrderRepository>()));
+    gh.lazySingleton<_i62.GetPurchaseOrdersByStatus>(() =>
+        _i62.GetPurchaseOrdersByStatus(gh<_i584.PurchaseOrderRepository>()));
+    gh.lazySingleton<_i208.GetPurchaseOrderItemsCount>(() =>
+        _i208.GetPurchaseOrderItemsCount(gh<_i584.PurchaseOrderRepository>()));
+    gh.lazySingleton<_i208.GetPurchaseOrderItemsTotal>(() =>
+        _i208.GetPurchaseOrderItemsTotal(gh<_i584.PurchaseOrderRepository>()));
+    gh.factory<_i499.PosTerminalsBloc>(
+        () => _i499.PosTerminalsBloc(gh<_i793.PosTerminalsRepository>()));
+    gh.lazySingleton<_i686.CustomerPaymentRepository>(() =>
+        _i181.CustomerPaymentRepositoryImpl(
+            gh<_i934.CustomerPaymentsLocalDataSource>()));
+    gh.lazySingleton<_i478.TaxesRepository>(
+        () => _i607.TaxesRepositoryImpl(gh<_i386.TaxesLocalDataSource>()));
     gh.lazySingleton<_i747.AddSalePayment>(
         () => _i747.AddSalePayment(gh<_i434.SalesRepository>()));
     gh.lazySingleton<_i934.CancelSale>(
@@ -888,16 +1249,38 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i226.ProductBarcodeRepository>(() =>
         _i614.ProductBarcodeRepositoryImpl(
             gh<_i47.ProductBarcodeLocalRepository>()));
+    gh.lazySingleton<_i379.DiscountRuleRepository>(() =>
+        _i964.DiscountRuleRepositoryImpl(
+            gh<_i727.DiscountRuleLocalDataSource>()));
     gh.lazySingleton<_i874.CustomerRepository>(() =>
         _i866.CustomersRepositoryImpl(gh<_i442.CustomerLocalDataSource>()));
     gh.lazySingleton<_i56.ProductUnitRepository>(() =>
         _i561.ProductUnitRepositoryImpl(
             gh<_i540.ProductUnitLocalRepository>()));
+    gh.lazySingleton<_i35.GetAllCustomerPayments>(() =>
+        _i35.GetAllCustomerPayments(gh<_i686.CustomerPaymentRepository>()));
+    gh.lazySingleton<_i750.GetCustomerPaymentAllocatedAmount>(() =>
+        _i750.GetCustomerPaymentAllocatedAmount(
+            gh<_i686.CustomerPaymentRepository>()));
+    gh.lazySingleton<_i221.GetCustomerPaymentById>(() =>
+        _i221.GetCustomerPaymentById(gh<_i686.CustomerPaymentRepository>()));
+    gh.lazySingleton<_i702.GetCustomerPaymentUnallocatedAmount>(() =>
+        _i702.GetCustomerPaymentUnallocatedAmount(
+            gh<_i686.CustomerPaymentRepository>()));
+    gh.lazySingleton<_i562.GetCustomerPaymentsByCustomer>(() =>
+        _i562.GetCustomerPaymentsByCustomer(
+            gh<_i686.CustomerPaymentRepository>()));
+    gh.lazySingleton<_i637.GetCustomerTotalPayments>(() =>
+        _i637.GetCustomerTotalPayments(gh<_i686.CustomerPaymentRepository>()));
+    gh.lazySingleton<_i3.InsertCustomerPayment>(
+        () => _i3.InsertCustomerPayment(gh<_i686.CustomerPaymentRepository>()));
+    gh.lazySingleton<_i577.VoidCustomerPayment>(
+        () => _i577.VoidCustomerPayment(gh<_i686.CustomerPaymentRepository>()));
+    gh.lazySingleton<_i490.WatchCustomerPayments>(() =>
+        _i490.WatchCustomerPayments(gh<_i686.CustomerPaymentRepository>()));
     gh.lazySingleton<_i68.StockTransfersRepository>(() =>
         _i246.StockTransfersRepositoryImpl(
             gh<_i433.StockTransfersLocalDataSource>()));
-    gh.lazySingleton<_i543.SupplierRepository>(() =>
-        _i993.SupplierRepositoryImpl(gh<_i1021.SupplierLocalDataSource>()));
     gh.lazySingleton<_i228.CategoryRepository>(() =>
         _i221.CategoryRepositoryImpl(
             localDataSource: gh<_i559.CategoryLocalDataSource>()));
@@ -937,12 +1320,66 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i857.PurchasePaymentStatisticsUseCases>(() =>
         _i857.PurchasePaymentStatisticsUseCases(
             gh<_i349.PurchasePaymentRepository>()));
+    gh.lazySingleton<_i474.AllocateCustomerPayment>(() =>
+        _i474.AllocateCustomerPayment(
+            gh<_i420.CustomerPaymentAllocationRepository>()));
+    gh.lazySingleton<_i119.DeleteCustomerPaymentAllocation>(() =>
+        _i119.DeleteCustomerPaymentAllocation(
+            gh<_i420.CustomerPaymentAllocationRepository>()));
+    gh.lazySingleton<_i710.GetAllocationsByPayment>(() =>
+        _i710.GetAllocationsByPayment(
+            gh<_i420.CustomerPaymentAllocationRepository>()));
+    gh.lazySingleton<_i637.GetAllocationsBySale>(() =>
+        _i637.GetAllocationsBySale(
+            gh<_i420.CustomerPaymentAllocationRepository>()));
+    gh.lazySingleton<_i116.WatchAllocationsByPayment>(() =>
+        _i116.WatchAllocationsByPayment(
+            gh<_i420.CustomerPaymentAllocationRepository>()));
+    gh.factory<_i835.ProductImagesBloc>(() => _i835.ProductImagesBloc(
+          gh<_i435.GetProductImages>(),
+          gh<_i234.WatchProductImages>(),
+          gh<_i975.InsertProductImage>(),
+          gh<_i756.UpdateProductImage>(),
+          gh<_i752.SetPrimaryProductImage>(),
+          gh<_i565.DeleteProductImage>(),
+        ));
+    gh.lazySingleton<_i215.CreateTax>(
+        () => _i215.CreateTax(gh<_i478.TaxesRepository>()));
+    gh.lazySingleton<_i215.UpdateTax>(
+        () => _i215.UpdateTax(gh<_i478.TaxesRepository>()));
+    gh.lazySingleton<_i215.SetTaxActive>(
+        () => _i215.SetTaxActive(gh<_i478.TaxesRepository>()));
+    gh.lazySingleton<_i215.DeleteTax>(
+        () => _i215.DeleteTax(gh<_i478.TaxesRepository>()));
+    gh.lazySingleton<_i94.GetAllTaxes>(
+        () => _i94.GetAllTaxes(gh<_i478.TaxesRepository>()));
+    gh.lazySingleton<_i94.WatchAllTaxes>(
+        () => _i94.WatchAllTaxes(gh<_i478.TaxesRepository>()));
+    gh.lazySingleton<_i94.GetActiveTaxes>(
+        () => _i94.GetActiveTaxes(gh<_i478.TaxesRepository>()));
+    gh.lazySingleton<_i94.WatchActiveTaxes>(
+        () => _i94.WatchActiveTaxes(gh<_i478.TaxesRepository>()));
+    gh.lazySingleton<_i94.GetTaxById>(
+        () => _i94.GetTaxById(gh<_i478.TaxesRepository>()));
+    gh.lazySingleton<_i94.GetTaxByCode>(
+        () => _i94.GetTaxByCode(gh<_i478.TaxesRepository>()));
+    gh.lazySingleton<_i94.GetDefaultTax>(
+        () => _i94.GetDefaultTax(gh<_i478.TaxesRepository>()));
+    gh.lazySingleton<_i94.SearchTaxes>(
+        () => _i94.SearchTaxes(gh<_i478.TaxesRepository>()));
     gh.lazySingleton<_i866.StockMovementsRepository>(() =>
         _i1046.StockMovementsRepositoryImpl(
             gh<_i151.StockMovementsLocalDataSource>()));
-    gh.lazySingleton<_i584.PurchaseOrderRepository>(() =>
-        _i1058.PurchaseOrderRepositoryImpl(
-            gh<_i611.PurchaseOrdersLocalDataSource>()));
+    gh.lazySingleton<_i970.StockCountCrudUseCases>(
+        () => _i970.StockCountCrudUseCases(gh<_i383.StockCountsRepository>()));
+    gh.lazySingleton<_i549.StockCountItemUseCases>(
+        () => _i549.StockCountItemUseCases(gh<_i383.StockCountsRepository>()));
+    gh.lazySingleton<_i82.StockCountQueryUseCases>(
+        () => _i82.StockCountQueryUseCases(gh<_i383.StockCountsRepository>()));
+    gh.lazySingleton<_i207.StockCountStatisticsUseCases>(() =>
+        _i207.StockCountStatisticsUseCases(gh<_i383.StockCountsRepository>()));
+    gh.lazySingleton<_i767.StockCountWorkflowUseCases>(() =>
+        _i767.StockCountWorkflowUseCases(gh<_i383.StockCountsRepository>()));
     gh.lazySingleton<_i266.CashMovementsRepository>(() =>
         _i574.CashMovementsRepositoryImpl(
             gh<_i1058.CashMovementsLocalDataSource>()));
@@ -960,9 +1397,32 @@ extension GetItInjectableX on _i174.GetIt {
         () => _i445.UpdateCustomerUseCase(gh<_i874.CustomerRepository>()));
     gh.lazySingleton<_i996.WatchCustomersUseCase>(
         () => _i996.WatchCustomersUseCase(gh<_i874.CustomerRepository>()));
-    gh.lazySingleton<_i793.PosTerminalsRepository>(() =>
-        _i486.PosTerminalsRepositoryImpl(
-            gh<_i339.PosTerminalsLocalDataSource>()));
+    gh.factory<_i283.PurchaseOrderBloc>(() => _i283.PurchaseOrderBloc(
+          insertOrder: gh<_i1054.InsertPurchaseOrder>(),
+          updateOrder: gh<_i1054.UpdatePurchaseOrder>(),
+          deleteOrder: gh<_i1054.DeletePurchaseOrder>(),
+          getOrderById: gh<_i1054.GetPurchaseOrderById>(),
+          getAllOrders: gh<_i1054.GetAllPurchaseOrders>(),
+          watchAllOrders: gh<_i1054.WatchAllPurchaseOrders>(),
+          getBySupplier: gh<_i62.GetPurchaseOrdersBySupplier>(),
+          watchBySupplier: gh<_i62.WatchPurchaseOrdersBySupplier>(),
+          getByStatus: gh<_i62.GetPurchaseOrdersByStatus>(),
+          getItems: gh<_i469.GetPurchaseOrderItems>(),
+          watchItems: gh<_i469.WatchPurchaseOrderItems>(),
+          updateItem: gh<_i469.UpdatePurchaseOrderItem>(),
+          deleteItem: gh<_i469.DeletePurchaseOrderItem>(),
+          deleteItems: gh<_i469.DeletePurchaseOrderItems>(),
+          getItemsCount: gh<_i208.GetPurchaseOrderItemsCount>(),
+          getItemsTotal: gh<_i208.GetPurchaseOrderItemsTotal>(),
+        ));
+    gh.factory<_i636.CustomerPaymentAllocationsBloc>(
+        () => _i636.CustomerPaymentAllocationsBloc(
+              gh<_i474.AllocateCustomerPayment>(),
+              gh<_i710.GetAllocationsByPayment>(),
+              gh<_i637.GetAllocationsBySale>(),
+              gh<_i116.WatchAllocationsByPayment>(),
+              gh<_i119.DeleteCustomerPaymentAllocation>(),
+            ));
     gh.lazySingleton<_i953.CancelCashierShift>(
         () => _i953.CancelCashierShift(gh<_i753.CashierShiftsRepository>()));
     gh.lazySingleton<_i941.CloseCashierShift>(
@@ -977,6 +1437,27 @@ extension GetItInjectableX on _i174.GetIt {
         () => _i471.OpenCashierShift(gh<_i753.CashierShiftsRepository>()));
     gh.lazySingleton<_i813.WatchCashierShifts>(
         () => _i813.WatchCashierShifts(gh<_i753.CashierShiftsRepository>()));
+    gh.factory<_i126.SaleTaxesBloc>(() => _i126.SaleTaxesBloc(
+          gh<_i622.GetSaleTaxes>(),
+          gh<_i986.WatchSaleTaxes>(),
+          gh<_i97.GetSaleTaxById>(),
+          gh<_i783.GetSaleTaxesByProduct>(),
+          gh<_i56.GetTotalSaleTax>(),
+          gh<_i610.InsertSaleTax>(),
+          gh<_i445.InsertManySaleTaxes>(),
+          gh<_i989.ReplaceSaleTaxes>(),
+          gh<_i463.DeleteSaleTaxes>(),
+        ));
+    gh.lazySingleton<_i718.ExpenseCategoryRepository>(() =>
+        _i906.ExpenseCategoryRepositoryImpl(
+            gh<_i999.ExpenseCategoryLocalDataSource>()));
+    gh.factory<_i1024.StockCountsBloc>(() => _i1024.StockCountsBloc(
+          crud: gh<_i970.StockCountCrudUseCases>(),
+          query: gh<_i82.StockCountQueryUseCases>(),
+          items: gh<_i549.StockCountItemUseCases>(),
+          workflow: gh<_i767.StockCountWorkflowUseCases>(),
+          statistics: gh<_i207.StockCountStatisticsUseCases>(),
+        ));
     gh.lazySingleton<_i875.CancelHeldSale>(
         () => _i875.CancelHeldSale(gh<_i388.PosHeldSalesRepository>()));
     gh.lazySingleton<_i460.CreateHeldSale>(
@@ -1003,9 +1484,6 @@ extension GetItInjectableX on _i174.GetIt {
         () => _i253.WatchHeldSales(gh<_i388.PosHeldSalesRepository>()));
     gh.lazySingleton<_i819.GetCustomersUseCase>(
         () => _i819.GetCustomersUseCase(gh<_i874.CustomerRepository>()));
-    gh.lazySingleton<_i383.StockCountsRepository>(() =>
-        _i298.StockCountsRepositoryImpl(
-            gh<_i944.StockCountsLocalDataSource>()));
     gh.lazySingleton<_i996.PosSettingsRepository>(() =>
         _i358.PosSettingsRepositoryImpl(
             localDataSource: gh<_i468.PosSettingsLocalDataSource>()));
@@ -1021,35 +1499,19 @@ extension GetItInjectableX on _i174.GetIt {
           gh<_i105.RestoreBackup>(),
           gh<_i105.DeleteBackup>(),
         ));
-    gh.lazySingleton<_i349.SupplierFilterUseCases>(
-        () => _i349.SupplierFilterUseCases(gh<_i543.SupplierRepository>()));
-    gh.lazySingleton<_i689.SupplierFinancialUseCases>(
-        () => _i689.SupplierFinancialUseCases(gh<_i543.SupplierRepository>()));
-    gh.lazySingleton<_i935.SupplierPaginationUseCases>(
-        () => _i935.SupplierPaginationUseCases(gh<_i543.SupplierRepository>()));
-    gh.lazySingleton<_i581.SupplierStatisticsUseCases>(
-        () => _i581.SupplierStatisticsUseCases(gh<_i543.SupplierRepository>()));
-    gh.lazySingleton<_i370.SupplierStatusUseCases>(
-        () => _i370.SupplierStatusUseCases(gh<_i543.SupplierRepository>()));
-    gh.lazySingleton<_i50.SupplierValidationUseCases>(
-        () => _i50.SupplierValidationUseCases(gh<_i543.SupplierRepository>()));
-    gh.lazySingleton<_i620.SupplierWatchUseCases>(
-        () => _i620.SupplierWatchUseCases(gh<_i543.SupplierRepository>()));
-    gh.lazySingleton<_i565.DeleteProductImage>(
-        () => _i565.DeleteProductImage(gh<_i123.ProductImageRepository>()));
-    gh.lazySingleton<_i435.GetProductImages>(
-        () => _i435.GetProductImages(gh<_i123.ProductImageRepository>()));
-    gh.lazySingleton<_i975.InsertProductImage>(
-        () => _i975.InsertProductImage(gh<_i123.ProductImageRepository>()));
-    gh.lazySingleton<_i752.SetPrimaryProductImage>(
-        () => _i752.SetPrimaryProductImage(gh<_i123.ProductImageRepository>()));
-    gh.lazySingleton<_i756.UpdateProductImage>(
-        () => _i756.UpdateProductImage(gh<_i123.ProductImageRepository>()));
-    gh.lazySingleton<_i234.WatchProductImages>(
-        () => _i234.WatchProductImages(gh<_i123.ProductImageRepository>()));
     gh.lazySingleton<_i35.CashRegistersRepository>(() =>
         _i122.CashRegistersRepositoryImpl(
             gh<_i735.CashRegistersLocalDataSource>()));
+    gh.factory<_i880.SupplierBloc>(() => _i880.SupplierBloc(
+          gh<_i812.SupplierCrudUseCases>(),
+          gh<_i534.SupplierQueryUseCases>(),
+          gh<_i411.SupplierSearchUseCases>(),
+          gh<_i534.SupplierClassificationUseCases>(),
+          gh<_i534.SupplierFinancialUseCases>(),
+          gh<_i534.SupplierManagementUseCases>(),
+          gh<_i534.SupplierStatisticsUseCases>(),
+          gh<_i534.SupplierValidationUseCases>(),
+        ));
     gh.factory<_i156.CashierShiftsBloc>(() => _i156.CashierShiftsBloc(
           gh<_i769.GetCashierShifts>(),
           gh<_i813.WatchCashierShifts>(),
@@ -1159,26 +1621,6 @@ extension GetItInjectableX on _i174.GetIt {
         () => _i926.UpdateCategory(gh<_i228.CategoryRepository>()));
     gh.lazySingleton<_i514.WatchAllCategories>(
         () => _i514.WatchAllCategories(gh<_i228.CategoryRepository>()));
-    gh.lazySingleton<_i812.SupplierCrudUseCases>(
-        () => _i812.SupplierCrudUseCases(gh<_i543.SupplierRepository>()));
-    gh.lazySingleton<_i411.SupplierSearchUseCases>(
-        () => _i411.SupplierSearchUseCases(gh<_i543.SupplierRepository>()));
-    gh.lazySingleton<_i534.SupplierCrudUseCases>(
-        () => _i534.SupplierCrudUseCases(gh<_i543.SupplierRepository>()));
-    gh.lazySingleton<_i534.SupplierQueryUseCases>(
-        () => _i534.SupplierQueryUseCases(gh<_i543.SupplierRepository>()));
-    gh.lazySingleton<_i534.SupplierSearchUseCases>(
-        () => _i534.SupplierSearchUseCases(gh<_i543.SupplierRepository>()));
-    gh.lazySingleton<_i534.SupplierClassificationUseCases>(() =>
-        _i534.SupplierClassificationUseCases(gh<_i543.SupplierRepository>()));
-    gh.lazySingleton<_i534.SupplierFinancialUseCases>(
-        () => _i534.SupplierFinancialUseCases(gh<_i543.SupplierRepository>()));
-    gh.lazySingleton<_i534.SupplierManagementUseCases>(
-        () => _i534.SupplierManagementUseCases(gh<_i543.SupplierRepository>()));
-    gh.lazySingleton<_i534.SupplierStatisticsUseCases>(
-        () => _i534.SupplierStatisticsUseCases(gh<_i543.SupplierRepository>()));
-    gh.lazySingleton<_i534.SupplierValidationUseCases>(
-        () => _i534.SupplierValidationUseCases(gh<_i543.SupplierRepository>()));
     gh.lazySingleton<_i101.DeleteProductUnit>(
         () => _i101.DeleteProductUnit(gh<_i56.ProductUnitRepository>()));
     gh.lazySingleton<_i541.GetProductUnitById>(
@@ -1254,54 +1696,130 @@ extension GetItInjectableX on _i174.GetIt {
             gh<_i68.StockTransfersRepository>()));
     gh.lazySingleton<_i193.CancelStockTransferUseCase>(() =>
         _i193.CancelStockTransferUseCase(gh<_i68.StockTransfersRepository>()));
-    gh.lazySingleton<_i272.PosTerminalsRepository>(() =>
-        _i201.PosTerminalsRepositoryImpl(
-            gh<_i880.PosTerminalsLocalDataSource>()));
-    gh.factory<_i469.DeletePurchaseOrderItem>(() =>
-        _i469.DeletePurchaseOrderItem(gh<_i584.PurchaseOrderRepository>()));
-    gh.lazySingleton<_i1054.InsertPurchaseOrder>(
-        () => _i1054.InsertPurchaseOrder(gh<_i584.PurchaseOrderRepository>()));
-    gh.lazySingleton<_i1054.UpdatePurchaseOrder>(
-        () => _i1054.UpdatePurchaseOrder(gh<_i584.PurchaseOrderRepository>()));
-    gh.lazySingleton<_i1054.DeletePurchaseOrder>(
-        () => _i1054.DeletePurchaseOrder(gh<_i584.PurchaseOrderRepository>()));
-    gh.lazySingleton<_i1054.GetPurchaseOrderById>(
-        () => _i1054.GetPurchaseOrderById(gh<_i584.PurchaseOrderRepository>()));
-    gh.lazySingleton<_i1054.GetAllPurchaseOrders>(
-        () => _i1054.GetAllPurchaseOrders(gh<_i584.PurchaseOrderRepository>()));
-    gh.lazySingleton<_i1054.WatchAllPurchaseOrders>(() =>
-        _i1054.WatchAllPurchaseOrders(gh<_i584.PurchaseOrderRepository>()));
-    gh.lazySingleton<_i469.GetPurchaseOrderItems>(
-        () => _i469.GetPurchaseOrderItems(gh<_i584.PurchaseOrderRepository>()));
-    gh.lazySingleton<_i469.WatchPurchaseOrderItems>(() =>
-        _i469.WatchPurchaseOrderItems(gh<_i584.PurchaseOrderRepository>()));
-    gh.lazySingleton<_i469.UpdatePurchaseOrderItem>(() =>
-        _i469.UpdatePurchaseOrderItem(gh<_i584.PurchaseOrderRepository>()));
-    gh.lazySingleton<_i469.DeletePurchaseOrderItems>(() =>
-        _i469.DeletePurchaseOrderItems(gh<_i584.PurchaseOrderRepository>()));
-    gh.lazySingleton<_i62.GetPurchaseOrdersBySupplier>(() =>
-        _i62.GetPurchaseOrdersBySupplier(gh<_i584.PurchaseOrderRepository>()));
-    gh.lazySingleton<_i62.WatchPurchaseOrdersBySupplier>(() =>
-        _i62.WatchPurchaseOrdersBySupplier(
-            gh<_i584.PurchaseOrderRepository>()));
-    gh.lazySingleton<_i62.GetPurchaseOrdersByStatus>(() =>
-        _i62.GetPurchaseOrdersByStatus(gh<_i584.PurchaseOrderRepository>()));
-    gh.lazySingleton<_i208.GetPurchaseOrderItemsCount>(() =>
-        _i208.GetPurchaseOrderItemsCount(gh<_i584.PurchaseOrderRepository>()));
-    gh.lazySingleton<_i208.GetPurchaseOrderItemsTotal>(() =>
-        _i208.GetPurchaseOrderItemsTotal(gh<_i584.PurchaseOrderRepository>()));
-    gh.factory<_i499.PosTerminalsBloc>(
-        () => _i499.PosTerminalsBloc(gh<_i793.PosTerminalsRepository>()));
+    gh.factory<_i513.TaxesBloc>(() => _i513.TaxesBloc(
+          gh<_i94.GetAllTaxes>(),
+          gh<_i94.WatchAllTaxes>(),
+          gh<_i94.GetActiveTaxes>(),
+          gh<_i94.WatchActiveTaxes>(),
+          gh<_i94.GetTaxById>(),
+          gh<_i94.GetTaxByCode>(),
+          gh<_i94.GetDefaultTax>(),
+          gh<_i94.SearchTaxes>(),
+          gh<_i215.CreateTax>(),
+          gh<_i215.UpdateTax>(),
+          gh<_i215.SetTaxActive>(),
+          gh<_i215.DeleteTax>(),
+        ));
+    gh.lazySingleton<_i167.CreatePaymentMethod>(
+        () => _i167.CreatePaymentMethod(gh<_i122.PaymentMethodsRepository>()));
+    gh.lazySingleton<_i167.UpdatePaymentMethod>(
+        () => _i167.UpdatePaymentMethod(gh<_i122.PaymentMethodsRepository>()));
+    gh.lazySingleton<_i167.GetAllPaymentMethods>(
+        () => _i167.GetAllPaymentMethods(gh<_i122.PaymentMethodsRepository>()));
+    gh.lazySingleton<_i167.GetPaymentMethodById>(
+        () => _i167.GetPaymentMethodById(gh<_i122.PaymentMethodsRepository>()));
+    gh.lazySingleton<_i167.GetDefaultPaymentMethod>(() =>
+        _i167.GetDefaultPaymentMethod(gh<_i122.PaymentMethodsRepository>()));
+    gh.lazySingleton<_i167.WatchAllPaymentMethods>(() =>
+        _i167.WatchAllPaymentMethods(gh<_i122.PaymentMethodsRepository>()));
+    gh.lazySingleton<_i167.WatchActivePaymentMethods>(() =>
+        _i167.WatchActivePaymentMethods(gh<_i122.PaymentMethodsRepository>()));
+    gh.lazySingleton<_i167.SearchPaymentMethods>(
+        () => _i167.SearchPaymentMethods(gh<_i122.PaymentMethodsRepository>()));
+    gh.lazySingleton<_i167.SetDefaultPaymentMethod>(() =>
+        _i167.SetDefaultPaymentMethod(gh<_i122.PaymentMethodsRepository>()));
+    gh.lazySingleton<_i167.ActivatePaymentMethod>(() =>
+        _i167.ActivatePaymentMethod(gh<_i122.PaymentMethodsRepository>()));
+    gh.lazySingleton<_i167.DeactivatePaymentMethod>(() =>
+        _i167.DeactivatePaymentMethod(gh<_i122.PaymentMethodsRepository>()));
+    gh.lazySingleton<_i167.DeletePaymentMethod>(
+        () => _i167.DeletePaymentMethod(gh<_i122.PaymentMethodsRepository>()));
+    gh.lazySingleton<_i167.IsPaymentMethodCodeExists>(() =>
+        _i167.IsPaymentMethodCodeExists(gh<_i122.PaymentMethodsRepository>()));
+    gh.lazySingleton<_i167.CountPaymentMethods>(
+        () => _i167.CountPaymentMethods(gh<_i122.PaymentMethodsRepository>()));
+    gh.lazySingleton<_i332.DeleteDiscountRule>(
+        () => _i332.DeleteDiscountRule(gh<_i379.DiscountRuleRepository>()));
+    gh.lazySingleton<_i816.GetActiveDiscountRules>(
+        () => _i816.GetActiveDiscountRules(gh<_i379.DiscountRuleRepository>()));
+    gh.lazySingleton<_i639.GetDiscountRuleByCode>(
+        () => _i639.GetDiscountRuleByCode(gh<_i379.DiscountRuleRepository>()));
+    gh.lazySingleton<_i1067.GetDiscountRuleById>(
+        () => _i1067.GetDiscountRuleById(gh<_i379.DiscountRuleRepository>()));
+    gh.lazySingleton<_i80.GetDiscountRules>(
+        () => _i80.GetDiscountRules(gh<_i379.DiscountRuleRepository>()));
+    gh.lazySingleton<_i321.GetDiscountRulesByProduct>(() =>
+        _i321.GetDiscountRulesByProduct(gh<_i379.DiscountRuleRepository>()));
+    gh.lazySingleton<_i80.InsertDiscountRule>(
+        () => _i80.InsertDiscountRule(gh<_i379.DiscountRuleRepository>()));
+    gh.lazySingleton<_i340.SearchDiscountRules>(
+        () => _i340.SearchDiscountRules(gh<_i379.DiscountRuleRepository>()));
+    gh.lazySingleton<_i522.SetDiscountRuleActive>(
+        () => _i522.SetDiscountRuleActive(gh<_i379.DiscountRuleRepository>()));
+    gh.lazySingleton<_i82.UpdateDiscountRule>(
+        () => _i82.UpdateDiscountRule(gh<_i379.DiscountRuleRepository>()));
+    gh.lazySingleton<_i17.WatchActiveDiscountRules>(() =>
+        _i17.WatchActiveDiscountRules(gh<_i379.DiscountRuleRepository>()));
+    gh.lazySingleton<_i843.WatchDiscountRules>(
+        () => _i843.WatchDiscountRules(gh<_i379.DiscountRuleRepository>()));
     gh.factory<_i12.StoresBloc>(() => _i12.StoresBloc(
           gh<_i149.StoreCrudUseCases>(),
           gh<_i88.StoreQueryUseCases>(),
           gh<_i593.StoreWatchUseCases>(),
           gh<_i499.StoreStatisticsUseCases>(),
         ));
+    gh.lazySingleton<_i302.CreateExpenseCategory>(() =>
+        _i302.CreateExpenseCategory(gh<_i718.ExpenseCategoryRepository>()));
+    gh.lazySingleton<_i302.UpdateExpenseCategory>(() =>
+        _i302.UpdateExpenseCategory(gh<_i718.ExpenseCategoryRepository>()));
+    gh.lazySingleton<_i302.DeleteExpenseCategory>(() =>
+        _i302.DeleteExpenseCategory(gh<_i718.ExpenseCategoryRepository>()));
+    gh.lazySingleton<_i302.GetExpenseCategoryById>(() =>
+        _i302.GetExpenseCategoryById(gh<_i718.ExpenseCategoryRepository>()));
+    gh.lazySingleton<_i302.GetAllExpenseCategories>(() =>
+        _i302.GetAllExpenseCategories(gh<_i718.ExpenseCategoryRepository>()));
+    gh.lazySingleton<_i302.GetActiveExpenseCategories>(() =>
+        _i302.GetActiveExpenseCategories(
+            gh<_i718.ExpenseCategoryRepository>()));
+    gh.lazySingleton<_i302.GetParentExpenseCategories>(() =>
+        _i302.GetParentExpenseCategories(
+            gh<_i718.ExpenseCategoryRepository>()));
+    gh.lazySingleton<_i302.GetChildExpenseCategories>(() =>
+        _i302.GetChildExpenseCategories(gh<_i718.ExpenseCategoryRepository>()));
+    gh.lazySingleton<_i302.WatchExpenseCategories>(() =>
+        _i302.WatchExpenseCategories(gh<_i718.ExpenseCategoryRepository>()));
+    gh.lazySingleton<_i302.WatchActiveExpenseCategories>(() =>
+        _i302.WatchActiveExpenseCategories(
+            gh<_i718.ExpenseCategoryRepository>()));
+    gh.lazySingleton<_i302.WatchChildExpenseCategories>(() =>
+        _i302.WatchChildExpenseCategories(
+            gh<_i718.ExpenseCategoryRepository>()));
+    gh.lazySingleton<_i302.SearchExpenseCategories>(() =>
+        _i302.SearchExpenseCategories(gh<_i718.ExpenseCategoryRepository>()));
+    gh.lazySingleton<_i302.IsExpenseCategoryCodeExists>(() =>
+        _i302.IsExpenseCategoryCodeExists(
+            gh<_i718.ExpenseCategoryRepository>()));
+    gh.lazySingleton<_i302.ActivateExpenseCategory>(() =>
+        _i302.ActivateExpenseCategory(gh<_i718.ExpenseCategoryRepository>()));
+    gh.lazySingleton<_i302.DeactivateExpenseCategory>(() =>
+        _i302.DeactivateExpenseCategory(gh<_i718.ExpenseCategoryRepository>()));
+    gh.lazySingleton<_i302.CountExpenseCategories>(() =>
+        _i302.CountExpenseCategories(gh<_i718.ExpenseCategoryRepository>()));
     gh.factory<_i200.PurchasePaymentBloc>(() => _i200.PurchasePaymentBloc(
           gh<_i645.PurchasePaymentCrudUseCases>(),
           gh<_i334.PurchasePaymentQueryUseCases>(),
           gh<_i857.PurchasePaymentStatisticsUseCases>(),
+        ));
+    gh.factory<_i822.CustomerPaymentsBloc>(() => _i822.CustomerPaymentsBloc(
+          gh<_i3.InsertCustomerPayment>(),
+          gh<_i35.GetAllCustomerPayments>(),
+          gh<_i221.GetCustomerPaymentById>(),
+          gh<_i562.GetCustomerPaymentsByCustomer>(),
+          gh<_i490.WatchCustomerPayments>(),
+          gh<_i637.GetCustomerTotalPayments>(),
+          gh<_i750.GetCustomerPaymentAllocatedAmount>(),
+          gh<_i702.GetCustomerPaymentUnallocatedAmount>(),
+          gh<_i577.VoidCustomerPayment>(),
         ));
     gh.factory<_i179.StockMovementsBloc>(() => _i179.StockMovementsBloc(
           gh<_i78.StockMovementCrudUseCases>(),
@@ -1366,14 +1884,6 @@ extension GetItInjectableX on _i174.GetIt {
           gh<_i344.SetDefaultRegisterUseCase>(),
           gh<_i1027.DeleteRegisterUseCase>(),
         ));
-    gh.factory<_i835.ProductImagesBloc>(() => _i835.ProductImagesBloc(
-          gh<_i435.GetProductImages>(),
-          gh<_i234.WatchProductImages>(),
-          gh<_i975.InsertProductImage>(),
-          gh<_i756.UpdateProductImage>(),
-          gh<_i752.SetPrimaryProductImage>(),
-          gh<_i565.DeleteProductImage>(),
-        ));
     gh.lazySingleton<_i711.StockAdjustmentCrudUseCases>(() =>
         _i711.StockAdjustmentCrudUseCases(
             gh<_i804.StockAdjustmentsRepository>()));
@@ -1386,16 +1896,6 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i869.StockAdjustmentWorkflowUseCases>(() =>
         _i869.StockAdjustmentWorkflowUseCases(
             gh<_i804.StockAdjustmentsRepository>()));
-    gh.lazySingleton<_i970.StockCountCrudUseCases>(
-        () => _i970.StockCountCrudUseCases(gh<_i383.StockCountsRepository>()));
-    gh.lazySingleton<_i549.StockCountItemUseCases>(
-        () => _i549.StockCountItemUseCases(gh<_i383.StockCountsRepository>()));
-    gh.lazySingleton<_i82.StockCountQueryUseCases>(
-        () => _i82.StockCountQueryUseCases(gh<_i383.StockCountsRepository>()));
-    gh.lazySingleton<_i207.StockCountStatisticsUseCases>(() =>
-        _i207.StockCountStatisticsUseCases(gh<_i383.StockCountsRepository>()));
-    gh.lazySingleton<_i767.StockCountWorkflowUseCases>(() =>
-        _i767.StockCountWorkflowUseCases(gh<_i383.StockCountsRepository>()));
     gh.factory<_i189.CustomerBloc>(() => _i189.CustomerBloc(
           gh<_i819.GetCustomersUseCase>(),
           gh<_i996.WatchCustomersUseCase>(),
@@ -1413,24 +1913,6 @@ extension GetItInjectableX on _i174.GetIt {
           gh<_i609.CreateCashMovementUseCase>(),
           gh<_i182.CancelCashMovementUseCase>(),
           gh<_i335.GetNetCashForShiftUseCase>(),
-        ));
-    gh.factory<_i283.PurchaseOrderBloc>(() => _i283.PurchaseOrderBloc(
-          insertOrder: gh<_i1054.InsertPurchaseOrder>(),
-          updateOrder: gh<_i1054.UpdatePurchaseOrder>(),
-          deleteOrder: gh<_i1054.DeletePurchaseOrder>(),
-          getOrderById: gh<_i1054.GetPurchaseOrderById>(),
-          getAllOrders: gh<_i1054.GetAllPurchaseOrders>(),
-          watchAllOrders: gh<_i1054.WatchAllPurchaseOrders>(),
-          getBySupplier: gh<_i62.GetPurchaseOrdersBySupplier>(),
-          watchBySupplier: gh<_i62.WatchPurchaseOrdersBySupplier>(),
-          getByStatus: gh<_i62.GetPurchaseOrdersByStatus>(),
-          getItems: gh<_i469.GetPurchaseOrderItems>(),
-          watchItems: gh<_i469.WatchPurchaseOrderItems>(),
-          updateItem: gh<_i469.UpdatePurchaseOrderItem>(),
-          deleteItem: gh<_i469.DeletePurchaseOrderItem>(),
-          deleteItems: gh<_i469.DeletePurchaseOrderItems>(),
-          getItemsCount: gh<_i208.GetPurchaseOrderItemsCount>(),
-          getItemsTotal: gh<_i208.GetPurchaseOrderItemsTotal>(),
         ));
     gh.lazySingleton<_i81.GetAllProducts>(
         () => _i81.GetAllProducts(gh<_i96.ProductsRepository>()));
@@ -1476,13 +1958,6 @@ extension GetItInjectableX on _i174.GetIt {
           gh<_i536.UpdateHeldSaleItem>(),
           gh<_i449.DeleteHeldSaleItem>(),
         ));
-    gh.factory<_i1024.StockCountsBloc>(() => _i1024.StockCountsBloc(
-          crud: gh<_i970.StockCountCrudUseCases>(),
-          query: gh<_i82.StockCountQueryUseCases>(),
-          items: gh<_i549.StockCountItemUseCases>(),
-          workflow: gh<_i767.StockCountWorkflowUseCases>(),
-          statistics: gh<_i207.StockCountStatisticsUseCases>(),
-        ));
     gh.factory<_i861.ProductUnitsBloc>(() => _i861.ProductUnitsBloc(
           gh<_i306.GetProductUnits>(),
           gh<_i15.WatchProductUnits>(),
@@ -1500,16 +1975,6 @@ extension GetItInjectableX on _i174.GetIt {
           savePosSettings: gh<_i763.SavePosSettings>(),
           updatePosSettings: gh<_i469.UpdatePosSettings>(),
           deletePosSettings: gh<_i960.DeletePosSettings>(),
-        ));
-    gh.factory<_i880.SupplierBloc>(() => _i880.SupplierBloc(
-          gh<_i812.SupplierCrudUseCases>(),
-          gh<_i534.SupplierQueryUseCases>(),
-          gh<_i411.SupplierSearchUseCases>(),
-          gh<_i534.SupplierClassificationUseCases>(),
-          gh<_i534.SupplierFinancialUseCases>(),
-          gh<_i534.SupplierManagementUseCases>(),
-          gh<_i534.SupplierStatisticsUseCases>(),
-          gh<_i534.SupplierValidationUseCases>(),
         ));
     gh.lazySingleton<_i99.DeleteProductBarcodeUseCase>(
         () => _i99.DeleteProductBarcodeUseCase(gh<_i96.ProductsRepository>()));
@@ -1549,11 +2014,40 @@ extension GetItInjectableX on _i174.GetIt {
         () => _i779.WatchAllProductsUseCase(gh<_i96.ProductsRepository>()));
     gh.lazySingleton<_i64.GetProductByIdUseCase>(
         () => _i64.GetProductByIdUseCase(gh<_i96.ProductsRepository>()));
+    gh.factory<_i823.PaymentMethodsBloc>(() => _i823.PaymentMethodsBloc(
+          gh<_i167.CreatePaymentMethod>(),
+          gh<_i167.UpdatePaymentMethod>(),
+          gh<_i167.GetAllPaymentMethods>(),
+          gh<_i167.GetPaymentMethodById>(),
+          gh<_i167.GetDefaultPaymentMethod>(),
+          gh<_i167.WatchAllPaymentMethods>(),
+          gh<_i167.WatchActivePaymentMethods>(),
+          gh<_i167.SearchPaymentMethods>(),
+          gh<_i167.SetDefaultPaymentMethod>(),
+          gh<_i167.ActivatePaymentMethod>(),
+          gh<_i167.DeactivatePaymentMethod>(),
+          gh<_i167.DeletePaymentMethod>(),
+          gh<_i167.IsPaymentMethodCodeExists>(),
+          gh<_i167.CountPaymentMethods>(),
+        ));
     gh.factory<_i533.StockAdjustmentsBloc>(() => _i533.StockAdjustmentsBloc(
           gh<_i711.StockAdjustmentCrudUseCases>(),
           gh<_i311.StockAdjustmentQueryUseCases>(),
           gh<_i161.StockAdjustmentItemsUseCases>(),
           gh<_i869.StockAdjustmentWorkflowUseCases>(),
+        ));
+    gh.factory<_i430.ExpenseCategoriesBloc>(() => _i430.ExpenseCategoriesBloc(
+          gh<_i302.GetAllExpenseCategories>(),
+          gh<_i302.GetParentExpenseCategories>(),
+          gh<_i302.GetChildExpenseCategories>(),
+          gh<_i302.GetExpenseCategoryById>(),
+          gh<_i302.WatchExpenseCategories>(),
+          gh<_i302.SearchExpenseCategories>(),
+          gh<_i302.CreateExpenseCategory>(),
+          gh<_i302.UpdateExpenseCategory>(),
+          gh<_i302.DeleteExpenseCategory>(),
+          gh<_i302.ActivateExpenseCategory>(),
+          gh<_i302.DeactivateExpenseCategory>(),
         ));
     gh.factory<_i40.ProductsBloc>(() => _i40.ProductsBloc(
           getAllProducts: gh<_i81.GetAllProducts>(),

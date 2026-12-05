@@ -52,8 +52,8 @@ import 'daos/returns/returns_dao.dart';
 import 'daos/sales/sale_items_dao.dart';
 import 'daos/sales/sale_payments_dao.dart';
 import 'daos/sales/sales_dao.dart';
-import 'daos/sales_inventory/customer_payments/customer_payment_allocations_dao.dart';
-import 'daos/sales_inventory/customer_payments/customer_payments_dao.dart';
+import 'daos/finance/customer_payments/customer_payment_allocations_dao.dart';
+import 'daos/finance/customer_payments/customer_payments_dao.dart';
 
 // =========================================
 // Product DAO
@@ -79,8 +79,8 @@ import 'daos/system/sync_logs_dao.dart';
 import 'daos/system/sync_queue_dao.dart';
 import 'daos/transactions/customer_transactions_dao.dart';
 import 'daos/transactions/supplier_transactions_dao.dart';
-import 'tables/returns/customer_payments/customer_payment_allocations_table.dart';
-import 'tables/returns/customer_payments/customer_payments_table.dart';
+import 'tables/finance/customer_payments/customer_payment_allocations_table.dart';
+import 'tables/finance/customer_payments/customer_payments_table.dart';
 import 'tables/finance/expense_categories_table.dart';
 import 'tables/finance/expenses_table.dart';
 import 'tables/finance/payment_methods_table.dart';
@@ -267,6 +267,7 @@ part 'app_database.g.dart';
     CouponUsagesDao,
     PriceListsDao,
     PriceListItemsDao,
+    StockCountsDao,
     CustomerPaymentsDao,
     CustomerPaymentAllocationsDao,
     ReturnsDao,
@@ -284,7 +285,6 @@ part 'app_database.g.dart';
     ReportsDao,
     HomeDao,
     DatabaseMaintenanceDao,
-    StockCountsDao,
     StockAdjustmentsDao,
   ],
 )
@@ -292,7 +292,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(openConnection());
 
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   Future<void> _dropLegacyArchiveTables() async {
     final rows = await customSelect('''
@@ -332,6 +332,19 @@ class AppDatabase extends _$AppDatabase {
     return rows.map((row) => row.read<String>('name')).toSet();
   }
 
+  Future<void> _ensureSalesCustomerColumn() async {
+    final existingTables = await _tableNames();
+    if (!existingTables.contains('sales')) return;
+
+    final salesColumns = await _columnNames('sales');
+    if (salesColumns.contains('customer_id')) return;
+
+    await customStatement(
+      'ALTER TABLE sales ADD COLUMN customer_id INTEGER '
+      'REFERENCES customers(id) ON DELETE SET NULL',
+    );
+  }
+
   Future<void> _archiveLegacyTableIfNeeded({
     required String currentTable,
     required String archiveTable,
@@ -366,6 +379,8 @@ class AppDatabase extends _$AppDatabase {
   }
 
   Future<void> _migrateLegacyReturns(Migrator migrator) async {
+    await _ensureSalesCustomerColumn();
+
     final existingTables = await _tableNames();
     final returnsAreUpgraded = existingTables.contains('returns') &&
         (await _columnNames('returns')).containsAll({
@@ -754,8 +769,13 @@ class AppDatabase extends _$AppDatabase {
           if (from < 6) {
             await _dropLegacyArchiveTables();
           }
+
+          if (from < 7) {
+            await _ensureSalesCustomerColumn();
+          }
         },
         beforeOpen: (details) async {
+          await _ensureSalesCustomerColumn();
           await customStatement('PRAGMA foreign_keys = ON');
         },
       );

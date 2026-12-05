@@ -26,38 +26,95 @@ class DatabaseMaintenanceDao extends DatabaseAccessor<AppDatabase>
     with _$DatabaseMaintenanceDaoMixin {
   DatabaseMaintenanceDao(super.db);
 
-  // حذف المنتجات فقط
-  //
-  // سيفشل إذا كانت هناك منتجات مرتبطة بفواتير
-  // أو مرتجعات بسبب العلاقات الخارجية.
+  // Deletes products only when no retained records depend on them.
   Future<void> clearProducts() async {
     await attachedDatabase.transaction(() async {
-      await delete(stockMovements).go();
-
       await delete(products).go();
     });
   }
 
-  // حذف جميع بيانات البرنامج
+  /// Deletes rows from every application table without dropping the schema.
   Future<void> clearAllData() async {
     await attachedDatabase.transaction(() async {
-      // أولاً تفاصيل المرتجعات
-      await delete(returnItems).go();
+      final tableRows = await customSelect('''
+        SELECT name
+        FROM sqlite_master
+        WHERE type = 'table' AND name NOT LIKE 'sqlite_%'
+        ORDER BY name
+      ''').get();
+      final remainingTables =
+          tableRows.map((row) => row.read<String>('name')).toSet();
+      final childrenByParent = <String, Set<String>>{};
 
-      // ثانياً المرتجعات
-      await delete(returns).go();
+      for (final tableName in remainingTables) {
+        final quotedTable = _quoteIdentifier(tableName);
+        final foreignKeys =
+            await customSelect('PRAGMA foreign_key_list($quotedTable)').get();
 
-      // ثالثاً حركات المخزون
-      await delete(stockMovements).go();
+        for (final foreignKey in foreignKeys) {
+          final parentTable = foreignKey.read<String>('table');
+          if (!remainingTables.contains(parentTable)) continue;
 
-      // رابعاً تفاصيل الفواتير
-      await delete(saleItems).go();
+          if (parentTable == tableName) {
+            final columnName = foreignKey.read<String>('from');
+            final columnRows = await customSelect(
+              'PRAGMA table_info($quotedTable)',
+            ).get();
+            final column = columnRows.firstWhere(
+              (row) => row.read<String>('name') == columnName,
+            );
+            final isNullable = column.read<int>('notnull') == 0;
+            final quotedColumn = _quoteIdentifier(columnName);
+            final referenceCount = await customSelect(
+              'SELECT COUNT(*) AS count FROM $quotedTable '
+              'WHERE $quotedColumn IS NOT NULL',
+            ).getSingle();
+            if (referenceCount.read<int>('count') == 0) continue;
 
-      // خامساً الفواتير
-      await delete(sales).go();
+            if (!isNullable) {
+              throw StateError(
+                'Cannot clear "$tableName": its self-reference '
+                '"$columnName" is not nullable.',
+              );
+            }
 
-      // أخيراً المنتجات
-      await delete(products).go();
+            await customStatement(
+              'UPDATE $quotedTable SET $quotedColumn = NULL',
+            );
+            continue;
+          }
+
+          childrenByParent
+              .putIfAbsent(parentTable, () => <String>{})
+              .add(tableName);
+        }
+      }
+
+      while (remainingTables.isNotEmpty) {
+        final deletableTables = remainingTables.where((tableName) {
+          final children = childrenByParent[tableName];
+          return children == null || !children.any(remainingTables.contains);
+        }).toList();
+
+        if (deletableTables.isEmpty) {
+          final cycle = remainingTables.toList()..sort();
+          throw StateError(
+            'Cannot clear database tables with circular dependencies: '
+            '${cycle.join(', ')}.',
+          );
+        }
+
+        for (final tableName in deletableTables) {
+          await customStatement(
+            'DELETE FROM ${_quoteIdentifier(tableName)}',
+          );
+          remainingTables.remove(tableName);
+        }
+      }
     });
+  }
+
+  String _quoteIdentifier(String identifier) {
+    return '"${identifier.replaceAll('"', '""')}"';
   }
 }

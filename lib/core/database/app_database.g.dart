@@ -44801,6 +44801,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final PriceListsDao priceListsDao = PriceListsDao(this as AppDatabase);
   late final PriceListItemsDao priceListItemsDao =
       PriceListItemsDao(this as AppDatabase);
+  late final StockCountsDao stockCountsDao =
+      StockCountsDao(this as AppDatabase);
   late final CustomerPaymentsDao customerPaymentsDao =
       CustomerPaymentsDao(this as AppDatabase);
   late final CustomerPaymentAllocationsDao customerPaymentAllocationsDao =
@@ -44828,8 +44830,6 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final HomeDao homeDao = HomeDao(this as AppDatabase);
   late final DatabaseMaintenanceDao databaseMaintenanceDao =
       DatabaseMaintenanceDao(this as AppDatabase);
-  late final StockCountsDao stockCountsDao =
-      StockCountsDao(this as AppDatabase);
   late final StockAdjustmentsDao stockAdjustmentsDao =
       StockAdjustmentsDao(this as AppDatabase);
   @override

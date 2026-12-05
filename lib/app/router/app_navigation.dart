@@ -213,6 +213,10 @@ class AppNavigation {
     context.goNamed(AppRoutes.sales);
   }
 
+  static void expenseCategories(BuildContext context) {
+    context.goNamed(AppRoutes.expenseCategories);
+  }
+
   // Inventory
 
   static void stockMovements(BuildContext context) {

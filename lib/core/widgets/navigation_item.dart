@@ -34,6 +34,11 @@ const navigationItems = <NavigationItem>[
     selectedIcon: Icons.inventory_2_rounded,
   ),
   NavigationItem(
+    label: 'طرق الدفع',
+    icon: Icons.payment_outlined,
+    selectedIcon: Icons.payment_rounded,
+  ),
+  NavigationItem(
     label: 'العملاء',
     icon: Icons.people_alt_outlined,
     selectedIcon: Icons.people_alt_rounded,
@@ -57,6 +62,11 @@ const navigationItems = <NavigationItem>[
     label: 'المبيعات',
     icon: Icons.receipt_long_outlined,
     selectedIcon: Icons.receipt_long_rounded,
+  ),
+  NavigationItem(
+    label: 'تصنيفات المصروفات',
+    icon: Icons.account_tree_outlined,
+    selectedIcon: Icons.account_tree_rounded,
   ),
 ];
 

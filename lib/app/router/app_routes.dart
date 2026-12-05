@@ -10,6 +10,11 @@ class AppRoutes {
   static const purchaseOrders = 'purchaseOrders';
   static const inventory = 'inventory';
   static const sales = 'sales';
+  static const paymentMethods = 'paymentMethods';
+  static const expenseCategories = 'expenseCategories';
+  static const expenseCategoryAdd = 'expenseCategoryAdd';
+  static const expenseCategoryDetails = 'expenseCategoryDetails';
+  static const expenseCategoryEdit = 'expenseCategoryEdit';
 
   // Products
   static const addProduct = 'addProduct';

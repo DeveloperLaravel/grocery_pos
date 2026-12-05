@@ -3,6 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 // Navigation
+import '../../features/finance/expenses/presentation/bloc/expenses_bloc.dart';
+import '../../features/finance/expenses/presentation/pages/expenses_page.dart';
 import '../../features/home/presentation/pages/home_page.dart';
 import '../../features/inventory/product_stocks/presentation/pages/product_stores_page.dart';
 import '../../features/inventory/product_stocks/presentation/bloc/product_stocks_bloc.dart';
@@ -79,6 +81,13 @@ import '../../features/inventory/stores/presentation/bloc/stores_bloc.dart';
 import '../../features/sales/presentation/pages/sales_page.dart';
 import '../../features/sales/presentation/pages/sale_details_page.dart';
 import '../../features/backup/backup.dart';
+import '../../features/finance/payment_methods/presentation/pages/payment_methods_page.dart';
+import '../../features/finance/expense_categories/domain/entities/expense_category.dart';
+import '../../features/finance/expense_categories/presentation/bloc/expense_categories_bloc.dart';
+import '../../features/finance/expense_categories/presentation/bloc/expense_categories_event.dart';
+import '../../features/finance/expense_categories/presentation/pages/expense_categories_page.dart';
+import '../../features/finance/expense_categories/presentation/pages/expense_category_details_page.dart';
+import '../../features/finance/expense_categories/presentation/pages/expense_category_form_page.dart';
 
 // Reports
 
@@ -516,6 +525,14 @@ class AppRouter {
               ),
             ],
           ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/payment-methods',
+                name: AppRoutes.paymentMethods,
+                builder: (context, state) => const PaymentMethodsPage(),
+              ),
+            ]),
 
           StatefulShellBranch(
             routes: [
@@ -846,6 +863,89 @@ class AppRouter {
 
                           return ReceiptPrintPreviewPage(
                             saleId: saleId,
+                          );
+                        },
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ],
+          ),
+
+                 StatefulShellBranch(
+            routes: [ 
+              GoRoute(
+  path: '/expenses',
+  name: 'expenses',
+  builder: (context, state) => BlocProvider(
+    create: (_) => getIt<ExpensesBloc>(),
+    child: const ExpensesPage(),
+  ),
+),
+
+
+            ]),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/expense-categories',
+                name: AppRoutes.expenseCategories,
+                builder: (context, state) => BlocProvider(
+                  create: (_) => getIt<ExpenseCategoriesBloc>()
+                    ..add(const ExpenseCategoriesEvent.started()),
+                  child: const ExpenseCategoriesPage(),
+                ),
+                routes: [
+                  GoRoute(
+                    path: 'add',
+                    name: AppRoutes.expenseCategoryAdd,
+                    builder: (context, state) => BlocProvider(
+                      create: (_) => getIt<ExpenseCategoriesBloc>(),
+                      child: const ExpenseCategoryFormPage(),
+                    ),
+                  ),
+                  GoRoute(
+                    path: ':categoryId',
+                    name: AppRoutes.expenseCategoryDetails,
+                    builder: (context, state) {
+                      final categoryId = _tryParsePositiveInt(
+                        state.pathParameters['categoryId'],
+                      );
+                      if (categoryId == null) {
+                        return const _InvalidRouteParameterPage();
+                      }
+
+                      return BlocProvider(
+                        create: (_) => getIt<ExpenseCategoriesBloc>()
+                          ..add(
+                            const ExpenseCategoriesEvent.watchCategories(),
+                          ),
+                        child: ExpenseCategoryDetailsPage(
+                          categoryId: categoryId,
+                        ),
+                      );
+                    },
+                    routes: [
+                      GoRoute(
+                        path: 'edit',
+                        name: AppRoutes.expenseCategoryEdit,
+                        builder: (context, state) {
+                          final categoryId = _tryParsePositiveInt(
+                            state.pathParameters['categoryId'],
+                          );
+                          if (categoryId == null) {
+                            return const _InvalidRouteParameterPage();
+                          }
+
+                          final extra = state.extra;
+                          return BlocProvider(
+                            create: (_) => getIt<ExpenseCategoriesBloc>(),
+                            child: ExpenseCategoryFormPage(
+                              category:
+                                  extra is ExpenseCategory ? extra : null,
+                              categoryId: categoryId,
+                            ),
                           );
                         },
                       ),

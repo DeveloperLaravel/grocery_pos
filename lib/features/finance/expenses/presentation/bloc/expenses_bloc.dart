@@ -151,34 +151,7 @@ class ExpensesBloc extends Bloc<ExpensesEvent, ExpensesState> {
   // HELPER
   // =====================================================
 
-  void _clearMessages() {
-    if (!isClosed) {
-      emit(
-        state.copyWith(
-          errorMessage: null,
-          successMessage: null,
-        ),
-      );
-    }
-  }
-
-  void _emitError(String error) {
-    if (isClosed) return;
-
-    emit(
-      state.copyWith(
-        isLoading: false,
-        isSaving: false,
-        isLoadingDetails: false,
-        isCancelling: false,
-        isLoadingStatistics: false,
-        errorMessage: error,
-        successMessage: null,
-      ),
-    );
-  }
-
-  Future<void> _refreshExpenses() async {
+  Future<void> _refreshExpenses(Emitter<ExpensesState> emit) async {
     final result = await _getAllExpenses();
 
     if (isClosed) return;
@@ -358,7 +331,7 @@ class ExpensesBloc extends Bloc<ExpensesEvent, ExpensesState> {
           ),
         );
 
-        await _refreshExpenses();
+        await _refreshExpenses(emit);
 
         if (isClosed) return;
 
@@ -416,7 +389,7 @@ class ExpensesBloc extends Bloc<ExpensesEvent, ExpensesState> {
           ),
         );
 
-        await _refreshExpenses();
+        await _refreshExpenses(emit);
 
         if (isClosed) return;
 
@@ -771,7 +744,7 @@ class ExpensesBloc extends Bloc<ExpensesEvent, ExpensesState> {
           ),
         );
 
-        await _refreshExpenses();
+        await _refreshExpenses(emit);
 
         if (isClosed) return;
 

@@ -20,11 +20,11 @@ extension CustomerPaymentAllocationModelMapper
     on CustomerPaymentAllocationModel {
   CustomerPaymentAllocation toEntity() {
     return CustomerPaymentAllocation(
-      id: this.id,
-      customerPaymentId: this.customerPaymentId,
-      saleId: this.saleId,
-      amount: this.amount,
-      createdAt: this.createdAt,
+      id: id,
+      customerPaymentId: customerPaymentId,
+      saleId: saleId,
+      amount: amount,
+      createdAt: createdAt,
     );
   }
 }
@@ -33,11 +33,11 @@ extension CustomerPaymentAllocationEntityMapper
     on CustomerPaymentAllocation {
   CustomerPaymentAllocationModel toModel() {
     return CustomerPaymentAllocationModel(
-      id: this.id,
-      customerPaymentId: this.customerPaymentId,
-      saleId: this.saleId,
-      amount: this.amount,
-      createdAt: this.createdAt,
+      id: id,
+      customerPaymentId: customerPaymentId,
+      saleId: saleId,
+      amount: amount,
+      createdAt: createdAt,
     );
   }
 }

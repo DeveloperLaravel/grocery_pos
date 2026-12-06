@@ -1,4 +1,4 @@
-
+import 'package:fpdart/fpdart.dart';
 import 'package:injectable/injectable.dart';
 
 import '../../repositories/customer_payment_allocation_repository.dart';
@@ -9,7 +9,7 @@ class DeleteCustomerPaymentAllocation {
 
   DeleteCustomerPaymentAllocation(this._repository);
 
-  call(int allocationId) {
+  TaskEither<String, Unit> call(int allocationId) {
     return _repository.deleteAllocation(allocationId);
   }
 }

@@ -1,6 +1,7 @@
-
+import 'package:fpdart/fpdart.dart';
 import 'package:injectable/injectable.dart';
 
+import '../../entities/customer_payment.dart';
 import '../../repositories/customer_payment_repository.dart';
 
 @lazySingleton
@@ -9,5 +10,6 @@ class GetAllCustomerPayments {
 
   GetAllCustomerPayments(this._repository);
 
-  call() => _repository.getAllPayments();
+  TaskEither<String, List<CustomerPayment>> call() =>
+      _repository.getAllPayments();
 }

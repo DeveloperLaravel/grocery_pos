@@ -1229,6 +1229,7 @@ class _TaxFormDialogState extends State<_TaxFormDialog> {
                   // TAX TYPE
 
                   DropdownButtonFormField<TaxType>(
+                    // ignore: deprecated_member_use
                     value: _taxType,
                     decoration: const InputDecoration(
                       labelText: 'نوع الضريبة',

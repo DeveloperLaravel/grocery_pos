@@ -1,4 +1,4 @@
-
+import 'package:fpdart/fpdart.dart';
 import 'package:injectable/injectable.dart';
 
 import '../../repositories/customer_payment_repository.dart';
@@ -9,7 +9,7 @@ class GetCustomerTotalPayments {
 
   GetCustomerTotalPayments(this._repository);
 
-  call(int customerId) {
+  TaskEither<String, double> call(int customerId) {
     return _repository.getTotalPayments(customerId);
   }
 }

@@ -1,4 +1,4 @@
-
+import 'package:fpdart/fpdart.dart';
 import 'package:injectable/injectable.dart';
 
 import '../../repositories/customer_payment_repository.dart';
@@ -9,7 +9,7 @@ class GetCustomerPaymentAllocatedAmount {
 
   GetCustomerPaymentAllocatedAmount(this._repository);
 
-  call(int paymentId) {
+  TaskEither<String, double> call(int paymentId) {
     return _repository.getAllocatedAmount(paymentId);
   }
 }

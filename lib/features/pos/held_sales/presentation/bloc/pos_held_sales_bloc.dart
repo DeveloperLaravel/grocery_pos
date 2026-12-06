@@ -77,16 +77,6 @@ class PosHeldSalesBloc
   // Helpers
   // --------------------------------------------------
 
-  void _setError(
-    Emitter<PosHeldSalesState> emit,
-    Failure failure,
-  ) {
-    emit(state.copyWith(
-      errorMessage: failure.message,
-      successMessage: null,
-    ));
-  }
-
   Future<void> _reloadSales(
     Emitter<PosHeldSalesState> emit,
   ) async {

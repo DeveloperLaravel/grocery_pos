@@ -1,4 +1,4 @@
-
+import 'package:fpdart/fpdart.dart';
 import 'package:injectable/injectable.dart';
 
 import '../../repositories/customer_payment_allocation_repository.dart';
@@ -9,7 +9,7 @@ class AllocateCustomerPayment {
 
   AllocateCustomerPayment(this._repository);
 
-  call({
+  TaskEither<String, int> call({
     required int customerPaymentId,
     required int saleId,
     required double amount,

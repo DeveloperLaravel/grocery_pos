@@ -140,20 +140,6 @@ class ReturnsBloc extends Bloc<ReturnsEvent, ReturnsState> {
     ));
   }
 
-  void _setSuccess(
-    Emitter<ReturnsState> emit,
-    String message,
-  ) {
-    emit(state.copyWith(
-      isLoading: false,
-      isSaving: false,
-      isDeleting: false,
-      isProcessing: false,
-      errorMessage: null,
-      successMessage: message,
-    ));
-  }
-
   Future<void> _refreshStatistics(
     Emitter<ReturnsState> emit,
   ) async {

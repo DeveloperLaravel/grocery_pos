@@ -568,6 +568,7 @@ class _PriceListsPageState extends State<PriceListsPage> {
                         _field(description, 'الوصف', maxLines: 2),
                         const SizedBox(height: 12),
                         DropdownButtonFormField<String>(
+                          // ignore: deprecated_member_use
                           value: type,
                           decoration: const InputDecoration(
                             labelText: 'نوع القائمة',

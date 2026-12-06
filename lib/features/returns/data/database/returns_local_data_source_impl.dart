@@ -4,10 +4,8 @@ import 'package:injectable/injectable.dart';
 import '../../../../core/database/daos/returns/returns_dao.dart';
 import '../../../../core/database/daos/returns/return_items_dao.dart';
 
-import '../../mappers/return_mapper.dart';
-import '../../mappers/return_item_mapper.dart';
-import '../../models/return_model.dart';
-import '../../models/return_item_model.dart';
+import '../mappers/return_item_mapper.dart';
+import '../mappers/return_mapper.dart';
 import '../models/return_item_model.dart';
 import '../models/return_model.dart';
 import 'returns_local_data_source.dart';

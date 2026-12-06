@@ -1135,6 +1135,7 @@ class _PaymentMethodFormDialogState
         ),
         const SizedBox(height: 7),
         DropdownButtonFormField<PaymentMethodType>(
+          // ignore: deprecated_member_use
           value: _type,
           isExpanded: true,
           decoration: InputDecoration(

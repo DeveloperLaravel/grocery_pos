@@ -65,6 +65,7 @@ import '../../features/purchases/purchase_receipts/presentation/pages/purchase_r
 import '../../features/purchases/purchase_payments/presentation/bloc/purchase_payment_bloc.dart';
 import '../../features/purchases/purchase_payments/presentation/bloc/purchase_payment_event.dart';
 import '../../features/purchases/purchase_payments/presentation/pages/purchase_payment_page.dart';
+import '../../features/returns/presentation/pages/returns_page.dart';
 import '../di/injection.dart';
 import '../../core/widgets/main_shell_page.dart';
 import 'app_routes.dart';
@@ -983,6 +984,11 @@ class AppRouter {
         path: '/backup',
         name: AppRoutes.backup,
         builder: (context, state) => const BackupPage(),
+      ),
+      GoRoute(
+        path: '/returns',
+        name: AppRoutes.returns,
+        builder: (context, state) => const ReturnsPage(),
       ),
     ],
 

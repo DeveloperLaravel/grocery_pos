@@ -48,6 +48,10 @@ class AppNavigation {
     );
   }
 
+  static void returns(BuildContext context) {
+    context.pushNamed(AppRoutes.returns);
+  }
+
   static void supplierProducts(
     BuildContext context,
     int supplierId,

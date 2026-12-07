@@ -61,6 +61,11 @@ import '../../core/database/daos/purchases/purchase_receipts_dao.dart' as _i961;
 import '../../core/database/daos/reports_dao.dart' as _i984;
 import '../../core/database/daos/returns/return_items_dao.dart' as _i329;
 import '../../core/database/daos/returns/returns_dao.dart' as _i761;
+import '../../core/database/daos/system/audit_logs_dao.dart' as _i259;
+import '../../core/database/daos/system/device_registrations_dao.dart' as _i515;
+import '../../core/database/daos/system/number_sequences_dao.dart' as _i188;
+import '../../core/database/daos/system/sync_logs_dao.dart' as _i722;
+import '../../core/database/daos/system/sync_queue_dao.dart' as _i997;
 import '../../core/database/daos/transactions/customer_transactions_dao.dart'
     as _i92;
 import '../../core/database/daos/transactions/supplier_transactions_dao.dart'
@@ -917,6 +922,10 @@ import '../../features/purchases/supplier_products/domain/usecases/supplier_prod
     as _i488;
 import '../../features/purchases/supplier_products/presentation/bloc/supplier_products_bloc.dart'
     as _i976;
+import '../../features/reports/data/database/reports_local_datasource.dart'
+    as _i396;
+import '../../features/reports/data/database/reports_local_datasource_impl.dart'
+    as _i971;
 import '../../features/returns/data/database/returns_local_data_source.dart'
     as _i910;
 import '../../features/returns/data/database/returns_local_data_source_impl.dart'
@@ -952,18 +961,62 @@ import '../../features/sales/domain/usecases/create_sale.dart' as _i102;
 import '../../features/sales/domain/usecases/get_all_sales.dart' as _i276;
 import '../../features/sales/domain/usecases/get_sale_by_id.dart.dart' as _i90;
 import '../../features/sales/presentation/bloc/sales_bloc.dart' as _i249;
-import '../../features/system/number_sequences/domain/repositories/sales_repository.dart'
-    as _i328;
-import '../../features/system/number_sequences/domain/usecases/cancel_sale_usecase.dart'
-    as _i924;
-import '../../features/system/number_sequences/domain/usecases/create_sale_usecase.dart'
-    as _i559;
-import '../../features/system/number_sequences/domain/usecases/get_sale_details_usecase.dart'
+import '../../features/system/audit_logs/data/database/audit_logs_local_datasource.dart'
+    as _i662;
+import '../../features/system/audit_logs/data/database/audit_logs_local_datasource_impl.dart'
+    as _i768;
+import '../../features/system/audit_logs/data/repositories/audit_logs_repository_impl.dart'
+    as _i483;
+import '../../features/system/audit_logs/domain/repositories/audit_logs_repository.dart'
+    as _i727;
+import '../../features/system/audit_logs/domain/usecases/audit_logs_usecases.dart'
+    as _i765;
+import '../../features/system/device_registrations/data/database/device_registrations_local_datasource.dart'
+    as _i512;
+import '../../features/system/device_registrations/data/database/device_registrations_local_datasource_impl.dart'
+    as _i580;
+import '../../features/system/device_registrations/data/repositories/device_registrations_repository_impl.dart'
+    as _i244;
+import '../../features/system/device_registrations/domain/repositories/device_registrations_repository.dart'
+    as _i127;
+import '../../features/system/device_registrations/domain/usecases/device_registrations_usecases.dart'
+    as _i212;
+import '../../features/system/number_sequences/data/database/number_sequences_local_datasource.dart'
+    as _i283;
+import '../../features/system/number_sequences/data/database/number_sequences_local_datasource_impl.dart'
     as _i923;
-import '../../features/system/number_sequences/domain/usecases/get_sales_usecase.dart'
-    as _i300;
-import '../../features/system/number_sequences/domain/usecases/watch_sales_usecase.dart'
-    as _i204;
+import '../../features/system/number_sequences/data/repositories/number_sequences_repository_impl.dart'
+    as _i337;
+import '../../features/system/number_sequences/domain/repositories/number_sequences_repository.dart'
+    as _i814;
+import '../../features/system/sync_logs/data/database/sync_logs_local_datasource.dart'
+    as _i500;
+import '../../features/system/sync_logs/data/database/sync_logs_local_datasource_impl.dart'
+    as _i409;
+import '../../features/system/sync_logs/data/repositories/sync_logs_repository_impl.dart'
+    as _i831;
+import '../../features/system/sync_logs/domain/repositories/sync_logs_repository.dart'
+    as _i350;
+import '../../features/system/sync_logs/domain/usecases/sync_logs_usecases.dart'
+    as _i57;
+import '../../features/system/sync_queue/data/database/sync_queue_local_datasource.dart'
+    as _i662;
+import '../../features/system/sync_queue/data/database/sync_queue_local_datasource_impl.dart'
+    as _i360;
+import '../../features/system/sync_queue/data/repositories/sync_queue_repository_impl.dart'
+    as _i673;
+import '../../features/system/sync_queue/domain/repositories/sync_queue_repository.dart'
+    as _i311;
+import '../../features/system/sync_queue/domain/usecases/sync_queue_usecases.dart'
+    as _i265;
+import '../../features/system/synchronization/domain/repositories/system_repository.dart'
+    as _i609;
+import '../../features/system/synchronization/domain/usecases/audit_logs_usecases.dart'
+    as _i391;
+import '../../features/system/synchronization/domain/usecases/device_registrations_usecases.dart'
+    as _i11;
+import '../../features/system/synchronization/domain/usecases/number_sequences_usecases.dart'
+    as _i434;
 import '../../features/transactions/customer_transactions/data/database/customer_transactions_local_datasource.dart'
     as _i1018;
 import '../../features/transactions/customer_transactions/data/database/customer_transactions_local_datasource_impl.dart'
@@ -1126,6 +1179,8 @@ extension GetItInjectableX on _i174.GetIt {
         _i552.ProductUnitLocalRepositoryImpl(gh<_i911.ProductUnitsDao>()));
     gh.lazySingleton<_i735.HomeLocalDataSource>(
         () => _i139.HomeLocalDataSourceImpl(gh<_i226.HomeDao>()));
+    gh.lazySingleton<_i500.SyncLogsLocalDataSource>(
+        () => _i409.SyncLogsLocalDataSourceImpl(gh<_i722.SyncLogsDao>()));
     gh.lazySingleton<_i151.StockMovementsLocalDataSource>(() =>
         _i178.StockMovementsLocalDataSourceImpl(gh<_i74.StockMovementsDao>()));
     gh.lazySingleton<_i689.ProductUnitsLocalDataSource>(() =>
@@ -1148,6 +1203,8 @@ extension GetItInjectableX on _i174.GetIt {
             gh<_i150.JournalEntryLineLocalDataSource>()));
     gh.lazySingleton<_i0.HomeRepository>(
         () => _i76.HomeRepositoryImpl(gh<_i735.HomeLocalDataSource>()));
+    gh.lazySingleton<_i360.SyncQueueLocalDataSource>(
+        () => _i662.SyncQueueLocalDataSourceImpl(gh<_i997.SyncQueueDao>()));
     gh.lazySingleton<_i850.InsertJournalEntryLine>(() =>
         _i850.InsertJournalEntryLine(gh<_i131.JournalEntryLineRepository>()));
     gh.lazySingleton<_i850.InsertJournalEntryLines>(() =>
@@ -1164,16 +1221,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i850.GetJournalEntryTotalCredit>(() =>
         _i850.GetJournalEntryTotalCredit(
             gh<_i131.JournalEntryLineRepository>()));
-    gh.lazySingleton<_i924.CancelSaleUseCase>(
-        () => _i924.CancelSaleUseCase(gh<_i328.SalesRepository>()));
-    gh.lazySingleton<_i559.CreateSaleUseCase>(
-        () => _i559.CreateSaleUseCase(gh<_i328.SalesRepository>()));
-    gh.lazySingleton<_i923.GetSaleDetailsUseCase>(
-        () => _i923.GetSaleDetailsUseCase(gh<_i328.SalesRepository>()));
-    gh.lazySingleton<_i300.GetSalesUseCase>(
-        () => _i300.GetSalesUseCase(gh<_i328.SalesRepository>()));
-    gh.lazySingleton<_i204.WatchSalesUseCase>(
-        () => _i204.WatchSalesUseCase(gh<_i328.SalesRepository>()));
+    gh.lazySingleton<_i512.DeviceRegistrationsLocalDataSource>(() =>
+        _i580.DeviceRegistrationsLocalDataSourceImpl(
+            gh<_i515.DeviceRegistrationsDao>()));
     gh.lazySingleton<_i756.JournalEntryLinesBloc>(
         () => _i756.JournalEntryLinesBloc(
               gh<_i850.GetJournalEntryLines>(),
@@ -1188,6 +1238,8 @@ extension GetItInjectableX on _i174.GetIt {
         () => _i882.CustomerLocalDataSourceImpl(gh<_i50.AppDatabase>()));
     gh.lazySingleton<_i871.GetHomeDashboardUseCase>(
         () => _i871.GetHomeDashboardUseCase(gh<_i0.HomeRepository>()));
+    gh.lazySingleton<_i311.SyncQueueRepository>(() =>
+        _i673.SyncQueueRepositoryImpl(gh<_i360.SyncQueueLocalDataSource>()));
     gh.lazySingleton<_i986.ProductStocksLocalDataSource>(
         () => _i119.ProductStocksLocalDataSourceImpl(gh<_i50.AppDatabase>()));
     gh.lazySingleton<_i1035.SalesLocalDataSource>(
@@ -1223,6 +1275,9 @@ extension GetItInjectableX on _i174.GetIt {
         () => _i50.SupplierValidationUseCases(gh<_i543.SupplierRepository>()));
     gh.lazySingleton<_i620.SupplierWatchUseCases>(
         () => _i620.SupplierWatchUseCases(gh<_i543.SupplierRepository>()));
+    gh.lazySingleton<_i127.DeviceRegistrationsRepository>(() =>
+        _i244.DeviceRegistrationsRepositoryImpl(
+            gh<_i512.DeviceRegistrationsLocalDataSource>()));
     gh.lazySingleton<_i565.DeleteProductImage>(
         () => _i565.DeleteProductImage(gh<_i123.ProductImageRepository>()));
     gh.lazySingleton<_i435.GetProductImages>(
@@ -1241,6 +1296,12 @@ extension GetItInjectableX on _i174.GetIt {
         () => _i1025.ProductsLocalDataSourceImpl(gh<_i50.AppDatabase>()));
     gh.lazySingleton<_i442.CouponRepository>(
         () => _i481.CouponRepositoryImpl(gh<_i30.CouponsLocalDataSource>()));
+    gh.lazySingleton<_i391.CreateSaleUseCase>(
+        () => _i391.CreateSaleUseCase(gh<_i609.SalesRepository>()));
+    gh.lazySingleton<_i11.GetSaleDetailsUseCase>(
+        () => _i11.GetSaleDetailsUseCase(gh<_i609.SalesRepository>()));
+    gh.lazySingleton<_i434.WatchSalesUseCase>(
+        () => _i434.WatchSalesUseCase(gh<_i609.SalesRepository>()));
     gh.lazySingleton<_i559.CategoryLocalDataSource>(
         () => _i88.CategoryLocalDataSourceImpl(dao: gh<_i50.CategoriesDao>()));
     gh.lazySingleton<_i934.CustomerPaymentsLocalDataSource>(() =>
@@ -1279,10 +1340,15 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i349.PurchasePaymentRepository>(() =>
         _i869.PurchasePaymentRepositoryImpl(
             gh<_i815.PurchasePaymentLocalDataSource>()));
+    gh.lazySingleton<_i350.SyncLogsRepository>(() =>
+        _i831.SyncLogsRepositoryImpl(gh<_i500.SyncLogsLocalDataSource>()));
     gh.lazySingleton<_i819.PriceListItemsLocalDataSource>(() =>
         _i523.PriceListItemsLocalDataSourceImpl(gh<_i299.PriceListItemsDao>()));
     gh.lazySingleton<_i735.CashRegistersLocalDataSource>(() =>
         _i1054.CashRegistersLocalDataSourceImpl(gh<_i285.CashRegistersDao>()));
+    gh.lazySingleton<_i283.NumberSequencesLocalDataSource>(() =>
+        _i923.NumberSequencesLocalDataSourceImpl(
+            gh<_i188.NumberSequencesDao>()));
     gh.lazySingleton<_i308.CustomerPaymentAllocationsLocalDataSource>(() =>
         _i1021.CustomerPaymentAllocationsLocalDataSourceImpl(
             gh<_i603.CustomerPaymentAllocationsDao>()));
@@ -1304,6 +1370,8 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i388.PosHeldSalesRepository>(() =>
         _i736.PosHeldSalesRepositoryImpl(
             gh<_i463.PosHeldSalesLocalDataSource>()));
+    gh.lazySingleton<_i662.AuditLogsLocalDataSource>(
+        () => _i768.AuditLogsLocalDataSourceImpl(gh<_i259.AuditLogsDao>()));
     gh.lazySingleton<_i542.SupplierTransactionRepository>(() =>
         _i693.SupplierTransactionRepositoryImpl(
             gh<_i899.SupplierTransactionsLocalDataSource>()));
@@ -1314,6 +1382,38 @@ extension GetItInjectableX on _i174.GetIt {
         () => _i211.StoresRepositoryImpl(gh<_i272.StoresLocalDataSource>()));
     gh.lazySingleton<_i624.CashierShiftsLocalDataSource>(() =>
         _i945.CashierShiftsLocalDataSourceImpl(gh<_i62.CashierShiftsDao>()));
+    gh.lazySingleton<_i396.ReportsLocalDataSource>(
+        () => _i971.ReportsLocalDataSourceImpl(gh<_i984.ReportsDao>()));
+    gh.lazySingleton<_i265.EnqueueSyncOperation>(
+        () => _i265.EnqueueSyncOperation(gh<_i311.SyncQueueRepository>()));
+    gh.lazySingleton<_i265.GetSyncQueue>(
+        () => _i265.GetSyncQueue(gh<_i311.SyncQueueRepository>()));
+    gh.lazySingleton<_i265.WatchSyncQueue>(
+        () => _i265.WatchSyncQueue(gh<_i311.SyncQueueRepository>()));
+    gh.lazySingleton<_i265.GetSyncQueueById>(
+        () => _i265.GetSyncQueueById(gh<_i311.SyncQueueRepository>()));
+    gh.lazySingleton<_i265.GetPendingSyncOperations>(
+        () => _i265.GetPendingSyncOperations(gh<_i311.SyncQueueRepository>()));
+    gh.lazySingleton<_i265.WatchPendingSyncCount>(
+        () => _i265.WatchPendingSyncCount(gh<_i311.SyncQueueRepository>()));
+    gh.lazySingleton<_i265.ClaimNextSyncOperation>(
+        () => _i265.ClaimNextSyncOperation(gh<_i311.SyncQueueRepository>()));
+    gh.lazySingleton<_i265.UpdateSyncOperationStatus>(
+        () => _i265.UpdateSyncOperationStatus(gh<_i311.SyncQueueRepository>()));
+    gh.lazySingleton<_i265.MarkSyncOperationSynced>(
+        () => _i265.MarkSyncOperationSynced(gh<_i311.SyncQueueRepository>()));
+    gh.lazySingleton<_i265.MarkSyncOperationFailed>(
+        () => _i265.MarkSyncOperationFailed(gh<_i311.SyncQueueRepository>()));
+    gh.lazySingleton<_i265.RetrySyncOperation>(
+        () => _i265.RetrySyncOperation(gh<_i311.SyncQueueRepository>()));
+    gh.lazySingleton<_i265.RecoverProcessingSyncOperations>(() =>
+        _i265.RecoverProcessingSyncOperations(gh<_i311.SyncQueueRepository>()));
+    gh.lazySingleton<_i265.DeleteSyncOperation>(
+        () => _i265.DeleteSyncOperation(gh<_i311.SyncQueueRepository>()));
+    gh.lazySingleton<_i265.DeleteSyncedOperations>(
+        () => _i265.DeleteSyncedOperations(gh<_i311.SyncQueueRepository>()));
+    gh.lazySingleton<_i265.GetSyncQueueCountByStatus>(
+        () => _i265.GetSyncQueueCountByStatus(gh<_i311.SyncQueueRepository>()));
     gh.lazySingleton<_i434.PriceListItemRepository>(() =>
         _i119.PriceListItemRepositoryImpl(
             gh<_i819.PriceListItemsLocalDataSource>()));
@@ -1322,6 +1422,30 @@ extension GetItInjectableX on _i174.GetIt {
               database: gh<_i50.AppDatabase>(),
               mapper: gh<_i788.PosSettingsMapper>(),
             ));
+    gh.lazySingleton<_i57.InsertSyncLog>(
+        () => _i57.InsertSyncLog(gh<_i350.SyncLogsRepository>()));
+    gh.lazySingleton<_i57.GetSyncLogs>(
+        () => _i57.GetSyncLogs(gh<_i350.SyncLogsRepository>()));
+    gh.lazySingleton<_i57.WatchSyncLogs>(
+        () => _i57.WatchSyncLogs(gh<_i350.SyncLogsRepository>()));
+    gh.lazySingleton<_i57.GetSyncLogsByQueue>(
+        () => _i57.GetSyncLogsByQueue(gh<_i350.SyncLogsRepository>()));
+    gh.lazySingleton<_i57.GetSyncLogsByEntity>(
+        () => _i57.GetSyncLogsByEntity(gh<_i350.SyncLogsRepository>()));
+    gh.lazySingleton<_i57.GetSuccessfulSyncLogs>(
+        () => _i57.GetSuccessfulSyncLogs(gh<_i350.SyncLogsRepository>()));
+    gh.lazySingleton<_i57.GetFailedSyncLogs>(
+        () => _i57.GetFailedSyncLogs(gh<_i350.SyncLogsRepository>()));
+    gh.lazySingleton<_i57.WatchFailedSyncLogs>(
+        () => _i57.WatchFailedSyncLogs(gh<_i350.SyncLogsRepository>()));
+    gh.lazySingleton<_i57.GetSyncLogCountByStatus>(
+        () => _i57.GetSyncLogCountByStatus(gh<_i350.SyncLogsRepository>()));
+    gh.lazySingleton<_i57.GetAverageSyncDuration>(
+        () => _i57.GetAverageSyncDuration(gh<_i350.SyncLogsRepository>()));
+    gh.lazySingleton<_i57.DeleteOldSyncLogs>(
+        () => _i57.DeleteOldSyncLogs(gh<_i350.SyncLogsRepository>()));
+    gh.lazySingleton<_i57.DeleteSyncLog>(
+        () => _i57.DeleteSyncLog(gh<_i350.SyncLogsRepository>()));
     gh.lazySingleton<_i899.RegisterCouponUsage>(
         () => _i899.RegisterCouponUsage(gh<_i719.CouponUsageRepository>()));
     gh.lazySingleton<_i899.ReverseCouponUsage>(
@@ -1434,6 +1558,8 @@ extension GetItInjectableX on _i174.GetIt {
         _i208.GetPurchaseOrderItemsTotal(gh<_i584.PurchaseOrderRepository>()));
     gh.factory<_i499.PosTerminalsBloc>(
         () => _i499.PosTerminalsBloc(gh<_i793.PosTerminalsRepository>()));
+    gh.lazySingleton<_i727.AuditLogsRepository>(() =>
+        _i483.AuditLogsRepositoryImpl(gh<_i662.AuditLogsLocalDataSource>()));
     gh.lazySingleton<_i686.CustomerPaymentRepository>(() =>
         _i181.CustomerPaymentRepositoryImpl(
             gh<_i934.CustomerPaymentsLocalDataSource>()));
@@ -1584,6 +1710,26 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i379.DiscountRuleRepository>(() =>
         _i964.DiscountRuleRepositoryImpl(
             gh<_i727.DiscountRuleLocalDataSource>()));
+    gh.lazySingleton<_i765.CreateAuditLog>(
+        () => _i765.CreateAuditLog(gh<_i727.AuditLogsRepository>()));
+    gh.lazySingleton<_i765.GetAuditLogs>(
+        () => _i765.GetAuditLogs(gh<_i727.AuditLogsRepository>()));
+    gh.lazySingleton<_i765.WatchAuditLogs>(
+        () => _i765.WatchAuditLogs(gh<_i727.AuditLogsRepository>()));
+    gh.lazySingleton<_i765.GetAuditLogsByAction>(
+        () => _i765.GetAuditLogsByAction(gh<_i727.AuditLogsRepository>()));
+    gh.lazySingleton<_i765.GetAuditLogsByEntity>(
+        () => _i765.GetAuditLogsByEntity(gh<_i727.AuditLogsRepository>()));
+    gh.lazySingleton<_i765.GetAuditLogsByUser>(
+        () => _i765.GetAuditLogsByUser(gh<_i727.AuditLogsRepository>()));
+    gh.lazySingleton<_i765.GetAuditLogsByDevice>(
+        () => _i765.GetAuditLogsByDevice(gh<_i727.AuditLogsRepository>()));
+    gh.lazySingleton<_i765.GetAuditLogsByDateRange>(
+        () => _i765.GetAuditLogsByDateRange(gh<_i727.AuditLogsRepository>()));
+    gh.lazySingleton<_i765.DeleteOldAuditLogs>(
+        () => _i765.DeleteOldAuditLogs(gh<_i727.AuditLogsRepository>()));
+    gh.lazySingleton<_i765.GetAuditLogsCount>(
+        () => _i765.GetAuditLogsCount(gh<_i727.AuditLogsRepository>()));
     gh.lazySingleton<_i713.AccountRepository>(
         () => _i842.AccountRepositoryImpl(gh<_i180.AccountLocalDataSource>()));
     gh.lazySingleton<_i874.CustomerRepository>(() =>
@@ -1687,6 +1833,30 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i116.WatchAllocationsByPayment>(() =>
         _i116.WatchAllocationsByPayment(
             gh<_i420.CustomerPaymentAllocationRepository>()));
+    gh.lazySingleton<_i212.RegisterDevice>(
+        () => _i212.RegisterDevice(gh<_i127.DeviceRegistrationsRepository>()));
+    gh.lazySingleton<_i212.GetDevices>(
+        () => _i212.GetDevices(gh<_i127.DeviceRegistrationsRepository>()));
+    gh.lazySingleton<_i212.GetActiveDevices>(() =>
+        _i212.GetActiveDevices(gh<_i127.DeviceRegistrationsRepository>()));
+    gh.lazySingleton<_i212.WatchDevices>(
+        () => _i212.WatchDevices(gh<_i127.DeviceRegistrationsRepository>()));
+    gh.lazySingleton<_i212.GetDeviceByUuid>(
+        () => _i212.GetDeviceByUuid(gh<_i127.DeviceRegistrationsRepository>()));
+    gh.lazySingleton<_i212.GetDeviceById>(
+        () => _i212.GetDeviceById(gh<_i127.DeviceRegistrationsRepository>()));
+    gh.lazySingleton<_i212.UpdateDeviceLastSeen>(() =>
+        _i212.UpdateDeviceLastSeen(gh<_i127.DeviceRegistrationsRepository>()));
+    gh.lazySingleton<_i212.UpdateDeviceLastSync>(() =>
+        _i212.UpdateDeviceLastSync(gh<_i127.DeviceRegistrationsRepository>()));
+    gh.lazySingleton<_i212.UpdateDeviceStatus>(() =>
+        _i212.UpdateDeviceStatus(gh<_i127.DeviceRegistrationsRepository>()));
+    gh.lazySingleton<_i212.SetDeviceTrusted>(() =>
+        _i212.SetDeviceTrusted(gh<_i127.DeviceRegistrationsRepository>()));
+    gh.lazySingleton<_i212.DeleteDevice>(
+        () => _i212.DeleteDevice(gh<_i127.DeviceRegistrationsRepository>()));
+    gh.lazySingleton<_i212.GetActiveDeviceCount>(() =>
+        _i212.GetActiveDeviceCount(gh<_i127.DeviceRegistrationsRepository>()));
     gh.factory<_i835.ProductImagesBloc>(() => _i835.ProductImagesBloc(
           gh<_i435.GetProductImages>(),
           gh<_i234.WatchProductImages>(),
@@ -1852,6 +2022,9 @@ extension GetItInjectableX on _i174.GetIt {
           gh<_i989.ReplaceSaleTaxes>(),
           gh<_i463.DeleteSaleTaxes>(),
         ));
+    gh.lazySingleton<_i814.NumberSequencesRepository>(() =>
+        _i337.NumberSequencesRepositoryImpl(
+            gh<_i283.NumberSequencesLocalDataSource>()));
     gh.lazySingleton<_i908.CouponsBloc>(() => _i908.CouponsBloc(
           gh<_i169.GetAllCoupons>(),
           gh<_i169.WatchAllCoupons>(),

@@ -420,8 +420,16 @@ class AppDatabase extends _$AppDatabase {
       );
     }
 
-    await migrator.createTable(returns);
-    await migrator.createTable(returnItems);
+    // The migration can be retried after an interrupted upgrade.  In that
+    // case the new tables may already exist, so creating them unconditionally
+    // would hide the real migration state behind "table already exists".
+    final tablesAfterArchive = await _tableNames();
+    if (!tablesAfterArchive.contains('returns')) {
+      await migrator.createTable(returns);
+    }
+    if (!tablesAfterArchive.contains('return_items')) {
+      await migrator.createTable(returnItems);
+    }
 
     final unmappableReturns = await customSelect('''
       SELECT COUNT(*) AS count
@@ -448,9 +456,19 @@ class AppDatabase extends _$AppDatabase {
       );
     }
 
+    // Older sale_items tables did not have product_unit_id, unit_name,
+    // conversion_factor, or base_quantity.  Keep the migration SQL valid for
+    // all of those schemas instead of selecting columns that may not exist.
+    final productUnitIdExpression = saleItemColumns.contains('product_unit_id')
+        ? 'sale_item.product_unit_id'
+        : 'NULL';
+    final unitNameExpression = saleItemColumns.contains('unit_name')
+        ? "COALESCE(NULLIF(sale_item.unit_name, ''), "
+            "COALESCE(NULLIF(product.base_unit, ''), 'piece'))"
+        : "COALESCE(NULLIF(product.base_unit, ''), 'piece')";
     final conversionFactorExpression =
         saleItemColumns.contains('conversion_factor')
-            ? 'sale_item.conversion_factor'
+            ? 'COALESCE(sale_item.conversion_factor, 1.0)'
             : '1.0';
     final baseQuantityExpression = saleItemColumns.contains('base_quantity')
         ? 'COALESCE(sale_item.base_quantity, '
@@ -531,9 +549,9 @@ class AppDatabase extends _$AppDatabase {
         old_item.return_id,
         sale_item.id,
         old_item.product_id,
-        sale_item.product_unit_id,
+        $productUnitIdExpression,
         product.name,
-        sale_item.unit_name,
+        $unitNameExpression,
         old_item.quantity,
         $conversionFactorExpression,
         old_item.quantity * $conversionFactorExpression,

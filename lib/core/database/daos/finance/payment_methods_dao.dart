@@ -1,5 +1,5 @@
-
 import 'package:drift/drift.dart';
+import 'package:injectable/injectable.dart';
 
 import '../../app_database.dart';
 import '../../tables/finance/payment_methods_table.dart';
@@ -9,6 +9,7 @@ import '../../tables/finance/payment_methods_table.dart';
 part 'payment_methods_dao.g.dart';
 
 @DriftAccessor(tables: [PaymentMethods])
+@lazySingleton
 class PaymentMethodsDao extends DatabaseAccessor<AppDatabase>
     with _$PaymentMethodsDaoMixin {
   PaymentMethodsDao(super.db);

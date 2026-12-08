@@ -1,5 +1,6 @@
 
 import 'package:drift/drift.dart';
+import 'package:injectable/injectable.dart';
 
 import '../../app_database.dart';
 import '../../tables/system/device_registrations_table.dart';
@@ -9,6 +10,7 @@ import '../../tables/system/device_registrations_table.dart';
 part 'device_registrations_dao.g.dart';
 
 @DriftAccessor(tables: [DeviceRegistrations])
+@lazySingleton
 class DeviceRegistrationsDao
     extends DatabaseAccessor<AppDatabase>
     with _$DeviceRegistrationsDaoMixin {

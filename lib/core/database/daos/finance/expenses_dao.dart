@@ -1,5 +1,5 @@
-
 import 'package:drift/drift.dart';
+import 'package:injectable/injectable.dart';
 
 import '../../app_database.dart';
 import '../../tables/finance/expenses_table.dart';
@@ -9,6 +9,7 @@ import '../../tables/finance/expenses_table.dart';
 part 'expenses_dao.g.dart';
 
 @DriftAccessor(tables: [Expenses])
+@lazySingleton
 class ExpensesDao extends DatabaseAccessor<AppDatabase>
     with _$ExpensesDaoMixin {
   ExpensesDao(super.db);

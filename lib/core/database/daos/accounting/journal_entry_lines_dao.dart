@@ -1,4 +1,5 @@
 import 'package:drift/drift.dart';
+import 'package:injectable/injectable.dart';
 
 import '../../app_database.dart';
 import '../../tables/accounting/journal_entries_table.dart';
@@ -9,6 +10,7 @@ import '../../tables/accounting/journal_entry_lines_table.dart';
 part 'journal_entry_lines_dao.g.dart';
 
 @DriftAccessor(tables: [JournalEntries, JournalEntryLines])
+@lazySingleton
 class JournalEntryLinesDao
     extends DatabaseAccessor<AppDatabase>
     with _$JournalEntryLinesDaoMixin {

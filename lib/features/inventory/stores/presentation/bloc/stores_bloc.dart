@@ -73,10 +73,17 @@ class StoresBloc extends Bloc<StoresEvent, StoresState> {
     emit(
       state.copyWith(
         status: StoresStatus.failure,
-        errorMessage: error.toString(),
+        errorMessage: _errorMessage(error),
         successMessage: null,
       ),
     );
+  }
+
+  String _errorMessage(Object error) {
+    final message = error.toString();
+    return message.startsWith('Exception: ')
+        ? message.substring('Exception: '.length)
+        : message;
   }
 
   void _emitSuccess(
@@ -253,7 +260,7 @@ class StoresBloc extends Bloc<StoresEvent, StoresState> {
           state.copyWith(
             status: StoresStatus.failure,
             isWatching: false,
-            errorMessage: error.toString(),
+            errorMessage: _errorMessage(error),
             successMessage: null,
           ),
         );
@@ -294,7 +301,7 @@ class StoresBloc extends Bloc<StoresEvent, StoresState> {
             add(
               StoresEvent.streamFailed(
                 subscriptionId: subscriptionId,
-                message: error.toString(),
+                message: _errorMessage(error),
               ),
             );
           }
@@ -314,7 +321,7 @@ class StoresBloc extends Bloc<StoresEvent, StoresState> {
           state.copyWith(
             status: StoresStatus.failure,
             isWatching: false,
-            errorMessage: error.toString(),
+            errorMessage: _errorMessage(error),
             successMessage: null,
           ),
         );

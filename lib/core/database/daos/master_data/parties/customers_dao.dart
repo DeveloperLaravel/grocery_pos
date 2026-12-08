@@ -1,5 +1,5 @@
-
 import 'package:drift/drift.dart';
+import 'package:injectable/injectable.dart';
 
 import '../../../../../../core/database/app_database.dart';
 import '../../../tables/master_data/parties/customers_table.dart';
@@ -7,6 +7,8 @@ import '../../../tables/master_data/parties/customers_table.dart';
 part 'customers_dao.g.dart';
 
 @DriftAccessor(tables: [Customers])
+
+@lazySingleton
 class CustomersDao extends DatabaseAccessor<AppDatabase>
     with _$CustomersDaoMixin {
   CustomersDao(super.db);

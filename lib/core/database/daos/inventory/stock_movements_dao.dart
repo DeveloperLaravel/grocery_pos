@@ -1,4 +1,5 @@
 import 'package:drift/drift.dart';
+import 'package:injectable/injectable.dart';
 
 import '../../app_database.dart';
 import '../../tables/inventory/product_stocks_table.dart';
@@ -19,6 +20,7 @@ part 'stock_movements_dao.g.dart';
     Stores,
   ],
 )
+@lazySingleton
 class StockMovementsDao extends DatabaseAccessor<AppDatabase>
     with _$StockMovementsDaoMixin {
   StockMovementsDao(super.db);

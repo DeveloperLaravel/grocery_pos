@@ -1,10 +1,11 @@
 
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 
-import 'di/injection.dart';
-import 'router/app_route.dart';
 import '../core/settings/app_settings_controller.dart';
 import '../core/settings/app_settings_scope.dart';
+import 'di/injection.dart';
+import 'router/app_route.dart';
 import 'theme/app_theme.dart';
 
 class GroceryApp extends StatelessWidget {
@@ -19,12 +20,27 @@ class GroceryApp extends StatelessWidget {
       builder: (context, child) {
         return MaterialApp.router(
           debugShowCheckedModeBanner: false,
-          title: 'Grocery POS',
 
+          title: 'نقطة البيع',
+
+          // Localization
+          locale: const Locale('ar'),
+          supportedLocales: const [
+            Locale('ar'),
+            Locale('en'),
+          ],
+          localizationsDelegates: const [
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+
+          // Theme
           theme: AppTheme.light,
           darkTheme: AppTheme.dark,
           themeMode: settings.themeMode,
 
+          // Router
           routerConfig: AppRouter.router,
 
           builder: (context, child) {

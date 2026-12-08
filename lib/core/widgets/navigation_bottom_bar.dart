@@ -1,48 +1,38 @@
+
 import 'package:flutter/material.dart';
 
-import 'navigation_item.dart';
+import '../../app/router/navigation_config.dart';
 
 class NavigationBottomBar extends StatelessWidget {
-  final int selectedIndex;
+  final int currentBranchIndex;
   final ValueChanged<int> onDestinationSelected;
 
   const NavigationBottomBar({
     super.key,
-    required this.selectedIndex,
+    required this.currentBranchIndex,
     required this.onDestinationSelected,
   });
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
+    final indexes = NavigationConfig.mobileBranchIndexes;
 
-    return Container(
-      decoration: BoxDecoration(
-        color: colors.surface,
-        border: Border(
-          top: BorderSide(
-            color: colors.outlineVariant.withValues(alpha: 0.5),
+    final selectedIndex = indexes.indexOf(currentBranchIndex);
+
+    return NavigationBar(
+      selectedIndex: selectedIndex < 0 ? 0 : selectedIndex,
+      onDestinationSelected: (index) {
+        onDestinationSelected(indexes[index]);
+      },
+      destinations: List.generate(indexes.length, (index) {
+        return NavigationDestination(
+          icon: Icon(NavigationConfig.mobileIcons[index]),
+          selectedIcon: Icon(
+            NavigationConfig.mobileSelectedIcons[index],
           ),
-        ),
-      ),
-      child: SafeArea(
-        top: false,
-        child: NavigationBar(
-          selectedIndex: selectedIndex,
-          onDestinationSelected: onDestinationSelected,
-          height: 68,
-          backgroundColor: colors.surface,
-          indicatorColor: colors.primary.withValues(alpha: 0.12),
-          labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-          destinations: navigationItems.map((item) {
-            return NavigationDestination(
-              icon: Icon(item.icon),
-              selectedIcon: Icon(item.selectedIcon),
-              label: item.label,
-            );
-          }).toList(),
-        ),
-      ),
+          label: NavigationConfig.mobileLabels[index],
+        );
+      }),
     );
   }
 }

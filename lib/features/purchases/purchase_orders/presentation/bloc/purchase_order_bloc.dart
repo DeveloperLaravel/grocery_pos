@@ -44,6 +44,8 @@ class PurchaseOrderBloc
 
   StreamSubscription<List<PurchaseOrder>>? _ordersSubscription;
   StreamSubscription<List<PurchaseItem>>? _itemsSubscription;
+  int _ordersWatchGeneration = 0;
+  int _itemsWatchGeneration = 0;
 
   PurchaseOrderBloc({
     required InsertPurchaseOrder insertOrder,
@@ -106,6 +108,7 @@ class PurchaseOrderBloc
         orders: event.orders,
         status: PurchaseOrderStatusView.success,
         errorMessage: null,
+        successMessage: null,
       ));
     });
 
@@ -114,6 +117,7 @@ class PurchaseOrderBloc
         items: event.items,
         status: PurchaseOrderStatusView.success,
         errorMessage: null,
+        successMessage: null,
       ));
     });
 
@@ -136,6 +140,7 @@ class PurchaseOrderBloc
     emit(state.copyWith(
       status: PurchaseOrderStatusView.loading,
       errorMessage: null,
+      successMessage: null,
     ));
 
     final result = await _getAllOrders();
@@ -161,21 +166,27 @@ class PurchaseOrderBloc
     PurchaseOrderWatchRequested event,
     Emitter<PurchaseOrderState> emit,
   ) async {
-    await _ordersSubscription?.cancel();
+    await _cancelOrdersSubscription();
 
     emit(state.copyWith(
       status: PurchaseOrderStatusView.loading,
       errorMessage: null,
+      successMessage: null,
     ));
 
+    final generation = ++_ordersWatchGeneration;
     _ordersSubscription = _watchAllOrders().listen(
       (orders) {
-        add(PurchaseOrderEvent.ordersUpdated(orders: orders));
+        if (!isClosed && generation == _ordersWatchGeneration) {
+          add(PurchaseOrderEvent.ordersUpdated(orders: orders));
+        }
       },
       onError: (error) {
-        add(PurchaseOrderEvent.streamError(
-          message: error.toString(),
-        ));
+        if (!isClosed && generation == _ordersWatchGeneration) {
+          add(PurchaseOrderEvent.streamError(
+            message: error.toString(),
+          ));
+        }
       },
     );
   }
@@ -336,20 +347,27 @@ class PurchaseOrderBloc
     PurchaseOrderWatchBySupplierRequested event,
     Emitter<PurchaseOrderState> emit,
   ) async {
-    await _ordersSubscription?.cancel();
+    await _cancelOrdersSubscription();
 
     emit(state.copyWith(
       status: PurchaseOrderStatusView.loading,
+      errorMessage: null,
+      successMessage: null,
     ));
 
+    final generation = ++_ordersWatchGeneration;
     _ordersSubscription = _watchBySupplier(event.supplierId).listen(
       (orders) {
-        add(PurchaseOrderEvent.ordersUpdated(orders: orders));
+        if (!isClosed && generation == _ordersWatchGeneration) {
+          add(PurchaseOrderEvent.ordersUpdated(orders: orders));
+        }
       },
       onError: (error) {
-        add(PurchaseOrderEvent.streamError(
-          message: error.toString(),
-        ));
+        if (!isClosed && generation == _ordersWatchGeneration) {
+          add(PurchaseOrderEvent.streamError(
+            message: error.toString(),
+          ));
+        }
       },
     );
   }
@@ -416,20 +434,27 @@ class PurchaseOrderBloc
     PurchaseOrderWatchItemsRequested event,
     Emitter<PurchaseOrderState> emit,
   ) async {
-    await _itemsSubscription?.cancel();
+    await _cancelItemsSubscription();
 
     emit(state.copyWith(
       status: PurchaseOrderStatusView.loading,
+      errorMessage: null,
+      successMessage: null,
     ));
 
+    final generation = ++_itemsWatchGeneration;
     _itemsSubscription = _watchItems(event.orderId).listen(
       (items) {
-        add(PurchaseOrderEvent.itemsUpdated(items: items));
+        if (!isClosed && generation == _itemsWatchGeneration) {
+          add(PurchaseOrderEvent.itemsUpdated(items: items));
+        }
       },
       onError: (error) {
-        add(PurchaseOrderEvent.streamError(
-          message: error.toString(),
-        ));
+        if (!isClosed && generation == _itemsWatchGeneration) {
+          add(PurchaseOrderEvent.streamError(
+            message: error.toString(),
+          ));
+        }
       },
     );
   }
@@ -572,8 +597,22 @@ class PurchaseOrderBloc
 
   @override
   Future<void> close() async {
-    await _ordersSubscription?.cancel();
-    await _itemsSubscription?.cancel();
+    _ordersWatchGeneration++;
+    _itemsWatchGeneration++;
+    await _cancelOrdersSubscription();
+    await _cancelItemsSubscription();
     return super.close();
+  }
+
+  Future<void> _cancelOrdersSubscription() async {
+    final subscription = _ordersSubscription;
+    _ordersSubscription = null;
+    await subscription?.cancel();
+  }
+
+  Future<void> _cancelItemsSubscription() async {
+    final subscription = _itemsSubscription;
+    _itemsSubscription = null;
+    await subscription?.cancel();
   }
 }

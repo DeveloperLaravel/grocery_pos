@@ -1,5 +1,6 @@
-
 import 'package:drift/drift.dart';
+import 'package:injectable/injectable.dart';
+
 
 import '../../app_database.dart';
 import '../../tables/pricing/discount_rules_table.dart';
@@ -9,6 +10,7 @@ import '../../tables/pricing/discount_rules_table.dart';
 part 'discount_rules_dao.g.dart';
 
 @DriftAccessor(tables: [DiscountRules])
+@lazySingleton
 class DiscountRulesDao extends DatabaseAccessor<AppDatabase>
     with _$DiscountRulesDaoMixin {
   DiscountRulesDao(super.db);

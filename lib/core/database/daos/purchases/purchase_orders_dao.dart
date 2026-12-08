@@ -1,5 +1,6 @@
-
 import 'package:drift/drift.dart';
+import 'package:injectable/injectable.dart';
+
 import 'package:grocery_pos/core/database/tables/purchases/purchase_orders_table.dart';
 
 import '../../app_database.dart';
@@ -14,6 +15,7 @@ part 'purchase_orders_dao.g.dart';
     PurchaseItems,
   ],
 )
+@lazySingleton
 class PurchaseOrdersDao extends DatabaseAccessor<AppDatabase>
     with _$PurchaseOrdersDaoMixin {
   PurchaseOrdersDao(super.db);

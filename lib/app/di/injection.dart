@@ -14,6 +14,8 @@ final GetIt getIt = GetIt.instance;
 Future<void> configureDependencies() async {
   await getIt.init();
 }
+
+/// إعادة ضبط الاعتمادات عند الحاجة، مثل الاختبارات.
 Future<void> resetDependencies() async {
   await getIt.reset();
 }

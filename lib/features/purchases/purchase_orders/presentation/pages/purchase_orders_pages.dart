@@ -98,7 +98,11 @@ class _PurchaseOrdersPageState extends State<PurchaseOrdersPage> {
   }
 
   void _openDetails(PurchaseOrder order) {
-    AppNavigation.purchaseOrderDetails(context, order);
+    AppNavigation.purchaseOrderDetails(
+      context,
+      orderId: order.id,
+      order: order,
+    );
   }
 
   Future<void> _confirmDelete(PurchaseOrder order) async {
@@ -144,7 +148,11 @@ class _PurchaseOrdersPageState extends State<PurchaseOrdersPage> {
     String message, {
     bool isError = false,
   }) {
-    ScaffoldMessenger.of(context).showSnackBar(
+    if (!mounted) return;
+
+    final messenger = ScaffoldMessenger.of(context);
+    messenger.hideCurrentSnackBar();
+    messenger.showSnackBar(
       SnackBar(
         content: Text(message),
         backgroundColor: isError

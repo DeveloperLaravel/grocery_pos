@@ -1,5 +1,5 @@
-
 import 'package:drift/drift.dart';
+import 'package:injectable/injectable.dart';
 
 import '../../app_database.dart';
 import '../../tables/pricing/price_lists_table.dart';
@@ -9,6 +9,7 @@ import '../../tables/pricing/price_lists_table.dart';
 part 'price_lists_dao.g.dart';
 
 @DriftAccessor(tables: [PriceLists])
+@lazySingleton
 class PriceListsDao extends DatabaseAccessor<AppDatabase>
     with _$PriceListsDaoMixin {
   PriceListsDao(super.db);

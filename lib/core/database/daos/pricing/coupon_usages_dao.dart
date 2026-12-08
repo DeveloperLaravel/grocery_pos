@@ -1,5 +1,5 @@
-
 import 'package:drift/drift.dart';
+import 'package:injectable/injectable.dart';
 
 import '../../app_database.dart';
 import '../../tables/pricing/coupon_usages_table.dart';
@@ -10,6 +10,7 @@ import '../../tables/pricing/coupons_table.dart';
 part 'coupon_usages_dao.g.dart';
 
 @DriftAccessor(tables: [CouponUsages, Coupons])
+@lazySingleton
 class CouponUsagesDao extends DatabaseAccessor<AppDatabase>
     with _$CouponUsagesDaoMixin {
   CouponUsagesDao(super.db);

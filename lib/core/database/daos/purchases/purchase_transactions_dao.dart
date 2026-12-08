@@ -1,5 +1,5 @@
-
 import 'package:drift/drift.dart';
+import 'package:injectable/injectable.dart';
 
 import '../../app_database.dart';
 import '../../tables/purchases/purchase_items_table.dart';
@@ -18,6 +18,7 @@ part 'purchase_transactions_dao.g.dart';
     PurchasePayments,
   ],
 )
+@lazySingleton
 class PurchaseTransactionsDao extends DatabaseAccessor<AppDatabase>
     with _$PurchaseTransactionsDaoMixin {
   PurchaseTransactionsDao(super.db);

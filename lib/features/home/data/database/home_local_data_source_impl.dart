@@ -1,5 +1,7 @@
+
 import 'package:injectable/injectable.dart';
 
+import '../../../../core/database/app_database.dart';
 import '../../../../core/database/daos/home_dao.dart';
 
 import '../mappers/home_dashboard_mapper.dart';
@@ -14,7 +16,6 @@ class HomeLocalDataSourceImpl implements HomeLocalDataSource {
 
   @override
   Future<HomeDashboardModel> getDashboard() async {
-    // قراءة البيانات من قاعدة البيانات
     final results = await Future.wait([
       _homeDao.getProductsCount(),
       _homeDao.getTodaySalesCount(),
@@ -28,24 +29,29 @@ class HomeLocalDataSourceImpl implements HomeLocalDataSource {
     final todaySalesCount = results[1] as int;
     final todaySalesTotal = results[2] as double;
     final lowStockCount = results[3] as int;
+    final recentSales = results[4] as List<SaleDb>;
+    final lowStockProducts =
+        results[5] as List<LowStockProductData>;
+// print('========== HOME DASHBOARD ==========');
 
-    final recentSales = results[4] as List;
-    final lowStockProducts = results[5] as List;
+// print('Products: $productsCount');
+// print('Today Sales Count: $todaySalesCount');
+// print('Today Sales Total: $todaySalesTotal');
+// print('Low Stock Count: $lowStockCount');
+// print('Recent Sales: ${recentSales.length}');
+// print('Low Stock Products: ${lowStockProducts.length}');
 
+// print('====================================');
     return HomeDashboardModel(
       productsCount: productsCount,
       todaySalesCount: todaySalesCount,
       todaySalesTotal: todaySalesTotal,
       lowStockCount: lowStockCount,
       recentSales: recentSales
-          .map(
-            (sale) => HomeDashboardMapper.saleToModel(sale),
-          )
+          .map(HomeDashboardMapper.saleToModel)
           .toList(),
       lowStockProducts: lowStockProducts
-          .map(
-            (product) => HomeDashboardMapper.productToModel(product),
-          )
+          .map(HomeDashboardMapper.productToModel)
           .toList(),
     );
   }

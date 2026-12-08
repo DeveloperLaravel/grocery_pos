@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:drift/drift.dart';
+import 'package:injectable/injectable.dart';
 
 import '../../app_database.dart';
 import '../../tables/system/audit_logs_table.dart';
@@ -8,6 +9,7 @@ import '../../tables/system/audit_logs_table.dart';
 part 'audit_logs_dao.g.dart';
 
 @DriftAccessor(tables: [AuditLogs])
+@lazySingleton
 class AuditLogsDao extends DatabaseAccessor<AppDatabase>
     with _$AuditLogsDaoMixin {
   AuditLogsDao(super.db);

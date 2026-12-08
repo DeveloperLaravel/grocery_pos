@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -9,8 +10,12 @@ import '../bloc/supplier_products_state.dart';
 import 'widgets/supplier_product_status_chip.dart';
 
 class SupplierProductDetailsPage extends StatefulWidget {
+  /// معرّف المورد.
   final int supplierId;
+
+  /// معرّف سجل ربط المنتج بالمورد (SupplierProduct.id).
   final int productId;
+
   final SupplierProduct? initialProduct;
 
   const SupplierProductDetailsPage({
@@ -32,72 +37,129 @@ class _SupplierProductDetailsPageState
     super.initState();
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _loadProduct();
+      if (mounted) {
+        _loadProduct();
+      }
     });
   }
 
   @override
   void didUpdateWidget(covariant SupplierProductDetailsPage oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.productId != widget.productId) {
+
+    if (oldWidget.productId != widget.productId ||
+        oldWidget.supplierId != widget.supplierId) {
       _loadProduct();
     }
   }
 
-  void _loadProduct() {
-    context.read<SupplierProductsBloc>().add(
-          SupplierProductsEvent.getById(id: widget.productId),
-        );
+  /// تحميل سجل المنتج لدى المورد.
+  Future<void> _loadProduct() async {
+    if (!mounted) return;
+
+    final bloc = context.read<SupplierProductsBloc>();
+
+    // نبدأ الاستماع قبل إرسال الحدث حتى لا نفقد حالة التحميل.
+    final loadingFuture = bloc.stream.firstWhere(
+      (state) => state.isLoading,
+    );
+
+    bloc.add(
+      SupplierProductsEvent.getById(id: widget.productId),
+    );
+
+    try {
+      await loadingFuture;
+
+      // انتظار انتهاء التحميل سواء بالنجاح أو بالفشل.
+      await bloc.stream.firstWhere(
+        (state) => !state.isLoading,
+      );
+    } catch (_) {
+      // أخطاء التحميل تعرض من خلال حالة Bloc.
+    }
   }
 
   String _date(DateTime? value) {
     if (value == null) return 'غير محدد';
 
-    return '${value.year}/${value.month.toString().padLeft(2, '0')}/${value.day.toString().padLeft(2, '0')}';
+    return '${value.year}/'
+        '${value.month.toString().padLeft(2, '0')}/'
+        '${value.day.toString().padLeft(2, '0')}';
+  }
+
+  String _price(num? value) {
+    return '${value ?? 0} د.ل';
   }
 
   void _edit(SupplierProduct product) {
-    AppNavigation.supplierProductEdit(context, product);
+    AppNavigation.supplierProductEdit(
+      context,
+      supplierId: widget.supplierId,
+      product: product,
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<SupplierProductsBloc, SupplierProductsState>(
       builder: (context, state) {
-        final initialProduct = widget.initialProduct?.id == widget.productId
-            ? widget.initialProduct
-            : null;
-        final product = state.selectedProduct ??
+        final initialProduct =
+            widget.initialProduct?.id == widget.productId &&
+                    widget.initialProduct?.supplierId == widget.supplierId
+                ? widget.initialProduct
+                : null;
+
+        final selectedProduct = state.selectedProduct;
+
+        // منع عرض سجل سابق أو تابع لمورد آخر.
+        final validSelectedProduct =
+            selectedProduct?.id == widget.productId &&
+                    selectedProduct?.supplierId == widget.supplierId
+                ? selectedProduct
+                : null;
+
+        final product = validSelectedProduct ??
             (state.status == SupplierProductsStatus.success
                 ? null
                 : initialProduct);
 
         if (state.isLoading && product == null) {
           return const Scaffold(
-            body: Center(child: CircularProgressIndicator()),
+            body: Center(
+              child: CircularProgressIndicator(),
+            ),
           );
         }
 
         if (product == null) {
           return Scaffold(
-            appBar: AppBar(title: const Text('تفاصيل المنتج')),
+            appBar: AppBar(
+              title: const Text('تفاصيل المنتج'),
+            ),
             body: Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(Icons.error_outline, size: 55),
-                  const SizedBox(height: 12),
-                  Text(
-                    state.errorMessage ?? 'لم يتم العثور على المنتج',
-                  ),
-                  const SizedBox(height: 12),
-                  FilledButton(
-                    onPressed: () {
-                      _loadProduct();
-                    },
-                    child: const Text('إعادة المحاولة'),
-                  ),
-                ],
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(
+                      Icons.error_outline,
+                      size: 55,
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      state.errorMessage ?? 'لم يتم العثور على المنتج',
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 12),
+                    FilledButton.icon(
+                      onPressed: state.isLoading ? null : _loadProduct,
+                      icon: const Icon(Icons.refresh),
+                      label: const Text('إعادة المحاولة'),
+                    ),
+                  ],
+                ),
               ),
             ),
           );
@@ -115,11 +177,9 @@ class _SupplierProductDetailsPageState
             ],
           ),
           body: RefreshIndicator(
-            onRefresh: () async {
-              _loadProduct();
-              await Future<void>.delayed(const Duration(milliseconds: 300));
-            },
+            onRefresh: _loadProduct,
             child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.all(16),
               children: [
                 if (state.status == SupplierProductsStatus.failure &&
@@ -151,6 +211,8 @@ class _SupplierProductDetailsPageState
                   ),
                   const SizedBox(height: 12),
                 ],
+
+                // بيانات المنتج الرئيسية.
                 Card(
                   child: Padding(
                     padding: const EdgeInsets.all(20),
@@ -175,9 +237,7 @@ class _SupplierProductDetailsPageState
                                   ),
                         ),
                         const SizedBox(height: 6),
-                        Text(
-                          'المورد رقم ${product.supplierId}',
-                        ),
+                        Text('المورد رقم ${product.supplierId}'),
                         const SizedBox(height: 14),
                         SupplierProductStatusChip(
                           isActive: product.isActive,
@@ -187,7 +247,9 @@ class _SupplierProductDetailsPageState
                     ),
                   ),
                 ),
+
                 const SizedBox(height: 16),
+
                 _DetailsSection(
                   title: 'بيانات المنتج',
                   icon: Icons.inventory_outlined,
@@ -214,22 +276,26 @@ class _SupplierProductDetailsPageState
                     ),
                   ],
                 ),
+
                 const SizedBox(height: 16),
+
                 _DetailsSection(
                   title: 'الأسعار',
                   icon: Icons.payments_outlined,
                   children: [
                     _DetailRow(
                       label: 'سعر الشراء',
-                      value: '${product.purchasePrice} د.ل',
+                      value: _price(product.purchasePrice),
                     ),
                     _DetailRow(
                       label: 'آخر سعر شراء',
-                      value: '${product.lastPurchasedPrice} د.ل',
+                      value: _price(product.lastPurchasedPrice),
                     ),
                   ],
                 ),
+
                 const SizedBox(height: 16),
+
                 _DetailsSection(
                   title: 'الطلب والتوصيل',
                   icon: Icons.local_shipping_outlined,
@@ -250,7 +316,9 @@ class _SupplierProductDetailsPageState
                     ),
                   ],
                 ),
+
                 const SizedBox(height: 16),
+
                 _DetailsSection(
                   title: 'سجل الشراء',
                   icon: Icons.history,
@@ -261,7 +329,7 @@ class _SupplierProductDetailsPageState
                     ),
                     _DetailRow(
                       label: 'آخر سعر شراء',
-                      value: '${product.lastPurchasedPrice} د.ل',
+                      value: _price(product.lastPurchasedPrice),
                     ),
                     _DetailRow(
                       label: 'تاريخ الإنشاء',
@@ -273,6 +341,7 @@ class _SupplierProductDetailsPageState
                     ),
                   ],
                 ),
+
                 if (product.notes != null &&
                     product.notes!.trim().isNotEmpty) ...[
                   const SizedBox(height: 16),
@@ -287,7 +356,9 @@ class _SupplierProductDetailsPageState
                     ],
                   ),
                 ],
+
                 const SizedBox(height: 25),
+
                 FilledButton.icon(
                   onPressed: () => _edit(product),
                   icon: const Icon(Icons.edit_outlined),
@@ -363,6 +434,7 @@ class _DetailRow extends StatelessWidget {
         vertical: 11,
       ),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Expanded(
             child: Text(
@@ -373,6 +445,7 @@ class _DetailRow extends StatelessWidget {
               ),
             ),
           ),
+          const SizedBox(width: 12),
           Flexible(
             child: Text(
               value,

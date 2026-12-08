@@ -1,5 +1,6 @@
 
 import 'package:drift/drift.dart';
+import 'package:injectable/injectable.dart';
 
 import '../../app_database.dart';
 import '../../tables/inventory/stores_table.dart';
@@ -10,6 +11,7 @@ part 'stores_dao.g.dart';
 @DriftAccessor(
   tables: [Stores],
 )
+@lazySingleton
 class StoresDao extends DatabaseAccessor<AppDatabase>
     with _$StoresDaoMixin {
   StoresDao(super.db);
@@ -19,7 +21,39 @@ class StoresDao extends DatabaseAccessor<AppDatabase>
   // =====================================================
 
   Future<int> insertStore(StoresCompanion store) {
-    return into(stores).insert(store);
+    return transaction(() async {
+      final name = store.name.value.trim();
+      final code = store.storeCode.present ? store.storeCode.value?.trim() : null;
+      final isActive = store.isActive.present ? store.isActive.value : true;
+      final requestedMain = store.isMain.present ? store.isMain.value : false;
+
+      if (await storeNameExists(name)) {
+        throw StateError('اسم المخزن مستخدم مسبقاً.');
+      }
+      if (code != null && code.isNotEmpty && await storeCodeExists(code)) {
+        throw StateError('كود المخزن مستخدم مسبقاً.');
+      }
+      if (requestedMain && !isActive) {
+        throw StateError('لا يمكن تعيين مخزن غير نشط كمخزن رئيسي.');
+      }
+
+      final id = await into(stores).insert(store);
+      if (isActive && (requestedMain || await getMainStore() == null)) {
+        await (update(stores)..where((t) => t.id.isNotValue(id))).write(
+          StoresCompanion(
+            isMain: const Value(false),
+            updatedAt: Value(DateTime.now()),
+          ),
+        );
+        await (update(stores)..where((t) => t.id.equals(id))).write(
+          StoresCompanion(
+            isMain: const Value(true),
+            updatedAt: Value(DateTime.now()),
+          ),
+        );
+      }
+      return id;
+    });
   }
 
   // =====================================================
@@ -31,11 +65,45 @@ class StoresDao extends DatabaseAccessor<AppDatabase>
       throw ArgumentError('رقم المخزن غير صالح.');
     }
 
-    return update(stores).replace(
-      store.copyWith(
-        updatedAt: Value(DateTime.now()),
-      ),
-    );
+    return transaction(() async {
+      final current = await getStoreById(store.id);
+      if (current == null) return false;
+
+      if (await storeNameExists(store.name, excludedId: store.id)) {
+        throw StateError('اسم المخزن مستخدم مسبقاً.');
+      }
+      if (store.storeCode != null &&
+          store.storeCode!.trim().isNotEmpty &&
+          await storeCodeExists(store.storeCode!, excludedId: store.id)) {
+        throw StateError('كود المخزن مستخدم مسبقاً.');
+      }
+      if (store.isMain && !store.isActive) {
+        throw StateError('لا يمكن تعيين مخزن غير نشط كمخزن رئيسي.');
+      }
+      if (current.isMain && (!store.isActive || !store.isMain)) {
+        throw StateError(
+          'لا يمكن تغيير أو تعطيل المخزن الرئيسي قبل تعيين مخزن رئيسي آخر.',
+        );
+      }
+
+      final mainRequested =
+          store.isMain || (store.isActive && await getMainStore() == null);
+      if (mainRequested) {
+        await update(stores).write(
+          StoresCompanion(
+            isMain: const Value(false),
+            updatedAt: Value(DateTime.now()),
+          ),
+        );
+      }
+
+      return update(stores).replace(
+        store.copyWith(
+          isMain: mainRequested,
+          updatedAt: Value(DateTime.now()),
+        ),
+      );
+    });
   }
 
   // =====================================================
@@ -248,16 +316,33 @@ class StoresDao extends DatabaseAccessor<AppDatabase>
       throw ArgumentError('رقم المخزن غير صالح.');
     }
 
-    return (update(stores)
-          ..where(
-            (t) => t.id.equals(id),
-          ))
-        .write(
-      StoresCompanion(
-        isActive: const Value(true),
-        updatedAt: Value(DateTime.now()),
-      ),
-    );
+    return transaction(() async {
+      final store = await getStoreById(id);
+      if (store == null) return 0;
+
+      final updated = await (update(stores)..where((t) => t.id.equals(id)))
+          .write(
+        StoresCompanion(
+          isActive: const Value(true),
+          updatedAt: Value(DateTime.now()),
+        ),
+      );
+      if (updated > 0 && await getMainStore() == null) {
+        await update(stores).write(
+          StoresCompanion(
+            isMain: const Value(false),
+            updatedAt: Value(DateTime.now()),
+          ),
+        );
+        await (update(stores)..where((t) => t.id.equals(id))).write(
+          StoresCompanion(
+            isMain: const Value(true),
+            updatedAt: Value(DateTime.now()),
+          ),
+        );
+      }
+      return updated;
+    });
   }
 
   // =====================================================

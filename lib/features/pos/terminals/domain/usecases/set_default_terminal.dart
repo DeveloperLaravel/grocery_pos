@@ -1,7 +1,9 @@
 import 'package:fpdart/fpdart.dart';
 
 import '../repositories/pos_terminal_repository.dart';
+import 'package:injectable/injectable.dart';
 
+@lazySingleton
 class SetDefaultTerminal {
   final PosTerminalsRepository repository;
 

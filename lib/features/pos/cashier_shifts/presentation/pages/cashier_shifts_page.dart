@@ -586,7 +586,7 @@ class _CashierShiftsViewState extends State<_CashierShiftsView> {
                   const SizedBox(width: 8),
                   IconButton.filledTonal(
                     tooltip: 'الفواتير المعلّقة',
-                    onPressed: () => AppNavigation.posHeldSales(
+                    onPressed: () => AppNavigation.heldSales(
                       context,
                       terminalId: shift.terminalId,
                       registerId: shift.registerId,

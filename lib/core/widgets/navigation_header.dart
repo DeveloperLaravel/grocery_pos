@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 
 class NavigationHeader extends StatelessWidget {
@@ -5,43 +6,25 @@ class NavigationHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-
     return Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(
-        16,
-        24,
-        16,
-        28,
-      ),
+      padding: const EdgeInsets.all(20),
       child: Row(
         children: [
-          Container(
-            width: 32,
-            height: 32,
-            decoration: BoxDecoration(
-              color: colors.onSurface,
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(1),
-              child: Image.asset(
-                'assets/images/10.png',
-                width: 27,
-                height: 27,
-                fit: BoxFit.contain,
-                errorBuilder: (context, error, stackTrace) {
-                  return Icon(
-                    Icons.storefront_rounded,
-                    color: colors.primary,
-                    size: 27,
-                  );
-                },
+          ClipRRect(
+            borderRadius: BorderRadius.circular(12),
+            child: Image.asset(
+              'assets/images/10.png',
+              width: 52,
+              height: 52,
+              fit: BoxFit.cover,
+              errorBuilder: (_, __, ___) => const Icon(
+                Icons.store_rounded,
+                size: 42,
               ),
             ),
           ),
           const SizedBox(width: 12),
-          Expanded(
+          const Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -49,16 +32,15 @@ class NavigationHeader extends StatelessWidget {
                   'شركة كوّاد البراق',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 15,
+                  ),
                 ),
-                const SizedBox(height: 3),
+                SizedBox(height: 4),
                 Text(
                   'نظام إدارة المتجر كامل',
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: colors.onSurfaceVariant,
-                      ),
+                  style: TextStyle(fontSize: 11),
                 ),
               ],
             ),

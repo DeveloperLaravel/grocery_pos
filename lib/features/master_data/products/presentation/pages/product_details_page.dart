@@ -53,7 +53,7 @@ class ProductDetailsPage extends StatelessWidget {
             actions: [
               IconButton(
                 tooltip: 'تعديل المنتج',
-                onPressed: () => AppNavigation.editProduct(
+                onPressed: () => AppNavigation.productEdit(
                   context,
                   product.id,
                 ),
@@ -133,8 +133,8 @@ class ProductDetailsPage extends StatelessWidget {
                     label: 'وحدات المنتج',
                     onTap: () => AppNavigation.productUnits(
                       context,
-                      product.id,
-                      productName: product.name,
+                     
+                      productName: product.name, productId:  product.id,
                     ),
                   ),
                   _ProductAction(
@@ -142,8 +142,8 @@ class ProductDetailsPage extends StatelessWidget {
                     label: 'باركود المنتج',
                     onTap: () => AppNavigation.productBarcodes(
                       context,
-                      product.id,
-                      productName: product.name,
+                      
+                      productName: product.name, productId: product.id,
                     ),
                   ),
                 ],

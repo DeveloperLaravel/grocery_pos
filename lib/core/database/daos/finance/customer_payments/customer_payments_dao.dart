@@ -1,5 +1,5 @@
-
 import 'package:drift/drift.dart';
+import 'package:injectable/injectable.dart';
 
 import '../../../app_database.dart';
 import '../../../tables/finance/customer_payments/customer_payment_allocations_table.dart';
@@ -13,6 +13,7 @@ part 'customer_payments_dao.g.dart';
     CustomerPaymentAllocations,
   ],
 )
+@lazySingleton
 class CustomerPaymentsDao extends DatabaseAccessor<AppDatabase>
     with _$CustomerPaymentsDaoMixin {
   CustomerPaymentsDao(super.db);

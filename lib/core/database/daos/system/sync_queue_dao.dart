@@ -1,5 +1,5 @@
-
 import 'dart:convert';
+import 'package:injectable/injectable.dart';
 
 import 'package:drift/drift.dart';
 
@@ -10,6 +10,7 @@ import '../../tables/system/sync_queue_table.dart';
 part 'sync_queue_dao.g.dart';
 
 @DriftAccessor(tables: [SyncQueue])
+@lazySingleton
 class SyncQueueDao extends DatabaseAccessor<AppDatabase>
     with _$SyncQueueDaoMixin {
   SyncQueueDao(super.db);

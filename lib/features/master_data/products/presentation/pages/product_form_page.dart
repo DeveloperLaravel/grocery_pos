@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
 
+import '../../../../../app/router/app_navigation.dart';
 import '../../data/models/product/product_model.dart';
 import '../../domain/entities/product/product.dart';
 import '../bloc/products_bloc.dart';
@@ -30,7 +30,6 @@ class _ProductFormPageState extends State<ProductFormPage> {
   final _brandController = TextEditingController();
   final _costController = TextEditingController(text: '0');
   final _saleController = TextEditingController(text: '0');
-  final _minimumStockController = TextEditingController(text: '5');
 
   String _productType = 'piece';
   bool _allowDecimalQuantity = false;
@@ -48,7 +47,6 @@ class _ProductFormPageState extends State<ProductFormPage> {
     _brandController.dispose();
     _costController.dispose();
     _saleController.dispose();
-    _minimumStockController.dispose();
     super.dispose();
   }
 
@@ -60,7 +58,6 @@ class _ProductFormPageState extends State<ProductFormPage> {
     _brandController.text = product.brandId?.toString() ?? '';
     _costController.text = product.costPrice.toString();
     _saleController.text = product.salePrice.toString();
-    _minimumStockController.text = product.minStock.toString();
 
     setState(() {
       _productType = product.productType;
@@ -117,7 +114,6 @@ class _ProductFormPageState extends State<ProductFormPage> {
       costPrice: double.parse(_costController.text.trim()),
       salePrice: double.parse(_saleController.text.trim()),
       quantity: existing?.quantity ?? 0,
-      minStock: double.parse(_minimumStockController.text.trim()),
       isActive: _isActive,
       createdAt: existing?.createdAt ?? now,
       updatedAt: now,
@@ -166,8 +162,8 @@ class _ProductFormPageState extends State<ProductFormPage> {
           _loadProduct(product);
         }
 
-        if (state.successMessage != null) {
-          context.pop();
+        if (state.successMessage != null && mounted) {
+          AppNavigation.back(context);
         } else if (state.errorMessage != null) {
           _showMessage(state.errorMessage!, isError: true);
         }
@@ -316,8 +312,10 @@ class _ProductFormPageState extends State<ProductFormPage> {
                             ],
                           ),
                           const SizedBox(height: 14),
-                          TextFormField(
-                            controller: _minimumStockController,
+                          // Stock thresholds are managed by ProductStocks.
+                          /*
+                            TextFormField(
+                              controller: TextEditingController(text: '0'),
                             keyboardType: const TextInputType.numberWithOptions(
                               decimal: true,
                             ),
@@ -336,6 +334,8 @@ class _ProductFormPageState extends State<ProductFormPage> {
                             ),
                           ),
                           const SizedBox(height: 14),
+                          ],
+                          */
                           Row(
                             children: [
                               Expanded(

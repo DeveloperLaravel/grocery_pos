@@ -101,8 +101,8 @@ class _StoresPageState extends State<StoresPage> {
 
     AppNavigation.productStocks(
       context,
-      storeId,
       storeName: store.name,
+      storeId: storeId,
     );
   }
 
@@ -353,6 +353,9 @@ class _StoresPageState extends State<StoresPage> {
                 selected: !_activeOnly,
                 onSelected: (_) {
                   setState(() => _activeOnly = false);
+                  context.read<StoresBloc>().add(
+                        const StoresEvent.watchAll(),
+                      );
                 },
               ),
               ChoiceChip(
@@ -360,9 +363,6 @@ class _StoresPageState extends State<StoresPage> {
                 selected: _activeOnly,
                 onSelected: (_) {
                   setState(() => _activeOnly = true);
-                  context.read<StoresBloc>().add(
-                        const StoresEvent.loadActive(),
-                      );
                 },
               ),
             ],

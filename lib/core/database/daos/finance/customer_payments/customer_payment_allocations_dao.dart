@@ -1,5 +1,5 @@
-
 import 'package:drift/drift.dart';
+import 'package:injectable/injectable.dart';
 
 
 
@@ -17,6 +17,7 @@ part 'customer_payment_allocations_dao.g.dart';
     Sales,
   ],
 )
+@lazySingleton
 class CustomerPaymentAllocationsDao
     extends DatabaseAccessor<AppDatabase>
     with _$CustomerPaymentAllocationsDaoMixin {

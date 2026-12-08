@@ -1,4 +1,3 @@
-
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 
@@ -39,15 +38,11 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     try {
       final dashboard = await _getHomeDashboard();
 
-      emit(
-        HomeState.loaded(
-          dashboard: dashboard,
-        ),
-      );
-    } catch (e) {
+      emit(HomeState.loaded(dashboard: dashboard));
+    } catch (error) {
       emit(
         HomeState.error(
-          message: e.toString(),
+          message: error.toString(),
         ),
       );
     }

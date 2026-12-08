@@ -93,7 +93,7 @@ class _PosHeldSalesPageState extends State<PosHeldSalesPage> {
   }
 
   void _openDetails(int id) {
-    AppNavigation.posHeldSaleDetails(
+    AppNavigation.heldSaleDetails(
       context,
       terminalId: widget.terminalId,
       registerId: widget.registerId,

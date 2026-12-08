@@ -1,5 +1,5 @@
-
 import 'package:drift/drift.dart';
+import 'package:injectable/injectable.dart';
 
 import '../../app_database.dart';
 import '../../tables/system/sync_logs_table.dart';
@@ -8,6 +8,7 @@ import '../../tables/system/sync_logs_table.dart';
 part 'sync_logs_dao.g.dart';
 
 @DriftAccessor(tables: [SyncLogs])
+@lazySingleton
 class SyncLogsDao extends DatabaseAccessor<AppDatabase>
     with _$SyncLogsDaoMixin {
   SyncLogsDao(super.db);

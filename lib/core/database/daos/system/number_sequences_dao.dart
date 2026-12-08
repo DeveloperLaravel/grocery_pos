@@ -1,5 +1,6 @@
 
 import 'package:drift/drift.dart';
+import 'package:injectable/injectable.dart';
 
 import '../../app_database.dart';
 import '../../tables/system/number_sequences_table.dart';
@@ -9,6 +10,7 @@ import '../../tables/system/number_sequences_table.dart';
 part 'number_sequences_dao.g.dart';
 
 @DriftAccessor(tables: [NumberSequences])
+@lazySingleton
 class NumberSequencesDao extends DatabaseAccessor<AppDatabase>
     with _$NumberSequencesDaoMixin {
   NumberSequencesDao(super.db);

@@ -76,25 +76,43 @@ class _PosTerminalsPageState extends State<PosTerminalsPage> {
     return result;
   }
 
-  void _openCreateDialog() {
-    showDialog(
-      context: context,
-      builder: (_) => PosTerminalFormDialog(
-        storeId: widget.storeId,
-      ),
-    );
-  }
 
-  void _openEditDialog(PosTerminal terminal) {
-    showDialog(
-      context: context,
-      builder: (_) => PosTerminalFormDialog(
-        storeId: terminal.storeId,
-        terminal: terminal,
-      ),
-    );
-  }
+void _openCreateDialog() {
+  _showTerminalForm(
+    storeId: widget.storeId,
+  );
+}
 
+void _openEditDialog(PosTerminal terminal) {
+  _showTerminalForm(
+    storeId: terminal.storeId,
+    terminal: terminal,
+  );
+}
+
+void _showTerminalForm({
+  int? storeId,
+  PosTerminal? terminal,
+}) {
+  // الحصول على نفس Bloc الموجود في الصفحة
+  final terminalsBloc = context.read<PosTerminalsBloc>();
+
+  showDialog<void>(
+    context: context,
+    builder: (dialogContext) {
+      return BlocProvider.value(
+        value: terminalsBloc,
+        child: PosTerminalFormDialog(
+          storeId: storeId,
+          terminal: terminal,
+        ),
+      );
+    },
+  );
+}
+
+
+ 
   Future<void> _confirmDelete(
     PosTerminal terminal,
   ) async {
@@ -159,7 +177,8 @@ class _PosTerminalsPageState extends State<PosTerminalsPage> {
   Future<void> _showDetails(PosTerminal terminal) async {
     final editRequested = await AppNavigation.posTerminalDetails(
       context,
-      terminal,
+      terminalId: terminal.id,
+      terminal: terminal,
     );
     if (editRequested == true && mounted) {
       _openEditDialog(terminal);

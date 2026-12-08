@@ -27,7 +27,7 @@ class NavigationResponsiveLayout extends StatelessWidget {
           return Scaffold(
             body: child,
             bottomNavigationBar: NavigationBottomBar(
-              selectedIndex: selectedIndex,
+              currentBranchIndex: selectedIndex,
               onDestinationSelected: onDestinationSelected,
             ),
           );

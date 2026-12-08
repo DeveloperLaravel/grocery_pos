@@ -128,7 +128,7 @@ class _ProductsPageState extends State<ProductsPage> {
                   title: const Text('تعديل المنتج'),
                   onTap: () {
                     Navigator.pop(sheetContext);
-                    AppNavigation.editProduct(
+                    AppNavigation.productEdit(
                       context,
                       product.id,
                     );
@@ -141,8 +141,7 @@ class _ProductsPageState extends State<ProductsPage> {
                     Navigator.pop(sheetContext);
                     AppNavigation.productUnits(
                       context,
-                      product.id,
-                      productName: product.name,
+                      productName: product.name, productId:  product.id,
                     );
                   },
                 ),
@@ -225,7 +224,7 @@ class _ProductsPageState extends State<ProductsPage> {
             ),
           ),
           floatingActionButton: FloatingActionButton.extended(
-            onPressed: () => AppNavigation.addProduct(context),
+            onPressed: () => AppNavigation.productAdd(context),
             icon: const Icon(Icons.add_rounded),
             label: const Text('إضافة منتج'),
           ),
@@ -535,7 +534,7 @@ class _ProductsPageState extends State<ProductsPage> {
         child: ProductsEmptyState(
           searching: state.searchQuery.isNotEmpty,
           onClear: _clearFilters,
-          onAdd: () => AppNavigation.addProduct(context),
+          onAdd: () => AppNavigation.productAdd(context),
         ),
       );
     }

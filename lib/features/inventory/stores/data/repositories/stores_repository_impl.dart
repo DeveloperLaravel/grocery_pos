@@ -26,10 +26,26 @@ class StoresRepositoryImpl implements StoresRepository {
     try {
       return Right(await action());
     } catch (e) {
-      return Left(
-        e is Exception ? e : Exception(e.toString()),
-      );
+      return Left(_toUserException(e));
     }
+  }
+
+  Exception _toUserException(Object error) {
+    if (error is StateError) {
+      return Exception(error.message.toString());
+    }
+    if (error is ArgumentError) {
+      return Exception(error.message.toString());
+    }
+
+    final text = error.toString().toLowerCase();
+    if (text.contains('unique') || text.contains('constraint')) {
+      return Exception('لا يمكن الحفظ: الاسم أو الكود مستخدم مسبقاً.');
+    }
+    if (text.contains('sqlite') || text.contains('drift')) {
+      return Exception('حدث خطأ في قاعدة البيانات أثناء تنفيذ العملية.');
+    }
+    return Exception('تعذر تنفيذ العملية على المخزن.');
   }
 
   // =====================================================
@@ -42,6 +58,16 @@ class StoresRepositoryImpl implements StoresRepository {
   ) {
     return _handle(() async {
       final model = StoreMapper.fromCreateParams(params);
+      if (model.name.length < 2) {
+        throw ArgumentError('اسم المخزن يجب أن يحتوي على حرفين على الأقل.');
+      }
+      if (await _local.storeNameExists(model.name)) {
+        throw StateError('اسم المخزن مستخدم مسبقاً.');
+      }
+      if (model.storeCode != null &&
+          await _local.storeCodeExists(model.storeCode!)) {
+        throw StateError('كود المخزن مستخدم مسبقاً.');
+      }
       return _local.createStore(model);
     });
   }
@@ -65,6 +91,17 @@ class StoresRepositoryImpl implements StoresRepository {
         params,
         createdAt: existing.createdAt,
       );
+
+      if (await _local.storeNameExists(model.name, excludedId: params.id)) {
+        throw StateError('اسم المخزن مستخدم مسبقاً.');
+      }
+      if (model.storeCode != null &&
+          await _local.storeCodeExists(
+            model.storeCode!,
+            excludedId: params.id,
+          )) {
+        throw StateError('كود المخزن مستخدم مسبقاً.');
+      }
 
       return _local.updateStore(model);
     });
@@ -122,14 +159,18 @@ class StoresRepositoryImpl implements StoresRepository {
   Stream<List<Store>> watchAllStores() {
     return _local.watchAllStores().map(
       (models) => models.map(StoreMapper.toEntity).toList(),
-    );
+    ).handleError((Object error) {
+      throw _toUserException(error);
+    });
   }
 
   @override
   Stream<List<Store>> watchActiveStores() {
     return _local.watchActiveStores().map(
       (models) => models.map(StoreMapper.toEntity).toList(),
-    );
+    ).handleError((Object error) {
+      throw _toUserException(error);
+    });
   }
 
   // =====================================================

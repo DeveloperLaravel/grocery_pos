@@ -1,5 +1,5 @@
-
 import 'package:drift/drift.dart';
+import 'package:injectable/injectable.dart';
 
 import '../../app_database.dart';
 import '../../tables/returns/return_items_table.dart';
@@ -14,6 +14,7 @@ part 'returns_dao.g.dart';
     ReturnItems,
   ],
 )
+@lazySingleton
 class ReturnsDao extends DatabaseAccessor<AppDatabase>
     with _$ReturnsDaoMixin {
   ReturnsDao(super.db);

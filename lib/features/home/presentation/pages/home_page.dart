@@ -1,7 +1,9 @@
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../app/di/injection.dart';
+
 import '../bloc/home_bloc.dart';
 import '../bloc/home_event.dart';
 import '../bloc/home_state.dart';
@@ -16,7 +18,8 @@ class HomePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => getIt<HomeBloc>()..add(const HomeEvent.load()),
+      create: (_) => getIt<HomeBloc>()
+        ..add(const HomeEvent.load()),
       child: const _HomeView(),
     );
   }
@@ -37,13 +40,18 @@ class _HomeView extends StatelessWidget {
           child: BlocBuilder<HomeBloc, HomeState>(
             builder: (context, state) {
               return state.maybeWhen(
+                initial: () => const LoadingView(),
+
                 loading: () => const LoadingView(),
+
                 error: (message) => ErrorView(
                   message: message,
                 ),
+
                 loaded: (dashboard) => DashboardView(
                   dashboard: dashboard,
                 ),
+
                 orElse: () => const LoadingView(),
               );
             },

@@ -1,3 +1,4 @@
+
 import '../../domain/entities/home_dashboard.dart';
 import '../models/home_dashboard_model.dart';
 
@@ -7,7 +8,10 @@ import '../../../../core/database/daos/home_dao.dart';
 class HomeDashboardMapper {
   const HomeDashboardMapper._();
 
-  // SaleDb -> HomeSaleModel
+  // ==============================
+  // Database -> Model
+  // ==============================
+
   static HomeSaleModel saleToModel(SaleDb db) {
     return HomeSaleModel(
       id: db.id,
@@ -19,7 +23,6 @@ class HomeDashboardMapper {
     );
   }
 
-  // ProductDb -> HomeLowStockProductModel
   static HomeLowStockProductModel productToModel(
     LowStockProductData db,
   ) {
@@ -33,7 +36,10 @@ class HomeDashboardMapper {
     );
   }
 
-  // HomeSaleModel -> HomeSale
+  // ==============================
+  // Model -> Entity
+  // ==============================
+
   static HomeSale saleToEntity(HomeSaleModel model) {
     return HomeSale(
       id: model.id,
@@ -45,7 +51,6 @@ class HomeDashboardMapper {
     );
   }
 
-  // HomeLowStockProductModel -> HomeLowStockProduct
   static HomeLowStockProduct productToEntity(
     HomeLowStockProductModel model,
   ) {
@@ -59,7 +64,6 @@ class HomeDashboardMapper {
     );
   }
 
-  // Model -> Entity
   static HomeDashboard toEntity(
     HomeDashboardModel model,
   ) {
@@ -68,8 +72,12 @@ class HomeDashboardMapper {
       todaySalesCount: model.todaySalesCount,
       todaySalesTotal: model.todaySalesTotal,
       lowStockCount: model.lowStockCount,
-      recentSales: model.recentSales.map(saleToEntity).toList(),
-      lowStockProducts: model.lowStockProducts.map(productToEntity).toList(),
+      recentSales: model.recentSales
+          .map(saleToEntity)
+          .toList(growable: false),
+      lowStockProducts: model.lowStockProducts
+          .map(productToEntity)
+          .toList(growable: false),
     );
   }
 }

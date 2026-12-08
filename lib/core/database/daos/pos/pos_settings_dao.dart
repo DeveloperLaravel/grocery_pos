@@ -1,4 +1,5 @@
 import 'package:drift/drift.dart';
+import 'package:injectable/injectable.dart';
 
 import '../../app_database.dart';
 import '../../tables/inventory/stores_table.dart';
@@ -9,6 +10,8 @@ import '../../tables/pos/pos_terminals_table.dart';
 part 'pos_settings_dao.g.dart';
 
 @DriftAccessor(tables: [PosSettings, PosTerminals, Stores])
+@lazySingleton
+
 class PosSettingsDao extends DatabaseAccessor<AppDatabase>
     with _$PosSettingsDaoMixin {
   PosSettingsDao(super.db);

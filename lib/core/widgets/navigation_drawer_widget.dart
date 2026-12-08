@@ -1,8 +1,9 @@
-import 'package:flutter/material.dart';
 
-import '../../app/router/app_navigation.dart';
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../app/router/navigation_config.dart';
 import 'navigation_header.dart';
-import 'navigation_item.dart';
 
 class NavigationDrawerWidget extends StatelessWidget {
   final int selectedIndex;
@@ -14,88 +15,66 @@ class NavigationDrawerWidget extends StatelessWidget {
     required this.onDestinationSelected,
   });
 
-  void _openReports(BuildContext context) {
-    AppNavigation.reports(context);
-  }
-
-  void _openSettings(BuildContext context) {
-    AppNavigation.settings(context);
-  }
-
-  void _openBackup(BuildContext context) {
-    AppNavigation.backup(context);
-  }
-
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
+    final destinations = NavigationConfig.destinations;
+    final actions = NavigationConfig.actions;
 
-    return Container(
-      width: 260,
-      decoration: BoxDecoration(
-        color: colors.surface,
-        border: BorderDirectional(
-          end: BorderSide(
-            color: colors.outlineVariant.withValues(alpha: 0.5),
-          ),
-        ),
-      ),
+    return Material(
+      color: Theme.of(context).colorScheme.surface,
       child: SafeArea(
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             const NavigationHeader(),
-            Padding(
-              padding: const EdgeInsetsDirectional.only(
-                start: 18,
-                bottom: 12,
-              ),
-              child: Text(
-                'القائمة الرئيسية',
-                style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                      color: colors.onSurfaceVariant,
-                      fontWeight: FontWeight.bold,
-                    ),
-              ),
-            ),
+            const Divider(height: 1),
+
             Expanded(
-              child: ListView.separated(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                itemCount: navigationItems.length,
-                separatorBuilder: (_, __) => const SizedBox(height: 5),
-                itemBuilder: (context, index) {
-                  return NavigationItemWidget(
-                    item: navigationItems[index],
-                    selected: selectedIndex == index,
-                    onTap: () => onDestinationSelected(index),
-                  );
-                },
+              child: ListView(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 12,
+                ),
+                children: [
+                  for (var index = 0;
+                      index < destinations.length;
+                      index++)
+                    _NavigationTile(
+                      title: destinations[index].title,
+                      icon: destinations[index].icon,
+                      selected: selectedIndex == index,
+                      onTap: () => onDestinationSelected(index),
+                    ),
+
+                  const Padding(
+                    padding: EdgeInsets.fromLTRB(14, 20, 14, 10),
+                    child: Text(
+                      'إدارة النظام',
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+
+                  for (final action in actions)
+                    _NavigationTile(
+                      title: action.title,
+                      icon: action.icon,
+                      selected: false,
+                      onTap: () => context.pushNamed(
+                        action.routeName,
+                      ),
+                    ),
+                ],
               ),
             ),
-            Divider(
-              color: colors.outlineVariant,
-              height: 1,
-            ),
-            Padding(
-              padding: const EdgeInsets.all(12),
-              child: Column(
-                children: [
-                  _DrawerAction(
-                    icon: Icons.analytics_outlined,
-                    label: 'التقارير',
-                    onTap: () => _openReports(context),
-                  ),
-                  _DrawerAction(
-                    icon: Icons.settings_outlined,
-                    label: 'الإعدادات',
-                    onTap: () => _openSettings(context),
-                  ),
-                  _DrawerAction(
-                    icon: Icons.backup_outlined,
-                    label: 'النسخ الاحتياطي',
-                    onTap: () => _openBackup(context),
-                  ),
-                ],
+
+            const Divider(height: 1),
+
+            const Padding(
+              padding: EdgeInsets.all(14),
+              child: Text(
+                'Grocery POS',
+                style: TextStyle(fontSize: 11),
               ),
             ),
           ],
@@ -105,27 +84,39 @@ class NavigationDrawerWidget extends StatelessWidget {
   }
 }
 
-class _DrawerAction extends StatelessWidget {
+class _NavigationTile extends StatelessWidget {
+  final String title;
   final IconData icon;
-  final String label;
+  final bool selected;
   final VoidCallback onTap;
 
-  const _DrawerAction({
+  const _NavigationTile({
+    required this.title,
     required this.icon,
-    required this.label,
+    required this.selected,
     required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: Colors.transparent,
+    final colors = Theme.of(context).colorScheme;
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 3),
       child: ListTile(
-        dense: true,
-        leading: Icon(icon),
-        title: Text(label),
+        selected: selected,
+        selectedTileColor: colors.primary.withValues(alpha: 0.10),
+        selectedColor: colors.primary,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
+        ),
+        leading: Icon(icon),
+        title: Text(
+          title,
+          style: TextStyle(
+            fontWeight:
+                selected ? FontWeight.bold : FontWeight.normal,
+          ),
         ),
         onTap: onTap,
       ),

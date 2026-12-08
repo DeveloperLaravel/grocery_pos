@@ -1,5 +1,5 @@
-
 import 'package:drift/drift.dart';
+import 'package:injectable/injectable.dart';
 
 import '../../app_database.dart';
 import '../../tables/sales/sale_items_table.dart';
@@ -13,6 +13,7 @@ part 'sale_items_dao.g.dart';
     SaleItems,
   ],
 )
+@lazySingleton
 class SaleItemsDao extends DatabaseAccessor<AppDatabase>
     with _$SaleItemsDaoMixin {
   SaleItemsDao(super.db);

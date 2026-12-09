@@ -41,7 +41,7 @@ class CouponUsages extends Table {
   @override
   List<String> get customConstraints => [
     'UNIQUE(coupon_id, sale_id)',
-    'CHECK (discountAmount >= 0)',
+    'CHECK (discount_amount >= 0)',
     "CHECK (status IN ('used', 'reversed'))",
   ];
 }

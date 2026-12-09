@@ -95,6 +95,7 @@ class _CustomerPageState extends State<CustomerPage> {
           ),
         ),
         floatingActionButton: FloatingActionButton.extended(
+          heroTag: 'customers-add',
           onPressed: () => _openAddCustomer(context),
           backgroundColor: AppColors.primary,
           foregroundColor: Colors.white,

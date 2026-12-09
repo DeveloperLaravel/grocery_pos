@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -21,8 +20,7 @@ class _PriceListsPageState extends State<PriceListsPage> {
   static const Color gold = Color(0xFFD6A84F);
   static const Color background = Color(0xFFF5F8F6);
 
-  final TextEditingController _searchController =
-      TextEditingController();
+  final TextEditingController _searchController = TextEditingController();
 
   String _filter = 'all';
 
@@ -30,11 +28,11 @@ class _PriceListsPageState extends State<PriceListsPage> {
   void initState() {
     super.initState();
     context.read<PriceListsBloc>().add(
-      const PriceListsEvent.watch(),
-    );
+          const PriceListsEvent.watch(),
+        );
     context.read<PriceListsBloc>().add(
-      const PriceListsEvent.getDefault(),
-    );
+          const PriceListsEvent.getDefault(),
+        );
   }
 
   @override
@@ -103,8 +101,8 @@ class _PriceListsPageState extends State<PriceListsPage> {
                       if (state.successMessage != null ||
                           state.errorMessage != null) {
                         context.read<PriceListsBloc>().add(
-                          const PriceListsEvent.clearMessages(),
-                        );
+                              const PriceListsEvent.clearMessages(),
+                            );
                       }
                     },
                     builder: (context, state) {
@@ -130,12 +128,11 @@ class _PriceListsPageState extends State<PriceListsPage> {
 
                       return LayoutBuilder(
                         builder: (context, constraints) {
-                          final columns =
-                              constraints.maxWidth >= 1100
-                                  ? 3
-                                  : constraints.maxWidth >= 700
-                                      ? 2
-                                      : 1;
+                          final columns = constraints.maxWidth >= 1100
+                              ? 3
+                              : constraints.maxWidth >= 700
+                                  ? 2
+                                  : 1;
 
                           return GridView.builder(
                             itemCount: lists.length,
@@ -163,6 +160,7 @@ class _PriceListsPageState extends State<PriceListsPage> {
           ),
         ),
         floatingActionButton: FloatingActionButton.extended(
+          heroTag: 'price-lists-add',
           onPressed: () => _showPriceListDialog(),
           backgroundColor: primary,
           foregroundColor: Colors.white,
@@ -217,8 +215,8 @@ class _PriceListsPageState extends State<PriceListsPage> {
           tooltip: 'تحديث',
           onPressed: () {
             context.read<PriceListsBloc>().add(
-              const PriceListsEvent.load(),
-            );
+                  const PriceListsEvent.load(),
+                );
           },
           icon: const Icon(Icons.refresh, color: primary),
         ),
@@ -331,8 +329,7 @@ class _PriceListsPageState extends State<PriceListsPage> {
                   ),
                 ),
                 const Spacer(),
-                if (item.isDefault)
-                  _badge('افتراضية', gold),
+                if (item.isDefault) _badge('افتراضية', gold),
                 const SizedBox(width: 5),
                 _badge(
                   item.isActive ? 'نشطة' : 'متوقفة',
@@ -346,11 +343,11 @@ class _PriceListsPageState extends State<PriceListsPage> {
                       _confirmDefault(item);
                     } else if (value == 'active') {
                       context.read<PriceListsBloc>().add(
-                        PriceListsEvent.setActive(
-                          id: item.id,
-                          active: !item.isActive,
-                        ),
-                      );
+                            PriceListsEvent.setActive(
+                              id: item.id,
+                              active: !item.isActive,
+                            ),
+                          );
                     } else if (value == 'delete') {
                       _confirmDelete(item);
                     }
@@ -511,8 +508,8 @@ class _PriceListsPageState extends State<PriceListsPage> {
           ElevatedButton(
             onPressed: () {
               context.read<PriceListsBloc>().add(
-                const PriceListsEvent.load(),
-              );
+                    const PriceListsEvent.load(),
+                  );
             },
             child: const Text('إعادة المحاولة'),
           ),
@@ -526,8 +523,7 @@ class _PriceListsPageState extends State<PriceListsPage> {
 
     final name = TextEditingController(text: item?.name ?? '');
     final code = TextEditingController(text: item?.code ?? '');
-    final description =
-        TextEditingController(text: item?.description ?? '');
+    final description = TextEditingController(text: item?.description ?? '');
 
     String type = item?.listType ?? 'retail';
     bool active = item?.isActive ?? true;
@@ -557,10 +553,9 @@ class _PriceListsPageState extends State<PriceListsPage> {
                         _field(
                           name,
                           'اسم القائمة',
-                          validator: (v) =>
-                              v == null || v.trim().isEmpty
-                                  ? 'اسم القائمة مطلوب'
-                                  : null,
+                          validator: (v) => v == null || v.trim().isEmpty
+                              ? 'اسم القائمة مطلوب'
+                              : null,
                         ),
                         const SizedBox(height: 12),
                         _field(code, 'رمز القائمة'),
@@ -639,9 +634,7 @@ class _PriceListsPageState extends State<PriceListsPage> {
                     final priceList = PriceList(
                       id: item?.id ?? 0,
                       name: name.text.trim(),
-                      code: code.text.trim().isEmpty
-                          ? null
-                          : code.text.trim(),
+                      code: code.text.trim().isEmpty ? null : code.text.trim(),
                       description: description.text.trim().isEmpty
                           ? null
                           : description.text.trim(),
@@ -723,8 +716,8 @@ class _PriceListsPageState extends State<PriceListsPage> {
           FilledButton(
             onPressed: () {
               context.read<PriceListsBloc>().add(
-                PriceListsEvent.setDefault(id: item.id),
-              );
+                    PriceListsEvent.setDefault(id: item.id),
+                  );
               Navigator.pop(dialogContext);
             },
             child: const Text('تأكيد'),
@@ -753,8 +746,8 @@ class _PriceListsPageState extends State<PriceListsPage> {
             ),
             onPressed: () {
               context.read<PriceListsBloc>().add(
-                PriceListsEvent.delete(id: item.id),
-              );
+                    PriceListsEvent.delete(id: item.id),
+                  );
               Navigator.pop(dialogContext);
             },
             child: const Text('حذف'),

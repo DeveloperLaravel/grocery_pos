@@ -132,6 +132,7 @@ class _ProductImagesViewState extends State<_ProductImagesView> {
           },
         ),
         floatingActionButton: FloatingActionButton.extended(
+          heroTag: 'product-images-add',
           onPressed: _pickImages,
           icon: const Icon(Icons.add_photo_alternate_rounded),
           label: const Text('إضافة صور'),

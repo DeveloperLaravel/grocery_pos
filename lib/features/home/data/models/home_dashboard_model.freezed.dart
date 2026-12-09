@@ -881,6 +881,7 @@ mixin _$HomeLowStockProductModel {
   int get id;
   String get name;
   String get barcode;
+  String? get imagePath;
   double get quantity;
   double get minStock;
   double get salePrice;
@@ -901,6 +902,8 @@ mixin _$HomeLowStockProductModel {
             (identical(other.id, id) || other.id == id) &&
             (identical(other.name, name) || other.name == name) &&
             (identical(other.barcode, barcode) || other.barcode == barcode) &&
+            (identical(other.imagePath, imagePath) ||
+                other.imagePath == imagePath) &&
             (identical(other.quantity, quantity) ||
                 other.quantity == quantity) &&
             (identical(other.minStock, minStock) ||
@@ -911,11 +914,11 @@ mixin _$HomeLowStockProductModel {
 
   @override
   int get hashCode => Object.hash(
-      runtimeType, id, name, barcode, quantity, minStock, salePrice);
+      runtimeType, id, name, barcode, imagePath, quantity, minStock, salePrice);
 
   @override
   String toString() {
-    return 'HomeLowStockProductModel(id: $id, name: $name, barcode: $barcode, quantity: $quantity, minStock: $minStock, salePrice: $salePrice)';
+    return 'HomeLowStockProductModel(id: $id, name: $name, barcode: $barcode, imagePath: $imagePath, quantity: $quantity, minStock: $minStock, salePrice: $salePrice)';
   }
 }
 
@@ -929,6 +932,7 @@ abstract mixin class $HomeLowStockProductModelCopyWith<$Res> {
       {int id,
       String name,
       String barcode,
+      String? imagePath,
       double quantity,
       double minStock,
       double salePrice});
@@ -950,6 +954,7 @@ class _$HomeLowStockProductModelCopyWithImpl<$Res>
     Object? id = null,
     Object? name = null,
     Object? barcode = null,
+    Object? imagePath = freezed,
     Object? quantity = null,
     Object? minStock = null,
     Object? salePrice = null,
@@ -967,6 +972,10 @@ class _$HomeLowStockProductModelCopyWithImpl<$Res>
           ? _self.barcode
           : barcode // ignore: cast_nullable_to_non_nullable
               as String,
+      imagePath: freezed == imagePath
+          ? _self.imagePath
+          : imagePath // ignore: cast_nullable_to_non_nullable
+              as String?,
       quantity: null == quantity
           ? _self.quantity
           : quantity // ignore: cast_nullable_to_non_nullable
@@ -1076,16 +1085,16 @@ extension HomeLowStockProductModelPatterns on HomeLowStockProductModel {
 
   @optionalTypeArgs
   TResult maybeWhen<TResult extends Object?>(
-    TResult Function(int id, String name, String barcode, double quantity,
-            double minStock, double salePrice)?
+    TResult Function(int id, String name, String barcode, String? imagePath,
+            double quantity, double minStock, double salePrice)?
         $default, {
     required TResult orElse(),
   }) {
     final _that = this;
     switch (_that) {
       case _HomeLowStockProductModel() when $default != null:
-        return $default(_that.id, _that.name, _that.barcode, _that.quantity,
-            _that.minStock, _that.salePrice);
+        return $default(_that.id, _that.name, _that.barcode, _that.imagePath,
+            _that.quantity, _that.minStock, _that.salePrice);
       case _:
         return orElse();
     }
@@ -1106,15 +1115,15 @@ extension HomeLowStockProductModelPatterns on HomeLowStockProductModel {
 
   @optionalTypeArgs
   TResult when<TResult extends Object?>(
-    TResult Function(int id, String name, String barcode, double quantity,
-            double minStock, double salePrice)
+    TResult Function(int id, String name, String barcode, String? imagePath,
+            double quantity, double minStock, double salePrice)
         $default,
   ) {
     final _that = this;
     switch (_that) {
       case _HomeLowStockProductModel():
-        return $default(_that.id, _that.name, _that.barcode, _that.quantity,
-            _that.minStock, _that.salePrice);
+        return $default(_that.id, _that.name, _that.barcode, _that.imagePath,
+            _that.quantity, _that.minStock, _that.salePrice);
       case _:
         throw StateError('Unexpected subclass');
     }
@@ -1134,15 +1143,15 @@ extension HomeLowStockProductModelPatterns on HomeLowStockProductModel {
 
   @optionalTypeArgs
   TResult? whenOrNull<TResult extends Object?>(
-    TResult? Function(int id, String name, String barcode, double quantity,
-            double minStock, double salePrice)?
+    TResult? Function(int id, String name, String barcode, String? imagePath,
+            double quantity, double minStock, double salePrice)?
         $default,
   ) {
     final _that = this;
     switch (_that) {
       case _HomeLowStockProductModel() when $default != null:
-        return $default(_that.id, _that.name, _that.barcode, _that.quantity,
-            _that.minStock, _that.salePrice);
+        return $default(_that.id, _that.name, _that.barcode, _that.imagePath,
+            _that.quantity, _that.minStock, _that.salePrice);
       case _:
         return null;
     }
@@ -1156,6 +1165,7 @@ class _HomeLowStockProductModel implements HomeLowStockProductModel {
       {required this.id,
       required this.name,
       required this.barcode,
+      this.imagePath,
       required this.quantity,
       required this.minStock,
       required this.salePrice});
@@ -1166,6 +1176,8 @@ class _HomeLowStockProductModel implements HomeLowStockProductModel {
   final String name;
   @override
   final String barcode;
+  @override
+  final String? imagePath;
   @override
   final double quantity;
   @override
@@ -1190,6 +1202,8 @@ class _HomeLowStockProductModel implements HomeLowStockProductModel {
             (identical(other.id, id) || other.id == id) &&
             (identical(other.name, name) || other.name == name) &&
             (identical(other.barcode, barcode) || other.barcode == barcode) &&
+            (identical(other.imagePath, imagePath) ||
+                other.imagePath == imagePath) &&
             (identical(other.quantity, quantity) ||
                 other.quantity == quantity) &&
             (identical(other.minStock, minStock) ||
@@ -1200,11 +1214,11 @@ class _HomeLowStockProductModel implements HomeLowStockProductModel {
 
   @override
   int get hashCode => Object.hash(
-      runtimeType, id, name, barcode, quantity, minStock, salePrice);
+      runtimeType, id, name, barcode, imagePath, quantity, minStock, salePrice);
 
   @override
   String toString() {
-    return 'HomeLowStockProductModel(id: $id, name: $name, barcode: $barcode, quantity: $quantity, minStock: $minStock, salePrice: $salePrice)';
+    return 'HomeLowStockProductModel(id: $id, name: $name, barcode: $barcode, imagePath: $imagePath, quantity: $quantity, minStock: $minStock, salePrice: $salePrice)';
   }
 }
 
@@ -1220,6 +1234,7 @@ abstract mixin class _$HomeLowStockProductModelCopyWith<$Res>
       {int id,
       String name,
       String barcode,
+      String? imagePath,
       double quantity,
       double minStock,
       double salePrice});
@@ -1241,6 +1256,7 @@ class __$HomeLowStockProductModelCopyWithImpl<$Res>
     Object? id = null,
     Object? name = null,
     Object? barcode = null,
+    Object? imagePath = freezed,
     Object? quantity = null,
     Object? minStock = null,
     Object? salePrice = null,
@@ -1258,6 +1274,10 @@ class __$HomeLowStockProductModelCopyWithImpl<$Res>
           ? _self.barcode
           : barcode // ignore: cast_nullable_to_non_nullable
               as String,
+      imagePath: freezed == imagePath
+          ? _self.imagePath
+          : imagePath // ignore: cast_nullable_to_non_nullable
+              as String?,
       quantity: null == quantity
           ? _self.quantity
           : quantity // ignore: cast_nullable_to_non_nullable

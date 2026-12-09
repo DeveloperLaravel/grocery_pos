@@ -3,6 +3,7 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
+import 'package:flutter/foundation.dart';
 
 import '../../domain/entities/brand.dart';
 import '../../domain/usecases/create_brand.dart';
@@ -54,6 +55,8 @@ class BrandBloc extends Bloc<BrandEvent, BrandState> {
     BrandLoadRequested event,
     Emitter<BrandState> emit,
   ) async {
+
+          debugPrint('🔵 [BrandBloc] بدء جلب العلامات التجارية');
     emit(state.copyWith(
       isLoading: true,
       errorMessage: null,
@@ -61,6 +64,9 @@ class BrandBloc extends Bloc<BrandEvent, BrandState> {
 
     try {
       final brands = await _getAllBrands();
+         debugPrint(
+      '🟢 [BrandBloc] تم جلب ${brands.length} علامة تجارية',
+    );
 
       emit(state.copyWith(
         brands: brands,
@@ -70,7 +76,9 @@ class BrandBloc extends Bloc<BrandEvent, BrandState> {
         ),
         isLoading: false,
       ));
-    } catch (e) {
+    // ignore: unused_catch_stack
+    } catch (e, stackTrace) {
+      debugPrint('🔴 [BrandBloc] خطأ في جلب العلامات التجارية: $e');
       emit(state.copyWith(
         isLoading: false,
         errorMessage: e.toString(),

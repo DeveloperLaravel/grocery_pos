@@ -1,6 +1,8 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../../core/services/image_storage_service.dart';
 import '../../domain/entities/brand.dart';
 import '../../data/models/brand_model.dart';
 import '../brand/brand_bloc.dart';
@@ -8,16 +10,23 @@ import '../brand/brand_event.dart';
 import '../brand/brand_state.dart';
 
 class BrandPage extends StatelessWidget {
-  const BrandPage({super.key});
+  final ImageStorageService imageStorageService;
+
+  const BrandPage({
+    super.key,
+    required this.imageStorageService,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return const _BrandView();
+    return _BrandView(imageStorageService: imageStorageService);
   }
 }
 
 class _BrandView extends StatefulWidget {
-  const _BrandView();
+  final ImageStorageService imageStorageService;
+
+  const _BrandView({required this.imageStorageService});
 
   @override
   State<_BrandView> createState() => _BrandViewState();
@@ -25,6 +34,16 @@ class _BrandView extends StatefulWidget {
 
 class _BrandViewState extends State<_BrandView> {
   final TextEditingController _searchController = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+
+    final bloc = context.read<BrandBloc>();
+    bloc
+      ..add(const BrandEvent.watchRequested())
+      ..add(const BrandEvent.loadRequested());
+  }
 
   @override
   void dispose() {
@@ -41,7 +60,10 @@ class _BrandViewState extends State<_BrandView> {
   Future<void> _openForm({Brand? brand}) async {
     final result = await showDialog<Brand>(
       context: context,
-      builder: (_) => BrandFormDialog(brand: brand),
+      builder: (_) => BrandFormDialog(
+        brand: brand,
+        imageStorageService: widget.imageStorageService,
+      ),
     );
 
     if (!mounted || result == null) return;
@@ -147,6 +169,7 @@ class _BrandViewState extends State<_BrandView> {
           ),
         ),
         floatingActionButton: FloatingActionButton.extended(
+          heroTag: 'brands-add',
           onPressed: () => _openForm(),
           icon: const Icon(Icons.add_rounded),
           label: const Text('إضافة علامة تجارية'),
@@ -416,14 +439,7 @@ class _BrandCard extends StatelessWidget {
                   child: brand.imagePath != null && brand.imagePath!.isNotEmpty
                       ? ClipRRect(
                           borderRadius: BorderRadius.circular(14),
-                          child: Image.asset(
-                            brand.imagePath!,
-                            fit: BoxFit.cover,
-                            errorBuilder: (_, __, ___) => Icon(
-                              Icons.branding_watermark_rounded,
-                              color: colors.primary,
-                            ),
-                          ),
+                          child: _BrandImage(path: brand.imagePath!),
                         )
                       : Icon(
                           Icons.branding_watermark_rounded,
@@ -557,6 +573,84 @@ class _StatusBadge extends StatelessWidget {
   }
 }
 
+class _BrandImage extends StatelessWidget {
+  final String path;
+
+  const _BrandImage({required this.path});
+
+  @override
+  Widget build(BuildContext context) {
+    final fallback = Icon(
+      Icons.branding_watermark_rounded,
+      color: Theme.of(context).colorScheme.primary,
+    );
+
+    if (path.startsWith('assets/')) {
+      return Image.asset(
+        path,
+        fit: BoxFit.cover,
+        errorBuilder: (_, __, ___) => fallback,
+      );
+    }
+
+    return Image.file(
+      File(path),
+      fit: BoxFit.cover,
+      errorBuilder: (_, __, ___) => fallback,
+    );
+  }
+}
+
+class _ImagePickerField extends StatelessWidget {
+  final String imagePath;
+  final VoidCallback onPick;
+  final VoidCallback? onClear;
+
+  const _ImagePickerField({
+    required this.imagePath,
+    required this.onPick,
+    required this.onClear,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final hasImage = imagePath.isNotEmpty;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        OutlinedButton.icon(
+          onPressed: onPick,
+          icon: const Icon(Icons.upload_file_outlined),
+          label: Text(hasImage ? 'تغيير الصورة' : 'اختيار صورة من الجهاز'),
+        ),
+        if (hasImage) ...[
+          const SizedBox(height: 10),
+          Container(
+            height: 150,
+            decoration: BoxDecoration(
+              color: colors.surfaceContainerHighest,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: colors.outlineVariant),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: _BrandImage(path: imagePath),
+          ),
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: TextButton.icon(
+              onPressed: onClear,
+              icon: const Icon(Icons.clear, size: 18),
+              label: const Text('إزالة الصورة'),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
 // ======================================================
 // Empty View
 // ======================================================
@@ -661,10 +755,12 @@ class _ErrorView extends StatelessWidget {
 
 class BrandFormDialog extends StatefulWidget {
   final Brand? brand;
+  final ImageStorageService imageStorageService;
 
   const BrandFormDialog({
     super.key,
     this.brand,
+    required this.imageStorageService,
   });
 
   @override
@@ -697,6 +793,17 @@ class _BrandFormDialogState extends State<BrandFormDialog> {
     _descriptionController.dispose();
     _imagePathController.dispose();
     super.dispose();
+  }
+
+  Future<void> _pickImage() async {
+    final path = await widget.imageStorageService.pickAndStoreImage(
+      folder: 'brands',
+    );
+    if (!mounted || path == null) return;
+
+    setState(() {
+      _imagePathController.text = path;
+    });
   }
 
   void _submit() {
@@ -766,14 +873,18 @@ class _BrandFormDialogState extends State<BrandFormDialog> {
                   ),
                 ),
                 const SizedBox(height: 14),
-                TextFormField(
-                  controller: _imagePathController,
-                  decoration: const InputDecoration(
-                    labelText: 'مسار الصورة',
-                    prefixIcon: Icon(Icons.image_outlined),
-                  ),
+                _ImagePickerField(
+                  imagePath: _imagePathController.text,
+                  onPick: _pickImage,
+                  onClear: _imagePathController.text.isEmpty
+                      ? null
+                      : () {
+                          setState(() {
+                            _imagePathController.clear();
+                          });
+                        },
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 14),
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
                   title: const Text('علامة تجارية نشطة'),

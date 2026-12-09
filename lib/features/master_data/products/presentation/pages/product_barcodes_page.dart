@@ -309,6 +309,7 @@ class _ProductBarcodesPageState extends State<ProductBarcodesPage> {
                       },
                     ),
       floatingActionButton: FloatingActionButton.extended(
+        heroTag: 'product-barcodes-add',
         onPressed: _addBarcode,
         icon: const Icon(Icons.add),
         label: const Text('إضافة باركود'),

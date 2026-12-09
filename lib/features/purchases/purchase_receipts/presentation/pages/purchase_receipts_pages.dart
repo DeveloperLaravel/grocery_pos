@@ -186,6 +186,7 @@ class _PurchaseReceiptPageState extends State<PurchaseReceiptPage> {
               floatingActionButton: orderState.items.isEmpty
                   ? null
                   : FloatingActionButton.extended(
+                      heroTag: 'purchase-receipts-add',
                       onPressed: receiptState.isSubmitting
                           ? null
                           : () => _createReceipt(

@@ -214,6 +214,7 @@ void _showTerminalForm({
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
+        heroTag: 'pos-terminals-add',
         onPressed: _openCreateDialog,
         icon: const Icon(Icons.add_rounded),
         label: const Text('إضافة نقطة بيع'),

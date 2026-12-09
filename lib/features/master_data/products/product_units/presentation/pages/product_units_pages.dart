@@ -280,6 +280,7 @@ class _ProductUnitsViewState extends State<_ProductUnitsView> {
           },
         ),
         floatingActionButton: FloatingActionButton.extended(
+          heroTag: 'product-units-add',
           backgroundColor: ProductUnitsColors.primary,
           foregroundColor: Colors.white,
           onPressed: _addUnit,

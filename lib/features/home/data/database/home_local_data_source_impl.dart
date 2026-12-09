@@ -1,7 +1,5 @@
-
 import 'package:injectable/injectable.dart';
 
-import '../../../../core/database/app_database.dart';
 import '../../../../core/database/daos/home_dao.dart';
 
 import '../mappers/home_dashboard_mapper.dart';
@@ -16,7 +14,8 @@ class HomeLocalDataSourceImpl implements HomeLocalDataSource {
 
   @override
   Future<HomeDashboardModel> getDashboard() async {
-    final results = await Future.wait([
+    // تشغيل جميع الاستعلامات بالتوازي
+    final results = await Future.wait<Object>([
       _homeDao.getProductsCount(),
       _homeDao.getTodaySalesCount(),
       _homeDao.getTodaySalesTotal(),
@@ -25,23 +24,20 @@ class HomeLocalDataSourceImpl implements HomeLocalDataSource {
       _homeDao.getLowStockProducts(),
     ]);
 
+    // استخراج النتائج بالأنواع الصحيحة
     final productsCount = results[0] as int;
+
     final todaySalesCount = results[1] as int;
+
     final todaySalesTotal = results[2] as double;
+
     final lowStockCount = results[3] as int;
-    final recentSales = results[4] as List<SaleDb>;
-    final lowStockProducts =
-        results[5] as List<LowStockProductData>;
-// print('========== HOME DASHBOARD ==========');
 
-// print('Products: $productsCount');
-// print('Today Sales Count: $todaySalesCount');
-// print('Today Sales Total: $todaySalesTotal');
-// print('Low Stock Count: $lowStockCount');
-// print('Recent Sales: ${recentSales.length}');
-// print('Low Stock Products: ${lowStockProducts.length}');
+    final recentSales = results[4] as List<HomeRecentSaleData>;
 
-// print('====================================');
+    final lowStockProducts = results[5] as List<LowStockProductData>;
+
+    // تحويل البيانات إلى Models
     return HomeDashboardModel(
       productsCount: productsCount,
       todaySalesCount: todaySalesCount,
@@ -49,10 +45,10 @@ class HomeLocalDataSourceImpl implements HomeLocalDataSource {
       lowStockCount: lowStockCount,
       recentSales: recentSales
           .map(HomeDashboardMapper.saleToModel)
-          .toList(),
+          .toList(growable: false),
       lowStockProducts: lowStockProducts
           .map(HomeDashboardMapper.productToModel)
-          .toList(),
+          .toList(growable: false),
     );
   }
 }

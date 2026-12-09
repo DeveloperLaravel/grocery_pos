@@ -58,12 +58,12 @@ class DiscountRules extends Table {
 
   @override
   List<String> get customConstraints => [
-    "CHECK (discountType IN ('percentage', 'fixed'))",
-    "CHECK (appliesTo IN ('invoice', 'product', 'category'))",
-    'CHECK (discountValue >= 0)',
-    'CHECK (minimumAmount >= 0)',
-    'CHECK (maximumDiscount IS NULL OR maximumDiscount >= 0)',
-    'CHECK (minimumQuantity >= 0)',
-    'CHECK (endsAt IS NULL OR startsAt IS NULL OR endsAt >= startsAt)',
+    "CHECK (discount_type IN ('percentage', 'fixed'))",
+    "CHECK (applies_to IN ('invoice', 'product', 'category'))",
+    'CHECK (discount_value >= 0)',
+    'CHECK (minimum_amount >= 0)',
+    'CHECK (maximum_discount IS NULL OR maximum_discount >= 0)',
+    'CHECK (minimum_quantity >= 0)',
+    'CHECK (ends_at IS NULL OR starts_at IS NULL OR ends_at >= starts_at)',
   ];
 }

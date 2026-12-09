@@ -1,4 +1,3 @@
-
 import 'package:drift/drift.dart';
 
 @DataClassName('JournalEntryDb')
@@ -13,19 +12,16 @@ class JournalEntries extends Table {
       )();
 
   // Entry Date
-  DateTimeColumn get entryDate =>
-      dateTime()();
+  DateTimeColumn get entryDate => dateTime()();
 
   // Description
   TextColumn get description => text()();
 
-  TextColumn get referenceNumber =>
-      text().nullable().withLength(max: 100)();
+  TextColumn get referenceNumber => text().nullable().withLength(max: 100)();
 
   // Source Integration
   // sale / purchase / expense / payment / return / manual
-  TextColumn get sourceType => text()
-      .withDefault(const Constant('manual'))();
+  TextColumn get sourceType => text().withDefault(const Constant('manual'))();
 
   IntColumn get sourceId => integer().nullable()();
 
@@ -44,9 +40,7 @@ class JournalEntries extends Table {
       )();
 
   // Reversal
-  IntColumn get reversedEntryId => integer()
-      .nullable()
-      .references(
+  IntColumn get reversedEntryId => integer().nullable().references(
         JournalEntries,
         #id,
         onDelete: KeyAction.setNull,
@@ -67,18 +61,16 @@ class JournalEntries extends Table {
   TextColumn get notes => text().nullable()();
 
   // Timestamps
-  DateTimeColumn get createdAt =>
-      dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
 
-  DateTimeColumn get updatedAt =>
-      dateTime().nullable()();
+  DateTimeColumn get updatedAt => dateTime().nullable()();
 
   @override
   List<String> get customConstraints => [
-        'UNIQUE(entryNumber)',
+        'UNIQUE(entry_number)',
         "CHECK (status IN ('draft', 'posted', 'reversed'))",
-        "CHECK (sourceType IN ('manual', 'sale', 'purchase', 'expense', 'payment', 'return', 'opening_balance', 'adjustment'))",
-        'CHECK (totalDebit >= 0)',
-        'CHECK (totalCredit >= 0)',
+        "CHECK (source_type IN ('manual', 'sale', 'purchase', 'expense', 'payment', 'return', 'opening_balance', 'adjustment'))",
+        'CHECK (total_debit >= 0)',
+        'CHECK (total_credit >= 0)',
       ];
 }

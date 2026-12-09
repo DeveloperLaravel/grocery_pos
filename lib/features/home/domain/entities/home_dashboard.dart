@@ -1,4 +1,3 @@
-
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'home_dashboard.freezed.dart';
@@ -28,12 +27,12 @@ abstract class HomeSale with _$HomeSale {
 }
 
 @freezed
-abstract class HomeLowStockProduct
-    with _$HomeLowStockProduct {
+abstract class HomeLowStockProduct with _$HomeLowStockProduct {
   const factory HomeLowStockProduct({
     required int id,
     required String name,
     required String barcode,
+    String? imagePath,
     required double quantity,
     required double minStock,
     required double salePrice,

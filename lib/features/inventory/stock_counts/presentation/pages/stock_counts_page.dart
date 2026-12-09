@@ -84,6 +84,7 @@ class _StockCountsViewState extends State<_StockCountsView> {
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
+        heroTag: 'stock-counts-add',
         onPressed: () => _showCreateDialog(context),
         icon: const Icon(Icons.add_rounded),
         label: const Text('جرد جديد'),

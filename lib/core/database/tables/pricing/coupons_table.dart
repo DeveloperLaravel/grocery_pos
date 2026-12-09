@@ -55,13 +55,13 @@ class Coupons extends Table {
   @override
   List<String> get customConstraints => [
     'UNIQUE(code)',
-    "CHECK (discountType IN ('percentage', 'fixed'))",
-    'CHECK (discountValue >= 0)',
-    'CHECK (minimumPurchase >= 0)',
-    'CHECK (usageCount >= 0)',
-    'CHECK (usageLimit IS NULL OR usageLimit >= 0)',
-    'CHECK (usageLimitPerCustomer IS NULL OR usageLimitPerCustomer >= 0)',
-    'CHECK (maximumDiscount IS NULL OR maximumDiscount >= 0)',
-    'CHECK (expiresAt IS NULL OR startsAt IS NULL OR expiresAt >= startsAt)',
+    "CHECK (discount_type IN ('percentage', 'fixed'))",
+    'CHECK (discount_value >= 0)',
+    'CHECK (minimum_purchase >= 0)',
+    'CHECK (usage_count >= 0)',
+    'CHECK (usage_limit IS NULL OR usage_limit >= 0)',
+    'CHECK (usage_limit_per_customer IS NULL OR usage_limit_per_customer >= 0)',
+    'CHECK (maximum_discount IS NULL OR maximum_discount >= 0)',
+    'CHECK (expires_at IS NULL OR starts_at IS NULL OR expires_at >= starts_at)',
   ];
 }

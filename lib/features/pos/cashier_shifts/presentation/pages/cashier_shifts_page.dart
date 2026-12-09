@@ -147,6 +147,7 @@ class _CashierShiftsViewState extends State<_CashierShiftsView> {
           ),
         ),
         floatingActionButton: FloatingActionButton.extended(
+          heroTag: 'cashier-shifts-add',
           onPressed: () => _showOpenShiftDialog(context),
           icon: const Icon(Icons.add),
           label: const Text('فتح وردية'),

@@ -146,6 +146,7 @@ class _PriceListItemsPageState extends State<PriceListItemsPage> {
           ),
         ),
         floatingActionButton: FloatingActionButton.extended(
+          heroTag: 'price-list-items-add',
           onPressed: () => _showItemDialog(),
           backgroundColor: primary,
           foregroundColor: Colors.white,

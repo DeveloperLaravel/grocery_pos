@@ -132,6 +132,7 @@ class _PaymentMethodsViewState extends State<_PaymentMethodsView> {
           },
         ),
         floatingActionButton: FloatingActionButton.extended(
+          heroTag: 'payment-methods-add',
           onPressed: () => _openForm(context),
           backgroundColor: PaymentMethodsPage.primary,
           foregroundColor: Colors.white,

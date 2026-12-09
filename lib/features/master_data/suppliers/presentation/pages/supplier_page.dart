@@ -233,6 +233,7 @@ class _SupplierPageState extends State<SupplierPage> {
         },
       ),
       floatingActionButton: FloatingActionButton.extended(
+        heroTag: 'suppliers-add',
         onPressed: () => _openForm(),
         backgroundColor: primary,
         foregroundColor: _colors.onPrimary,

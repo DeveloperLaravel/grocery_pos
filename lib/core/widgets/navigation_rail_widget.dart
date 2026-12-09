@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 import '../../app/router/navigation_config.dart';
@@ -15,14 +14,17 @@ class NavigationRailWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final items = NavigationConfig.destinations;
+    final branchIndexes = NavigationConfig.mobileBranchIndexes;
+    final selectedDestination = branchIndexes.indexOf(selectedIndex);
 
     return NavigationRail(
-      selectedIndex: selectedIndex,
-      onDestinationSelected: onDestinationSelected,
+      selectedIndex: selectedDestination < 0 ? 0 : selectedDestination,
+      onDestinationSelected: (index) =>
+          onDestinationSelected(branchIndexes[index]),
       labelType: NavigationRailLabelType.all,
       minWidth: 76,
-      destinations: items.map((item) {
+      destinations: branchIndexes.map((branchIndex) {
+        final item = NavigationConfig.destinations[branchIndex];
         return NavigationRailDestination(
           icon: Icon(item.icon),
           selectedIcon: Icon(item.selectedIcon),

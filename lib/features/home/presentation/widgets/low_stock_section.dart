@@ -1,3 +1,4 @@
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 
@@ -69,11 +70,15 @@ class LowStockSection extends StatelessWidget {
                       color: indicatorColor.withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: Icon(
-                      isOutOfStock
-                          ? Icons.remove_shopping_cart_outlined
-                          : Icons.inventory_2_outlined,
-                      color: indicatorColor,
+                    clipBehavior: Clip.antiAlias,
+                    child: _ProductImage(
+                      path: product.imagePath,
+                      fallback: Icon(
+                        isOutOfStock
+                            ? Icons.remove_shopping_cart_outlined
+                            : Icons.inventory_2_outlined,
+                        color: indicatorColor,
+                      ),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -148,5 +153,31 @@ class LowStockSection extends StatelessWidget {
     return quantity == quantity.truncateToDouble()
         ? quantity.toInt().toString()
         : quantity.toStringAsFixed(2);
+  }
+}
+
+class _ProductImage extends StatelessWidget {
+  final String? path;
+  final Widget fallback;
+
+  const _ProductImage({required this.path, required this.fallback});
+
+  @override
+  Widget build(BuildContext context) {
+    final imagePath = path?.trim();
+    if (imagePath == null || imagePath.isEmpty) {
+      return Center(child: fallback);
+    }
+
+    final image =
+        imagePath.startsWith('http://') || imagePath.startsWith('https://')
+            ? Image.network(imagePath, fit: BoxFit.cover)
+            : Image.file(File(imagePath), fit: BoxFit.cover);
+
+    return Image(
+      image: image.image,
+      fit: BoxFit.cover,
+      errorBuilder: (_, __, ___) => Center(child: fallback),
+    );
   }
 }

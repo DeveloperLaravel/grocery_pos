@@ -176,6 +176,7 @@ class _ReturnsViewState extends State<_ReturnsView> {
         // ==================================================
 
         floatingActionButton: FloatingActionButton.extended(
+          heroTag: 'returns-add',
           backgroundColor: ReturnsPage.primary,
           foregroundColor: Colors.white,
           elevation: 4,

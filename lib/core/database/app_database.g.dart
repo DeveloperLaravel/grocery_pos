@@ -35755,19 +35755,15 @@ class $ReturnItemsTable extends ReturnItems
       'item_condition', aliasedName, false,
       type: DriftSqlType.string,
       requiredDuringInsert: false,
-      $customConstraints:
-          'CHECK (\n          item_condition IN (\n            \'good\',\n            \'damaged\',\n            \'expired\',\n            \'defective\',\n            \'opened\',\n            \'other\'\n          )\n        )',
       defaultValue: const Constant('good'));
   static const VerificationMeta _inventoryDispositionMeta =
       const VerificationMeta('inventoryDisposition');
   @override
-  late final GeneratedColumn<String> inventoryDisposition = GeneratedColumn<
-          String>('inventory_disposition', aliasedName, false,
-      type: DriftSqlType.string,
-      requiredDuringInsert: false,
-      $customConstraints:
-          'CHECK (\n          inventory_disposition IN (\n            \'restock\',\n            \'damaged\',\n            \'scrapped\',\n            \'inspection\'\n          )\n        )',
-      defaultValue: const Constant('restock'));
+  late final GeneratedColumn<String> inventoryDisposition =
+      GeneratedColumn<String>('inventory_disposition', aliasedName, false,
+          type: DriftSqlType.string,
+          requiredDuringInsert: false,
+          defaultValue: const Constant('restock'));
   static const VerificationMeta _addedToStockMeta =
       const VerificationMeta('addedToStock');
   @override

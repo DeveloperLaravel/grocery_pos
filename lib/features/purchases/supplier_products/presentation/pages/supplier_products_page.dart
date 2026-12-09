@@ -240,6 +240,7 @@ class _SupplierProductsPageState
       ),
 
       floatingActionButton: FloatingActionButton.extended(
+        heroTag: 'supplier-products-add',
         onPressed: _addProduct,
         icon: const Icon(Icons.add_rounded),
         label: const Text('إضافة منتج'),

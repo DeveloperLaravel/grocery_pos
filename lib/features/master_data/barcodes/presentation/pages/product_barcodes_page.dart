@@ -234,6 +234,7 @@ class _ProductBarcodesPageState
             ],
           ),
           floatingActionButton: FloatingActionButton.extended(
+            heroTag: 'barcodes-add',
             onPressed: state.isSaving
                 ? null
                 : () => _showBarcodeForm(),

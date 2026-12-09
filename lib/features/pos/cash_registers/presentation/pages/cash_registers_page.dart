@@ -181,6 +181,7 @@ class _CashRegistersPageState extends State<CashRegistersPage> {
           ],
         ),
         floatingActionButton: FloatingActionButton.extended(
+          heroTag: 'cash-registers-add',
           onPressed: () => _showForm(),
           icon: const Icon(Icons.add),
           label: const Text('إضافة صندوق'),

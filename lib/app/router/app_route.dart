@@ -67,6 +67,7 @@ import '../../features/purchases/purchase_payments/presentation/bloc/purchase_pa
 import '../../features/purchases/purchase_payments/presentation/pages/purchase_payment_page.dart';
 import '../../features/returns/presentation/pages/returns_page.dart';
 import '../di/injection.dart';
+import '../../core/services/image_storage_service.dart';
 import '../../core/widgets/main_shell_page.dart';
 import 'app_routes.dart';
 import '../../features/sales/presentation/pages/receipt_print_preview_page.dart';
@@ -414,6 +415,24 @@ class AppRouter {
                     ),
                   ),
                   GoRoute(
+                    path: 'categories',
+                    name: AppRoutes.categories,
+                    builder: (context, state) => BlocProvider(
+                      create: (_) => getIt<CategoryBloc>(),
+                      child: const CategoryPage(),
+                    ),
+                  ),
+                  GoRoute(
+                    path: 'brands',
+                    name: AppRoutes.brands,
+                    builder: (context, state) => BlocProvider(
+                      create: (_) => getIt<BrandBloc>(),
+                      child: BrandPage(
+                        imageStorageService: getIt<ImageStorageService>(),
+                      ),
+                    ),
+                  ),
+                  GoRoute(
                     path: ':id',
                     name: AppRoutes.productDetails,
                     builder: (context, state) {
@@ -485,64 +504,40 @@ class AppRouter {
                           );
                         },
                       ),
+                      GoRoute(
+                        path: 'barcodes',
+                        name: AppRoutes.productBarcodes,
+                        builder: (context, state) {
+                          final productId = _tryParsePositiveInt(
+                            state.pathParameters['id'],
+                          );
+                          if (productId == null) {
+                            return const _InvalidRouteParameterPage();
+                          }
+
+                          final extra = state.extra;
+                          return BlocProvider(
+                            create: (_) => getIt<ProductBarcodesBloc>(),
+                            child: ProductBarcodesPage(
+                              productId: productId,
+                              productName: extra is String ? extra : null,
+                            ),
+                          );
+                        },
+                      ),
                     ],
-                  ),
-                  GoRoute(
-                    path: 'categories',
-                    name: AppRoutes.categories,
-                    builder: (context, state) => BlocProvider(
-                      create: (_) => getIt<CategoryBloc>(),
-                      child: const CategoryPage(),
-                    ),
-                  ),
-                  GoRoute(
-                    path: 'brands',
-                    name: AppRoutes.brands,
-                    builder: (context, state) => BlocProvider(
-                      create: (_) => getIt<BrandBloc>(),
-                      child: const BrandPage(),
-                    ),
                   ),
                 ],
               ),
             ],
           ),
-             StatefulShellBranch(
-            routes: [
-              GoRoute(
-  path: 'barcodes',
-  name: AppRoutes.productBarcodes,
-  builder: (context, state) {
-    final productId = _tryParsePositiveInt(
-      state.pathParameters['id'],
-    );
-
-    if (productId == null) {
-      return const _InvalidRouteParameterPage();
-    }
-
-    final extra = state.extra;
-
-    return BlocProvider(
-      create: (_) => getIt<ProductBarcodesBloc>(),
-      child: ProductBarcodesPage(
-        productId: productId,
-        productName: extra is String ? extra : null,
-      ),
-    );
-  },
-),
-            ]),
-
-
-          StatefulShellBranch(
-            routes: [
-              GoRoute(
-                path: '/payment-methods',
-                name: AppRoutes.paymentMethods,
-                builder: (context, state) => const PaymentMethodsPage(),
-              ),
-            ]),
+          StatefulShellBranch(routes: [
+            GoRoute(
+              path: '/payment-methods',
+              name: AppRoutes.paymentMethods,
+              builder: (context, state) => const PaymentMethodsPage(),
+            ),
+          ]),
 
           StatefulShellBranch(
             routes: [
@@ -814,9 +809,9 @@ class AppRouter {
                     path: 'low-stock',
                     name: AppRoutes.lowStock,
                     builder: (context, state) => BlocProvider(
-                        create: (_) => getIt<ProductStocksBloc>(),
-                        child: const LowStockPage(),
-                      ),
+                      create: (_) => getIt<ProductStocksBloc>(),
+                      child: const LowStockPage(),
+                    ),
                   ),
                   GoRoute(
                     path: 'counts',
@@ -883,19 +878,16 @@ class AppRouter {
             ],
           ),
 
-                 StatefulShellBranch(
-            routes: [ 
-              GoRoute(
-  path: '/expenses',
-                  name: AppRoutes.expenses,
-  builder: (context, state) => BlocProvider(
-    create: (_) => getIt<ExpensesBloc>(),
-    child: const ExpensesPage(),
-  ),
-),
-
-
-            ]),
+          StatefulShellBranch(routes: [
+            GoRoute(
+              path: '/expenses',
+              name: AppRoutes.expenses,
+              builder: (context, state) => BlocProvider(
+                create: (_) => getIt<ExpensesBloc>(),
+                child: const ExpensesPage(),
+              ),
+            ),
+          ]),
           StatefulShellBranch(
             routes: [
               GoRoute(
@@ -952,8 +944,7 @@ class AppRouter {
                           return BlocProvider(
                             create: (_) => getIt<ExpenseCategoriesBloc>(),
                             child: ExpenseCategoryFormPage(
-                              category:
-                                  extra is ExpenseCategory ? extra : null,
+                              category: extra is ExpenseCategory ? extra : null,
                               categoryId: categoryId,
                             ),
                           );

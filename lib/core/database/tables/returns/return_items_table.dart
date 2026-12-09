@@ -1,4 +1,3 @@
-
 import 'package:drift/drift.dart';
 
 import '../sales/sale_items_table.dart';
@@ -36,9 +35,7 @@ class ReturnItems extends Table {
         onDelete: KeyAction.restrict,
       )();
 
-  IntColumn get productUnitId => integer()
-      .nullable()
-      .references(
+  IntColumn get productUnitId => integer().nullable().references(
         ProductUnits,
         #id,
         onDelete: KeyAction.setNull,
@@ -64,8 +61,7 @@ class ReturnItems extends Table {
 
   RealColumn get quantity => real()();
 
-  RealColumn get conversionFactor =>
-      real().withDefault(const Constant(1.0))();
+  RealColumn get conversionFactor => real().withDefault(const Constant(1.0))();
 
   RealColumn get baseQuantity => real()();
 
@@ -91,18 +87,15 @@ class ReturnItems extends Table {
   RealColumn get discountPercentage =>
       real().withDefault(const Constant(0.0))();
 
-  RealColumn get discountAmount =>
-      real().withDefault(const Constant(0.0))();
+  RealColumn get discountAmount => real().withDefault(const Constant(0.0))();
 
   // =====================================================
   // 7. Taxes
   // =====================================================
 
-  RealColumn get taxPercentage =>
-      real().withDefault(const Constant(0.0))();
+  RealColumn get taxPercentage => real().withDefault(const Constant(0.0))();
 
-  RealColumn get taxAmount =>
-      real().withDefault(const Constant(0.0))();
+  RealColumn get taxAmount => real().withDefault(const Constant(0.0))();
 
   // =====================================================
   // 8. Financial Calculations
@@ -116,40 +109,16 @@ class ReturnItems extends Table {
   // 9. Product Condition
   // =====================================================
 
-  TextColumn get itemCondition => text()
-      .withDefault(const Constant('good'))
-      .customConstraint(
-        '''CHECK (
-          item_condition IN (
-            'good',
-            'damaged',
-            'expired',
-            'defective',
-            'opened',
-            'other'
-          )
-        )''',
-      )();
+  TextColumn get itemCondition => text().withDefault(const Constant('good'))();
 
   // =====================================================
   // 10. Inventory Disposition
   // =====================================================
 
-  TextColumn get inventoryDisposition => text()
-      .withDefault(const Constant('restock'))
-      .customConstraint(
-        '''CHECK (
-          inventory_disposition IN (
-            'restock',
-            'damaged',
-            'scrapped',
-            'inspection'
-          )
-        )''',
-      )();
+  TextColumn get inventoryDisposition =>
+      text().withDefault(const Constant('restock'))();
 
-  BoolColumn get addedToStock =>
-      boolean().withDefault(const Constant(false))();
+  BoolColumn get addedToStock => boolean().withDefault(const Constant(false))();
 
   // =====================================================
   // 11. Return Reason
@@ -163,17 +132,19 @@ class ReturnItems extends Table {
   // 12. Audit Information
   // =====================================================
 
-  DateTimeColumn get createdAt =>
-      dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
 
-  DateTimeColumn get updatedAt =>
-      dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
 
   @override
   List<String> get customConstraints => [
         'CHECK (quantity > 0)',
         'CHECK (conversion_factor > 0)',
         'CHECK (base_quantity > 0)',
+        "CHECK (item_condition IN ('good', 'damaged', 'expired', "
+            "'defective', 'opened', 'other'))",
+        "CHECK (inventory_disposition IN ('restock', 'damaged', "
+            "'scrapped', 'inspection'))",
         'CHECK (unit_price >= 0)',
         'CHECK (original_quantity > 0)',
         'CHECK (original_base_quantity > 0)',

@@ -70,8 +70,8 @@ class Accounts extends Table {
   @override
   List<String> get customConstraints => [
         'UNIQUE(code)',
-        "CHECK (accountType IN ('asset', 'liability', 'equity', 'revenue', 'expense'))",
-        "CHECK (normalBalance IN ('debit', 'credit'))",
+        "CHECK (account_type IN ('asset', 'liability', 'equity', 'revenue', 'expense'))",
+        "CHECK (normal_balance IN ('debit', 'credit'))",
         'CHECK (level >= 1)',
       ];
 }

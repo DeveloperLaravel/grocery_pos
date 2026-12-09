@@ -1,4 +1,3 @@
-
 import 'package:drift/drift.dart';
 
 import 'accounts_table.dart';
@@ -10,15 +9,13 @@ class JournalEntryLines extends Table {
   IntColumn get id => integer().autoIncrement()();
 
   // Relations
-  IntColumn get journalEntryId => integer()
-      .references(
+  IntColumn get journalEntryId => integer().references(
         JournalEntries,
         #id,
         onDelete: KeyAction.cascade,
       )();
 
-  IntColumn get accountId => integer()
-      .references(
+  IntColumn get accountId => integer().references(
         Accounts,
         #id,
         onDelete: KeyAction.restrict,
@@ -51,17 +48,16 @@ class JournalEntryLines extends Table {
   IntColumn get costCenterId => integer().nullable()();
 
   // Audit
-  DateTimeColumn get createdAt =>
-      dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
 
   @override
   List<String> get customConstraints => [
-        'CHECK (lineNumber >= 1)',
-        'CHECK (debitAmount >= 0)',
-        'CHECK (creditAmount >= 0)',
-        'CHECK (NOT (debitAmount > 0 AND creditAmount > 0))',
-        'CHECK (debitAmount > 0 OR creditAmount > 0)',
-        "CHECK (partyType IS NULL OR partyType IN ('customer', 'supplier'))",
+        'CHECK (line_number >= 1)',
+        'CHECK (debit_amount >= 0)',
+        'CHECK (credit_amount >= 0)',
+        'CHECK (NOT (debit_amount > 0 AND credit_amount > 0))',
+        'CHECK (debit_amount > 0 OR credit_amount > 0)',
+        "CHECK (party_type IS NULL OR party_type IN ('customer', 'supplier'))",
         'UNIQUE(journal_entry_id, line_number)',
       ];
 }

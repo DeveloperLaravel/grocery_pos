@@ -35,7 +35,7 @@ class PurchaseReceiptItems extends Table {
   @override
   List<String> get customConstraints => [
         'CHECK (quantity > 0)',
-        'CHECK (rejectedQuantity >= 0)',
-        'CHECK (rejectedQuantity <= quantity)',
+        'CHECK (rejected_quantity >= 0)',
+        'CHECK (rejected_quantity <= quantity)',
       ];
 }

@@ -1,77 +1,51 @@
-
 import 'package:flutter/material.dart';
-
-import 'product_stat_card.dart';
+import '../../../../../app/theme/app_colors.dart';
+import '../../domain/entities/product/product.dart';
+import 'statistic_card.dart';
 
 class ProductsStatistics extends StatelessWidget {
-  final int total;
-  final int lowStock;
-  final int available;
+  final List<Product> products;
 
-  final bool compact;
-  final bool veryCompact;
-
-  const ProductsStatistics({
-    super.key,
-    required this.total,
-    required this.lowStock,
-    required this.available,
-    required this.compact,
-    required this.veryCompact,
-  });
+  const ProductsStatistics({super.key, required this.products});
 
   @override
   Widget build(BuildContext context) {
-    final cards = [
-      ProductStatCard(
-        title: 'إجمالي المنتجات',
-        value: total.toString(),
-        icon: Icons.inventory_2_outlined,
-        color: Theme.of(context).colorScheme.primary,
-      ),
+    final activeCount = products.where((p) => p.isActive).length;
+    final lowStockCount =
+        products.where((p) => p.quantity <= p.minStock).length;
 
-      ProductStatCard(
-        title: 'مخزون منخفض',
-        value: lowStock.toString(),
-        icon: Icons.warning_amber_rounded,
-        color: Theme.of(context).colorScheme.tertiary,
-      ),
-
-      ProductStatCard(
-        title: 'متوفر بالمخزون',
-        value: available.toString(),
-        icon: Icons.check_circle_outline_rounded,
-        color: Theme.of(context).colorScheme.secondary,
-      ),
-    ];
-
-    if (veryCompact) {
-      return Column(
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+      child: Row(
         children: [
-          Row(
-            children: [
-              Expanded(child: cards[0]),
-              const SizedBox(width: 8),
-              Expanded(child: cards[1]),
-            ],
+          Expanded(
+            child: StatisticCard(
+              title: 'المنتجات',
+              value: products.length.toString(),
+              icon: Icons.inventory_2_outlined,
+              color: AppColors.primary,
+            ),
           ),
-
-          const SizedBox(height: 8),
-
-          cards[2],
+          const SizedBox(width: 10),
+          Expanded(
+            child: StatisticCard(
+              title: 'نشطة',
+              value: activeCount.toString(),
+              icon: Icons.check_circle_outline_rounded,
+              color: Colors.green,
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: StatisticCard(
+              title: 'مخزون منخفض',
+              value: lowStockCount.toString(),
+              icon: Icons.warning_amber_rounded,
+              color: Colors.orange,
+            ),
+          ),
         ],
-      );
-    }
-
-    return Row(
-      children: [
-        for (int i = 0; i < cards.length; i++) ...[
-          Expanded(child: cards[i]),
-
-          if (i != cards.length - 1)
-            const SizedBox(width: 12),
-        ],
-      ],
+      ),
     );
   }
 }

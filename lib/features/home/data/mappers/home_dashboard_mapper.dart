@@ -1,8 +1,6 @@
-
 import '../../domain/entities/home_dashboard.dart';
 import '../models/home_dashboard_model.dart';
 
-import '../../../../core/database/app_database.dart';
 import '../../../../core/database/daos/home_dao.dart';
 
 class HomeDashboardMapper {
@@ -12,7 +10,7 @@ class HomeDashboardMapper {
   // Database -> Model
   // ==============================
 
-  static HomeSaleModel saleToModel(SaleDb db) {
+  static HomeSaleModel saleToModel(HomeRecentSaleData db) {
     return HomeSaleModel(
       id: db.id,
       invoiceNumber: db.invoiceNumber,
@@ -30,6 +28,7 @@ class HomeDashboardMapper {
       id: db.id,
       name: db.name,
       barcode: db.barcode,
+      imagePath: db.imagePath,
       quantity: db.quantity,
       minStock: db.minStock,
       salePrice: db.salePrice,
@@ -72,12 +71,9 @@ class HomeDashboardMapper {
       todaySalesCount: model.todaySalesCount,
       todaySalesTotal: model.todaySalesTotal,
       lowStockCount: model.lowStockCount,
-      recentSales: model.recentSales
-          .map(saleToEntity)
-          .toList(growable: false),
-      lowStockProducts: model.lowStockProducts
-          .map(productToEntity)
-          .toList(growable: false),
+      recentSales: model.recentSales.map(saleToEntity).toList(growable: false),
+      lowStockProducts:
+          model.lowStockProducts.map(productToEntity).toList(growable: false),
     );
   }
 }

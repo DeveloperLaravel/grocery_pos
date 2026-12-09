@@ -24,6 +24,19 @@ class ProductImagesDao extends DatabaseAccessor<AppDatabase>
         .get();
   }
 
+  Future<String?> getPrimaryImagePath(int productId) async {
+    final image = await (select(productImages)
+          ..where((table) => table.productId.equals(productId))
+          ..orderBy([
+            (table) => OrderingTerm.desc(table.isPrimary),
+            (table) => OrderingTerm(expression: table.sortOrder),
+          ])
+          ..limit(1))
+        .getSingleOrNull();
+
+    return image?.imagePath;
+  }
+
   Stream<List<ProductImageDb>> watchProductImages(
     int productId,
   ) {
@@ -94,20 +107,21 @@ class ProductImagesDao extends DatabaseAccessor<AppDatabase>
       );
     });
   }
-Future<bool> updateProductImage(
-  int id,
-  ProductImagesCompanion entry,
-) async {
-  final rows = await (update(productImages)
-        ..where((t) => t.id.equals(id)))
-      .write(
-    entry.copyWith(
-      updatedAt: Value(DateTime.now()),
-    ),
-  );
 
-  return rows > 0;
-}
+  Future<bool> updateProductImage(
+    int id,
+    ProductImagesCompanion entry,
+  ) async {
+    final rows =
+        await (update(productImages)..where((t) => t.id.equals(id))).write(
+      entry.copyWith(
+        updatedAt: Value(DateTime.now()),
+      ),
+    );
+
+    return rows > 0;
+  }
+
   Future<int> deleteProductImage(int id) {
     return (delete(productImages)..where((t) => t.id.equals(id))).go();
   }

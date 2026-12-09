@@ -1,4 +1,3 @@
-
 import 'package:drift/drift.dart';
 
 import '../parties/brands_table.dart';
@@ -27,17 +26,13 @@ class Products extends Table {
   // 3. Classification
   // =====================================================
 
-  IntColumn get categoryId => integer()
-      .nullable()
-      .references(
+  IntColumn get categoryId => integer().nullable().references(
         Categories,
         #id,
         onDelete: KeyAction.setNull,
       )();
 
-  IntColumn get brandId => integer()
-      .nullable()
-      .references(
+  IntColumn get brandId => integer().nullable().references(
         Brands,
         #id,
         onDelete: KeyAction.setNull,
@@ -49,8 +44,7 @@ class Products extends Table {
 
   // piece / weight / volume
 
-  TextColumn get productType =>
-      text().withDefault(const Constant('piece'))();
+  TextColumn get productType => text().withDefault(const Constant('piece'))();
 
   // =====================================================
   // 5. Base Unit
@@ -58,8 +52,7 @@ class Products extends Table {
 
   // piece / kg / g / liter / ml
 
-  TextColumn get baseUnit =>
-      text().withDefault(const Constant('piece'))();
+  TextColumn get baseUnit => text().withDefault(const Constant('piece'))();
 
   BoolColumn get allowDecimalQuantity =>
       boolean().withDefault(const Constant(false))();
@@ -68,28 +61,23 @@ class Products extends Table {
   // 6. Pricing
   // =====================================================
 
-  RealColumn get costPrice =>
-      real().withDefault(const Constant(0.0))();
+  RealColumn get costPrice => real().withDefault(const Constant(0.0))();
 
-  RealColumn get salePrice =>
-      real().withDefault(const Constant(0.0))();
+  RealColumn get salePrice => real().withDefault(const Constant(0.0))();
 
   // =====================================================
   // 7. Status
   // =====================================================
 
-  BoolColumn get isActive =>
-      boolean().withDefault(const Constant(true))();
+  BoolColumn get isActive => boolean().withDefault(const Constant(true))();
 
   // =====================================================
   // 8. Timestamps
   // =====================================================
 
-  DateTimeColumn get createdAt =>
-      dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
 
-  DateTimeColumn get updatedAt =>
-      dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
 
   // =====================================================
   // 9. Constraints
@@ -97,8 +85,10 @@ class Products extends Table {
 
   @override
   List<String> get customConstraints => [
-        'CHECK (costPrice >= 0)',
-        'CHECK (salePrice >= 0)',
-        "CHECK (productType IN ('piece', 'weight', 'volume'))",
+        'CHECK (cost_price >= 0)',
+        'CHECK (sale_price >= 0)',
+        "CHECK (product_type IN ('piece', 'weight', 'volume'))",
+        'CHECK (length(trim(name)) > 0)',
+        'CHECK (length(trim(base_unit)) > 0)',
       ];
 }

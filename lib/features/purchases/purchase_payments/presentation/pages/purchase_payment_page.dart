@@ -66,6 +66,7 @@ class PurchasePaymentPage extends StatelessWidget {
             ],
           ),
           floatingActionButton: FloatingActionButton.extended(
+            heroTag: 'purchase-payments-add',
             onPressed: () => _openPaymentForm(context),
             icon: const Icon(Icons.add_rounded),
             label: const Text('إضافة دفعة'),

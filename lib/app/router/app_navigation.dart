@@ -1,4 +1,3 @@
-
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
@@ -131,12 +130,12 @@ class AppNavigation {
     );
   }
 
-  static void productUnits(
+  static Future<void> productUnits(
     BuildContext context, {
     required int productId,
     required String productName,
   }) {
-    context.pushNamed(
+    return context.pushNamed(
       AppRoutes.productUnits,
       pathParameters: {
         'id': _id(productId, 'productId'),

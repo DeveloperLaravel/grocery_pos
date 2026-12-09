@@ -397,6 +397,7 @@ class _TaxesViewState extends State<_TaxesView> {
         // ===============================================
 
         floatingActionButton: FloatingActionButton.extended(
+          heroTag: 'taxes-add',
           onPressed: _addTax,
           icon: const Icon(Icons.add_rounded),
           label: const Text(

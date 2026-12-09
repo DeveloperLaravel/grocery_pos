@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 import 'package:grocery_pos/core/database/database_connection.dart';
+import 'package:injectable/injectable.dart';
 
 // =========================================
 // Database Connection
@@ -288,35 +289,12 @@ part 'app_database.g.dart';
     StockAdjustmentsDao,
   ],
 )
+@lazySingleton
 class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(openConnection());
 
   @override
-  int get schemaVersion => 7;
-
-  Future<void> _dropLegacyArchiveTables() async {
-    final rows = await customSelect('''
-      SELECT name
-      FROM sqlite_master
-      WHERE type = 'table'
-    ''').get();
-    final archivePattern =
-        RegExp(r'^legacy_(?:stock_movements|returns|return_items)(?:_\d+)?$');
-    final archiveTables = rows
-        .map((row) => row.read<String>('name'))
-        .where(archivePattern.hasMatch)
-        .toList();
-    archiveTables.sort((first, second) {
-      final firstIsReturnItem = first.startsWith('legacy_return_items');
-      final secondIsReturnItem = second.startsWith('legacy_return_items');
-      if (firstIsReturnItem == secondIsReturnItem) return 0;
-      return firstIsReturnItem ? -1 : 1;
-    });
-
-    for (final tableName in archiveTables) {
-      await customStatement('DROP TABLE IF EXISTS "$tableName"');
-    }
-  }
+  int get schemaVersion => 9;
 
   Future<Set<String>> _tableNames() async {
     final rows = await customSelect('''
@@ -332,6 +310,19 @@ class AppDatabase extends _$AppDatabase {
     return rows.map((row) => row.read<String>('name')).toSet();
   }
 
+  Future<void> _addMissingColumns(
+    String tableName,
+    Map<String, String> definitions,
+  ) async {
+    final columns = await _columnNames(tableName);
+    for (final entry in definitions.entries) {
+      if (columns.contains(entry.key)) continue;
+      await customStatement(
+        'ALTER TABLE "$tableName" ADD COLUMN "${entry.key}" ${entry.value}',
+      );
+    }
+  }
+
   Future<void> _ensureSalesCustomerColumn() async {
     final existingTables = await _tableNames();
     if (!existingTables.contains('sales')) return;
@@ -345,37 +336,37 @@ class AppDatabase extends _$AppDatabase {
     );
   }
 
-  Future<void> _archiveLegacyTableIfNeeded({
+  Future<String?> _archiveLegacyTableIfNeeded({
     required String currentTable,
     required String archiveTable,
     required Set<String> targetColumns,
     required Set<String> existingTables,
   }) async {
-    if (!existingTables.contains(currentTable)) return;
+    if (!existingTables.contains(currentTable)) return null;
 
     final currentColumns = await _columnNames(currentTable);
-    if (targetColumns.every(currentColumns.contains)) return;
+    if (targetColumns.every(currentColumns.contains)) return null;
 
-    if (existingTables.contains(archiveTable)) {
-      await customStatement('DROP TABLE IF EXISTS "$archiveTable"');
-      existingTables.remove(archiveTable);
-    }
-
-    final conflictingIndexes = await customSelect('''
+    final names = await customSelect('''
       SELECT name
       FROM sqlite_master
-      WHERE type = 'index' AND name = '$archiveTable'
+      WHERE name LIKE '$archiveTable%'
     ''').get();
-    if (conflictingIndexes.isNotEmpty) {
-      await customStatement('DROP INDEX "$archiveTable"');
+    final usedNames = names.map((row) => row.read<String>('name')).toSet();
+    var archiveName = archiveTable;
+    var suffix = 1;
+    while (usedNames.contains(archiveName)) {
+      archiveName = '${archiveTable}_$suffix';
+      suffix++;
     }
 
     await customStatement(
-      'ALTER TABLE "$currentTable" RENAME TO "$archiveTable"',
+      'ALTER TABLE "$currentTable" RENAME TO "$archiveName"',
     );
     existingTables
       ..remove(currentTable)
-      ..add(archiveTable);
+      ..add(archiveName);
+    return archiveName;
   }
 
   Future<void> _migrateLegacyReturns(Migrator migrator) async {
@@ -384,37 +375,83 @@ class AppDatabase extends _$AppDatabase {
     final existingTables = await _tableNames();
     final returnsAreUpgraded = existingTables.contains('returns') &&
         (await _columnNames('returns')).containsAll({
+          'id',
           'return_number',
+          'sale_id',
+          'customer_id',
+          'return_type',
+          'status',
+          'refund_method',
+          'refund_status',
+          'subtotal',
+          'discount_amount',
+          'tax_amount',
+          'total_amount',
+          'refunded_amount',
           'remaining_refund_amount',
+          'reason',
+          'notes',
+          'created_by',
+          'confirmed_by',
+          'cancelled_by',
+          'confirmed_at',
+          'cancelled_at',
+          'refunded_at',
+          'created_at',
+          'updated_at',
         });
     final returnItemsAreUpgraded = existingTables.contains('return_items') &&
         (await _columnNames('return_items')).containsAll({
+          'id',
+          'return_id',
           'sale_item_id',
+          'product_id',
+          'product_unit_id',
+          'product_name',
+          'unit_name',
+          'quantity',
+          'conversion_factor',
+          'base_quantity',
+          'base_unit',
+          'unit_price',
+          'original_quantity',
           'original_base_quantity',
+          'discount_percentage',
+          'discount_amount',
+          'tax_percentage',
+          'tax_amount',
+          'subtotal',
+          'total_amount',
+          'item_condition',
+          'inventory_disposition',
+          'added_to_stock',
+          'reason',
+          'notes',
+          'created_at',
+          'updated_at',
         });
 
-    if (returnsAreUpgraded &&
-        returnItemsAreUpgraded &&
-        !existingTables.contains('legacy_returns') &&
-        !existingTables.contains('legacy_return_items')) {
+    if (returnsAreUpgraded && returnItemsAreUpgraded) {
       return;
     }
 
-    await _archiveLegacyTableIfNeeded(
-      currentTable: 'return_items',
-      archiveTable: 'legacy_return_items',
-      targetColumns: {'sale_item_id', 'original_base_quantity'},
-      existingTables: existingTables,
-    );
-    await _archiveLegacyTableIfNeeded(
-      currentTable: 'returns',
-      archiveTable: 'legacy_returns',
-      targetColumns: {'return_number', 'remaining_refund_amount'},
-      existingTables: existingTables,
-    );
+    final legacyReturnItemsTable = await _archiveLegacyTableIfNeeded(
+          currentTable: 'return_items',
+          archiveTable: 'legacy_return_items',
+          targetColumns: {'sale_item_id', 'original_base_quantity'},
+          existingTables: existingTables,
+        ) ??
+        'legacy_return_items';
+    final legacyReturnsTable = await _archiveLegacyTableIfNeeded(
+          currentTable: 'returns',
+          archiveTable: 'legacy_returns',
+          targetColumns: {'return_number', 'remaining_refund_amount'},
+          existingTables: existingTables,
+        ) ??
+        'legacy_returns';
 
-    if (!existingTables.contains('legacy_returns') ||
-        !existingTables.contains('legacy_return_items')) {
+    if (!existingTables.contains(legacyReturnsTable) ||
+        !existingTables.contains(legacyReturnItemsTable)) {
       throw StateError(
         'Cannot migrate legacy returns: source tables are missing.',
       );
@@ -433,7 +470,7 @@ class AppDatabase extends _$AppDatabase {
 
     final unmappableReturns = await customSelect('''
       SELECT COUNT(*) AS count
-      FROM legacy_returns AS old_return
+      FROM "$legacyReturnsTable" AS old_return
       LEFT JOIN sales AS sale ON sale.id = old_return.sale_id
       WHERE sale.id IS NULL
     ''').getSingle();
@@ -479,8 +516,8 @@ class AppDatabase extends _$AppDatabase {
       SELECT COUNT(*) AS count
       FROM (
         SELECT old_item.id
-        FROM legacy_return_items AS old_item
-        INNER JOIN legacy_returns AS old_return
+        FROM "$legacyReturnItemsTable" AS old_item
+        INNER JOIN "$legacyReturnsTable" AS old_return
           ON old_return.id = old_item.return_id
         LEFT JOIN sale_items AS sale_item
           ON sale_item.sale_id = old_return.sale_id
@@ -527,7 +564,7 @@ class AppDatabase extends _$AppDatabase {
         'refunded',
         old_return.created_at,
         old_return.created_at
-      FROM legacy_returns AS old_return
+      FROM "$legacyReturnsTable" AS old_return
       INNER JOIN sales AS sale ON sale.id = old_return.sale_id
       WHERE NOT EXISTS (
         SELECT 1 FROM returns AS existing_return
@@ -568,8 +605,8 @@ class AppDatabase extends _$AppDatabase {
         1,
         old_return.created_at,
         old_return.created_at
-      FROM legacy_return_items AS old_item
-      INNER JOIN legacy_returns AS old_return
+      FROM "$legacyReturnItemsTable" AS old_item
+      INNER JOIN "$legacyReturnsTable" AS old_return
         ON old_return.id = old_item.return_id
       INNER JOIN sale_items AS sale_item
         ON sale_item.sale_id = old_return.sale_id
@@ -582,8 +619,11 @@ class AppDatabase extends _$AppDatabase {
       )
     ''');
 
-    await customStatement('DROP TABLE legacy_return_items');
-    await customStatement('DROP TABLE legacy_returns');
+    // Keep the archive tables for compatibility and recovery. Only the
+    // already-migrated rows are removed; no table, column, or index is
+    // deleted.
+    await customStatement('DELETE FROM "$legacyReturnItemsTable"');
+    await customStatement('DELETE FROM "$legacyReturnsTable"');
   }
 
   Future<void> _createProductIndexes() async {
@@ -631,36 +671,183 @@ class AppDatabase extends _$AppDatabase {
     await migrator.createTable(syncLogs);
   }
 
+  Future<void> _ensureLegacyProductTables(Migrator migrator) async {
+    final productColumns = await _columnNames('products');
+
+    // Upgrade old products in place. Existing values are preserved and only
+    // columns absent from the current Drift definition are added.
+    await _addMissingColumns('products', {
+      'description': 'TEXT',
+      'category_id': 'INTEGER',
+      'brand_id': 'INTEGER',
+      'product_type': "TEXT NOT NULL DEFAULT 'piece'",
+      'base_unit': "TEXT NOT NULL DEFAULT 'piece'",
+      'allow_decimal_quantity': 'INTEGER NOT NULL DEFAULT 0',
+      'cost_price': 'REAL NOT NULL DEFAULT 0.0',
+      'sale_price': 'REAL NOT NULL DEFAULT 0.0',
+      'is_active': 'INTEGER NOT NULL DEFAULT 1',
+      'created_at': 'INTEGER NOT NULL DEFAULT 0',
+      'updated_at': 'INTEGER NOT NULL DEFAULT 0',
+    });
+
+    final rows = await customSelect('''
+    SELECT name
+    FROM sqlite_master
+    WHERE type = 'table'
+      AND name IN (
+        'product_units',
+        'product_barcodes',
+        'product_images'
+      )
+  ''').get();
+
+    final existingTables = rows.map((row) => row.read<String>('name')).toSet();
+
+    // إنشاء الجداول الناقصة فقط.
+    if (!existingTables.contains('product_units')) {
+      await migrator.createTable(productUnits);
+    }
+
+    if (!existingTables.contains('product_barcodes')) {
+      await migrator.createTable(productBarcodes);
+    }
+
+    if (!existingTables.contains('product_images')) {
+      await migrator.createTable(productImages);
+    }
+
+    await _addMissingColumns('product_units', {
+      'product_id': 'INTEGER NOT NULL',
+      'unit_name': "TEXT NOT NULL DEFAULT 'piece'",
+      'conversion_factor': 'REAL NOT NULL DEFAULT 1.0',
+      'cost_price': 'REAL NOT NULL DEFAULT 0.0',
+      'sale_price': 'REAL NOT NULL DEFAULT 0.0',
+      'is_base_unit': 'INTEGER NOT NULL DEFAULT 0',
+      'is_default': 'INTEGER NOT NULL DEFAULT 0',
+      'is_active': 'INTEGER NOT NULL DEFAULT 1',
+      'sort_order': 'INTEGER NOT NULL DEFAULT 0',
+      'created_at': 'INTEGER NOT NULL DEFAULT 0',
+      'updated_at': 'INTEGER NOT NULL DEFAULT 0',
+    });
+    await _addMissingColumns('product_barcodes', {
+      'product_id': 'INTEGER NOT NULL',
+      'product_unit_id': 'INTEGER',
+      'barcode': "TEXT NOT NULL DEFAULT ''",
+      'barcode_type': "TEXT NOT NULL DEFAULT 'internal'",
+      'source': 'TEXT',
+      'is_default': 'INTEGER NOT NULL DEFAULT 0',
+      'is_active': 'INTEGER NOT NULL DEFAULT 1',
+      'created_at': 'INTEGER NOT NULL DEFAULT 0',
+      'updated_at': 'INTEGER NOT NULL DEFAULT 0',
+    });
+    await _addMissingColumns('product_images', {
+      'product_id': 'INTEGER NOT NULL',
+      'image_path': "TEXT NOT NULL DEFAULT ''",
+      'image_name': 'TEXT',
+      'is_primary': 'INTEGER NOT NULL DEFAULT 0',
+      'sort_order': 'INTEGER NOT NULL DEFAULT 0',
+      'created_at': 'INTEGER NOT NULL DEFAULT 0',
+      'updated_at': 'INTEGER NOT NULL DEFAULT 0',
+    });
+
+    // إضافة وحدة أساسية للمنتجات التي لا تمتلك أي وحدة.
+    await customStatement('''
+    INSERT INTO product_units (
+      product_id,
+      unit_name,
+      conversion_factor,
+      cost_price,
+      sale_price,
+      is_base_unit,
+      is_default,
+      is_active,
+      sort_order,
+      created_at,
+      updated_at
+    )
+    SELECT
+      p.id,
+      COALESCE(NULLIF(TRIM(p.base_unit), ''), 'piece'),
+      1.0,
+      p.cost_price,
+      p.sale_price,
+      1,
+      1,
+      p.is_active,
+      0,
+      p.created_at,
+      p.updated_at
+    FROM products p
+    WHERE NOT EXISTS (
+      SELECT 1
+      FROM product_units pu
+      WHERE pu.product_id = p.id
+    )
+  ''');
+
+    if (productColumns.contains('barcode')) {
+      await customStatement('''
+        INSERT INTO product_barcodes (
+          product_id, barcode, barcode_type, is_default, is_active
+        )
+        SELECT p.id, TRIM(p.barcode), 'internal', 1, 1
+        FROM products AS p
+        WHERE p.barcode IS NOT NULL
+          AND TRIM(p.barcode) <> ''
+          AND NOT EXISTS (
+            SELECT 1 FROM product_barcodes AS pb
+            WHERE pb.barcode = TRIM(p.barcode)
+          )
+      ''');
+    }
+
+    if (productColumns.contains('image_path')) {
+      await customStatement('''
+        INSERT INTO product_images (
+          product_id, image_path, is_primary, sort_order
+        )
+        SELECT p.id, TRIM(p.image_path), 1, 0
+        FROM products AS p
+        WHERE p.image_path IS NOT NULL
+          AND TRIM(p.image_path) <> ''
+          AND NOT EXISTS (
+            SELECT 1 FROM product_images AS pi
+            WHERE pi.product_id = p.id AND pi.image_path = TRIM(p.image_path)
+          )
+      ''');
+    }
+  }
+
   Future<void> _checkNoDuplicateProductFlags() async {
     final checks = <String, String>{
       'product_units (base unit)': '''
-        SELECT product_id
-        FROM product_units
-        WHERE is_base_unit = 1
-        GROUP BY product_id
-        HAVING COUNT(*) > 1
-      ''',
+      SELECT product_id
+      FROM product_units
+      WHERE is_base_unit = 1
+      GROUP BY product_id
+      HAVING COUNT(*) > 1
+    ''',
       'product_units (default unit)': '''
-        SELECT product_id
-        FROM product_units
-        WHERE is_default = 1
-        GROUP BY product_id
-        HAVING COUNT(*) > 1
-      ''',
+      SELECT product_id
+      FROM product_units
+      WHERE is_default = 1
+      GROUP BY product_id
+      HAVING COUNT(*) > 1
+    ''',
       'product_barcodes (default barcode)': '''
-        SELECT product_id
-        FROM product_barcodes
-        WHERE is_default = 1
-        GROUP BY product_id
-        HAVING COUNT(*) > 1
-      ''',
+      SELECT product_id
+      FROM product_barcodes
+      WHERE is_default = 1
+      GROUP BY product_id
+      HAVING COUNT(*) > 1
+    ''',
       'product_images (primary image)': '''
-        SELECT product_id
-        FROM product_images
-        WHERE is_primary = 1
-        GROUP BY product_id
-        HAVING COUNT(*) > 1
-      ''',
+      SELECT product_id
+      FROM product_images
+      WHERE is_primary = 1
+      GROUP BY product_id
+      HAVING COUNT(*) > 1
+    ''',
     };
 
     for (final entry in checks.entries) {
@@ -672,51 +859,9 @@ class AppDatabase extends _$AppDatabase {
 
         throw StateError(
           'Cannot create unique index for ${entry.key}. '
-          'Duplicate product IDs: $productIds. '
-          'Resolve these records before upgrading.',
+          'Duplicate product IDs: $productIds.',
         );
       }
-    }
-  }
-
-  Future<void> _ensureLegacyProductTables(Migrator migrator) async {
-    final rows = await customSelect('''
-      SELECT name
-      FROM sqlite_master
-      WHERE type = 'table'
-        AND name IN ('product_units', 'product_barcodes', 'product_images')
-    ''').get();
-    final existingTables = rows.map((row) => row.read<String>('name')).toSet();
-
-    if (!existingTables.contains('product_units')) {
-      await migrator.createTable(productUnits);
-      await customStatement('''
-        INSERT INTO product_units (
-          product_id, unit_name, conversion_factor, cost_price, sale_price,
-          is_base_unit, is_default, is_active, sort_order, created_at, updated_at
-        )
-        SELECT
-          id,
-          COALESCE(NULLIF(TRIM(base_unit), ''), 'piece'),
-          1.0,
-          cost_price,
-          sale_price,
-          1,
-          1,
-          is_active,
-          0,
-          created_at,
-          updated_at
-        FROM products
-      ''');
-    }
-
-    if (!existingTables.contains('product_barcodes')) {
-      await migrator.createTable(productBarcodes);
-    }
-
-    if (!existingTables.contains('product_images')) {
-      await migrator.createTable(productImages);
     }
   }
 
@@ -729,7 +874,9 @@ class AppDatabase extends _$AppDatabase {
         onUpgrade: (migrator, from, to) async {
           if (from < 3) {
             await _ensureLegacyProductTables(migrator);
+
             await _checkNoDuplicateProductFlags();
+
             await _createProductIndexes();
           }
 
@@ -784,12 +931,28 @@ class AppDatabase extends _$AppDatabase {
             await _createAccountingAndSystemTables(migrator);
           }
 
-          if (from < 6) {
-            await _dropLegacyArchiveTables();
-          }
-
           if (from < 7) {
             await _ensureSalesCustomerColumn();
+          }
+
+          // Categories was part of the Drift schema but was never added to
+          // the upgrade path for databases created before it was registered.
+          // Create it for existing installations without disturbing data on
+          // databases where it already exists.
+          if (from < 8) {
+            final existingTables = await _tableNames();
+            if (!existingTables.contains('categories')) {
+              await migrator.createTable(categories);
+            }
+          }
+
+          // Brands was registered in the Drift schema but was not included in
+          // the upgrade path for databases created before the brands feature.
+          if (from < 9) {
+            final existingTables = await _tableNames();
+            if (!existingTables.contains('brands')) {
+              await migrator.createTable(brands);
+            }
           }
         },
         beforeOpen: (details) async {

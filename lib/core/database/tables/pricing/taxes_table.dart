@@ -39,6 +39,6 @@ class Taxes extends Table {
   @override
   List<String> get customConstraints => [
     'CHECK (rate >= 0)',
-    "CHECK (taxType IN ('percentage', 'fixed'))",
+    "CHECK (tax_type IN ('percentage', 'fixed'))",
   ];
 }

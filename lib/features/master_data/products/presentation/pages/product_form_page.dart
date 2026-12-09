@@ -67,6 +67,22 @@ class _ProductFormPageState extends State<ProductFormPage> {
     });
   }
 
+  Future<void> _openProductUnits() async {
+    final productId = widget.productId;
+    if (productId == null) return;
+
+    await AppNavigation.productUnits(
+      context,
+      productId: productId,
+      productName: _nameController.text.trim(),
+    );
+
+    if (!mounted) return;
+    context.read<ProductsBloc>().add(
+          ProductsEvent.getById(id: productId),
+        );
+  }
+
   String? _validateNumber(String? value, {required String label}) {
     final normalized = value?.trim() ?? '';
     if (normalized.isEmpty) return '$label مطلوب';
@@ -252,6 +268,15 @@ class _ProductFormPageState extends State<ProductFormPage> {
                               helperText: _isEditing
                                   ? 'تُدار الوحدة الأساسية من صفحة وحدات المنتج'
                                   : null,
+                              suffixIcon: _isEditing
+                                  ? IconButton(
+                                      tooltip: 'إدارة وحدات المنتج',
+                                      onPressed: _openProductUnits,
+                                      icon: const Icon(
+                                        Icons.open_in_new_rounded,
+                                      ),
+                                    )
+                                  : null,
                               border: const OutlineInputBorder(),
                             ),
                             validator: (value) {
@@ -313,7 +338,6 @@ class _ProductFormPageState extends State<ProductFormPage> {
                           ),
                           const SizedBox(height: 14),
                           // Stock thresholds are managed by ProductStocks.
-                          /*
                             TextFormField(
                               controller: TextEditingController(text: '0'),
                             keyboardType: const TextInputType.numberWithOptions(
@@ -335,7 +359,7 @@ class _ProductFormPageState extends State<ProductFormPage> {
                           ),
                           const SizedBox(height: 14),
                           ],
-                          */
+                       
                           Row(
                             children: [
                               Expanded(

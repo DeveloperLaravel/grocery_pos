@@ -43,6 +43,6 @@ class Categories extends Table {
 
   @override
   List<String> get customConstraints => [
-        'CHECK (sortOrder >= 0)',
+        'CHECK (sort_order >= 0)',
       ];
 }

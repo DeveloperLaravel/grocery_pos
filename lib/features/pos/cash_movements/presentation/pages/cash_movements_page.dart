@@ -121,6 +121,7 @@ class _CashMovementsPageState extends State<CashMovementsPage> {
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
+        heroTag: 'cash-movements-add',
         onPressed: _openAddPage,
         icon: const Icon(Icons.add_rounded),
         label: const Text('حركة جديدة'),

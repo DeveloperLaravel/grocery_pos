@@ -52,8 +52,8 @@ class SaleTaxes extends Table {
 
   @override
   List<String> get customConstraints => [
-    'CHECK (taxRate >= 0)',
-    'CHECK (taxableAmount >= 0)',
-    'CHECK (taxAmount >= 0)',
+    'CHECK (tax_rate >= 0)',
+    'CHECK (taxable_amount >= 0)',
+    'CHECK (tax_amount >= 0)',
   ];
 }

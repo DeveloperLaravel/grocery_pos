@@ -26,6 +26,16 @@ class _CategoryViewState extends State<_CategoryView> {
   final TextEditingController _searchController = TextEditingController();
 
   @override
+  void initState() {
+    super.initState();
+
+    final bloc = context.read<CategoryBloc>();
+    bloc
+      ..add(const CategoryEvent.watchRequested())
+      ..add(const CategoryEvent.loadRequested());
+  }
+
+  @override
   void dispose() {
     _searchController.dispose();
     super.dispose();
@@ -99,6 +109,7 @@ class _CategoryViewState extends State<_CategoryView> {
             ),
           ),
           floatingActionButton: FloatingActionButton.extended(
+            heroTag: 'categories-add',
             onPressed: state.isSaving ? null : () => _openCategoryForm(context),
             icon: const Icon(Icons.add_rounded),
             label: const Text('إضافة تصنيف'),
@@ -768,18 +779,22 @@ class _CategoryFormDialogState extends State<_CategoryFormDialog> {
                     ),
                     borderRadius: BorderRadius.circular(14),
                   ),
-                  child: SwitchListTile(
-                    value: _isActive,
-                    onChanged: (value) {
-                      setState(() => _isActive = value);
-                    },
-                    title: const Text('تصنيف نشط'),
-                    subtitle: const Text(
-                      'إظهار التصنيف ضمن الخيارات المتاحة',
-                    ),
-                    secondary: Icon(
-                      Icons.check_circle_outline_rounded,
-                      color: colors.primary,
+                  child: Material(
+                    color: Colors.transparent,
+                    borderRadius: BorderRadius.circular(14),
+                    child: SwitchListTile(
+                      value: _isActive,
+                      onChanged: (value) {
+                        setState(() => _isActive = value);
+                      },
+                      title: const Text('تصنيف نشط'),
+                      subtitle: const Text(
+                        'إظهار التصنيف ضمن الخيارات المتاحة',
+                      ),
+                      secondary: Icon(
+                        Icons.check_circle_outline_rounded,
+                        color: colors.primary,
+                      ),
                     ),
                   ),
                 ),

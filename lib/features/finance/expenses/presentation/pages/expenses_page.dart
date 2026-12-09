@@ -452,6 +452,7 @@ class _ExpensesPageState extends State<ExpensesPage> {
           },
         ),
         floatingActionButton: FloatingActionButton.extended(
+          heroTag: 'expenses-add',
           onPressed: widget.onAddExpense,
           backgroundColor: _primary,
           foregroundColor: Colors.white,

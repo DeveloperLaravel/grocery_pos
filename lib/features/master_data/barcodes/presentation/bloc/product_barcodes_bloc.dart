@@ -1,4 +1,3 @@
-
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -12,9 +11,9 @@ import '../../domain/usecases/insert_product_barcode_usecase.dart';
 import '../../domain/usecases/update_product_barcode_usecase.dart';
 import '../../domain/usecases/watch_product_barcodes_usecase.dart';
 
-import '../../../products/domain/usecases/barcodes/delete_product_barcode_usecase.dart';
-import '../../../products/domain/usecases/barcodes/set_default_barcode_usecase.dart';
-import '../../../products/domain/usecases/barcodes/toggle_product_barcode_usecase.dart';
+import '../../domain/usecases/delete_product_barcode_usecase.dart';
+import '../../domain/usecases/set_default_barcode_usecase.dart';
+import '../../domain/usecases/toggle_product_barcode_usecase.dart';
 
 import 'product_barcodes_event.dart';
 import 'product_barcodes_state.dart';
@@ -290,9 +289,7 @@ class ProductBarcodesBloc
 
       emit(state.copyWith(
         isSaving: false,
-        successMessage: success
-            ? 'تم تعديل الباركود بنجاح'
-            : null,
+        successMessage: success ? 'تم تعديل الباركود بنجاح' : null,
         errorMessage: success ? null : 'تعذر تعديل الباركود',
       ));
     } catch (e) {
@@ -309,37 +306,35 @@ class ProductBarcodesBloc
   // DELETE
   // ==================================================
 
-Future<void> _onDelete(
-  DeleteProductBarcode event,
-  Emitter<ProductBarcodesState> emit,
-) async {
-  emit(state.copyWith(
-    isDeleting: true,
-    errorMessage: null,
-    successMessage: null,
-  ));
-
-  try {
-    final deletedRows = await _deleteProductBarcode(event.id);
-
-    if (emit.isDone) return;
-
-    final success = deletedRows > 0;
-
+  Future<void> _onDelete(
+    DeleteProductBarcode event,
+    Emitter<ProductBarcodesState> emit,
+  ) async {
     emit(state.copyWith(
-      isDeleting: false,
-      successMessage: success ? 'تم حذف الباركود بنجاح' : null,
-      errorMessage: success ? null : 'تعذر حذف الباركود',
+      isDeleting: true,
+      errorMessage: null,
+      successMessage: null,
     ));
-  } catch (e) {
-    if (emit.isDone) return;
 
-    emit(state.copyWith(
-      isDeleting: false,
-      errorMessage: _error(e),
-    ));
+    try {
+      final success = await _deleteProductBarcode(event.id);
+
+      if (emit.isDone) return;
+
+      emit(state.copyWith(
+        isDeleting: false,
+        successMessage: success ? 'تم حذف الباركود بنجاح' : null,
+        errorMessage: success ? null : 'تعذر حذف الباركود',
+      ));
+    } catch (e) {
+      if (emit.isDone) return;
+
+      emit(state.copyWith(
+        isDeleting: false,
+        errorMessage: _error(e),
+      ));
+    }
   }
-}
   // ==================================================
   // SET DEFAULT
   // ==================================================
@@ -380,39 +375,39 @@ Future<void> _onDelete(
   // TOGGLE
   // ==================================================
 
-Future<void> _onToggle(
-  ToggleProductBarcode event,
-  Emitter<ProductBarcodesState> emit,
-) async {
-  emit(state.copyWith(
-    isSaving: true,
-    errorMessage: null,
-    successMessage: null,
-  ));
-
-  try {
-    await _toggleProductBarcode(
-      id: event.id,
-      isActive: event.isActive,
-    );
-
-    if (emit.isDone) return;
-
+  Future<void> _onToggle(
+    ToggleProductBarcode event,
+    Emitter<ProductBarcodesState> emit,
+  ) async {
     emit(state.copyWith(
-      isSaving: false,
-      successMessage: 'تم تحديث حالة الباركود بنجاح',
+      isSaving: true,
       errorMessage: null,
-    ));
-  } catch (e) {
-    if (emit.isDone) return;
-
-    emit(state.copyWith(
-      isSaving: false,
       successMessage: null,
-      errorMessage: _error(e),
     ));
+
+    try {
+      await _toggleProductBarcode(
+        id: event.id,
+        isActive: event.isActive,
+      );
+
+      if (emit.isDone) return;
+
+      emit(state.copyWith(
+        isSaving: false,
+        successMessage: 'تم تحديث حالة الباركود بنجاح',
+        errorMessage: null,
+      ));
+    } catch (e) {
+      if (emit.isDone) return;
+
+      emit(state.copyWith(
+        isSaving: false,
+        successMessage: null,
+        errorMessage: _error(e),
+      ));
+    }
   }
-}
   // ==================================================
   // CLEAR SELECTED BARCODE
   // ==================================================

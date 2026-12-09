@@ -1,88 +1,74 @@
-
 import 'package:flutter/material.dart';
 
 class ProductsHeader extends StatelessWidget {
-  final bool compact;
-  final bool veryCompact;
-  final VoidCallback onAdd;
+  final VoidCallback onCategories;
   final VoidCallback onRefresh;
 
   const ProductsHeader({
     super.key,
-    required this.compact,
-    required this.veryCompact,
-    required this.onAdd,
+    required this.onCategories,
     required this.onRefresh,
   });
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final colors = Theme.of(context).colorScheme;
 
-    return Row(
-      children: [
-        Container(
-          width: veryCompact ? 44 : 52,
-          height: veryCompact ? 44 : 52,
-          decoration: BoxDecoration(
-            color: scheme.primaryContainer,
-            borderRadius: BorderRadius.circular(16),
-          ),
-          child: Icon(
-            Icons.inventory_2_rounded,
-            color: scheme.onPrimaryContainer,
-            size: 26,
-          ),
-        ),
-
-        const SizedBox(width: 12),
-
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'إدارة المنتجات',
-                style: TextStyle(
-                  fontSize: veryCompact ? 18 : 24,
-                  fontWeight: FontWeight.w800,
-                  color: scheme.onSurface,
-                ),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
+      child: Row(
+        children: [
+          Container(
+            width: 48,
+            height: 48,
+            decoration: BoxDecoration(
+              color: colors.primaryContainer,
+              borderRadius: BorderRadius.circular(15),
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(10),
+              child: Image.asset(
+                'assets/images/1.png',
+                width: 45,
+                height: 45,
+                fit: BoxFit.contain,
               ),
-
-              if (!veryCompact)
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
                 Text(
-                  'إدارة المنتجات والأسعار والمخزون',
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: scheme.onSurfaceVariant,
-                  ),
+                  'المنتجات',
+                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                        fontWeight: FontWeight.w800,
+                      ),
                 ),
-            ],
+                const SizedBox(height: 3),
+                Text(
+                  'إدارة ومتابعة منتجات المتجر',
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: colors.onSurfaceVariant,
+                      ),
+                ),
+              ],
+            ),
           ),
-        ),
-
-        // IconButton.filledTonal(
-        //   tooltip: 'تحديث المنتجات',
-        //   onPressed: onRefresh,
-        //   icon: const Icon(Icons.refresh_rounded),
-        // ),
-
-        const SizedBox(width: 8),
-
-        if (compact)
-          IconButton.filled(
-            tooltip: 'إضافة منتج',
-            onPressed: onAdd,
-            icon: const Icon(Icons.add_rounded),
-          )
-        else
-          FilledButton.icon(
-            onPressed: onAdd,
-            icon: const Icon(Icons.add_rounded),
-            label: const Text('إضافة منتج'),
+          IconButton.filledTonal(
+            tooltip: 'إدارة التصنيفات',
+            onPressed: onCategories,
+            icon: const Icon(Icons.category_outlined),
           ),
-      ],
+          const SizedBox(width: 6),
+          IconButton.filledTonal(
+            tooltip: 'تحديث',
+            onPressed: onRefresh,
+            icon: const Icon(Icons.refresh_rounded),
+          ),
+        ],
+      ),
     );
   }
 }

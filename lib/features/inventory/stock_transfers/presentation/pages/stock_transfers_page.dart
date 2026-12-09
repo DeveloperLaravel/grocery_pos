@@ -158,6 +158,7 @@ class _StockTransfersViewState extends State<_StockTransfersView> {
             ],
           ),
           floatingActionButton: FloatingActionButton.extended(
+            heroTag: 'stock-transfers-add',
             onPressed: state.isSubmitting
                 ? null
                 : () => _showCreateDialog(context),

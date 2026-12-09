@@ -151,6 +151,7 @@ class ExpenseCategoriesPage extends StatelessWidget {
           },
         ),
         floatingActionButton: FloatingActionButton.extended(
+            heroTag: 'expense-categories-add',
           backgroundColor: primary,
           foregroundColor: Colors.white,
           elevation: 3,

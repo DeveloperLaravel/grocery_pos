@@ -257,6 +257,7 @@ class _PurchaseOrdersPageState extends State<PurchaseOrdersPage> {
         ),
       ),
       floatingActionButton: FloatingActionButton.extended(
+        heroTag: 'purchase-orders-add',
         onPressed: _showCreateOrder,
         icon: const Icon(Icons.add_rounded),
         label: const Text('أمر شراء جديد'),

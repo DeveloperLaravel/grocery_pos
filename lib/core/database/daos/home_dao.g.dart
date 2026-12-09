@@ -6,6 +6,7 @@ part of 'home_dao.dart';
 mixin _$HomeDaoMixin on DatabaseAccessor<AppDatabase> {
   $ProductsTable get products => attachedDatabase.products;
   $ProductBarcodesTable get productBarcodes => attachedDatabase.productBarcodes;
+  $ProductImagesTable get productImages => attachedDatabase.productImages;
   $ProductStocksTable get productStocks => attachedDatabase.productStocks;
   $SalesTable get sales => attachedDatabase.sales;
   HomeDaoManager get managers => HomeDaoManager(this);
@@ -19,6 +20,8 @@ class HomeDaoManager {
   $$ProductBarcodesTableTableManager get productBarcodes =>
       $$ProductBarcodesTableTableManager(
           _db.attachedDatabase, _db.productBarcodes);
+  $$ProductImagesTableTableManager get productImages =>
+      $$ProductImagesTableTableManager(_db.attachedDatabase, _db.productImages);
   $$ProductStocksTableTableManager get productStocks =>
       $$ProductStocksTableTableManager(_db.attachedDatabase, _db.productStocks);
   $$SalesTableTableManager get sales =>

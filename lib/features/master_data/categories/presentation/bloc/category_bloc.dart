@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
-
+import 'dart:developer' as developer;
 import '../../domain/entities/category.dart';
 import '../../domain/usecases/create_category.dart';
 import '../../domain/usecases/delete_category.dart';
@@ -63,36 +63,112 @@ class CategoryBloc extends Bloc<CategoryEvent, CategoryState> {
   }
 
   // تحميل جميع التصنيفات
-  Future<void> _onLoadRequested(
-    CategoryLoadRequested event,
-    Emitter<CategoryState> emit,
-  ) async {
+  // Future<void> _onLoadRequested(
+  //   CategoryLoadRequested event,
+  //   Emitter<CategoryState> emit,
+  // ) async {
+  //   emit(state.copyWith(
+  //     isLoading: true,
+  //     errorMessage: null,
+  //   ));
+
+  //   try {
+  //     final categories = await _getAllCategories();
+  //     final roots = await _getRootCategories();
+
+  //     emit(state.copyWith(
+  //       categories: categories,
+  //       filteredCategories: _filterCategories(
+  //         categories,
+  //         state.searchQuery,
+  //       ),
+  //       rootCategories: roots,
+  //       isLoading: false,
+  //     ));
+  //   } catch (e) {
+  //     emit(state.copyWith(
+  //       isLoading: false,
+  //       errorMessage: _errorText(e),
+  //     ));
+  //   }
+  // }
+  void _logInfo(String message) {
+  developer.log(
+    message,
+    name: 'CategoryBloc',
+    level: 800,
+  );
+}
+
+void _logError(
+  String message,
+  Object error, [
+  StackTrace? stackTrace,
+]) {
+  developer.log(
+    message,
+    name: 'CategoryBloc',
+    level: 1000,
+    error: error,
+    stackTrace: stackTrace,
+  );
+}
+Future<void> _onLoadRequested(
+  CategoryLoadRequested event,
+  Emitter<CategoryState> emit,
+) async {
+  _logInfo('بدء تحميل التصنيفات');
+
+  emit(state.copyWith(
+    isLoading: true,
+    errorMessage: null,
+  ));
+
+  try {
+    final categories = await _getAllCategories();
+    final roots = await _getRootCategories();
+
+    _logInfo(
+      'تم جلب ${categories.length} تصنيف بنجاح',
+    );
+
+    _logInfo(
+      'عدد التصنيفات الرئيسية: ${roots.length}',
+    );
+
+    for (final category in categories) {
+      _logInfo(
+        'Category: '
+        'ID=${category.id}, '
+        'Name=${category.name}, '
+        'ParentID=${category.parentId}',
+      );
+    }
+
     emit(state.copyWith(
-      isLoading: true,
-      errorMessage: null,
+      categories: categories,
+      filteredCategories: _filterCategories(
+        categories,
+        state.searchQuery,
+      ),
+      rootCategories: roots,
+      isLoading: false,
     ));
 
-    try {
-      final categories = await _getAllCategories();
-      final roots = await _getRootCategories();
+    _logInfo('انتهى تحميل التصنيفات بنجاح');
+  } catch (e, stackTrace) {
+    _logError(
+      'فشل تحميل التصنيفات',
+      e,
+      stackTrace,
+    );
 
-      emit(state.copyWith(
-        categories: categories,
-        filteredCategories: _filterCategories(
-          categories,
-          state.searchQuery,
-        ),
-        rootCategories: roots,
-        isLoading: false,
-      ));
-    } catch (e) {
-      emit(state.copyWith(
-        isLoading: false,
-        errorMessage: _errorText(e),
-      ));
-    }
+    emit(state.copyWith(
+      isLoading: false,
+      errorMessage: _errorText(e),
+    ));
   }
-
+}
   // الاستماع المباشر لتغييرات قاعدة البيانات
   Future<void> _onWatchRequested(
     CategoryWatchRequested event,

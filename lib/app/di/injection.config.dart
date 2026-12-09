@@ -87,6 +87,8 @@ import '../../core/database/daos/transactions/customer_transactions_dao.dart'
     as _i92;
 import '../../core/database/daos/transactions/supplier_transactions_dao.dart'
     as _i775;
+import '../../core/services/image_storage_service.dart' as _i703;
+import '../../core/services/image_storage_service_impl.dart' as _i731;
 import '../../core/settings/app_settings_controller.dart' as _i315;
 import '../../features/accounting/data/database/account_local_datasource.dart'
     as _i180;
@@ -501,8 +503,6 @@ import '../../features/master_data/products/domain/usecases/barcodes/get_product
     as _i143;
 import '../../features/master_data/products/domain/usecases/barcodes/set_default_barcode_usecase.dart'
     as _i617;
-import '../../features/master_data/products/domain/usecases/barcodes/toggle_product_barcode_usecase.dart'
-    as _i174;
 import '../../features/master_data/products/domain/usecases/brands/delete_brand_usecase.dart'
     as _i630;
 import '../../features/master_data/products/domain/usecases/brands/get_all_brands_usecase.dart'
@@ -1112,7 +1112,7 @@ extension GetItInjectableX on _i174.GetIt {
       () => appModule.sharedPreferences,
       preResolve: true,
     );
-    gh.lazySingleton<_i50.AppDatabase>(() => appModule.appDatabase);
+    gh.lazySingleton<_i50.AppDatabase>(() => _i50.AppDatabase());
     gh.lazySingleton<_i85.GoogleAuthDataSource>(
         () => _i85.GoogleAuthDataSource());
     gh.lazySingleton<_i44.LocalBackupDataSource>(
@@ -1240,6 +1240,8 @@ extension GetItInjectableX on _i174.GetIt {
         () => _i92.CustomerTransactionsDao(gh<_i50.AppDatabase>()));
     gh.lazySingleton<_i775.SupplierTransactionsDao>(
         () => _i775.SupplierTransactionsDao(gh<_i50.AppDatabase>()));
+    gh.lazySingleton<_i703.ImageStorageService>(
+        () => _i731.ImageStorageServiceImpl());
     gh.lazySingleton<_i233.SaleTaxLocalDataSource>(
         () => _i931.SaleTaxLocalDataSourceImpl(gh<_i187.SaleTaxesDao>()));
     gh.lazySingleton<_i899.SupplierTransactionsLocalDataSource>(() =>
@@ -2208,6 +2210,16 @@ extension GetItInjectableX on _i174.GetIt {
         () => _i880.GetPostingAccounts(gh<_i713.AccountRepository>()));
     gh.lazySingleton<_i880.SearchAccounts>(
         () => _i880.SearchAccounts(gh<_i713.AccountRepository>()));
+    gh.factory<_i275.ProductBarcodesBloc>(() => _i275.ProductBarcodesBloc(
+          getProductBarcodes: gh<_i869.GetProductBarcodesUseCase>(),
+          watchProductBarcodes: gh<_i475.WatchProductBarcodesUseCase>(),
+          getBarcode: gh<_i759.GetBarcodeUseCase>(),
+          insertProductBarcode: gh<_i155.InsertProductBarcodeUseCase>(),
+          updateProductBarcode: gh<_i379.UpdateProductBarcodeUseCase>(),
+          deleteProductBarcode: gh<_i517.DeleteProductBarcodeUseCase>(),
+          setDefaultBarcode: gh<_i476.SetDefaultBarcodeUseCase>(),
+          toggleProductBarcode: gh<_i804.ToggleProductBarcodeUseCase>(),
+        ));
     gh.lazySingleton<_i437.AccountsBloc>(() => _i437.AccountsBloc(
           gh<_i880.GetAllAccounts>(),
           gh<_i880.WatchAllAccounts>(),
@@ -2985,16 +2997,6 @@ extension GetItInjectableX on _i174.GetIt {
           createProductWithBaseUnit: gh<_i81.CreateProductWithBaseUnit>(),
           updateProduct: gh<_i81.UpdateProduct>(),
           deleteProduct: gh<_i81.DeleteProduct>(),
-        ));
-    gh.factory<_i275.ProductBarcodesBloc>(() => _i275.ProductBarcodesBloc(
-          getProductBarcodes: gh<_i869.GetProductBarcodesUseCase>(),
-          watchProductBarcodes: gh<_i475.WatchProductBarcodesUseCase>(),
-          getBarcode: gh<_i759.GetBarcodeUseCase>(),
-          insertProductBarcode: gh<_i155.InsertProductBarcodeUseCase>(),
-          updateProductBarcode: gh<_i379.UpdateProductBarcodeUseCase>(),
-          deleteProductBarcode: gh<_i99.DeleteProductBarcodeUseCase>(),
-          setDefaultBarcode: gh<_i617.SetDefaultBarcodeUseCase>(),
-          toggleProductBarcode: gh<_i174.ToggleProductBarcodeUseCase>(),
         ));
     return this;
   }

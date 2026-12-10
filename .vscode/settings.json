@@ -1,0 +1,12 @@
+{
+    "chat.agent.sandbox.enabled": "on",
+    "chat.agent.sandbox.network.allowLocalNetwork": true,
+    "editor.suggest.localityBonus": true,
+    "editor.wordSegmenterLocales": [
+        "http://127.0.0.1:11434"
+    ],
+    "terminal.integrated.localEchoEnabled": "on",
+    "remote.downloadExtensionsLocally": true,
+    "unity-tools.localDocumentationPath": "http://127.0.0.1:11434",
+    "editor.defaultFormatter": "Dart-Code.dart-code"
+}

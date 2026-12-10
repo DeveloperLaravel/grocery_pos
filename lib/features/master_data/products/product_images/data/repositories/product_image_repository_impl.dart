@@ -1,14 +1,13 @@
-
 import 'package:injectable/injectable.dart';
 
-import '../../../data/database/product_images_local_data_source.dart';
 import '../../domain/entities/product_image.dart';
 import '../../domain/repositories/product_image_repository.dart';
+import '../database/product_image_local_repository.dart';
 import '../mapper/product_image_mapper.dart';
 
 @LazySingleton(as: ProductImageRepository)
 class ProductImageRepositoryImpl implements ProductImageRepository {
-  final ProductImagesLocalDataSource _localDataSource;
+  final ProductImageLocalRepository _localDataSource;
 
   ProductImageRepositoryImpl(this._localDataSource);
 

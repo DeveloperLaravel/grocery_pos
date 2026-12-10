@@ -1,0 +1,18 @@
+
+name: Grocery POS Local
+version: 1.0.0
+schema: v1
+
+models:
+  - name: Qwen Coder 3B
+    provider: ollama
+    model: qwen2.5-coder:3b
+    apiBase: http://127.0.0.1:11434
+    roles:
+      - chat
+      - edit
+      - apply
+    defaultCompletionOptions:
+      contextLength: 4096
+      temperature: 0.1
+      maxTokens: 2048

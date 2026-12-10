@@ -3,7 +3,7 @@ import 'package:injectable/injectable.dart';
 import 'package:grocery_pos/core/database/daos/master_data/products/product_barcodes_dao.dart';
 import 'package:grocery_pos/core/database/app_database.dart';
 
-import 'product_barcodes_local_data_source.dart';
+import 'product_barcode_repository.dart';
 
 @LazySingleton(as: ProductBarcodesLocalDataSource)
 class ProductBarcodesLocalDataSourceImpl

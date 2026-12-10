@@ -1,7 +1,10 @@
 import 'package:injectable/injectable.dart';
 
 // Domain Entities
+import '../../../barcodes/data/database/product_barcode_repository.dart';
 import '../../domain/entities/product/product.dart';
+import '../../product_images/data/database/product_image_local_repository.dart';
+import '../../product_units/data/database/product_unit_local_repository.dart';
 import '../../product_units/domain/entities/product_unit.dart';
 import '../../../barcodes/domain/entities/product_barcode.dart';
 import '../../product_images/domain/entities/product_image.dart';
@@ -23,16 +26,13 @@ import '../../../barcodes/data/mappers/product_barcode_mapper.dart';
 
 // Local Data Source
 import '../database/product_local_data_source.dart';
-import '../database/product_units_local_data_source.dart';
-import '../database/product_barcodes_local_data_source.dart';
-import '../database/product_images_local_data_source.dart';
 
 @LazySingleton(as: ProductsRepository)
 class ProductRepositoryImpl implements ProductsRepository {
   final ProductsLocalDataSource _localDataSource;
-  final ProductUnitsLocalDataSource _unitsLocalDataSource;
+  final ProductUnitLocalRepository _unitsLocalDataSource;
   final ProductBarcodesLocalDataSource _barcodesLocalDataSource;
-  final ProductImagesLocalDataSource _imagesLocalDataSource;
+  final ProductImageLocalRepository _imagesLocalDataSource;
   final CategoryRepository _categoryRepository;
   final BrandRepository _brandRepository;
 

@@ -1,10 +1,9 @@
-
 name: Grocery POS Local
 version: 1.0.0
 schema: v1
 
 models:
-  - name: Qwen Coder 3B
+  - name: Qwen Coder 3B Local
     provider: ollama
     model: qwen2.5-coder:3b
     apiBase: http://127.0.0.1:11434
@@ -12,7 +11,44 @@ models:
       - chat
       - edit
       - apply
+      - autocomplete
     defaultCompletionOptions:
-      contextLength: 4096
+      contextLength: 8192
       temperature: 0.1
       maxTokens: 2048
+
+  - name: GPT-6.3 Astra
+    provider: openai
+    model: gpt-6.3-astra
+    apiKey: ${{ secrets.OPENAI_API_KEY }}
+    roles:
+      - chat
+      - edit
+      - apply
+
+  - name: GPT-6.2 Sol
+    provider: openai
+    model: gpt-6.2-sol
+    apiKey: ${{ secrets.OPENAI_API_KEY }}
+    roles:
+      - chat
+      - edit
+      - apply
+
+  - name: GPT-5.4 Pro
+    provider: openai
+    model: gpt-5.4-pro
+    apiKey: ${{ secrets.OPENAI_API_KEY }}
+    roles:
+      - chat
+      - edit
+      - apply
+
+  - name: GPT-5.4 Mini
+    provider: openai
+    model: gpt-5.4-mini
+    apiKey: ${{ secrets.OPENAI_API_KEY }}
+    roles:
+      - chat
+      - edit
+      - apply

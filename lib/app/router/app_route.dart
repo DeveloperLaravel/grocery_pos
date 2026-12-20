@@ -83,6 +83,8 @@ import '../../features/inventory/stores/presentation/bloc/stores_bloc.dart';
 import '../../features/sales/presentation/pages/sales_page.dart';
 import '../../features/sales/presentation/pages/sale_details_page.dart';
 import '../../features/backup/backup.dart';
+import '../../features/licensing/presentation/pages/license_activation_page.dart';
+import '../../features/licensing/presentation/pages/license_status_page.dart';
 import '../../features/finance/payment_methods/presentation/pages/payment_methods_page.dart';
 import '../../features/finance/expense_categories/domain/entities/expense_category.dart';
 import '../../features/finance/expense_categories/presentation/bloc/expense_categories_bloc.dart';
@@ -407,10 +409,23 @@ class AppRouter {
                 ),
                 routes: [
                   GoRoute(
+                    path: 'barcodes',
+                    name: AppRoutes.barcodeProducts,
+                    builder: (context, state) => BlocProvider(
+                      create: (_) =>
+                          getIt<ProductsBloc>()..add(const WatchProducts()),
+                      child: const BarcodeProductsPage(),
+                    ),
+                  ),
+                  GoRoute(
                     path: 'add',
                     name: AppRoutes.productAdd,
-                    builder: (context, state) => BlocProvider(
-                      create: (_) => getIt<ProductsBloc>(),
+                    builder: (context, state) => MultiBlocProvider(
+                      providers: [
+                        BlocProvider(create: (_) => getIt<ProductsBloc>()),
+                        BlocProvider(create: (_) => getIt<CategoryBloc>()),
+                        BlocProvider(create: (_) => getIt<BrandBloc>()),
+                      ],
                       child: const ProductFormPage(),
                     ),
                   ),
@@ -461,9 +476,16 @@ class AppRouter {
                             return const _InvalidRouteParameterPage();
                           }
 
-                          return BlocProvider(
-                            create: (_) => getIt<ProductsBloc>()
-                              ..add(ProductsEvent.getById(id: productId)),
+                          return MultiBlocProvider(
+                            providers: [
+                              BlocProvider(
+                                create: (_) => getIt<ProductsBloc>()
+                                  ..add(ProductsEvent.getById(id: productId)),
+                              ),
+                              BlocProvider(
+                                  create: (_) => getIt<CategoryBloc>()),
+                              BlocProvider(create: (_) => getIt<BrandBloc>()),
+                            ],
                             child: ProductFormPage(productId: productId),
                           );
                         },
@@ -984,6 +1006,16 @@ class AppRouter {
         path: '/backup',
         name: AppRoutes.backup,
         builder: (context, state) => const BackupPage(),
+      ),
+      GoRoute(
+        path: '/license/activate',
+        name: AppRoutes.licenseActivation,
+        builder: (context, state) => const LicenseActivationPage(),
+      ),
+      GoRoute(
+        path: '/license/status',
+        name: AppRoutes.licenseStatus,
+        builder: (context, state) => const LicenseStatusPage(),
       ),
       GoRoute(
         path: '/returns',

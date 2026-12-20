@@ -19,6 +19,8 @@ import 'daos/inventory/stock_counts_dao.dart';
 import 'daos/inventory/stock_movements_dao.dart';
 import 'daos/inventory/stock_transfers_dao.dart';
 import 'daos/inventory/stores_dao.dart';
+import 'daos/licensing/activated_devices_dao.dart';
+import 'daos/licensing/local_licenses_dao.dart';
 import 'daos/master_data/parties/customers_dao.dart';
 import 'daos/master_data/parties/suppliers_dao.dart';
 import 'daos/master_data/products/brands_dao.dart';
@@ -85,6 +87,8 @@ import 'tables/finance/customer_payments/customer_payments_table.dart';
 import 'tables/finance/expense_categories_table.dart';
 import 'tables/finance/expenses_table.dart';
 import 'tables/finance/payment_methods_table.dart';
+import 'tables/licensing/activated_devices_table.dart';
+import 'tables/licensing/local_licenses_table.dart';
 import 'tables/pos/cash_movements_table.dart';
 import 'tables/pos/cash_registers_table.dart';
 import 'tables/pos/cashier_shifts_table.dart';
@@ -226,6 +230,9 @@ part 'app_database.g.dart';
 
     ReferenceTestParents,
     ReferenceTestChildren,
+    
+    LocalLicenses,
+    ActivatedDevices,
   ],
   daos: [
     ProductsDao,
@@ -287,6 +294,8 @@ part 'app_database.g.dart';
     HomeDao,
     DatabaseMaintenanceDao,
     StockAdjustmentsDao,
+    LocalLicensesDao,
+    ActivatedDevicesDao,
   ],
 )
 @lazySingleton
@@ -294,7 +303,21 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(openConnection());
 
   @override
-  int get schemaVersion => 9;
+  int get schemaVersion => 10;
+
+  Future<void> _ensureLicensingTables() async {
+    await customStatement('''CREATE TABLE IF NOT EXISTS local_licenses (
+      id INTEGER PRIMARY KEY AUTOINCREMENT, license_key TEXT NOT NULL,
+      payload TEXT NOT NULL, signature TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'unknown',
+      issued_at INTEGER NOT NULL, expires_at INTEGER NOT NULL, max_devices INTEGER NOT NULL DEFAULT 1,
+      is_offline INTEGER NOT NULL DEFAULT 0, device_fingerprint TEXT,
+      created_at INTEGER NOT NULL DEFAULT (strftime('%s','now') * 1000),
+      updated_at INTEGER NOT NULL DEFAULT (strftime('%s','now') * 1000))''');
+    await customStatement('''CREATE TABLE IF NOT EXISTS activated_devices (
+      id INTEGER PRIMARY KEY AUTOINCREMENT, license_id INTEGER NOT NULL REFERENCES local_licenses(id),
+      fingerprint TEXT NOT NULL, device_name TEXT, activated_at INTEGER NOT NULL,
+      last_validated_at INTEGER, is_active INTEGER NOT NULL DEFAULT 1)''');
+  }
 
   Future<Set<String>> _tableNames() async {
     final rows = await customSelect('''
@@ -870,8 +893,13 @@ class AppDatabase extends _$AppDatabase {
         onCreate: (migrator) async {
           await migrator.createAll();
           await _createProductIndexes();
+          await _ensureLicensingTables();
         },
         onUpgrade: (migrator, from, to) async {
+          if (from < 10) {
+            // Additive migration only: existing user data is never removed.
+            await _ensureLicensingTables();
+          }
           if (from < 3) {
             await _ensureLegacyProductTables(migrator);
 

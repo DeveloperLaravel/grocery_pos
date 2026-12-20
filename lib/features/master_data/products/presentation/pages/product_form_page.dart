@@ -3,6 +3,12 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../../app/router/app_navigation.dart';
+import '../../../brands/presentation/brand/brand_bloc.dart';
+import '../../../brands/presentation/brand/brand_event.dart';
+import '../../../brands/presentation/brand/brand_state.dart';
+import '../../../categories/presentation/bloc/category_bloc.dart';
+import '../../../categories/presentation/bloc/category_event.dart';
+import '../../../categories/presentation/bloc/category_state.dart';
 import '../../data/models/product/product_model.dart';
 import '../../domain/entities/product/product.dart';
 import '../bloc/products_bloc.dart';
@@ -12,10 +18,7 @@ import '../bloc/products_state.dart';
 class ProductFormPage extends StatefulWidget {
   final int? productId;
 
-  const ProductFormPage({
-    super.key,
-    this.productId,
-  });
+  const ProductFormPage({super.key, this.productId});
 
   @override
   State<ProductFormPage> createState() => _ProductFormPageState();
@@ -26,12 +29,12 @@ class _ProductFormPageState extends State<ProductFormPage> {
   final _nameController = TextEditingController();
   final _descriptionController = TextEditingController();
   final _baseUnitController = TextEditingController(text: 'piece');
-  final _categoryController = TextEditingController();
-  final _brandController = TextEditingController();
   final _costController = TextEditingController(text: '0');
   final _saleController = TextEditingController(text: '0');
 
   String _productType = 'piece';
+  int? _categoryId;
+  int? _brandId;
   bool _allowDecimalQuantity = false;
   bool _isActive = true;
   bool _loadedExistingProduct = false;
@@ -39,12 +42,21 @@ class _ProductFormPageState extends State<ProductFormPage> {
   bool get _isEditing => widget.productId != null;
 
   @override
+  void initState() {
+    super.initState();
+    context.read<CategoryBloc>()
+      ..add(const CategoryEvent.loadRequested())
+      ..add(const CategoryEvent.watchRequested());
+    context.read<BrandBloc>()
+      ..add(const BrandEvent.loadRequested())
+      ..add(const BrandEvent.watchRequested());
+  }
+
+  @override
   void dispose() {
     _nameController.dispose();
     _descriptionController.dispose();
     _baseUnitController.dispose();
-    _categoryController.dispose();
-    _brandController.dispose();
     _costController.dispose();
     _saleController.dispose();
     super.dispose();
@@ -54,11 +66,10 @@ class _ProductFormPageState extends State<ProductFormPage> {
     _nameController.text = product.name;
     _descriptionController.text = product.description ?? '';
     _baseUnitController.text = product.baseUnit;
-    _categoryController.text = product.categoryId?.toString() ?? '';
-    _brandController.text = product.brandId?.toString() ?? '';
+    _categoryId = product.categoryId;
+    _brandId = product.brandId;
     _costController.text = product.costPrice.toString();
     _saleController.text = product.salePrice.toString();
-
     setState(() {
       _productType = product.productType;
       _allowDecimalQuantity = product.allowDecimalQuantity;
@@ -70,44 +81,26 @@ class _ProductFormPageState extends State<ProductFormPage> {
   Future<void> _openProductUnits() async {
     final productId = widget.productId;
     if (productId == null) return;
-
     await AppNavigation.productUnits(
       context,
       productId: productId,
       productName: _nameController.text.trim(),
     );
-
-    if (!mounted) return;
-    context.read<ProductsBloc>().add(
-          ProductsEvent.getById(id: productId),
-        );
-  }
-
-  String? _validateNumber(String? value, {required String label}) {
-    final normalized = value?.trim() ?? '';
-    if (normalized.isEmpty) return '$label مطلوب';
-
-    final number = double.tryParse(normalized);
-    if (number == null || !number.isFinite || number < 0) {
-      return 'أدخل قيمة صحيحة لـ$label';
+    if (mounted) {
+      context.read<ProductsBloc>().add(ProductsEvent.getById(id: productId));
     }
-    return null;
   }
 
-  String? _validateOptionalId(String? value, {required String label}) {
-    final normalized = value?.trim() ?? '';
-    if (normalized.isEmpty) return null;
-
-    final id = int.tryParse(normalized);
-    if (id == null || id <= 0) {
-      return 'أدخل رقم $label صحيحاً';
+  String? _validateNumber(String? value, String label) {
+    final number = double.tryParse(value?.trim() ?? '');
+    if (number == null || !number.isFinite || number < 0) {
+      return 'أدخل قيمة صحيحة لـ $label';
     }
     return null;
   }
 
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
-
     final bloc = context.read<ProductsBloc>();
     final existing = _isEditing ? bloc.state.selectedProduct : null;
     if (_isEditing && (existing == null || existing.id != widget.productId)) {
@@ -122,13 +115,14 @@ class _ProductFormPageState extends State<ProductFormPage> {
       description: _descriptionController.text.trim().isEmpty
           ? null
           : _descriptionController.text.trim(),
-      categoryId: int.tryParse(_categoryController.text.trim()),
-      brandId: int.tryParse(_brandController.text.trim()),
+      categoryId: _categoryId,
+      brandId: _brandId,
       productType: _productType,
       baseUnit: _baseUnitController.text.trim(),
       allowDecimalQuantity: _allowDecimalQuantity,
       costPrice: double.parse(_costController.text.trim()),
       salePrice: double.parse(_saleController.text.trim()),
+      minStock: existing?.minStock ?? 5,
       quantity: existing?.quantity ?? 0,
       isActive: _isActive,
       createdAt: existing?.createdAt ?? now,
@@ -136,10 +130,7 @@ class _ProductFormPageState extends State<ProductFormPage> {
     );
 
     if (_isEditing) {
-      bloc.add(ProductsEvent.update(
-        id: widget.productId!,
-        product: product,
-      ));
+      bloc.add(ProductsEvent.update(id: widget.productId!, product: product));
     } else {
       bloc.add(ProductsEvent.createWithBaseUnit(
         product: product,
@@ -152,291 +143,255 @@ class _ProductFormPageState extends State<ProductFormPage> {
     final colors = Theme.of(context).colorScheme;
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(message),
-          backgroundColor: isError ? colors.error : colors.primary,
-        ),
-      );
+      ..showSnackBar(SnackBar(
+        content: Text(message),
+        backgroundColor: isError ? colors.error : colors.primary,
+      ));
   }
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-
     return BlocConsumer<ProductsBloc, ProductsState>(
       listenWhen: (previous, current) =>
           previous.selectedProduct != current.selectedProduct ||
           previous.successMessage != current.successMessage ||
           previous.errorMessage != current.errorMessage,
       listener: (context, state) {
-        final product = state.selectedProduct;
         if (_isEditing &&
             !_loadedExistingProduct &&
-            product != null &&
-            product.id == widget.productId) {
-          _loadProduct(product);
+            state.selectedProduct?.id == widget.productId) {
+          _loadProduct(state.selectedProduct!);
         }
-
-        if (state.successMessage != null && mounted) {
+        if (state.successMessage != null) {
           AppNavigation.back(context);
         } else if (state.errorMessage != null) {
           _showMessage(state.errorMessage!, isError: true);
         }
       },
       builder: (context, state) {
-        final missingProduct = _isEditing &&
-            !_loadedExistingProduct &&
+        final waiting = _isEditing && !_loadedExistingProduct;
+        final missing = waiting &&
             !state.isLoading &&
-            state.status != ProductsStatus.initial;
-        final waitingForProduct =
-            _isEditing && !_loadedExistingProduct && !missingProduct;
-
+            state.status == ProductsStatus.failure;
         return Scaffold(
           appBar: AppBar(
             title: Text(_isEditing ? 'تعديل المنتج' : 'إضافة منتج'),
           ),
-          body: missingProduct
-              ? Center(
-                  child: Text(state.errorMessage ?? 'المنتج غير موجود'),
-                )
-              : waitingForProduct
+          body: missing
+              ? Center(child: Text(state.errorMessage ?? 'المنتج غير موجود'))
+              : waiting
                   ? const Center(child: CircularProgressIndicator())
                   : Form(
                       key: _formKey,
                       child: ListView(
                         padding: const EdgeInsets.all(20),
                         children: [
-                          TextFormField(
+                          _textField(
                             controller: _nameController,
-                            textInputAction: TextInputAction.next,
-                            decoration: const InputDecoration(
-                              labelText: 'اسم المنتج',
-                              border: OutlineInputBorder(),
-                            ),
-                            validator: (value) {
-                              if (value == null || value.trim().isEmpty) {
-                                return 'اسم المنتج مطلوب';
-                              }
-                              return null;
-                            },
+                            label: 'اسم المنتج',
+                            icon: Icons.inventory_2_outlined,
+                            required: true,
                           ),
                           const SizedBox(height: 14),
-                          TextFormField(
+                          _textField(
                             controller: _descriptionController,
-                            minLines: 2,
-                            maxLines: 4,
-                            decoration: const InputDecoration(
-                              labelText: 'الوصف',
-                              border: OutlineInputBorder(),
-                            ),
+                            label: 'الوصف',
+                            icon: Icons.description_outlined,
+                            maxLines: 3,
                           ),
+                          const SizedBox(height: 14),
+                          _buildClassificationFields(),
                           const SizedBox(height: 14),
                           DropdownButtonFormField<String>(
                             // ignore: deprecated_member_use
                             value: _productType,
                             decoration: const InputDecoration(
                               labelText: 'نوع المنتج',
+                              prefixIcon: Icon(Icons.category_outlined),
                               border: OutlineInputBorder(),
                             ),
                             items: const [
-                              DropdownMenuItem(
-                                value: 'piece',
-                                child: Text('قطعة'),
-                              ),
-                              DropdownMenuItem(
-                                value: 'weight',
-                                child: Text('وزني'),
-                              ),
-                              DropdownMenuItem(
-                                value: 'volume',
-                                child: Text('حجمي'),
-                              ),
+                              DropdownMenuItem(value: 'piece', child: Text('قطعة')),
+                              DropdownMenuItem(value: 'weight', child: Text('وزني')),
+                              DropdownMenuItem(value: 'volume', child: Text('حجمي')),
                             ],
-                            onChanged: (value) {
-                              if (value != null) {
-                                setState(() => _productType = value);
-                              }
-                            },
+                            onChanged: (value) => setState(() => _productType = value!),
                           ),
                           const SizedBox(height: 14),
-                          TextFormField(
+                          _textField(
                             controller: _baseUnitController,
+                            label: 'الوحدة الأساسية',
+                            icon: Icons.straighten_outlined,
                             readOnly: _isEditing,
-                            decoration: InputDecoration(
-                              labelText: 'الوحدة الأساسية',
-                              helperText: _isEditing
-                                  ? 'تُدار الوحدة الأساسية من صفحة وحدات المنتج'
-                                  : null,
-                              suffixIcon: _isEditing
-                                  ? IconButton(
-                                      tooltip: 'إدارة وحدات المنتج',
-                                      onPressed: _openProductUnits,
-                                      icon: const Icon(
-                                        Icons.open_in_new_rounded,
-                                      ),
-                                    )
-                                  : null,
-                              border: const OutlineInputBorder(),
-                            ),
-                            validator: (value) {
-                              if (value == null || value.trim().isEmpty) {
-                                return 'الوحدة الأساسية مطلوبة';
-                              }
-                              return null;
-                            },
+                            suffixIcon: _isEditing
+                                ? IconButton(
+                                    tooltip: 'إدارة وحدات المنتج',
+                                    onPressed: _openProductUnits,
+                                    icon: const Icon(Icons.open_in_new),
+                                  )
+                                : null,
+                            required: true,
                           ),
                           const SizedBox(height: 14),
-                          Row(
-                            children: [
-                              Expanded(
-                                child: TextFormField(
-                                  controller: _costController,
-                                  keyboardType:
-                                      const TextInputType.numberWithOptions(
-                                    decimal: true,
-                                  ),
-                                  inputFormatters: [
-                                    FilteringTextInputFormatter.allow(
-                                      RegExp(r'^\d*\.?\d*$'),
-                                    ),
-                                  ],
-                                  decoration: const InputDecoration(
-                                    labelText: 'سعر التكلفة',
-                                    border: OutlineInputBorder(),
-                                  ),
-                                  validator: (value) => _validateNumber(
-                                    value,
-                                    label: 'سعر التكلفة',
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: TextFormField(
-                                  controller: _saleController,
-                                  keyboardType:
-                                      const TextInputType.numberWithOptions(
-                                    decimal: true,
-                                  ),
-                                  inputFormatters: [
-                                    FilteringTextInputFormatter.allow(
-                                      RegExp(r'^\d*\.?\d*$'),
-                                    ),
-                                  ],
-                                  decoration: const InputDecoration(
-                                    labelText: 'سعر البيع',
-                                    border: OutlineInputBorder(),
-                                  ),
-                                  validator: (value) => _validateNumber(
-                                    value,
-                                    label: 'سعر البيع',
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 14),
-                          // Stock thresholds are managed by ProductStocks.
-                            TextFormField(
-                              controller: TextEditingController(text: '0'),
-                            keyboardType: const TextInputType.numberWithOptions(
-                              decimal: true,
-                            ),
-                            inputFormatters: [
-                              FilteringTextInputFormatter.allow(
-                                RegExp(r'^\d*\.?\d*$'),
-                              ),
-                            ],
-                            decoration: const InputDecoration(
-                              labelText: 'حد إعادة الطلب',
-                              border: OutlineInputBorder(),
-                            ),
-                            validator: (value) => _validateNumber(
-                              value,
-                              label: 'حد إعادة الطلب',
-                            ),
-                          ),
-                          const SizedBox(height: 14),
-                          ],
-                       
-                          Row(
-                            children: [
-                              Expanded(
-                                child: TextFormField(
-                                  controller: _categoryController,
-                                  keyboardType: TextInputType.number,
-                                  decoration: const InputDecoration(
-                                    labelText: 'رقم التصنيف (اختياري)',
-                                    border: OutlineInputBorder(),
-                                  ),
-                                  validator: (value) => _validateOptionalId(
-                                    value,
-                                    label: 'التصنيف',
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: TextFormField(
-                                  controller: _brandController,
-                                  keyboardType: TextInputType.number,
-                                  decoration: const InputDecoration(
-                                    labelText: 'رقم العلامة (اختياري)',
-                                    border: OutlineInputBorder(),
-                                  ),
-                                  validator: (value) => _validateOptionalId(
-                                    value,
-                                    label: 'العلامة التجارية',
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
+                          Row(children: [
+                            Expanded(child: _priceField(_costController, 'سعر التكلفة')),
+                            const SizedBox(width: 12),
+                            Expanded(child: _priceField(_saleController, 'سعر البيع')),
+                          ]),
                           SwitchListTile(
                             contentPadding: EdgeInsets.zero,
                             title: const Text('السماح بالكمية العشرية'),
                             value: _allowDecimalQuantity,
-                            onChanged: (value) {
-                              setState(() => _allowDecimalQuantity = value);
-                            },
+                            onChanged: (value) => setState(() => _allowDecimalQuantity = value),
                           ),
                           SwitchListTile(
                             contentPadding: EdgeInsets.zero,
                             title: const Text('منتج نشط'),
                             value: _isActive,
-                            onChanged: (value) {
-                              setState(() => _isActive = value);
-                            },
+                            onChanged: (value) => setState(() => _isActive = value),
                           ),
-                          const SizedBox(height: 20),
+                          const SizedBox(height: 16),
                           FilledButton.icon(
                             onPressed: state.isSubmitting ? null : _save,
                             icon: state.isSubmitting
                                 ? const SizedBox.square(
                                     dimension: 18,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2,
-                                    ),
+                                    child: CircularProgressIndicator(strokeWidth: 2),
                                   )
                                 : const Icon(Icons.save_outlined),
-                            label: Text(
-                              state.isSubmitting ? 'جارٍ الحفظ...' : 'حفظ',
-                            ),
+                            label: Text(state.isSubmitting ? 'جارٍ الحفظ...' : 'حفظ'),
                           ),
                           if (state.errorMessage != null) ...[
                             const SizedBox(height: 12),
-                            Text(
-                              state.errorMessage!,
-                              style: TextStyle(color: colors.error),
-                              textAlign: TextAlign.center,
-                            ),
+                            Text(state.errorMessage!,
+                                style: TextStyle(color: colors.error),
+                                textAlign: TextAlign.center),
                           ],
                         ],
                       ),
                     ),
         );
       },
+    );
+  }
+
+  Widget _buildClassificationFields() {
+    return Row(
+      children: [
+        Expanded(child: BlocBuilder<CategoryBloc, CategoryState>(
+          builder: (context, state) {
+            return _selectionField(
+              label: 'التصنيف',
+              icon: Icons.account_tree_outlined,
+              value: _categoryId,
+              items: state.categories
+                  .where((category) => category.isActive)
+                  .map((category) => DropdownMenuItem<int>(
+                        value: category.id,
+                        child: Text(category.name, overflow: TextOverflow.ellipsis),
+                      ))
+                  .toList(),
+              hint: state.isLoading ? 'جارٍ تحميل التصنيفات...' : 'اختر التصنيف',
+              onChanged: (value) => setState(() => _categoryId = value),
+              onClear: _categoryId == null
+                  ? null
+                  : () => setState(() => _categoryId = null),
+            );
+          },
+        )),
+        const SizedBox(width: 12),
+        Expanded(child: BlocBuilder<BrandBloc, BrandState>(
+          builder: (context, state) {
+            return _selectionField(
+              label: 'العلامة التجارية',
+              icon: Icons.branding_watermark_outlined,
+              value: _brandId,
+              items: state.brands
+                  .where((brand) => brand.isActive)
+                  .map((brand) => DropdownMenuItem<int>(
+                        value: brand.id,
+                        child: Text(brand.name, overflow: TextOverflow.ellipsis),
+                      ))
+                  .toList(),
+              hint: state.isLoading ? 'جارٍ تحميل العلامات...' : 'اختر العلامة',
+              onChanged: (value) => setState(() => _brandId = value),
+              onClear: _brandId == null
+                  ? null
+                  : () => setState(() => _brandId = null),
+            );
+          },
+        )),
+      ],
+    );
+  }
+
+  Widget _selectionField({
+    required String label,
+    required IconData icon,
+    required int? value,
+    required List<DropdownMenuItem<int>> items,
+    required String hint,
+    required ValueChanged<int?> onChanged,
+    required VoidCallback? onClear,
+  }) {
+    final hasValue = value != null && items.any((item) => item.value == value);
+    return DropdownButtonFormField<int>(
+      // ignore: deprecated_member_use
+      value: hasValue ? value : null,
+      isExpanded: true,
+      decoration: InputDecoration(
+        labelText: label,
+        hintText: hint,
+        prefixIcon: Icon(icon),
+        suffixIcon: onClear == null
+            ? null
+            : IconButton(onPressed: onClear, icon: const Icon(Icons.clear)),
+        border: const OutlineInputBorder(),
+      ),
+      items: items,
+      onChanged: onChanged,
+    );
+  }
+
+  Widget _textField({
+    required TextEditingController controller,
+    required String label,
+    required IconData icon,
+    bool required = false,
+    bool readOnly = false,
+    int maxLines = 1,
+    Widget? suffixIcon,
+  }) {
+    return TextFormField(
+      controller: controller,
+      readOnly: readOnly,
+      maxLines: maxLines,
+      decoration: InputDecoration(
+        labelText: label,
+        prefixIcon: Icon(icon),
+        suffixIcon: suffixIcon,
+        border: const OutlineInputBorder(),
+      ),
+      validator: required
+          ? (value) => value == null || value.trim().isEmpty ? '$label مطلوب' : null
+          : null,
+    );
+  }
+
+  Widget _priceField(TextEditingController controller, String label) {
+    return TextFormField(
+      controller: controller,
+      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+      inputFormatters: [
+        FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*$')),
+      ],
+      decoration: InputDecoration(
+        labelText: label,
+        prefixIcon: const Icon(Icons.payments_outlined),
+        border: const OutlineInputBorder(),
+      ),
+      validator: (value) => _validateNumber(value, label),
     );
   }
 }

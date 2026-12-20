@@ -44630,6 +44630,1007 @@ class ReferenceTestChildrenCompanion
   }
 }
 
+class $LocalLicensesTable extends LocalLicenses
+    with TableInfo<$LocalLicensesTable, LocalLicenseDb> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $LocalLicensesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+      'id', aliasedName, false,
+      hasAutoIncrement: true,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultConstraints:
+          GeneratedColumn.constraintIsAlways('PRIMARY KEY AUTOINCREMENT'));
+  static const VerificationMeta _licenseKeyMeta =
+      const VerificationMeta('licenseKey');
+  @override
+  late final GeneratedColumn<String> licenseKey = GeneratedColumn<String>(
+      'license_key', aliasedName, false,
+      additionalChecks:
+          GeneratedColumn.checkTextLength(minTextLength: 1, maxTextLength: 255),
+      type: DriftSqlType.string,
+      requiredDuringInsert: true);
+  static const VerificationMeta _payloadMeta =
+      const VerificationMeta('payload');
+  @override
+  late final GeneratedColumn<String> payload = GeneratedColumn<String>(
+      'payload', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _signatureMeta =
+      const VerificationMeta('signature');
+  @override
+  late final GeneratedColumn<String> signature = GeneratedColumn<String>(
+      'signature', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+      'status', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultValue: const Constant('unknown'));
+  static const VerificationMeta _issuedAtMeta =
+      const VerificationMeta('issuedAt');
+  @override
+  late final GeneratedColumn<DateTime> issuedAt = GeneratedColumn<DateTime>(
+      'issued_at', aliasedName, false,
+      type: DriftSqlType.dateTime, requiredDuringInsert: true);
+  static const VerificationMeta _expiresAtMeta =
+      const VerificationMeta('expiresAt');
+  @override
+  late final GeneratedColumn<DateTime> expiresAt = GeneratedColumn<DateTime>(
+      'expires_at', aliasedName, false,
+      type: DriftSqlType.dateTime, requiredDuringInsert: true);
+  static const VerificationMeta _maxDevicesMeta =
+      const VerificationMeta('maxDevices');
+  @override
+  late final GeneratedColumn<int> maxDevices = GeneratedColumn<int>(
+      'max_devices', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(1));
+  static const VerificationMeta _isOfflineMeta =
+      const VerificationMeta('isOffline');
+  @override
+  late final GeneratedColumn<bool> isOffline = GeneratedColumn<bool>(
+      'is_offline', aliasedName, false,
+      type: DriftSqlType.bool,
+      requiredDuringInsert: false,
+      defaultConstraints:
+          GeneratedColumn.constraintIsAlways('CHECK ("is_offline" IN (0, 1))'),
+      defaultValue: const Constant(false));
+  static const VerificationMeta _deviceFingerprintMeta =
+      const VerificationMeta('deviceFingerprint');
+  @override
+  late final GeneratedColumn<String> deviceFingerprint =
+      GeneratedColumn<String>('device_fingerprint', aliasedName, true,
+          type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _createdAtMeta =
+      const VerificationMeta('createdAt');
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+      'created_at', aliasedName, false,
+      type: DriftSqlType.dateTime,
+      requiredDuringInsert: false,
+      defaultValue: currentDateAndTime);
+  static const VerificationMeta _updatedAtMeta =
+      const VerificationMeta('updatedAt');
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+      'updated_at', aliasedName, false,
+      type: DriftSqlType.dateTime,
+      requiredDuringInsert: false,
+      defaultValue: currentDateAndTime);
+  @override
+  List<GeneratedColumn> get $columns => [
+        id,
+        licenseKey,
+        payload,
+        signature,
+        status,
+        issuedAt,
+        expiresAt,
+        maxDevices,
+        isOffline,
+        deviceFingerprint,
+        createdAt,
+        updatedAt
+      ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'local_licenses';
+  @override
+  VerificationContext validateIntegrity(Insertable<LocalLicenseDb> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('license_key')) {
+      context.handle(
+          _licenseKeyMeta,
+          licenseKey.isAcceptableOrUnknown(
+              data['license_key']!, _licenseKeyMeta));
+    } else if (isInserting) {
+      context.missing(_licenseKeyMeta);
+    }
+    if (data.containsKey('payload')) {
+      context.handle(_payloadMeta,
+          payload.isAcceptableOrUnknown(data['payload']!, _payloadMeta));
+    } else if (isInserting) {
+      context.missing(_payloadMeta);
+    }
+    if (data.containsKey('signature')) {
+      context.handle(_signatureMeta,
+          signature.isAcceptableOrUnknown(data['signature']!, _signatureMeta));
+    } else if (isInserting) {
+      context.missing(_signatureMeta);
+    }
+    if (data.containsKey('status')) {
+      context.handle(_statusMeta,
+          status.isAcceptableOrUnknown(data['status']!, _statusMeta));
+    }
+    if (data.containsKey('issued_at')) {
+      context.handle(_issuedAtMeta,
+          issuedAt.isAcceptableOrUnknown(data['issued_at']!, _issuedAtMeta));
+    } else if (isInserting) {
+      context.missing(_issuedAtMeta);
+    }
+    if (data.containsKey('expires_at')) {
+      context.handle(_expiresAtMeta,
+          expiresAt.isAcceptableOrUnknown(data['expires_at']!, _expiresAtMeta));
+    } else if (isInserting) {
+      context.missing(_expiresAtMeta);
+    }
+    if (data.containsKey('max_devices')) {
+      context.handle(
+          _maxDevicesMeta,
+          maxDevices.isAcceptableOrUnknown(
+              data['max_devices']!, _maxDevicesMeta));
+    }
+    if (data.containsKey('is_offline')) {
+      context.handle(_isOfflineMeta,
+          isOffline.isAcceptableOrUnknown(data['is_offline']!, _isOfflineMeta));
+    }
+    if (data.containsKey('device_fingerprint')) {
+      context.handle(
+          _deviceFingerprintMeta,
+          deviceFingerprint.isAcceptableOrUnknown(
+              data['device_fingerprint']!, _deviceFingerprintMeta));
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(_createdAtMeta,
+          createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(_updatedAtMeta,
+          updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  LocalLicenseDb map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LocalLicenseDb(
+      id: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}id'])!,
+      licenseKey: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}license_key'])!,
+      payload: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}payload'])!,
+      signature: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}signature'])!,
+      status: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}status'])!,
+      issuedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}issued_at'])!,
+      expiresAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}expires_at'])!,
+      maxDevices: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}max_devices'])!,
+      isOffline: attachedDatabase.typeMapping
+          .read(DriftSqlType.bool, data['${effectivePrefix}is_offline'])!,
+      deviceFingerprint: attachedDatabase.typeMapping.read(
+          DriftSqlType.string, data['${effectivePrefix}device_fingerprint']),
+      createdAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
+      updatedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
+    );
+  }
+
+  @override
+  $LocalLicensesTable createAlias(String alias) {
+    return $LocalLicensesTable(attachedDatabase, alias);
+  }
+}
+
+class LocalLicenseDb extends DataClass implements Insertable<LocalLicenseDb> {
+  final int id;
+  final String licenseKey;
+  final String payload;
+  final String signature;
+  final String status;
+  final DateTime issuedAt;
+  final DateTime expiresAt;
+  final int maxDevices;
+  final bool isOffline;
+  final String? deviceFingerprint;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  const LocalLicenseDb(
+      {required this.id,
+      required this.licenseKey,
+      required this.payload,
+      required this.signature,
+      required this.status,
+      required this.issuedAt,
+      required this.expiresAt,
+      required this.maxDevices,
+      required this.isOffline,
+      this.deviceFingerprint,
+      required this.createdAt,
+      required this.updatedAt});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['license_key'] = Variable<String>(licenseKey);
+    map['payload'] = Variable<String>(payload);
+    map['signature'] = Variable<String>(signature);
+    map['status'] = Variable<String>(status);
+    map['issued_at'] = Variable<DateTime>(issuedAt);
+    map['expires_at'] = Variable<DateTime>(expiresAt);
+    map['max_devices'] = Variable<int>(maxDevices);
+    map['is_offline'] = Variable<bool>(isOffline);
+    if (!nullToAbsent || deviceFingerprint != null) {
+      map['device_fingerprint'] = Variable<String>(deviceFingerprint);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  LocalLicensesCompanion toCompanion(bool nullToAbsent) {
+    return LocalLicensesCompanion(
+      id: Value(id),
+      licenseKey: Value(licenseKey),
+      payload: Value(payload),
+      signature: Value(signature),
+      status: Value(status),
+      issuedAt: Value(issuedAt),
+      expiresAt: Value(expiresAt),
+      maxDevices: Value(maxDevices),
+      isOffline: Value(isOffline),
+      deviceFingerprint: deviceFingerprint == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deviceFingerprint),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory LocalLicenseDb.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LocalLicenseDb(
+      id: serializer.fromJson<int>(json['id']),
+      licenseKey: serializer.fromJson<String>(json['licenseKey']),
+      payload: serializer.fromJson<String>(json['payload']),
+      signature: serializer.fromJson<String>(json['signature']),
+      status: serializer.fromJson<String>(json['status']),
+      issuedAt: serializer.fromJson<DateTime>(json['issuedAt']),
+      expiresAt: serializer.fromJson<DateTime>(json['expiresAt']),
+      maxDevices: serializer.fromJson<int>(json['maxDevices']),
+      isOffline: serializer.fromJson<bool>(json['isOffline']),
+      deviceFingerprint:
+          serializer.fromJson<String?>(json['deviceFingerprint']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'licenseKey': serializer.toJson<String>(licenseKey),
+      'payload': serializer.toJson<String>(payload),
+      'signature': serializer.toJson<String>(signature),
+      'status': serializer.toJson<String>(status),
+      'issuedAt': serializer.toJson<DateTime>(issuedAt),
+      'expiresAt': serializer.toJson<DateTime>(expiresAt),
+      'maxDevices': serializer.toJson<int>(maxDevices),
+      'isOffline': serializer.toJson<bool>(isOffline),
+      'deviceFingerprint': serializer.toJson<String?>(deviceFingerprint),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  LocalLicenseDb copyWith(
+          {int? id,
+          String? licenseKey,
+          String? payload,
+          String? signature,
+          String? status,
+          DateTime? issuedAt,
+          DateTime? expiresAt,
+          int? maxDevices,
+          bool? isOffline,
+          Value<String?> deviceFingerprint = const Value.absent(),
+          DateTime? createdAt,
+          DateTime? updatedAt}) =>
+      LocalLicenseDb(
+        id: id ?? this.id,
+        licenseKey: licenseKey ?? this.licenseKey,
+        payload: payload ?? this.payload,
+        signature: signature ?? this.signature,
+        status: status ?? this.status,
+        issuedAt: issuedAt ?? this.issuedAt,
+        expiresAt: expiresAt ?? this.expiresAt,
+        maxDevices: maxDevices ?? this.maxDevices,
+        isOffline: isOffline ?? this.isOffline,
+        deviceFingerprint: deviceFingerprint.present
+            ? deviceFingerprint.value
+            : this.deviceFingerprint,
+        createdAt: createdAt ?? this.createdAt,
+        updatedAt: updatedAt ?? this.updatedAt,
+      );
+  LocalLicenseDb copyWithCompanion(LocalLicensesCompanion data) {
+    return LocalLicenseDb(
+      id: data.id.present ? data.id.value : this.id,
+      licenseKey:
+          data.licenseKey.present ? data.licenseKey.value : this.licenseKey,
+      payload: data.payload.present ? data.payload.value : this.payload,
+      signature: data.signature.present ? data.signature.value : this.signature,
+      status: data.status.present ? data.status.value : this.status,
+      issuedAt: data.issuedAt.present ? data.issuedAt.value : this.issuedAt,
+      expiresAt: data.expiresAt.present ? data.expiresAt.value : this.expiresAt,
+      maxDevices:
+          data.maxDevices.present ? data.maxDevices.value : this.maxDevices,
+      isOffline: data.isOffline.present ? data.isOffline.value : this.isOffline,
+      deviceFingerprint: data.deviceFingerprint.present
+          ? data.deviceFingerprint.value
+          : this.deviceFingerprint,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalLicenseDb(')
+          ..write('id: $id, ')
+          ..write('licenseKey: $licenseKey, ')
+          ..write('payload: $payload, ')
+          ..write('signature: $signature, ')
+          ..write('status: $status, ')
+          ..write('issuedAt: $issuedAt, ')
+          ..write('expiresAt: $expiresAt, ')
+          ..write('maxDevices: $maxDevices, ')
+          ..write('isOffline: $isOffline, ')
+          ..write('deviceFingerprint: $deviceFingerprint, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+      id,
+      licenseKey,
+      payload,
+      signature,
+      status,
+      issuedAt,
+      expiresAt,
+      maxDevices,
+      isOffline,
+      deviceFingerprint,
+      createdAt,
+      updatedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LocalLicenseDb &&
+          other.id == this.id &&
+          other.licenseKey == this.licenseKey &&
+          other.payload == this.payload &&
+          other.signature == this.signature &&
+          other.status == this.status &&
+          other.issuedAt == this.issuedAt &&
+          other.expiresAt == this.expiresAt &&
+          other.maxDevices == this.maxDevices &&
+          other.isOffline == this.isOffline &&
+          other.deviceFingerprint == this.deviceFingerprint &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt);
+}
+
+class LocalLicensesCompanion extends UpdateCompanion<LocalLicenseDb> {
+  final Value<int> id;
+  final Value<String> licenseKey;
+  final Value<String> payload;
+  final Value<String> signature;
+  final Value<String> status;
+  final Value<DateTime> issuedAt;
+  final Value<DateTime> expiresAt;
+  final Value<int> maxDevices;
+  final Value<bool> isOffline;
+  final Value<String?> deviceFingerprint;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  const LocalLicensesCompanion({
+    this.id = const Value.absent(),
+    this.licenseKey = const Value.absent(),
+    this.payload = const Value.absent(),
+    this.signature = const Value.absent(),
+    this.status = const Value.absent(),
+    this.issuedAt = const Value.absent(),
+    this.expiresAt = const Value.absent(),
+    this.maxDevices = const Value.absent(),
+    this.isOffline = const Value.absent(),
+    this.deviceFingerprint = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+  });
+  LocalLicensesCompanion.insert({
+    this.id = const Value.absent(),
+    required String licenseKey,
+    required String payload,
+    required String signature,
+    this.status = const Value.absent(),
+    required DateTime issuedAt,
+    required DateTime expiresAt,
+    this.maxDevices = const Value.absent(),
+    this.isOffline = const Value.absent(),
+    this.deviceFingerprint = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+  })  : licenseKey = Value(licenseKey),
+        payload = Value(payload),
+        signature = Value(signature),
+        issuedAt = Value(issuedAt),
+        expiresAt = Value(expiresAt);
+  static Insertable<LocalLicenseDb> custom({
+    Expression<int>? id,
+    Expression<String>? licenseKey,
+    Expression<String>? payload,
+    Expression<String>? signature,
+    Expression<String>? status,
+    Expression<DateTime>? issuedAt,
+    Expression<DateTime>? expiresAt,
+    Expression<int>? maxDevices,
+    Expression<bool>? isOffline,
+    Expression<String>? deviceFingerprint,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (licenseKey != null) 'license_key': licenseKey,
+      if (payload != null) 'payload': payload,
+      if (signature != null) 'signature': signature,
+      if (status != null) 'status': status,
+      if (issuedAt != null) 'issued_at': issuedAt,
+      if (expiresAt != null) 'expires_at': expiresAt,
+      if (maxDevices != null) 'max_devices': maxDevices,
+      if (isOffline != null) 'is_offline': isOffline,
+      if (deviceFingerprint != null) 'device_fingerprint': deviceFingerprint,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+    });
+  }
+
+  LocalLicensesCompanion copyWith(
+      {Value<int>? id,
+      Value<String>? licenseKey,
+      Value<String>? payload,
+      Value<String>? signature,
+      Value<String>? status,
+      Value<DateTime>? issuedAt,
+      Value<DateTime>? expiresAt,
+      Value<int>? maxDevices,
+      Value<bool>? isOffline,
+      Value<String?>? deviceFingerprint,
+      Value<DateTime>? createdAt,
+      Value<DateTime>? updatedAt}) {
+    return LocalLicensesCompanion(
+      id: id ?? this.id,
+      licenseKey: licenseKey ?? this.licenseKey,
+      payload: payload ?? this.payload,
+      signature: signature ?? this.signature,
+      status: status ?? this.status,
+      issuedAt: issuedAt ?? this.issuedAt,
+      expiresAt: expiresAt ?? this.expiresAt,
+      maxDevices: maxDevices ?? this.maxDevices,
+      isOffline: isOffline ?? this.isOffline,
+      deviceFingerprint: deviceFingerprint ?? this.deviceFingerprint,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (licenseKey.present) {
+      map['license_key'] = Variable<String>(licenseKey.value);
+    }
+    if (payload.present) {
+      map['payload'] = Variable<String>(payload.value);
+    }
+    if (signature.present) {
+      map['signature'] = Variable<String>(signature.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    if (issuedAt.present) {
+      map['issued_at'] = Variable<DateTime>(issuedAt.value);
+    }
+    if (expiresAt.present) {
+      map['expires_at'] = Variable<DateTime>(expiresAt.value);
+    }
+    if (maxDevices.present) {
+      map['max_devices'] = Variable<int>(maxDevices.value);
+    }
+    if (isOffline.present) {
+      map['is_offline'] = Variable<bool>(isOffline.value);
+    }
+    if (deviceFingerprint.present) {
+      map['device_fingerprint'] = Variable<String>(deviceFingerprint.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalLicensesCompanion(')
+          ..write('id: $id, ')
+          ..write('licenseKey: $licenseKey, ')
+          ..write('payload: $payload, ')
+          ..write('signature: $signature, ')
+          ..write('status: $status, ')
+          ..write('issuedAt: $issuedAt, ')
+          ..write('expiresAt: $expiresAt, ')
+          ..write('maxDevices: $maxDevices, ')
+          ..write('isOffline: $isOffline, ')
+          ..write('deviceFingerprint: $deviceFingerprint, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $ActivatedDevicesTable extends ActivatedDevices
+    with TableInfo<$ActivatedDevicesTable, ActivatedDeviceDb> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ActivatedDevicesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+      'id', aliasedName, false,
+      hasAutoIncrement: true,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultConstraints:
+          GeneratedColumn.constraintIsAlways('PRIMARY KEY AUTOINCREMENT'));
+  static const VerificationMeta _licenseIdMeta =
+      const VerificationMeta('licenseId');
+  @override
+  late final GeneratedColumn<int> licenseId = GeneratedColumn<int>(
+      'license_id', aliasedName, false,
+      type: DriftSqlType.int, requiredDuringInsert: true);
+  static const VerificationMeta _fingerprintMeta =
+      const VerificationMeta('fingerprint');
+  @override
+  late final GeneratedColumn<String> fingerprint = GeneratedColumn<String>(
+      'fingerprint', aliasedName, false,
+      additionalChecks:
+          GeneratedColumn.checkTextLength(minTextLength: 1, maxTextLength: 255),
+      type: DriftSqlType.string,
+      requiredDuringInsert: true);
+  static const VerificationMeta _deviceNameMeta =
+      const VerificationMeta('deviceName');
+  @override
+  late final GeneratedColumn<String> deviceName = GeneratedColumn<String>(
+      'device_name', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _activatedAtMeta =
+      const VerificationMeta('activatedAt');
+  @override
+  late final GeneratedColumn<DateTime> activatedAt = GeneratedColumn<DateTime>(
+      'activated_at', aliasedName, false,
+      type: DriftSqlType.dateTime,
+      requiredDuringInsert: false,
+      defaultValue: currentDateAndTime);
+  static const VerificationMeta _lastValidatedAtMeta =
+      const VerificationMeta('lastValidatedAt');
+  @override
+  late final GeneratedColumn<DateTime> lastValidatedAt =
+      GeneratedColumn<DateTime>('last_validated_at', aliasedName, true,
+          type: DriftSqlType.dateTime, requiredDuringInsert: false);
+  static const VerificationMeta _isActiveMeta =
+      const VerificationMeta('isActive');
+  @override
+  late final GeneratedColumn<bool> isActive = GeneratedColumn<bool>(
+      'is_active', aliasedName, false,
+      type: DriftSqlType.bool,
+      requiredDuringInsert: false,
+      defaultConstraints:
+          GeneratedColumn.constraintIsAlways('CHECK ("is_active" IN (0, 1))'),
+      defaultValue: const Constant(true));
+  @override
+  List<GeneratedColumn> get $columns => [
+        id,
+        licenseId,
+        fingerprint,
+        deviceName,
+        activatedAt,
+        lastValidatedAt,
+        isActive
+      ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'activated_devices';
+  @override
+  VerificationContext validateIntegrity(Insertable<ActivatedDeviceDb> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('license_id')) {
+      context.handle(_licenseIdMeta,
+          licenseId.isAcceptableOrUnknown(data['license_id']!, _licenseIdMeta));
+    } else if (isInserting) {
+      context.missing(_licenseIdMeta);
+    }
+    if (data.containsKey('fingerprint')) {
+      context.handle(
+          _fingerprintMeta,
+          fingerprint.isAcceptableOrUnknown(
+              data['fingerprint']!, _fingerprintMeta));
+    } else if (isInserting) {
+      context.missing(_fingerprintMeta);
+    }
+    if (data.containsKey('device_name')) {
+      context.handle(
+          _deviceNameMeta,
+          deviceName.isAcceptableOrUnknown(
+              data['device_name']!, _deviceNameMeta));
+    }
+    if (data.containsKey('activated_at')) {
+      context.handle(
+          _activatedAtMeta,
+          activatedAt.isAcceptableOrUnknown(
+              data['activated_at']!, _activatedAtMeta));
+    }
+    if (data.containsKey('last_validated_at')) {
+      context.handle(
+          _lastValidatedAtMeta,
+          lastValidatedAt.isAcceptableOrUnknown(
+              data['last_validated_at']!, _lastValidatedAtMeta));
+    }
+    if (data.containsKey('is_active')) {
+      context.handle(_isActiveMeta,
+          isActive.isAcceptableOrUnknown(data['is_active']!, _isActiveMeta));
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+        {licenseId, fingerprint},
+      ];
+  @override
+  ActivatedDeviceDb map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ActivatedDeviceDb(
+      id: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}id'])!,
+      licenseId: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}license_id'])!,
+      fingerprint: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}fingerprint'])!,
+      deviceName: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}device_name']),
+      activatedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}activated_at'])!,
+      lastValidatedAt: attachedDatabase.typeMapping.read(
+          DriftSqlType.dateTime, data['${effectivePrefix}last_validated_at']),
+      isActive: attachedDatabase.typeMapping
+          .read(DriftSqlType.bool, data['${effectivePrefix}is_active'])!,
+    );
+  }
+
+  @override
+  $ActivatedDevicesTable createAlias(String alias) {
+    return $ActivatedDevicesTable(attachedDatabase, alias);
+  }
+}
+
+class ActivatedDeviceDb extends DataClass
+    implements Insertable<ActivatedDeviceDb> {
+  final int id;
+  final int licenseId;
+  final String fingerprint;
+  final String? deviceName;
+  final DateTime activatedAt;
+  final DateTime? lastValidatedAt;
+  final bool isActive;
+  const ActivatedDeviceDb(
+      {required this.id,
+      required this.licenseId,
+      required this.fingerprint,
+      this.deviceName,
+      required this.activatedAt,
+      this.lastValidatedAt,
+      required this.isActive});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['license_id'] = Variable<int>(licenseId);
+    map['fingerprint'] = Variable<String>(fingerprint);
+    if (!nullToAbsent || deviceName != null) {
+      map['device_name'] = Variable<String>(deviceName);
+    }
+    map['activated_at'] = Variable<DateTime>(activatedAt);
+    if (!nullToAbsent || lastValidatedAt != null) {
+      map['last_validated_at'] = Variable<DateTime>(lastValidatedAt);
+    }
+    map['is_active'] = Variable<bool>(isActive);
+    return map;
+  }
+
+  ActivatedDevicesCompanion toCompanion(bool nullToAbsent) {
+    return ActivatedDevicesCompanion(
+      id: Value(id),
+      licenseId: Value(licenseId),
+      fingerprint: Value(fingerprint),
+      deviceName: deviceName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deviceName),
+      activatedAt: Value(activatedAt),
+      lastValidatedAt: lastValidatedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastValidatedAt),
+      isActive: Value(isActive),
+    );
+  }
+
+  factory ActivatedDeviceDb.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ActivatedDeviceDb(
+      id: serializer.fromJson<int>(json['id']),
+      licenseId: serializer.fromJson<int>(json['licenseId']),
+      fingerprint: serializer.fromJson<String>(json['fingerprint']),
+      deviceName: serializer.fromJson<String?>(json['deviceName']),
+      activatedAt: serializer.fromJson<DateTime>(json['activatedAt']),
+      lastValidatedAt: serializer.fromJson<DateTime?>(json['lastValidatedAt']),
+      isActive: serializer.fromJson<bool>(json['isActive']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'licenseId': serializer.toJson<int>(licenseId),
+      'fingerprint': serializer.toJson<String>(fingerprint),
+      'deviceName': serializer.toJson<String?>(deviceName),
+      'activatedAt': serializer.toJson<DateTime>(activatedAt),
+      'lastValidatedAt': serializer.toJson<DateTime?>(lastValidatedAt),
+      'isActive': serializer.toJson<bool>(isActive),
+    };
+  }
+
+  ActivatedDeviceDb copyWith(
+          {int? id,
+          int? licenseId,
+          String? fingerprint,
+          Value<String?> deviceName = const Value.absent(),
+          DateTime? activatedAt,
+          Value<DateTime?> lastValidatedAt = const Value.absent(),
+          bool? isActive}) =>
+      ActivatedDeviceDb(
+        id: id ?? this.id,
+        licenseId: licenseId ?? this.licenseId,
+        fingerprint: fingerprint ?? this.fingerprint,
+        deviceName: deviceName.present ? deviceName.value : this.deviceName,
+        activatedAt: activatedAt ?? this.activatedAt,
+        lastValidatedAt: lastValidatedAt.present
+            ? lastValidatedAt.value
+            : this.lastValidatedAt,
+        isActive: isActive ?? this.isActive,
+      );
+  ActivatedDeviceDb copyWithCompanion(ActivatedDevicesCompanion data) {
+    return ActivatedDeviceDb(
+      id: data.id.present ? data.id.value : this.id,
+      licenseId: data.licenseId.present ? data.licenseId.value : this.licenseId,
+      fingerprint:
+          data.fingerprint.present ? data.fingerprint.value : this.fingerprint,
+      deviceName:
+          data.deviceName.present ? data.deviceName.value : this.deviceName,
+      activatedAt:
+          data.activatedAt.present ? data.activatedAt.value : this.activatedAt,
+      lastValidatedAt: data.lastValidatedAt.present
+          ? data.lastValidatedAt.value
+          : this.lastValidatedAt,
+      isActive: data.isActive.present ? data.isActive.value : this.isActive,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ActivatedDeviceDb(')
+          ..write('id: $id, ')
+          ..write('licenseId: $licenseId, ')
+          ..write('fingerprint: $fingerprint, ')
+          ..write('deviceName: $deviceName, ')
+          ..write('activatedAt: $activatedAt, ')
+          ..write('lastValidatedAt: $lastValidatedAt, ')
+          ..write('isActive: $isActive')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, licenseId, fingerprint, deviceName,
+      activatedAt, lastValidatedAt, isActive);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ActivatedDeviceDb &&
+          other.id == this.id &&
+          other.licenseId == this.licenseId &&
+          other.fingerprint == this.fingerprint &&
+          other.deviceName == this.deviceName &&
+          other.activatedAt == this.activatedAt &&
+          other.lastValidatedAt == this.lastValidatedAt &&
+          other.isActive == this.isActive);
+}
+
+class ActivatedDevicesCompanion extends UpdateCompanion<ActivatedDeviceDb> {
+  final Value<int> id;
+  final Value<int> licenseId;
+  final Value<String> fingerprint;
+  final Value<String?> deviceName;
+  final Value<DateTime> activatedAt;
+  final Value<DateTime?> lastValidatedAt;
+  final Value<bool> isActive;
+  const ActivatedDevicesCompanion({
+    this.id = const Value.absent(),
+    this.licenseId = const Value.absent(),
+    this.fingerprint = const Value.absent(),
+    this.deviceName = const Value.absent(),
+    this.activatedAt = const Value.absent(),
+    this.lastValidatedAt = const Value.absent(),
+    this.isActive = const Value.absent(),
+  });
+  ActivatedDevicesCompanion.insert({
+    this.id = const Value.absent(),
+    required int licenseId,
+    required String fingerprint,
+    this.deviceName = const Value.absent(),
+    this.activatedAt = const Value.absent(),
+    this.lastValidatedAt = const Value.absent(),
+    this.isActive = const Value.absent(),
+  })  : licenseId = Value(licenseId),
+        fingerprint = Value(fingerprint);
+  static Insertable<ActivatedDeviceDb> custom({
+    Expression<int>? id,
+    Expression<int>? licenseId,
+    Expression<String>? fingerprint,
+    Expression<String>? deviceName,
+    Expression<DateTime>? activatedAt,
+    Expression<DateTime>? lastValidatedAt,
+    Expression<bool>? isActive,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (licenseId != null) 'license_id': licenseId,
+      if (fingerprint != null) 'fingerprint': fingerprint,
+      if (deviceName != null) 'device_name': deviceName,
+      if (activatedAt != null) 'activated_at': activatedAt,
+      if (lastValidatedAt != null) 'last_validated_at': lastValidatedAt,
+      if (isActive != null) 'is_active': isActive,
+    });
+  }
+
+  ActivatedDevicesCompanion copyWith(
+      {Value<int>? id,
+      Value<int>? licenseId,
+      Value<String>? fingerprint,
+      Value<String?>? deviceName,
+      Value<DateTime>? activatedAt,
+      Value<DateTime?>? lastValidatedAt,
+      Value<bool>? isActive}) {
+    return ActivatedDevicesCompanion(
+      id: id ?? this.id,
+      licenseId: licenseId ?? this.licenseId,
+      fingerprint: fingerprint ?? this.fingerprint,
+      deviceName: deviceName ?? this.deviceName,
+      activatedAt: activatedAt ?? this.activatedAt,
+      lastValidatedAt: lastValidatedAt ?? this.lastValidatedAt,
+      isActive: isActive ?? this.isActive,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (licenseId.present) {
+      map['license_id'] = Variable<int>(licenseId.value);
+    }
+    if (fingerprint.present) {
+      map['fingerprint'] = Variable<String>(fingerprint.value);
+    }
+    if (deviceName.present) {
+      map['device_name'] = Variable<String>(deviceName.value);
+    }
+    if (activatedAt.present) {
+      map['activated_at'] = Variable<DateTime>(activatedAt.value);
+    }
+    if (lastValidatedAt.present) {
+      map['last_validated_at'] = Variable<DateTime>(lastValidatedAt.value);
+    }
+    if (isActive.present) {
+      map['is_active'] = Variable<bool>(isActive.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ActivatedDevicesCompanion(')
+          ..write('id: $id, ')
+          ..write('licenseId: $licenseId, ')
+          ..write('fingerprint: $fingerprint, ')
+          ..write('deviceName: $deviceName, ')
+          ..write('activatedAt: $activatedAt, ')
+          ..write('lastValidatedAt: $lastValidatedAt, ')
+          ..write('isActive: $isActive')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -44713,6 +45714,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       $ReferenceTestParentsTable(this);
   late final $ReferenceTestChildrenTable referenceTestChildren =
       $ReferenceTestChildrenTable(this);
+  late final $LocalLicensesTable localLicenses = $LocalLicensesTable(this);
+  late final $ActivatedDevicesTable activatedDevices =
+      $ActivatedDevicesTable(this);
   late final Index idxNumberSequencesKey = Index('idx_number_sequences_key',
       'CREATE UNIQUE INDEX idx_number_sequences_key ON number_sequences (sequence_key)');
   late final Index idxDeviceRegistrationsUuid = Index(
@@ -44893,6 +45897,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         syncLogs,
         referenceTestParents,
         referenceTestChildren,
+        localLicenses,
+        activatedDevices,
         idxNumberSequencesKey,
         idxDeviceRegistrationsUuid,
         idxAuditLogsEntity,
@@ -64559,6 +65565,480 @@ typedef $$ReferenceTestChildrenTableProcessedTableManager
         ),
         ReferenceTestChildDb,
         PrefetchHooks Function()>;
+typedef $$LocalLicensesTableCreateCompanionBuilder = LocalLicensesCompanion
+    Function({
+  Value<int> id,
+  required String licenseKey,
+  required String payload,
+  required String signature,
+  Value<String> status,
+  required DateTime issuedAt,
+  required DateTime expiresAt,
+  Value<int> maxDevices,
+  Value<bool> isOffline,
+  Value<String?> deviceFingerprint,
+  Value<DateTime> createdAt,
+  Value<DateTime> updatedAt,
+});
+typedef $$LocalLicensesTableUpdateCompanionBuilder = LocalLicensesCompanion
+    Function({
+  Value<int> id,
+  Value<String> licenseKey,
+  Value<String> payload,
+  Value<String> signature,
+  Value<String> status,
+  Value<DateTime> issuedAt,
+  Value<DateTime> expiresAt,
+  Value<int> maxDevices,
+  Value<bool> isOffline,
+  Value<String?> deviceFingerprint,
+  Value<DateTime> createdAt,
+  Value<DateTime> updatedAt,
+});
+
+class $$LocalLicensesTableFilterComposer
+    extends Composer<_$AppDatabase, $LocalLicensesTable> {
+  $$LocalLicensesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get licenseKey => $composableBuilder(
+      column: $table.licenseKey, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get payload => $composableBuilder(
+      column: $table.payload, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get signature => $composableBuilder(
+      column: $table.signature, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get status => $composableBuilder(
+      column: $table.status, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get issuedAt => $composableBuilder(
+      column: $table.issuedAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get expiresAt => $composableBuilder(
+      column: $table.expiresAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get maxDevices => $composableBuilder(
+      column: $table.maxDevices, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get isOffline => $composableBuilder(
+      column: $table.isOffline, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get deviceFingerprint => $composableBuilder(
+      column: $table.deviceFingerprint,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+      column: $table.updatedAt, builder: (column) => ColumnFilters(column));
+}
+
+class $$LocalLicensesTableOrderingComposer
+    extends Composer<_$AppDatabase, $LocalLicensesTable> {
+  $$LocalLicensesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get licenseKey => $composableBuilder(
+      column: $table.licenseKey, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get payload => $composableBuilder(
+      column: $table.payload, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get signature => $composableBuilder(
+      column: $table.signature, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get status => $composableBuilder(
+      column: $table.status, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get issuedAt => $composableBuilder(
+      column: $table.issuedAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get expiresAt => $composableBuilder(
+      column: $table.expiresAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get maxDevices => $composableBuilder(
+      column: $table.maxDevices, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get isOffline => $composableBuilder(
+      column: $table.isOffline, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get deviceFingerprint => $composableBuilder(
+      column: $table.deviceFingerprint,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+      column: $table.updatedAt, builder: (column) => ColumnOrderings(column));
+}
+
+class $$LocalLicensesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $LocalLicensesTable> {
+  $$LocalLicensesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get licenseKey => $composableBuilder(
+      column: $table.licenseKey, builder: (column) => column);
+
+  GeneratedColumn<String> get payload =>
+      $composableBuilder(column: $table.payload, builder: (column) => column);
+
+  GeneratedColumn<String> get signature =>
+      $composableBuilder(column: $table.signature, builder: (column) => column);
+
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get issuedAt =>
+      $composableBuilder(column: $table.issuedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get expiresAt =>
+      $composableBuilder(column: $table.expiresAt, builder: (column) => column);
+
+  GeneratedColumn<int> get maxDevices => $composableBuilder(
+      column: $table.maxDevices, builder: (column) => column);
+
+  GeneratedColumn<bool> get isOffline =>
+      $composableBuilder(column: $table.isOffline, builder: (column) => column);
+
+  GeneratedColumn<String> get deviceFingerprint => $composableBuilder(
+      column: $table.deviceFingerprint, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$LocalLicensesTableTableManager extends RootTableManager<
+    _$AppDatabase,
+    $LocalLicensesTable,
+    LocalLicenseDb,
+    $$LocalLicensesTableFilterComposer,
+    $$LocalLicensesTableOrderingComposer,
+    $$LocalLicensesTableAnnotationComposer,
+    $$LocalLicensesTableCreateCompanionBuilder,
+    $$LocalLicensesTableUpdateCompanionBuilder,
+    (
+      LocalLicenseDb,
+      BaseReferences<_$AppDatabase, $LocalLicensesTable, LocalLicenseDb>
+    ),
+    LocalLicenseDb,
+    PrefetchHooks Function()> {
+  $$LocalLicensesTableTableManager(_$AppDatabase db, $LocalLicensesTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$LocalLicensesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$LocalLicensesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$LocalLicensesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<int> id = const Value.absent(),
+            Value<String> licenseKey = const Value.absent(),
+            Value<String> payload = const Value.absent(),
+            Value<String> signature = const Value.absent(),
+            Value<String> status = const Value.absent(),
+            Value<DateTime> issuedAt = const Value.absent(),
+            Value<DateTime> expiresAt = const Value.absent(),
+            Value<int> maxDevices = const Value.absent(),
+            Value<bool> isOffline = const Value.absent(),
+            Value<String?> deviceFingerprint = const Value.absent(),
+            Value<DateTime> createdAt = const Value.absent(),
+            Value<DateTime> updatedAt = const Value.absent(),
+          }) =>
+              LocalLicensesCompanion(
+            id: id,
+            licenseKey: licenseKey,
+            payload: payload,
+            signature: signature,
+            status: status,
+            issuedAt: issuedAt,
+            expiresAt: expiresAt,
+            maxDevices: maxDevices,
+            isOffline: isOffline,
+            deviceFingerprint: deviceFingerprint,
+            createdAt: createdAt,
+            updatedAt: updatedAt,
+          ),
+          createCompanionCallback: ({
+            Value<int> id = const Value.absent(),
+            required String licenseKey,
+            required String payload,
+            required String signature,
+            Value<String> status = const Value.absent(),
+            required DateTime issuedAt,
+            required DateTime expiresAt,
+            Value<int> maxDevices = const Value.absent(),
+            Value<bool> isOffline = const Value.absent(),
+            Value<String?> deviceFingerprint = const Value.absent(),
+            Value<DateTime> createdAt = const Value.absent(),
+            Value<DateTime> updatedAt = const Value.absent(),
+          }) =>
+              LocalLicensesCompanion.insert(
+            id: id,
+            licenseKey: licenseKey,
+            payload: payload,
+            signature: signature,
+            status: status,
+            issuedAt: issuedAt,
+            expiresAt: expiresAt,
+            maxDevices: maxDevices,
+            isOffline: isOffline,
+            deviceFingerprint: deviceFingerprint,
+            createdAt: createdAt,
+            updatedAt: updatedAt,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ));
+}
+
+typedef $$LocalLicensesTableProcessedTableManager = ProcessedTableManager<
+    _$AppDatabase,
+    $LocalLicensesTable,
+    LocalLicenseDb,
+    $$LocalLicensesTableFilterComposer,
+    $$LocalLicensesTableOrderingComposer,
+    $$LocalLicensesTableAnnotationComposer,
+    $$LocalLicensesTableCreateCompanionBuilder,
+    $$LocalLicensesTableUpdateCompanionBuilder,
+    (
+      LocalLicenseDb,
+      BaseReferences<_$AppDatabase, $LocalLicensesTable, LocalLicenseDb>
+    ),
+    LocalLicenseDb,
+    PrefetchHooks Function()>;
+typedef $$ActivatedDevicesTableCreateCompanionBuilder
+    = ActivatedDevicesCompanion Function({
+  Value<int> id,
+  required int licenseId,
+  required String fingerprint,
+  Value<String?> deviceName,
+  Value<DateTime> activatedAt,
+  Value<DateTime?> lastValidatedAt,
+  Value<bool> isActive,
+});
+typedef $$ActivatedDevicesTableUpdateCompanionBuilder
+    = ActivatedDevicesCompanion Function({
+  Value<int> id,
+  Value<int> licenseId,
+  Value<String> fingerprint,
+  Value<String?> deviceName,
+  Value<DateTime> activatedAt,
+  Value<DateTime?> lastValidatedAt,
+  Value<bool> isActive,
+});
+
+class $$ActivatedDevicesTableFilterComposer
+    extends Composer<_$AppDatabase, $ActivatedDevicesTable> {
+  $$ActivatedDevicesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get licenseId => $composableBuilder(
+      column: $table.licenseId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get fingerprint => $composableBuilder(
+      column: $table.fingerprint, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get deviceName => $composableBuilder(
+      column: $table.deviceName, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get activatedAt => $composableBuilder(
+      column: $table.activatedAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get lastValidatedAt => $composableBuilder(
+      column: $table.lastValidatedAt,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get isActive => $composableBuilder(
+      column: $table.isActive, builder: (column) => ColumnFilters(column));
+}
+
+class $$ActivatedDevicesTableOrderingComposer
+    extends Composer<_$AppDatabase, $ActivatedDevicesTable> {
+  $$ActivatedDevicesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get licenseId => $composableBuilder(
+      column: $table.licenseId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get fingerprint => $composableBuilder(
+      column: $table.fingerprint, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get deviceName => $composableBuilder(
+      column: $table.deviceName, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get activatedAt => $composableBuilder(
+      column: $table.activatedAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get lastValidatedAt => $composableBuilder(
+      column: $table.lastValidatedAt,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get isActive => $composableBuilder(
+      column: $table.isActive, builder: (column) => ColumnOrderings(column));
+}
+
+class $$ActivatedDevicesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ActivatedDevicesTable> {
+  $$ActivatedDevicesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get licenseId =>
+      $composableBuilder(column: $table.licenseId, builder: (column) => column);
+
+  GeneratedColumn<String> get fingerprint => $composableBuilder(
+      column: $table.fingerprint, builder: (column) => column);
+
+  GeneratedColumn<String> get deviceName => $composableBuilder(
+      column: $table.deviceName, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get activatedAt => $composableBuilder(
+      column: $table.activatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get lastValidatedAt => $composableBuilder(
+      column: $table.lastValidatedAt, builder: (column) => column);
+
+  GeneratedColumn<bool> get isActive =>
+      $composableBuilder(column: $table.isActive, builder: (column) => column);
+}
+
+class $$ActivatedDevicesTableTableManager extends RootTableManager<
+    _$AppDatabase,
+    $ActivatedDevicesTable,
+    ActivatedDeviceDb,
+    $$ActivatedDevicesTableFilterComposer,
+    $$ActivatedDevicesTableOrderingComposer,
+    $$ActivatedDevicesTableAnnotationComposer,
+    $$ActivatedDevicesTableCreateCompanionBuilder,
+    $$ActivatedDevicesTableUpdateCompanionBuilder,
+    (
+      ActivatedDeviceDb,
+      BaseReferences<_$AppDatabase, $ActivatedDevicesTable, ActivatedDeviceDb>
+    ),
+    ActivatedDeviceDb,
+    PrefetchHooks Function()> {
+  $$ActivatedDevicesTableTableManager(
+      _$AppDatabase db, $ActivatedDevicesTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ActivatedDevicesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ActivatedDevicesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ActivatedDevicesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<int> id = const Value.absent(),
+            Value<int> licenseId = const Value.absent(),
+            Value<String> fingerprint = const Value.absent(),
+            Value<String?> deviceName = const Value.absent(),
+            Value<DateTime> activatedAt = const Value.absent(),
+            Value<DateTime?> lastValidatedAt = const Value.absent(),
+            Value<bool> isActive = const Value.absent(),
+          }) =>
+              ActivatedDevicesCompanion(
+            id: id,
+            licenseId: licenseId,
+            fingerprint: fingerprint,
+            deviceName: deviceName,
+            activatedAt: activatedAt,
+            lastValidatedAt: lastValidatedAt,
+            isActive: isActive,
+          ),
+          createCompanionCallback: ({
+            Value<int> id = const Value.absent(),
+            required int licenseId,
+            required String fingerprint,
+            Value<String?> deviceName = const Value.absent(),
+            Value<DateTime> activatedAt = const Value.absent(),
+            Value<DateTime?> lastValidatedAt = const Value.absent(),
+            Value<bool> isActive = const Value.absent(),
+          }) =>
+              ActivatedDevicesCompanion.insert(
+            id: id,
+            licenseId: licenseId,
+            fingerprint: fingerprint,
+            deviceName: deviceName,
+            activatedAt: activatedAt,
+            lastValidatedAt: lastValidatedAt,
+            isActive: isActive,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ));
+}
+
+typedef $$ActivatedDevicesTableProcessedTableManager = ProcessedTableManager<
+    _$AppDatabase,
+    $ActivatedDevicesTable,
+    ActivatedDeviceDb,
+    $$ActivatedDevicesTableFilterComposer,
+    $$ActivatedDevicesTableOrderingComposer,
+    $$ActivatedDevicesTableAnnotationComposer,
+    $$ActivatedDevicesTableCreateCompanionBuilder,
+    $$ActivatedDevicesTableUpdateCompanionBuilder,
+    (
+      ActivatedDeviceDb,
+      BaseReferences<_$AppDatabase, $ActivatedDevicesTable, ActivatedDeviceDb>
+    ),
+    ActivatedDeviceDb,
+    PrefetchHooks Function()>;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -64685,4 +66165,8 @@ class $AppDatabaseManager {
       $$ReferenceTestParentsTableTableManager(_db, _db.referenceTestParents);
   $$ReferenceTestChildrenTableTableManager get referenceTestChildren =>
       $$ReferenceTestChildrenTableTableManager(_db, _db.referenceTestChildren);
+  $$LocalLicensesTableTableManager get localLicenses =>
+      $$LocalLicensesTableTableManager(_db, _db.localLicenses);
+  $$ActivatedDevicesTableTableManager get activatedDevices =>
+      $$ActivatedDevicesTableTableManager(_db, _db.activatedDevices);
 }

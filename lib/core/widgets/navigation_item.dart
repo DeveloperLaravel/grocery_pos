@@ -49,7 +49,7 @@ const navigationItems = <NavigationItem>[
       NavigationItem(label: 'التصنيفات', icon: Icons.category_outlined, routeName: 'categories', branchIndex: 3),
       NavigationItem(label: 'العلامات التجارية', icon: Icons.sell_outlined, routeName: 'brands', branchIndex: 3),
       NavigationItem(label: 'المنتجات', icon: Icons.inventory_2_outlined, routeName: 'products', branchIndex: 3),
-      NavigationItem(label: 'الوحدات والباركود والصور', icon: Icons.qr_code_2_outlined, routeName: 'products', branchIndex: 3),
+      NavigationItem(label: 'باركود المنتجات والطباعة', icon: Icons.barcode_reader, routeName: 'barcodeProducts'),
       NavigationItem(label: 'العملاء', icon: Icons.people_outline, routeName: 'customers', branchIndex: 5),
       NavigationItem(label: 'الموردون', icon: Icons.local_shipping_outlined, routeName: 'suppliers', branchIndex: 6),
     ],

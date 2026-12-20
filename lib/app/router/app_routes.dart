@@ -1,4 +1,3 @@
-
 class AppRoutes {
   AppRoutes._();
 
@@ -37,6 +36,7 @@ class AppRoutes {
   static const productEdit = 'productEdit';
   static const productImages = 'productImages';
   static const productUnits = 'productUnits';
+  static const barcodeProducts = 'barcodeProducts';
   static const productBarcodes = 'productBarcodes';
   static const categories = 'categories';
   static const brands = 'brands';
@@ -73,4 +73,6 @@ class AppRoutes {
   static const reports = 'reports';
   static const settings = 'settings';
   static const backup = 'backup';
+  static const licenseActivation = 'licenseActivation';
+  static const licenseStatus = 'licenseStatus';
 }

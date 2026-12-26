@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 class StatCard extends StatelessWidget {
@@ -50,8 +49,8 @@ class StatCard extends StatelessWidget {
       ),
       child: LayoutBuilder(
         builder: (context, constraints) {
-          final compact = constraints.maxHeight < 145 ||
-              constraints.maxWidth < 10;
+          final compact =
+              constraints.maxHeight < 145 || constraints.maxWidth < 10;
 
           final iconSize = compact ? 36.0 : 42.0;
 
@@ -74,9 +73,7 @@ class StatCard extends StatelessWidget {
                       size: compact ? 19 : 22,
                     ),
                   ),
-
                   const Spacer(),
-
                   if (badgeText != null)
                     Flexible(
                       child: Container(
@@ -140,10 +137,8 @@ class StatCard extends StatelessWidget {
                       ),
                     ),
                   ),
-
                   if (currency != null) ...[
                     const SizedBox(width: 5),
-
                     Text(
                       currency!,
                       style: theme.textTheme.bodySmall?.copyWith(

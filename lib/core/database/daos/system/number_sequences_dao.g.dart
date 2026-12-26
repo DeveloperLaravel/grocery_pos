@@ -13,5 +13,7 @@ class NumberSequencesDaoManager {
   NumberSequencesDaoManager(this._db);
   $$NumberSequencesTableTableManager get numberSequences =>
       $$NumberSequencesTableTableManager(
-          _db.attachedDatabase, _db.numberSequences);
+        _db.attachedDatabase,
+        _db.numberSequences,
+      );
 }

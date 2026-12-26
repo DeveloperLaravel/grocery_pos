@@ -9,7 +9,6 @@ import '../../tables/inventory/stores_table.dart';
 import '../../tables/master_data/products/product_units_table.dart';
 import '../../tables/master_data/products/products_table.dart';
 
-
 part 'stock_transfers_dao.g.dart';
 
 @DriftAccessor(
@@ -701,5 +700,4 @@ class StockTransfersDao extends DatabaseAccessor<AppDatabase>
 
     return (await query.getSingle()).read(count) ?? 0;
   }
-
 }

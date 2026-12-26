@@ -1,4 +1,3 @@
-
 import '../../../../../core/database/app_database.dart';
 import '../../domain/entities/device_registration.dart';
 import '../models/device_registration_model.dart';
@@ -27,8 +26,7 @@ extension DeviceRegistrationDbMapper on DeviceRegistrationDb {
   }
 }
 
-extension DeviceRegistrationModelMapper
-    on DeviceRegistrationModel {
+extension DeviceRegistrationModelMapper on DeviceRegistrationModel {
   DeviceRegistration toEntity() {
     return DeviceRegistration(
       id: id,

@@ -1,102 +1,178 @@
-import 'dart:convert';
-
+import '../../../../core/licensing/claims/license_claims.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import '../../../../core/licensing/crypto/license_public_key.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../../app/di/injection.dart';
-import '../../data/models/license_model.dart';
-import '../../domain/usecases/activate_offline_license.dart';
+import '../../../../core/licensing/device/device_fingerprint_service.dart';
+import '../bloc/license_bloc.dart';
+import '../bloc/license_event.dart';
+import '../bloc/license_state.dart';
 
 class OfflineActivationPage extends StatefulWidget {
-  const OfflineActivationPage({super.key});
+  final bool expired;
+  const OfflineActivationPage({super.key, this.expired = false});
 
   @override
   State<OfflineActivationPage> createState() => _OfflineActivationPageState();
 }
 
 class _OfflineActivationPageState extends State<OfflineActivationPage> {
-  bool _busy = false;
-  String? _message;
+  List<int>? selected;
+  bool submitted = false;
+  late final device = getIt<DeviceFingerprintService>().getFingerprint();
+  bool picking = false;
 
-  Future<void> _pickLicense() async {
-    final result = await FilePicker.pickFiles(
-      type: FileType.custom,
-      allowedExtensions: ['license', 'json'],
-      withData: true,
-    );
-    if (result == null || result.files.single.bytes == null) return;
-
+  Future<void> pick() async {
+    if (picking) return;
     setState(() {
-      _busy = true;
-      _message = null;
+      selected = null;
+      picking = true;
     });
     try {
-      final map = jsonDecode(utf8.decode(result.files.single.bytes!));
-      if (map is! Map<String, dynamic> ||
-          map['licenseKey'] is! String ||
-          map['payload'] is! String ||
-          map['signature'] is! String) {
-        throw const FormatException('صيغة ملف الترخيص غير صحيحة');
+      final files = await FilePicker.pickFiles(
+        type: FileType.custom,
+        allowedExtensions: ['license', 'json'],
+        withData: true,
+      );
+      if (files == null || !mounted) return;
+      final bytes = files.files.single.bytes;
+      if (bytes == null || bytes.isEmpty || bytes.length > 262144) throw const FormatException();
+      setState(() => selected = bytes);
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('تعذر فتح ملف الترخيص')),
+        );
       }
-      await getIt<ActivateOfflineLicense>()(LicenseModel(
-        licenseKey: map['licenseKey'] as String,
-        payload: map['payload'] as String,
-        signature: map['signature'] as String,
-        status: 'pending',
-        issuedAt: DateTime.fromMillisecondsSinceEpoch(0, isUtc: true),
-        expiresAt: DateTime.fromMillisecondsSinceEpoch(0, isUtc: true),
-        maxDevices: 1,
-        isOffline: true,
-      ));
-      if (mounted) setState(() => _message = 'تم تفعيل الترخيص بنجاح');
-    } catch (error) {
-      if (mounted) setState(() => _message = 'تعذر تفعيل الترخيص: $error');
     } finally {
-      if (mounted) setState(() => _busy = false);
+      if (mounted) setState(() => picking = false);
     }
   }
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('التفعيل دون اتصال')),
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 520),
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Card(
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(Icons.verified_user_outlined, size: 56),
-                    const SizedBox(height: 16),
-                    const Text('اختر ملف الترخيص الموقع من الجهة المصدرة.'),
-                    const SizedBox(height: 20),
-                    FilledButton.icon(
-                      onPressed: _busy ? null : _pickLicense,
-                      icon: _busy
-                          ? const SizedBox(
-                              width: 18,
-                              height: 18,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
-                          : const Icon(Icons.upload_file),
-                      label: const Text('اختيار ملف الترخيص'),
-                    ),
-                    if (_message != null) ...[
-                      const SizedBox(height: 16),
-                      Text(_message!, textAlign: TextAlign.center),
-                    ],
-                  ],
-                ),
-              ),
-            ),
+  Widget build(BuildContext context) => BlocProvider(
+        create: (_) => getIt<LicenseBloc>()..add(const LicenseEvent.load()),
+        child: Scaffold(
+          appBar: AppBar(title: const Text('تفعيل الترخيص وتجديده')),
+          body: BlocConsumer<LicenseBloc, LicenseState>(
+            listener: (context, state) {
+              if (state.status == LicenseStatus.loading || !submitted) return;
+              submitted = false;
+              if (state.status == LicenseStatus.active) {
+                context.go('/splash');
+              }
+            },
+            builder: (context, state) {
+              final bloc = context.read<LicenseBloc>();
+              final busy = picking || state.status == LicenseStatus.loading;
+              return Center(
+                  child: SizedBox(
+                      width: 540,
+                      child: ListView(
+                        shrinkWrap: true,
+                        padding: const EdgeInsets.all(24),
+                        children: [
+                          const Icon(Icons.point_of_sale_rounded,
+                              size: 64, color: Color(0xff087f5b)),
+                          Text('Grocery POS',
+                              textAlign: TextAlign.center,
+                              style:
+                                  Theme.of(context).textTheme.headlineMedium),
+                          const SizedBox(height: 18),
+                          if (widget.expired)
+                            const Text(
+                                'انتهت صلاحية الترخيص. استورد ملف التجديد.'),
+                          if (state.status == LicenseStatus.active &&
+                              state.license != null)
+                            Text(
+                                'الترخيص فعال • ${LicenseClaims.fromPayload(state.license!.payload).summary}'),
+                          if (state.status == LicenseStatus.inactive)
+                            const Text('لا يوجد ترخيص مفعل'),
+                          const Text(String.fromEnvironment('LICENSE_CONTACT',
+                              defaultValue:
+                                  'للتفعيل والدعم تواصل مع مورّد البرنامج')),
+                          const SizedBox(height: 18),
+                          const Text(
+                              'أرسل معرّف الجهاز للجهة المصدرة للحصول على ملف موقّع.'),
+                          const SizedBox(height: 12),
+                          FutureBuilder<String>(
+                            future: device,
+                            builder: (context, result) {
+                              final id = result.data;
+                              if (id == null) {
+                                return Text(result.hasError
+                                    ? 'تعذر قراءة معرّف الجهاز'
+                                    : 'جارٍ قراءة المعرّف…');
+                              }
+                              return Column(children: [
+                                SelectableText(id),
+                                TextButton.icon(
+                                  icon: const Icon(Icons.copy),
+                                  label: const Text('نسخ بصمة الجهاز'),
+                                  onPressed: () async {
+                                    final messenger =
+                                        ScaffoldMessenger.of(context);
+                                    try {
+                                      await Clipboard.setData(
+                                          ClipboardData(text: id));
+                                      if (context.mounted) {
+                                        messenger.showSnackBar(const SnackBar(
+                                            content: Text('تم نسخ المعرّف')));
+                                      }
+                                    } on PlatformException {
+                                      if (context.mounted) {
+                                        messenger.showSnackBar(const SnackBar(
+                                            content: Text(
+                                                'تعذر النسخ. حدّد المعرّف وانسخه يدوياً.')));
+                                      }
+                                    }
+                                  },
+                                ),
+                              ]);
+                            },
+                          ),
+                          if (!LicensePublicKey.configured)
+                            const Text(
+                                'المفتاح العام غير صالح في هذه النسخة. اطلب من المورّد إعادة البناء بملف license_config.json الصحيح.'),
+                          const SizedBox(height: 20),
+                          FilledButton.icon(
+                            onPressed: busy ? null : pick,
+                            icon: const Icon(Icons.upload_file),
+                            label: const Text('اختيار customer.license'),
+                          ),
+                          if (selected != null)
+                            const Text('تم اختيار الملف. اضغط لتأكيد التفعيل.'),
+                          FilledButton(
+                              onPressed: busy || selected == null
+                                  ? null
+                                  : () {
+                                      submitted = true;
+                                      bloc.add(LicenseEvent.file(selected!));
+                                    },
+                              child: const Text('تفعيل البرنامج')),
+                          OutlinedButton(
+                              onPressed: busy
+                                  ? null
+                                  : () {
+                                      submitted = true;
+                                      bloc.add(const LicenseEvent.validate());
+                                    },
+                              child: const Text('إعادة التحقق')),
+                          if (busy) const LinearProgressIndicator(),
+                          if (state.message != null) Text(state.message!),
+                          TextButton(
+                              onPressed: busy
+                                  ? null
+                                  : () => context.go('/license/status'),
+                              child: const Text('حالة الترخيص')),
+                        ],
+                      )));
+            },
           ),
         ),
-      ),
-    );
-  }
+      );
 }

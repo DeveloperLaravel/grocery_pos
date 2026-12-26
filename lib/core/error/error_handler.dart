@@ -1,4 +1,3 @@
-
 import 'dart:async';
 import 'dart:io';
 
@@ -38,8 +37,7 @@ class ErrorHandler {
     // NETWORK ERRORS
     // =========================================
 
-    if (error is SocketException ||
-        error is TimeoutException) {
+    if (error is SocketException || error is TimeoutException) {
       return const NetworkFailure();
     }
 

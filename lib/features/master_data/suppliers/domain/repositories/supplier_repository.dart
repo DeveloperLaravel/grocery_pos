@@ -1,4 +1,3 @@
-
 import '../entities/supplier.dart';
 
 abstract class SupplierRepository {

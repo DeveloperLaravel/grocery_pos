@@ -1,4 +1,3 @@
-
 import 'package:injectable/injectable.dart';
 
 import '../entities/discount_rule.dart';

@@ -5,8 +5,6 @@ import '../../app_database.dart';
 import '../../tables/pricing/product_taxes_table.dart';
 import '../../tables/pricing/taxes_table.dart';
 
-
-
 part 'product_taxes_dao.g.dart';
 
 @DriftAccessor(tables: [ProductTaxes, Taxes])
@@ -24,28 +22,22 @@ class ProductTaxesDao extends DatabaseAccessor<AppDatabase>
   }
 
   Future<List<ProductTaxDb>> getByProduct(int productId) {
-    return (select(productTaxes)
-          ..where((t) => t.productId.equals(productId)))
+    return (select(productTaxes)..where((t) => t.productId.equals(productId)))
         .get();
   }
 
   Stream<List<ProductTaxDb>> watchByProduct(int productId) {
-    return (select(productTaxes)
-          ..where((t) => t.productId.equals(productId)))
+    return (select(productTaxes)..where((t) => t.productId.equals(productId)))
         .watch();
   }
 
   Future<List<ProductTaxDb>> getByTax(int taxId) {
-    return (select(productTaxes)
-          ..where((t) => t.taxId.equals(taxId)))
-        .get();
+    return (select(productTaxes)..where((t) => t.taxId.equals(taxId))).get();
   }
 
   Future<bool> hasTax(int productId, int taxId) async {
     final result = await (select(productTaxes)
-          ..where((t) =>
-              t.productId.equals(productId) &
-              t.taxId.equals(taxId))
+          ..where((t) => t.productId.equals(productId) & t.taxId.equals(taxId))
           ..limit(1))
         .getSingleOrNull();
 
@@ -58,9 +50,7 @@ class ProductTaxesDao extends DatabaseAccessor<AppDatabase>
     required int taxId,
   }) async {
     final tax = await (select(taxes)
-          ..where((t) =>
-              t.id.equals(taxId) &
-              t.isActive.equals(true)))
+          ..where((t) => t.id.equals(taxId) & t.isActive.equals(true)))
         .getSingleOrNull();
 
     if (tax == null) {
@@ -87,9 +77,7 @@ class ProductTaxesDao extends DatabaseAccessor<AppDatabase>
     await transaction(() async {
       for (final taxId in taxIds.toSet()) {
         final tax = await (select(taxes)
-              ..where((t) =>
-                  t.id.equals(taxId) &
-                  t.isActive.equals(true)))
+              ..where((t) => t.id.equals(taxId) & t.isActive.equals(true)))
             .getSingleOrNull();
 
         if (tax == null) {
@@ -113,24 +101,20 @@ class ProductTaxesDao extends DatabaseAccessor<AppDatabase>
     required int taxId,
   }) {
     return (delete(productTaxes)
-          ..where((t) =>
-              t.productId.equals(productId) &
-              t.taxId.equals(taxId)))
+          ..where((t) => t.productId.equals(productId) & t.taxId.equals(taxId)))
         .go();
   }
 
   // Remove all taxes from product
   Future<int> removeAllByProduct(int productId) {
-    return (delete(productTaxes)
-          ..where((t) => t.productId.equals(productId)))
+    return (delete(productTaxes)..where((t) => t.productId.equals(productId)))
         .go();
   }
 
   // Activate / Deactivate assignment
   Future<bool> setActive(int id, bool active) async {
-    final affected = await (update(productTaxes)
-          ..where((t) => t.id.equals(id)))
-        .write(
+    final affected =
+        await (update(productTaxes)..where((t) => t.id.equals(id))).write(
       ProductTaxesCompanion(
         isActive: Value(active),
       ),

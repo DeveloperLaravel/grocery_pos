@@ -73,9 +73,7 @@ class StoreTable extends StatelessWidget {
                   StoreStatusBadge(isActive: store.isActive),
                 ),
                 DataCell(
-                  store.isMain
-                      ? const StoreMainBadge()
-                      : const Text('فرعي'),
+                  store.isMain ? const StoreMainBadge() : const Text('فرعي'),
                 ),
                 DataCell(
                   Row(

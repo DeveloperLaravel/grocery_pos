@@ -21,37 +21,29 @@ import 'product_barcodes_state.dart';
 @injectable
 class ProductBarcodesBloc
     extends Bloc<ProductBarcodesEvent, ProductBarcodesState> {
-  final GetProductBarcodesUseCase _getProductBarcodes;
-  final WatchProductBarcodesUseCase _watchProductBarcodes;
-  final GetBarcodeUseCase _getBarcode;
-  final InsertProductBarcodeUseCase _insertProductBarcode;
-  final UpdateProductBarcodeUseCase _updateProductBarcode;
-  final DeleteProductBarcodeUseCase _deleteProductBarcode;
-  final SetDefaultBarcodeUseCase _setDefaultBarcode;
-  final ToggleProductBarcodeUseCase _toggleProductBarcode;
+  final GetProductBarcodesUseCase getProductBarcodes;
+  final WatchProductBarcodesUseCase watchProductBarcodes;
+  final GetBarcodeUseCase getBarcode;
+  final InsertProductBarcodeUseCase insertProductBarcode;
+  final UpdateProductBarcodeUseCase updateProductBarcode;
+  final DeleteProductBarcodeUseCase deleteProductBarcode;
+  final SetDefaultBarcodeUseCase setDefaultBarcode;
+  final ToggleProductBarcodeUseCase toggleProductBarcode;
 
   StreamSubscription<List<ProductBarcode>>? _subscription;
 
   int? _watchedProductId;
 
   ProductBarcodesBloc({
-    required GetProductBarcodesUseCase getProductBarcodes,
-    required WatchProductBarcodesUseCase watchProductBarcodes,
-    required GetBarcodeUseCase getBarcode,
-    required InsertProductBarcodeUseCase insertProductBarcode,
-    required UpdateProductBarcodeUseCase updateProductBarcode,
-    required DeleteProductBarcodeUseCase deleteProductBarcode,
-    required SetDefaultBarcodeUseCase setDefaultBarcode,
-    required ToggleProductBarcodeUseCase toggleProductBarcode,
-  })  : _getProductBarcodes = getProductBarcodes,
-        _watchProductBarcodes = watchProductBarcodes,
-        _getBarcode = getBarcode,
-        _insertProductBarcode = insertProductBarcode,
-        _updateProductBarcode = updateProductBarcode,
-        _deleteProductBarcode = deleteProductBarcode,
-        _setDefaultBarcode = setDefaultBarcode,
-        _toggleProductBarcode = toggleProductBarcode,
-        super(const ProductBarcodesState()) {
+    required this.getProductBarcodes,
+    required this.watchProductBarcodes,
+    required this.getBarcode,
+    required this.insertProductBarcode,
+    required this.updateProductBarcode,
+    required this.deleteProductBarcode,
+    required this.setDefaultBarcode,
+    required this.toggleProductBarcode,
+  }) : super(const ProductBarcodesState()) {
     on<LoadProductBarcodes>(_onLoad);
     on<WatchProductBarcodes>(_onWatch);
     on<ProductBarcodesDataChanged>(_onDataChanged);
@@ -73,28 +65,20 @@ class ProductBarcodesBloc
     LoadProductBarcodes event,
     Emitter<ProductBarcodesState> emit,
   ) async {
-    emit(state.copyWith(
-      isLoading: true,
-      errorMessage: null,
-      successMessage: null,
-    ));
+    emit(
+      state.copyWith(isLoading: true, errorMessage: null, successMessage: null),
+    );
 
     try {
-      final result = await _getProductBarcodes(event.productId);
+      final result = await getProductBarcodes(event.productId);
 
       if (emit.isDone) return;
 
-      emit(state.copyWith(
-        isLoading: false,
-        barcodes: result,
-      ));
+      emit(state.copyWith(isLoading: false, barcodes: result));
     } catch (e) {
       if (emit.isDone) return;
 
-      emit(state.copyWith(
-        isLoading: false,
-        errorMessage: _error(e),
-      ));
+      emit(state.copyWith(isLoading: false, errorMessage: _error(e)));
     }
   }
 
@@ -110,36 +94,27 @@ class ProductBarcodesBloc
 
     _watchedProductId = event.productId;
 
-    emit(state.copyWith(
-      isLoading: true,
-      errorMessage: null,
-      successMessage: null,
-    ));
+    emit(
+      state.copyWith(isLoading: true, errorMessage: null, successMessage: null),
+    );
 
     try {
-      _subscription = _watchProductBarcodes(event.productId).listen(
+      _subscription = watchProductBarcodes(event.productId).listen(
         (barcodes) {
           if (!isClosed && _watchedProductId == event.productId) {
-            add(ProductBarcodesEvent.dataChanged(
-              barcodes: barcodes,
-            ));
+            add(ProductBarcodesEvent.dataChanged(barcodes: barcodes));
           }
         },
         onError: (Object error, StackTrace stackTrace) {
           if (!isClosed && _watchedProductId == event.productId) {
-            add(ProductBarcodesEvent.watchError(
-              message: _error(error),
-            ));
+            add(ProductBarcodesEvent.watchError(message: _error(error)));
           }
         },
       );
     } catch (e) {
       if (emit.isDone) return;
 
-      emit(state.copyWith(
-        isLoading: false,
-        errorMessage: _error(e),
-      ));
+      emit(state.copyWith(isLoading: false, errorMessage: _error(e)));
     }
   }
 
@@ -151,11 +126,13 @@ class ProductBarcodesBloc
     ProductBarcodesDataChanged event,
     Emitter<ProductBarcodesState> emit,
   ) {
-    emit(state.copyWith(
-      isLoading: false,
-      barcodes: event.barcodes,
-      errorMessage: null,
-    ));
+    emit(
+      state.copyWith(
+        isLoading: false,
+        barcodes: event.barcodes,
+        errorMessage: null,
+      ),
+    );
   }
 
   // ==================================================
@@ -166,28 +143,24 @@ class ProductBarcodesBloc
     GetBarcode event,
     Emitter<ProductBarcodesState> emit,
   ) async {
-    emit(state.copyWith(
-      isSearching: true,
-      selectedBarcode: null,
-      errorMessage: null,
-    ));
+    emit(
+      state.copyWith(
+        isSearching: true,
+        selectedBarcode: null,
+        errorMessage: null,
+      ),
+    );
 
     try {
-      final result = await _getBarcode(event.barcode.trim());
+      final result = await getBarcode(event.barcode.trim());
 
       if (emit.isDone) return;
 
-      emit(state.copyWith(
-        isSearching: false,
-        selectedBarcode: result,
-      ));
+      emit(state.copyWith(isSearching: false, selectedBarcode: result));
     } catch (e) {
       if (emit.isDone) return;
 
-      emit(state.copyWith(
-        isSearching: false,
-        errorMessage: _error(e),
-      ));
+      emit(state.copyWith(isSearching: false, errorMessage: _error(e)));
     }
   }
 
@@ -199,50 +172,48 @@ class ProductBarcodesBloc
     InsertProductBarcode event,
     Emitter<ProductBarcodesState> emit,
   ) async {
-    emit(state.copyWith(
-      isSaving: true,
-      errorMessage: null,
-      successMessage: null,
-    ));
+    emit(
+      state.copyWith(isSaving: true, errorMessage: null, successMessage: null),
+    );
 
     try {
       final barcodeValue = event.barcode.barcode.trim();
 
       if (barcodeValue.isEmpty) {
-        emit(state.copyWith(
-          isSaving: false,
-          errorMessage: 'يرجى إدخال الباركود',
-        ));
+        emit(
+          state.copyWith(isSaving: false, errorMessage: 'يرجى إدخال الباركود'),
+        );
         return;
       }
 
-      final existing = await _getBarcode(barcodeValue);
+      final existing = await getBarcode(barcodeValue);
 
       if (emit.isDone) return;
 
       if (existing != null) {
-        emit(state.copyWith(
-          isSaving: false,
-          errorMessage: 'هذا الباركود مستخدم مسبقاً',
-        ));
+        emit(
+          state.copyWith(
+            isSaving: false,
+            errorMessage: 'هذا الباركود مستخدم مسبقاً',
+          ),
+        );
         return;
       }
 
-      await _insertProductBarcode(event.barcode);
+      await insertProductBarcode(event.barcode);
 
       if (emit.isDone) return;
 
-      emit(state.copyWith(
-        isSaving: false,
-        successMessage: 'تمت إضافة الباركود بنجاح',
-      ));
+      emit(
+        state.copyWith(
+          isSaving: false,
+          successMessage: 'تمت إضافة الباركود بنجاح',
+        ),
+      );
     } catch (e) {
       if (emit.isDone) return;
 
-      emit(state.copyWith(
-        isSaving: false,
-        errorMessage: _error(e),
-      ));
+      emit(state.copyWith(isSaving: false, errorMessage: _error(e)));
     }
   }
 
@@ -254,51 +225,49 @@ class ProductBarcodesBloc
     UpdateProductBarcode event,
     Emitter<ProductBarcodesState> emit,
   ) async {
-    emit(state.copyWith(
-      isSaving: true,
-      errorMessage: null,
-      successMessage: null,
-    ));
+    emit(
+      state.copyWith(isSaving: true, errorMessage: null, successMessage: null),
+    );
 
     try {
       final barcodeValue = event.barcode.barcode.trim();
 
       if (barcodeValue.isEmpty) {
-        emit(state.copyWith(
-          isSaving: false,
-          errorMessage: 'يرجى إدخال الباركود',
-        ));
+        emit(
+          state.copyWith(isSaving: false, errorMessage: 'يرجى إدخال الباركود'),
+        );
         return;
       }
 
-      final existing = await _getBarcode(barcodeValue);
+      final existing = await getBarcode(barcodeValue);
 
       if (emit.isDone) return;
 
       if (existing != null && existing.id != event.barcode.id) {
-        emit(state.copyWith(
-          isSaving: false,
-          errorMessage: 'هذا الباركود مستخدم مسبقاً',
-        ));
+        emit(
+          state.copyWith(
+            isSaving: false,
+            errorMessage: 'هذا الباركود مستخدم مسبقاً',
+          ),
+        );
         return;
       }
 
-      final success = await _updateProductBarcode(event.barcode);
+      final success = await updateProductBarcode(event.barcode);
 
       if (emit.isDone) return;
 
-      emit(state.copyWith(
-        isSaving: false,
-        successMessage: success ? 'تم تعديل الباركود بنجاح' : null,
-        errorMessage: success ? null : 'تعذر تعديل الباركود',
-      ));
+      emit(
+        state.copyWith(
+          isSaving: false,
+          successMessage: success ? 'تم تعديل الباركود بنجاح' : null,
+          errorMessage: success ? null : 'تعذر تعديل الباركود',
+        ),
+      );
     } catch (e) {
       if (emit.isDone) return;
 
-      emit(state.copyWith(
-        isSaving: false,
-        errorMessage: _error(e),
-      ));
+      emit(state.copyWith(isSaving: false, errorMessage: _error(e)));
     }
   }
 
@@ -310,29 +279,30 @@ class ProductBarcodesBloc
     DeleteProductBarcode event,
     Emitter<ProductBarcodesState> emit,
   ) async {
-    emit(state.copyWith(
-      isDeleting: true,
-      errorMessage: null,
-      successMessage: null,
-    ));
+    emit(
+      state.copyWith(
+        isDeleting: true,
+        errorMessage: null,
+        successMessage: null,
+      ),
+    );
 
     try {
-      final success = await _deleteProductBarcode(event.id);
+      final success = await deleteProductBarcode(event.id);
 
       if (emit.isDone) return;
 
-      emit(state.copyWith(
-        isDeleting: false,
-        successMessage: success ? 'تم حذف الباركود بنجاح' : null,
-        errorMessage: success ? null : 'تعذر حذف الباركود',
-      ));
+      emit(
+        state.copyWith(
+          isDeleting: false,
+          successMessage: success ? 'تم حذف الباركود بنجاح' : null,
+          errorMessage: success ? null : 'تعذر حذف الباركود',
+        ),
+      );
     } catch (e) {
       if (emit.isDone) return;
 
-      emit(state.copyWith(
-        isDeleting: false,
-        errorMessage: _error(e),
-      ));
+      emit(state.copyWith(isDeleting: false, errorMessage: _error(e)));
     }
   }
   // ==================================================
@@ -343,31 +313,28 @@ class ProductBarcodesBloc
     SetDefaultBarcode event,
     Emitter<ProductBarcodesState> emit,
   ) async {
-    emit(state.copyWith(
-      isSaving: true,
-      errorMessage: null,
-      successMessage: null,
-    ));
+    emit(
+      state.copyWith(isSaving: true, errorMessage: null, successMessage: null),
+    );
 
     try {
-      await _setDefaultBarcode(
+      await setDefaultBarcode(
         productId: event.productId,
         barcodeId: event.barcodeId,
       );
 
       if (emit.isDone) return;
 
-      emit(state.copyWith(
-        isSaving: false,
-        successMessage: 'تم تعيين الباركود الافتراضي بنجاح',
-      ));
+      emit(
+        state.copyWith(
+          isSaving: false,
+          successMessage: 'تم تعيين الباركود الافتراضي بنجاح',
+        ),
+      );
     } catch (e) {
       if (emit.isDone) return;
 
-      emit(state.copyWith(
-        isSaving: false,
-        errorMessage: _error(e),
-      ));
+      emit(state.copyWith(isSaving: false, errorMessage: _error(e)));
     }
   }
 
@@ -379,33 +346,32 @@ class ProductBarcodesBloc
     ToggleProductBarcode event,
     Emitter<ProductBarcodesState> emit,
   ) async {
-    emit(state.copyWith(
-      isSaving: true,
-      errorMessage: null,
-      successMessage: null,
-    ));
+    emit(
+      state.copyWith(isSaving: true, errorMessage: null, successMessage: null),
+    );
 
     try {
-      await _toggleProductBarcode(
-        id: event.id,
-        isActive: event.isActive,
-      );
+      await toggleProductBarcode(id: event.id, isActive: event.isActive);
 
       if (emit.isDone) return;
 
-      emit(state.copyWith(
-        isSaving: false,
-        successMessage: 'تم تحديث حالة الباركود بنجاح',
-        errorMessage: null,
-      ));
+      emit(
+        state.copyWith(
+          isSaving: false,
+          successMessage: 'تم تحديث حالة الباركود بنجاح',
+          errorMessage: null,
+        ),
+      );
     } catch (e) {
       if (emit.isDone) return;
 
-      emit(state.copyWith(
-        isSaving: false,
-        successMessage: null,
-        errorMessage: _error(e),
-      ));
+      emit(
+        state.copyWith(
+          isSaving: false,
+          successMessage: null,
+          errorMessage: _error(e),
+        ),
+      );
     }
   }
   // ==================================================
@@ -416,10 +382,7 @@ class ProductBarcodesBloc
     ClearSelectedBarcode event,
     Emitter<ProductBarcodesState> emit,
   ) {
-    emit(state.copyWith(
-      selectedBarcode: null,
-      errorMessage: null,
-    ));
+    emit(state.copyWith(selectedBarcode: null, errorMessage: null));
   }
 
   // ==================================================
@@ -430,10 +393,7 @@ class ProductBarcodesBloc
     ProductBarcodesWatchError event,
     Emitter<ProductBarcodesState> emit,
   ) {
-    emit(state.copyWith(
-      isLoading: false,
-      errorMessage: event.message,
-    ));
+    emit(state.copyWith(isLoading: false, errorMessage: event.message));
   }
 
   // ==================================================

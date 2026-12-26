@@ -1,4 +1,3 @@
-
 import 'package:drift/drift.dart';
 
 import '../../master_data/parties/customers_table.dart';
@@ -27,33 +26,27 @@ class CustomerPayments extends Table {
   RealColumn get amount => real()();
 
   // Payment reference
-  TextColumn get referenceNumber => text()
-      .nullable()
-      .withLength(max: 100)();
+  TextColumn get referenceNumber => text().nullable().withLength(max: 100)();
 
   // Optional bank / card transaction reference
-  TextColumn get transactionReference => text()
-      .nullable()
-      .withLength(max: 150)();
+  TextColumn get transactionReference =>
+      text().nullable().withLength(max: 150)();
 
   // Payment date
   DateTimeColumn get paymentDate =>
       dateTime().withDefault(currentDateAndTime)();
 
   // Payment status: posted / voided
-  TextColumn get status => text()
-      .withDefault(const Constant('posted'))
-      .withLength(max: 20)();
+  TextColumn get status =>
+      text().withDefault(const Constant('posted')).withLength(max: 20)();
 
   // Notes
   TextColumn get notes => text().nullable()();
 
   // Audit
-  DateTimeColumn get createdAt =>
-      dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
 
-  DateTimeColumn get updatedAt =>
-      dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
 
   @override
   List<String> get customConstraints => [

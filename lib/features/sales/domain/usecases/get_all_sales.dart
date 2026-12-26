@@ -1,4 +1,3 @@
-
 import 'package:fpdart/fpdart.dart';
 import 'package:injectable/injectable.dart';
 
@@ -21,15 +20,6 @@ class GetAllSales {
     );
   }
 
-  Stream<List<Sale>> watch({int? limit}) {
-    final stream = _repository.watchAllSales();
-
-    if (limit == null) {
-      return stream;
-    }
-
-    return stream.map(
-      (sales) => sales.take(limit).toList(),
-    );
-  }
+  Stream<List<Sale>> watch({int? limit}) =>
+      _repository.watchAllSales(limit: limit);
 }

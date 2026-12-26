@@ -1,3 +1,4 @@
+import '../../error/failure.dart';
 import 'package:injectable/injectable.dart';
 
 import '../../../features/licensing/domain/entities/license_entity.dart';
@@ -12,26 +13,56 @@ class LicenseValidator {
 
   LicenseValidator(this.verifier, this.clock);
 
-  Future<LicenseClaims?> validateClaims(
-    LicenseEntity license, {
-    String? deviceFingerprint,
-  }) async {
-    if (!await verifier.verify(payload: license.payload, signature: license.signature)) {
-      return null;
-    }
+  Future<LicenseClaims?> validateClaims(LicenseEntity license,
+      {required String deviceFingerprint, bool firstActivation = false}) async {
     try {
-      final claims = LicenseClaims.fromPayload(license.payload);
-      final now = clock.now();
-      if (!now.isBefore(claims.expiresAt) || now.isBefore(claims.issuedAt)) return null;
-      if (deviceFingerprint != null &&
-          !claims.allowedDeviceFingerprints.contains(deviceFingerprint)) return null;
-      return claims;
+      return await checked(license,
+          deviceFingerprint: deviceFingerprint,
+          firstActivation: firstActivation);
     } catch (_) {
       return null;
     }
   }
 
-  Future<bool> isValid(LicenseEntity license) async {
-    return await validateClaims(license) != null;
+  Future<LicenseClaims> checked(
+    LicenseEntity license, {
+    required String deviceFingerprint,
+    bool firstActivation = false,
+  }) async {
+    if (!await verifier.verify(
+        payload: license.payload, signature: license.signature)) {
+      throw const LicenseFailure(message: 'توقيع الترخيص غير صحيح.');
+    }
+    try {
+      final claims = LicenseClaims.fromPayload(license.payload);
+      if (claims.licenseKey != license.licenseKey ||
+          !claims.allowedDeviceFingerprints.contains(deviceFingerprint)) {
+        throw const LicenseFailure(
+            message: 'الترخيص لا يطابق الجهاز أو المفتاح.');
+      }
+      final now = await clock.now(firstActivation: firstActivation);
+      if (now.isBefore(claims.issuedAt)) {
+        throw const LicenseFailure(message: 'لم يبدأ الترخيص بعد.');
+      }
+      if (!now.isBefore(claims.expiresAt)) {
+        throw const LicenseFailure(
+            code: 'expired', message: 'انتهى الترخيص. استورد ملف التجديد.');
+      }
+      return claims;
+    } on LicenseFailure {
+      rethrow;
+    } on FormatException {
+      throw const LicenseFailure(message: 'بيانات الترخيص غير سليمة.');
+    } catch (_) {
+      throw const LicenseFailure(
+          code: 'clock',
+          message:
+              'تعذر التحقق من الوقت الآمن. راجع ساعة الجهاز والتخزين الآمن.');
+    }
+  }
+
+  Future<bool> isValid(LicenseEntity license, String fingerprint) async {
+    return await validateClaims(license, deviceFingerprint: fingerprint) !=
+        null;
   }
 }

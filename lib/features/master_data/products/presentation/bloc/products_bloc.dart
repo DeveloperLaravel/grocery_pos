@@ -1,3 +1,5 @@
+import 'package:grocery_pos/features/master_data/products/domain/entities/product/product.dart';
+import '../../data/catalog_repository.dart';
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -9,41 +11,33 @@ import 'products_state.dart';
 
 @injectable
 class ProductsBloc extends Bloc<ProductsEvent, ProductsState> {
-  final GetAllProducts _getAllProducts;
-  final WatchAllProducts _watchAllProducts;
-  final GetProductById _getProductById;
-  final SearchProducts _searchProducts;
-  final WatchProductsByCategory _watchProductsByCategory;
-  final WatchProductsByBrand _watchProductsByBrand;
-  final InsertProduct _insertProduct;
-  final CreateProductWithBaseUnit _createProductWithBaseUnit;
-  final UpdateProduct _updateProduct;
-  final DeleteProduct _deleteProduct;
+  final GetAllProducts getAllProducts;
+  final WatchAllProducts watchAllProducts;
+  final GetProductById getProductById;
+  final SearchProducts searchProducts;
+  final WatchProductsByCategory watchProductsByCategory;
+  final WatchProductsByBrand watchProductsByBrand;
+  final InsertProduct insertProduct;
+  final CreateProductWithBaseUnit createProductWithBaseUnit;
+  final UpdateProduct updateProduct;
+  final DeleteProduct deleteProduct;
 
   StreamSubscription? _productsSubscription;
 
+  final CatalogRepository catalog;
   ProductsBloc({
-    required GetAllProducts getAllProducts,
-    required WatchAllProducts watchAllProducts,
-    required GetProductById getProductById,
-    required SearchProducts searchProducts,
-    required WatchProductsByCategory watchProductsByCategory,
-    required WatchProductsByBrand watchProductsByBrand,
-    required InsertProduct insertProduct,
-    required CreateProductWithBaseUnit createProductWithBaseUnit,
-    required UpdateProduct updateProduct,
-    required DeleteProduct deleteProduct,
-  })  : _getAllProducts = getAllProducts,
-        _watchAllProducts = watchAllProducts,
-        _getProductById = getProductById,
-        _searchProducts = searchProducts,
-        _watchProductsByCategory = watchProductsByCategory,
-        _watchProductsByBrand = watchProductsByBrand,
-        _insertProduct = insertProduct,
-        _createProductWithBaseUnit = createProductWithBaseUnit,
-        _updateProduct = updateProduct,
-        _deleteProduct = deleteProduct,
-        super(const ProductsState()) {
+    required this.catalog,
+    required this.getAllProducts,
+    required this.watchAllProducts,
+    required this.getProductById,
+    required this.searchProducts,
+    required this.watchProductsByCategory,
+    required this.watchProductsByBrand,
+    required this.insertProduct,
+    required this.createProductWithBaseUnit,
+    required this.updateProduct,
+    required this.deleteProduct,
+  }) : super(const ProductsState()) {
     on<LoadProducts>(_onLoad);
     on<WatchProducts>(_onWatch);
     on<GetProductByIdEvent>(_onGetById);
@@ -64,33 +58,36 @@ class ProductsBloc extends Bloc<ProductsEvent, ProductsState> {
   // LOAD PRODUCTS
   // =========================================================
 
-  Future<void> _onLoad(
-    LoadProducts event,
-    Emitter<ProductsState> emit,
-  ) async {
-    emit(state.copyWith(
-      status: ProductsStatus.loading,
-      isLoading: true,
-      errorMessage: null,
-    ));
+  Future<void> _onLoad(LoadProducts event, Emitter<ProductsState> emit) async {
+    emit(
+      state.copyWith(
+        status: ProductsStatus.loading,
+        isLoading: true,
+        errorMessage: null,
+      ),
+    );
 
     try {
       final query = state.searchQuery.trim();
       final products = query.isEmpty
-          ? await _getAllProducts()
-          : await _searchProducts(query);
+          ? await getAllProducts()
+          : await searchProducts(query);
 
-      emit(state.copyWith(
-        status: ProductsStatus.success,
-        isLoading: false,
-        products: products,
-      ));
+      emit(
+        state.copyWith(
+          status: ProductsStatus.success,
+          isLoading: false,
+          products: products,
+        ),
+      );
     } catch (e) {
-      emit(state.copyWith(
-        status: ProductsStatus.failure,
-        isLoading: false,
-        errorMessage: e.toString(),
-      ));
+      emit(
+        state.copyWith(
+          status: ProductsStatus.failure,
+          isLoading: false,
+          errorMessage: e.toString(),
+        ),
+      );
     }
   }
 
@@ -104,12 +101,9 @@ class ProductsBloc extends Bloc<ProductsEvent, ProductsState> {
   ) async {
     await _productsSubscription?.cancel();
 
-    emit(state.copyWith(
-      isWatching: true,
-      errorMessage: null,
-    ));
+    emit(state.copyWith(isWatching: true, errorMessage: null));
 
-    _productsSubscription = _watchAllProducts().listen(
+    _productsSubscription = watchAllProducts().listen(
       (products) {
         add(ProductsEvent.productsUpdated(products: products));
       },
@@ -127,26 +121,32 @@ class ProductsBloc extends Bloc<ProductsEvent, ProductsState> {
     GetProductByIdEvent event,
     Emitter<ProductsState> emit,
   ) async {
-    emit(state.copyWith(
-      status: ProductsStatus.loading,
-      isLoading: true,
-      errorMessage: null,
-    ));
+    emit(
+      state.copyWith(
+        status: ProductsStatus.loading,
+        isLoading: true,
+        errorMessage: null,
+      ),
+    );
 
     try {
-      final product = await _getProductById(event.id);
+      final product = await getProductById(event.id);
 
-      emit(state.copyWith(
-        status: ProductsStatus.success,
-        isLoading: false,
-        selectedProduct: product,
-      ));
+      emit(
+        state.copyWith(
+          status: ProductsStatus.success,
+          isLoading: false,
+          selectedProduct: product,
+        ),
+      );
     } catch (e) {
-      emit(state.copyWith(
-        status: ProductsStatus.failure,
-        isLoading: false,
-        errorMessage: e.toString(),
-      ));
+      emit(
+        state.copyWith(
+          status: ProductsStatus.failure,
+          isLoading: false,
+          errorMessage: e.toString(),
+        ),
+      );
     }
   }
 
@@ -158,29 +158,35 @@ class ProductsBloc extends Bloc<ProductsEvent, ProductsState> {
     SearchProductsEvent event,
     Emitter<ProductsState> emit,
   ) async {
-    emit(state.copyWith(
-      status: ProductsStatus.loading,
-      isLoading: true,
-      searchQuery: event.query,
-      errorMessage: null,
-    ));
+    emit(
+      state.copyWith(
+        status: ProductsStatus.loading,
+        isLoading: true,
+        searchQuery: event.query,
+        errorMessage: null,
+      ),
+    );
 
     try {
       final products = event.query.trim().isEmpty
-          ? await _getAllProducts()
-          : await _searchProducts(event.query.trim());
+          ? await getAllProducts()
+          : await searchProducts(event.query.trim());
 
-      emit(state.copyWith(
-        status: ProductsStatus.success,
-        isLoading: false,
-        products: products,
-      ));
+      emit(
+        state.copyWith(
+          status: ProductsStatus.success,
+          isLoading: false,
+          products: products,
+        ),
+      );
     } catch (e) {
-      emit(state.copyWith(
-        status: ProductsStatus.failure,
-        isLoading: false,
-        errorMessage: e.toString(),
-      ));
+      emit(
+        state.copyWith(
+          status: ProductsStatus.failure,
+          isLoading: false,
+          errorMessage: e.toString(),
+        ),
+      );
     }
   }
 
@@ -194,19 +200,20 @@ class ProductsBloc extends Bloc<ProductsEvent, ProductsState> {
   ) async {
     await _productsSubscription?.cancel();
 
-    emit(state.copyWith(
-      status: ProductsStatus.loading,
-      isLoading: true,
-      selectedCategoryId: event.categoryId,
-      selectedBrandId: null,
-      isWatching: true,
-    ));
-
-    _productsSubscription = _watchProductsByCategory(event.categoryId).listen(
-      (products) => add(ProductsEvent.productsUpdated(products: products)),
-      onError: (error) => add(
-        ProductsEvent.watchFailed(message: error.toString()),
+    emit(
+      state.copyWith(
+        status: ProductsStatus.loading,
+        isLoading: true,
+        selectedCategoryId: event.categoryId,
+        selectedBrandId: null,
+        isWatching: true,
       ),
+    );
+
+    _productsSubscription = watchProductsByCategory(event.categoryId).listen(
+      (products) => add(ProductsEvent.productsUpdated(products: products)),
+      onError: (error) =>
+          add(ProductsEvent.watchFailed(message: error.toString())),
     );
   }
 
@@ -220,19 +227,20 @@ class ProductsBloc extends Bloc<ProductsEvent, ProductsState> {
   ) async {
     await _productsSubscription?.cancel();
 
-    emit(state.copyWith(
-      status: ProductsStatus.loading,
-      isLoading: true,
-      selectedBrandId: event.brandId,
-      selectedCategoryId: null,
-      isWatching: true,
-    ));
-
-    _productsSubscription = _watchProductsByBrand(event.brandId).listen(
-      (products) => add(ProductsEvent.productsUpdated(products: products)),
-      onError: (error) => add(
-        ProductsEvent.watchFailed(message: error.toString()),
+    emit(
+      state.copyWith(
+        status: ProductsStatus.loading,
+        isLoading: true,
+        selectedBrandId: event.brandId,
+        selectedCategoryId: null,
+        isWatching: true,
       ),
+    );
+
+    _productsSubscription = watchProductsByBrand(event.brandId).listen(
+      (products) => add(ProductsEvent.productsUpdated(products: products)),
+      onError: (error) =>
+          add(ProductsEvent.watchFailed(message: error.toString())),
     );
   }
 
@@ -244,25 +252,21 @@ class ProductsBloc extends Bloc<ProductsEvent, ProductsState> {
     InsertProductEvent event,
     Emitter<ProductsState> emit,
   ) async {
-    emit(state.copyWith(
-      isSubmitting: true,
-      errorMessage: null,
-    ));
+    emit(state.copyWith(isSubmitting: true, errorMessage: null));
 
     try {
-      final id = await _insertProduct(event.product);
+      final id = await insertProduct(event.product);
 
-      emit(state.copyWith(
-        isSubmitting: false,
-        lastInsertedId: id,
-        successMessage: 'تمت إضافة المنتج بنجاح',
-      ));
+      emit(
+        state.copyWith(
+          isSubmitting: false,
+          lastInsertedId: id,
+          successMessage: 'تمت إضافة المنتج بنجاح',
+        ),
+      );
       add(const LoadProducts());
     } catch (e) {
-      emit(state.copyWith(
-        isSubmitting: false,
-        errorMessage: e.toString(),
-      ));
+      emit(state.copyWith(isSubmitting: false, errorMessage: e.toString()));
     }
   }
 
@@ -274,28 +278,27 @@ class ProductsBloc extends Bloc<ProductsEvent, ProductsState> {
     CreateProductWithBaseUnitEvent event,
     Emitter<ProductsState> emit,
   ) async {
-    emit(state.copyWith(
-      isSubmitting: true,
-      errorMessage: null,
-    ));
+    emit(state.copyWith(isSubmitting: true, errorMessage: null));
 
     try {
-      final id = await _createProductWithBaseUnit(
+      Future<int> persist() => createProductWithBaseUnit(
         product: event.product,
         unitName: event.unitName,
       );
+      final id = event.changes == null
+          ? await persist()
+          : await catalog.save(persist, event.changes!);
 
-      emit(state.copyWith(
-        isSubmitting: false,
-        lastInsertedId: id,
-        successMessage: 'تمت إضافة المنتج ووحدته بنجاح',
-      ));
+      emit(
+        state.copyWith(
+          isSubmitting: false,
+          lastInsertedId: id,
+          successMessage: 'تمت إضافة المنتج ووحدته بنجاح',
+        ),
+      );
       add(const LoadProducts());
     } catch (e) {
-      emit(state.copyWith(
-        isSubmitting: false,
-        errorMessage: e.toString(),
-      ));
+      emit(state.copyWith(isSubmitting: false, errorMessage: e.toString()));
     }
   }
 
@@ -307,28 +310,31 @@ class ProductsBloc extends Bloc<ProductsEvent, ProductsState> {
     UpdateProductEvent event,
     Emitter<ProductsState> emit,
   ) async {
-    emit(state.copyWith(
-      isSubmitting: true,
-      errorMessage: null,
-    ));
+    emit(state.copyWith(isSubmitting: true, errorMessage: null));
 
     try {
-      final updated = await _updateProduct(
-        id: event.id,
-        product: event.product,
-      );
+      late Product updated;
+      Future<int> persist() async {
+        updated = await updateProduct(id: event.id, product: event.product);
+        return event.id;
+      }
 
-      emit(state.copyWith(
-        isSubmitting: false,
-        selectedProduct: updated,
-        successMessage: 'تم تحديث المنتج بنجاح',
-      ));
+      if (event.changes == null) {
+        await persist();
+      } else {
+        await catalog.save(persist, event.changes!);
+      }
+
+      emit(
+        state.copyWith(
+          isSubmitting: false,
+          selectedProduct: updated,
+          successMessage: 'تم تحديث المنتج بنجاح',
+        ),
+      );
       add(const LoadProducts());
     } catch (e) {
-      emit(state.copyWith(
-        isSubmitting: false,
-        errorMessage: e.toString(),
-      ));
+      emit(state.copyWith(isSubmitting: false, errorMessage: e.toString()));
     }
   }
 
@@ -340,41 +346,36 @@ class ProductsBloc extends Bloc<ProductsEvent, ProductsState> {
     DeleteProductEvent event,
     Emitter<ProductsState> emit,
   ) async {
-    emit(state.copyWith(
-      isSubmitting: true,
-      errorMessage: null,
-    ));
+    emit(state.copyWith(isSubmitting: true, errorMessage: null));
 
     try {
-      await _deleteProduct(event.id);
+      await deleteProduct(event.id);
 
-      emit(state.copyWith(
-        isSubmitting: false,
-        selectedProduct: state.selectedProduct?.id == event.id
-            ? null
-            : state.selectedProduct,
-        successMessage: 'تم حذف المنتج بنجاح',
-      ));
+      emit(
+        state.copyWith(
+          isSubmitting: false,
+          selectedProduct: state.selectedProduct?.id == event.id
+              ? null
+              : state.selectedProduct,
+          successMessage: 'تم حذف المنتج بنجاح',
+        ),
+      );
       add(const LoadProducts());
     } catch (e) {
-      emit(state.copyWith(
-        isSubmitting: false,
-        errorMessage: e.toString(),
-      ));
+      emit(state.copyWith(isSubmitting: false, errorMessage: e.toString()));
     }
   }
 
-  void _onClearFilters(
-    ClearProductFilters event,
-    Emitter<ProductsState> emit,
-  ) {
-    emit(state.copyWith(
-      searchQuery: '',
-      selectedCategoryId: null,
-      selectedBrandId: null,
-      errorMessage: null,
-      successMessage: null,
-    ));
+  void _onClearFilters(ClearProductFilters event, Emitter<ProductsState> emit) {
+    emit(
+      state.copyWith(
+        searchQuery: '',
+        selectedCategoryId: null,
+        selectedBrandId: null,
+        errorMessage: null,
+        successMessage: null,
+      ),
+    );
     add(const LoadProducts());
   }
 
@@ -385,10 +386,7 @@ class ProductsBloc extends Bloc<ProductsEvent, ProductsState> {
     emit(state.copyWith(selectedProduct: null));
   }
 
-  void _onProductsUpdated(
-    ProductsUpdated event,
-    Emitter<ProductsState> emit,
-  ) {
+  void _onProductsUpdated(ProductsUpdated event, Emitter<ProductsState> emit) {
     final query = state.searchQuery.trim().toLowerCase();
     final products = query.isEmpty
         ? event.products
@@ -397,23 +395,25 @@ class ProductsBloc extends Bloc<ProductsEvent, ProductsState> {
                 (product.description?.toLowerCase().contains(query) ?? false);
           }).toList();
 
-    emit(state.copyWith(
-      status: ProductsStatus.success,
-      isLoading: false,
-      isWatching: true,
-      products: products,
-      errorMessage: null,
-    ));
+    emit(
+      state.copyWith(
+        status: ProductsStatus.success,
+        isLoading: false,
+        isWatching: true,
+        products: products,
+        errorMessage: null,
+      ),
+    );
   }
 
-  void _onWatchFailed(
-    ProductWatchFailed event,
-    Emitter<ProductsState> emit,
-  ) {
-    emit(state.copyWith(
-      isWatching: false,
-      errorMessage: event.message,
-    ));
+  void _onWatchFailed(ProductWatchFailed event, Emitter<ProductsState> emit) {
+    emit(
+      state.copyWith(
+        status: ProductsStatus.failure,
+        isWatching: false,
+        errorMessage: event.message,
+      ),
+    );
   }
 
   // =========================================================

@@ -1,4 +1,3 @@
-
 import 'package:injectable/injectable.dart';
 
 import '../../../../../core/database/daos/system/sync_logs_dao.dart';
@@ -7,8 +6,7 @@ import '../models/sync_log_model.dart';
 import 'sync_logs_local_datasource.dart';
 
 @LazySingleton(as: SyncLogsLocalDataSource)
-class SyncLogsLocalDataSourceImpl
-    implements SyncLogsLocalDataSource {
+class SyncLogsLocalDataSourceImpl implements SyncLogsLocalDataSource {
   final SyncLogsDao dao;
 
   SyncLogsLocalDataSourceImpl(this.dao);
@@ -59,8 +57,8 @@ class SyncLogsLocalDataSourceImpl
     int limit = 100,
   }) {
     return dao.watchAll(limit: limit).map(
-      (items) => items.map((e) => e.toModel()).toList(),
-    );
+          (items) => items.map((e) => e.toModel()).toList(),
+        );
   }
 
   @override
@@ -102,8 +100,8 @@ class SyncLogsLocalDataSourceImpl
     int limit = 50,
   }) {
     return dao.watchFailed(limit: limit).map(
-      (items) => items.map((e) => e.toModel()).toList(),
-    );
+          (items) => items.map((e) => e.toModel()).toList(),
+        );
   }
 
   @override

@@ -1,10 +1,8 @@
-
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:injectable/injectable.dart';
-
 
 import '../../domain/entities/journal_entry.dart';
 import '../../domain/usecases/journal_entries/journal_entry_crud_usecases.dart';
@@ -12,7 +10,7 @@ import '../../domain/usecases/journal_entries/journal_entry_query_usecases.dart'
 import 'journal_entries_event.dart';
 import 'journal_entries_state.dart';
 
-@lazySingleton
+@injectable
 class JournalEntriesBloc
     extends Bloc<JournalEntriesEvent, JournalEntriesState> {
   final GetAllJournalEntries _getAll;
@@ -26,10 +24,12 @@ class JournalEntriesBloc
   final UpdateJournalEntry _update;
   final DeleteJournalEntryDraft _deleteDraft;
 
-  StreamSubscription<Either<String, List<JournalEntry>>>?
-      _subscription;
+  StreamSubscription<Either<String, List<JournalEntry>>>? _subscription;
+
+  bool _posting = false;
 
   JournalEntriesBloc(
+    ChangeJournalPosting posting,
     this._getAll,
     this._watchAll,
     this._getById,
@@ -40,6 +40,24 @@ class JournalEntriesBloc
     this._update,
     this._deleteDraft,
   ) : super(const JournalEntriesState.initial()) {
+    on<ChangePostingRequested>((event, emit) async {
+      if (_posting) return;
+      _posting = true;
+      try {
+        final result = await posting(event.id,
+                reverse: event.reverse, reason: event.reason)
+            .run();
+        if (emit.isDone) return;
+        result.match(
+          (message) => emit(JournalEntriesState.error(message)),
+          (id) => emit(
+              JournalEntriesState.success(message: 'تم حفظ القيد رقم $id')),
+        );
+        if (!isClosed) add(const JournalEntriesEvent.load());
+      } finally {
+        _posting = false;
+      }
+    });
     on<JournalEntriesLoadRequested>(_onLoad);
     on<JournalEntriesWatchRequested>(_onWatch);
 

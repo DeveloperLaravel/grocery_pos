@@ -3,16 +3,20 @@ import 'package:injectable/injectable.dart';
 
 import '../../app_database.dart';
 
+import '../../tables/licensing/activated_devices_table.dart';
+
+part 'activated_devices_dao.g.dart';
+
 typedef ActivatedDeviceRow = ActivatedDeviceDb;
 
+@DriftAccessor(tables: [ActivatedDevices])
 @lazySingleton
-class ActivatedDevicesDao {
-  final AppDatabase db;
-
-  ActivatedDevicesDao(this.db);
+class ActivatedDevicesDao extends DatabaseAccessor<AppDatabase>
+    with _$ActivatedDevicesDaoMixin {
+  ActivatedDevicesDao(super.db);
 
   Future<List<ActivatedDeviceRow>> getForLicense(int id) {
-    return (db.select(db.activatedDevices)
+    return (attachedDatabase.select(attachedDatabase.activatedDevices)
           ..where((table) => table.licenseId.equals(id)))
         .get();
   }
@@ -21,12 +25,13 @@ class ActivatedDevicesDao {
     int id,
     String fingerprint,
   ) {
-    return (db.select(db.activatedDevices)
+    return (attachedDatabase.select(attachedDatabase.activatedDevices)
           ..where(
             (table) =>
                 table.licenseId.equals(id) &
                 table.fingerprint.equals(fingerprint),
           )
+          ..orderBy([(t) => OrderingTerm.desc(t.id)])
           ..limit(1))
         .getSingleOrNull();
   }
@@ -36,7 +41,7 @@ class ActivatedDevicesDao {
     required String fingerprint,
     String? deviceName,
   }) {
-    return db.into(db.activatedDevices).insert(
+    return attachedDatabase.into(attachedDatabase.activatedDevices).insert(
           ActivatedDevicesCompanion.insert(
             licenseId: licenseId,
             fingerprint: fingerprint,
@@ -48,7 +53,7 @@ class ActivatedDevicesDao {
 
   Future<bool> deactivate(int id) async {
     final affectedRows =
-        await (db.update(db.activatedDevices)
+        await (attachedDatabase.update(attachedDatabase.activatedDevices)
               ..where((table) => table.id.equals(id)))
             .write(
       const ActivatedDevicesCompanion(

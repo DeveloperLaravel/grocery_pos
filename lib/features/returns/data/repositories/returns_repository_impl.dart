@@ -1,4 +1,3 @@
-
 import 'dart:async';
 
 import 'package:fpdart/fpdart.dart';
@@ -23,19 +22,24 @@ class ReturnsRepositoryImpl implements ReturnsRepository {
   ) {
     return TaskEither.tryCatch(
       action,
-      (error, stackTrace) => error.toString(),
+      (error, stackTrace) =>
+          error is StateError && RegExp(r'[؀-ۿ]').hasMatch(error.message)
+              ? error.message
+              : 'تعذر تنفيذ عملية المرتجع. راجع البيانات وحاول مجدداً',
     );
   }
 
   Stream<Either<String, T>> _watch<T>(
     Stream<T> stream,
   ) {
-    return stream.map<Either<String, T>>(
+    return stream
+        .map<Either<String, T>>(
       (value) => Right(value),
-    ).transform(
+    )
+        .transform(
       StreamTransformer.fromHandlers(
         handleError: (error, stackTrace, sink) {
-          sink.add(Left(error.toString()));
+          sink.add(Left('تعذر تحديث قائمة المرتجعات'));
         },
       ),
     );
@@ -57,15 +61,15 @@ class ReturnsRepositoryImpl implements ReturnsRepository {
     int? createdBy,
   }) {
     return _task(() => _local.createReturn(
-      returnNumber: returnNumber,
-      saleId: saleId,
-      customerId: customerId,
-      returnType: returnType,
-      refundStatus: refundStatus,
-      reason: reason,
-      notes: notes,
-      createdBy: createdBy,
-    ));
+          returnNumber: returnNumber,
+          saleId: saleId,
+          customerId: customerId,
+          returnType: returnType,
+          refundStatus: refundStatus,
+          reason: reason,
+          notes: notes,
+          createdBy: createdBy,
+        ));
   }
 
   @override
@@ -138,8 +142,7 @@ class ReturnsRepositoryImpl implements ReturnsRepository {
 
   @override
   TaskEither<String, Unit> recalculateReturn(int returnId) {
-    return _task(() => _local.recalculateReturn(returnId))
-        .map((_) => unit);
+    return _task(() => _local.recalculateReturn(returnId)).map((_) => unit);
   }
 
   @override
@@ -148,9 +151,9 @@ class ReturnsRepositoryImpl implements ReturnsRepository {
     required int confirmedBy,
   }) {
     return _task(() => _local.confirmReturn(
-      returnId: returnId,
-      confirmedBy: confirmedBy,
-    )).map((_) => unit);
+          returnId: returnId,
+          confirmedBy: confirmedBy,
+        )).map((_) => unit);
   }
 
   @override
@@ -159,9 +162,9 @@ class ReturnsRepositoryImpl implements ReturnsRepository {
     required int cancelledBy,
   }) {
     return _task(() => _local.cancelReturn(
-      returnId: returnId,
-      cancelledBy: cancelledBy,
-    )).map((_) => unit);
+          returnId: returnId,
+          cancelledBy: cancelledBy,
+        )).map((_) => unit);
   }
 
   @override
@@ -176,21 +179,29 @@ class ReturnsRepositoryImpl implements ReturnsRepository {
     String? notes,
   }) {
     return _task(() => _local.updateReturnNotes(
-      returnId: returnId,
-      reason: reason,
-      notes: notes,
-    ));
+          returnId: returnId,
+          reason: reason,
+          notes: notes,
+        ));
   }
 
   @override
   TaskEither<String, Unit> recordRefund({
     required int returnId,
     required double amount,
+    required String operationKey,
+    required String method,
+    required int? shiftId,
+    required int expectedRefundedMillimes,
   }) {
     return _task(() => _local.recordRefund(
-      returnId: returnId,
-      amount: amount,
-    )).map((_) => unit);
+          returnId: returnId,
+          amount: amount,
+          operationKey: operationKey,
+          method: method,
+          shiftId: shiftId,
+          expectedRefundedMillimes: expectedRefundedMillimes,
+        )).map((_) => unit);
   }
 
   @override
@@ -291,31 +302,31 @@ class ReturnsRepositoryImpl implements ReturnsRepository {
     String? notes,
   }) {
     return _task(() => _local.addItem(
-      returnId: returnId,
-      saleItemId: saleItemId,
-      productId: productId,
-      productUnitId: productUnitId,
-      productName: productName,
-      unitName: unitName,
-      quantity: quantity,
-      conversionFactor: conversionFactor,
-      baseQuantity: baseQuantity,
-      baseUnit: baseUnit,
-      unitPrice: unitPrice,
-      originalQuantity: originalQuantity,
-      originalBaseQuantity: originalBaseQuantity,
-      discountPercentage: discountPercentage,
-      discountAmount: discountAmount,
-      taxPercentage: taxPercentage,
-      taxAmount: taxAmount,
-      subtotal: subtotal,
-      totalAmount: totalAmount,
-      itemCondition: itemCondition,
-      inventoryDisposition: inventoryDisposition,
-      addedToStock: addedToStock,
-      reason: reason,
-      notes: notes,
-    ));
+          returnId: returnId,
+          saleItemId: saleItemId,
+          productId: productId,
+          productUnitId: productUnitId,
+          productName: productName,
+          unitName: unitName,
+          quantity: quantity,
+          conversionFactor: conversionFactor,
+          baseQuantity: baseQuantity,
+          baseUnit: baseUnit,
+          unitPrice: unitPrice,
+          originalQuantity: originalQuantity,
+          originalBaseQuantity: originalBaseQuantity,
+          discountPercentage: discountPercentage,
+          discountAmount: discountAmount,
+          taxPercentage: taxPercentage,
+          taxAmount: taxAmount,
+          subtotal: subtotal,
+          totalAmount: totalAmount,
+          itemCondition: itemCondition,
+          inventoryDisposition: inventoryDisposition,
+          addedToStock: addedToStock,
+          reason: reason,
+          notes: notes,
+        ));
   }
 
   @override
@@ -337,22 +348,22 @@ class ReturnsRepositoryImpl implements ReturnsRepository {
     String? notes,
   }) {
     return _task(() => _local.updateItem(
-      itemId: itemId,
-      quantity: quantity,
-      conversionFactor: conversionFactor,
-      baseQuantity: baseQuantity,
-      unitPrice: unitPrice,
-      discountPercentage: discountPercentage,
-      discountAmount: discountAmount,
-      taxPercentage: taxPercentage,
-      taxAmount: taxAmount,
-      subtotal: subtotal,
-      totalAmount: totalAmount,
-      itemCondition: itemCondition,
-      inventoryDisposition: inventoryDisposition,
-      reason: reason,
-      notes: notes,
-    ));
+          itemId: itemId,
+          quantity: quantity,
+          conversionFactor: conversionFactor,
+          baseQuantity: baseQuantity,
+          unitPrice: unitPrice,
+          discountPercentage: discountPercentage,
+          discountAmount: discountAmount,
+          taxPercentage: taxPercentage,
+          taxAmount: taxAmount,
+          subtotal: subtotal,
+          totalAmount: totalAmount,
+          itemCondition: itemCondition,
+          inventoryDisposition: inventoryDisposition,
+          reason: reason,
+          notes: notes,
+        ));
   }
 
   @override
@@ -375,9 +386,9 @@ class ReturnsRepositoryImpl implements ReturnsRepository {
     required int saleId,
   }) {
     return _task(() => _local.getPreviouslyReturnedQuantity(
-      saleItemId: saleItemId,
-      saleId: saleId,
-    ));
+          saleItemId: saleItemId,
+          saleId: saleId,
+        ));
   }
 
   @override
@@ -387,10 +398,10 @@ class ReturnsRepositoryImpl implements ReturnsRepository {
     required double originalQuantity,
   }) {
     return _task(() => _local.getAvailableQuantity(
-      saleItemId: saleItemId,
-      saleId: saleId,
-      originalQuantity: originalQuantity,
-    ));
+          saleItemId: saleItemId,
+          saleId: saleId,
+          originalQuantity: originalQuantity,
+        ));
   }
 
   @override
@@ -412,4 +423,9 @@ class ReturnsRepositoryImpl implements ReturnsRepository {
   TaskEither<String, double> getTotalAmount(int returnId) {
     return _task(() => _local.getTotalAmount(returnId));
   }
+
+  @override
+  TaskEither<String, int> draftFromInvoice(
+          String invoice, String number, String disposition) =>
+      _task(() => _local.draftFromInvoice(invoice, number, disposition));
 }

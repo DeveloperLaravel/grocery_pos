@@ -1,6 +1,4 @@
-
 import 'package:injectable/injectable.dart';
-
 
 import '../../../../../core/database/daos/inventory/stores_dao.dart';
 import '../mappers/store_mapper.dart';
@@ -8,8 +6,7 @@ import '../models/store_model.dart';
 import 'stores_local_datasource.dart';
 
 @LazySingleton(as: StoresLocalDataSource)
-class StoresLocalDataSourceImpl
-    implements StoresLocalDataSource {
+class StoresLocalDataSourceImpl implements StoresLocalDataSource {
   final StoresDao _dao;
 
   StoresLocalDataSourceImpl(this._dao);
@@ -46,32 +43,28 @@ class StoresLocalDataSourceImpl
   Future<StoreModel?> getStoreById(int id) async {
     final result = await _dao.getStoreById(id);
 
-    return result == null
-        ? null
-        : StoreMapper.fromDb(result);
+    return result == null ? null : StoreMapper.fromDb(result);
   }
 
   @override
   Future<StoreModel?> getMainStore() async {
     final result = await _dao.getMainStore();
 
-    return result == null
-        ? null
-        : StoreMapper.fromDb(result);
+    return result == null ? null : StoreMapper.fromDb(result);
   }
 
   @override
   Stream<List<StoreModel>> watchAllStores() {
     return _dao.watchAllStores().map(
-      (stores) => stores.map(StoreMapper.fromDb).toList(),
-    );
+          (stores) => stores.map(StoreMapper.fromDb).toList(),
+        );
   }
 
   @override
   Stream<List<StoreModel>> watchActiveStores() {
     return _dao.watchActiveStores().map(
-      (stores) => stores.map(StoreMapper.fromDb).toList(),
-    );
+          (stores) => stores.map(StoreMapper.fromDb).toList(),
+        );
   }
 
   @override

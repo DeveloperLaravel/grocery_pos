@@ -1,4 +1,3 @@
-
 import 'package:drift/drift.dart';
 
 import '../master_data/products/product_units_table.dart';
@@ -29,9 +28,7 @@ class StockMovements extends Table {
         onDelete: KeyAction.restrict,
       )();
 
-  IntColumn get productUnitId => integer()
-      .nullable()
-      .references(
+  IntColumn get productUnitId => integer().nullable().references(
         ProductUnits,
         #id,
         onDelete: KeyAction.setNull,
@@ -52,8 +49,7 @@ class StockMovements extends Table {
         max: 30,
       )();
 
-  TextColumn get referenceType =>
-      text().nullable().withLength(max: 50)();
+  TextColumn get referenceType => text().nullable().withLength(max: 50)();
 
   IntColumn get referenceId => integer().nullable()();
 
@@ -65,8 +61,7 @@ class StockMovements extends Table {
   RealColumn get enteredQuantity => real()();
 
   // Conversion factor to base unit
-  RealColumn get conversionFactor =>
-      real().withDefault(const Constant(1))();
+  RealColumn get conversionFactor => real().withDefault(const Constant(1))();
 
   // Quantity converted to base unit
   RealColumn get quantity => real()();
@@ -89,11 +84,9 @@ class StockMovements extends Table {
   // Cost Information
   // =====================================================
 
-  RealColumn get unitCost =>
-      real().withDefault(const Constant(0))();
+  RealColumn get unitCost => real().withDefault(const Constant(0))();
 
-  RealColumn get totalCost =>
-      real().withDefault(const Constant(0))();
+  RealColumn get totalCost => real().withDefault(const Constant(0))();
 
   // =====================================================
   // Additional Information
@@ -101,8 +94,7 @@ class StockMovements extends Table {
 
   TextColumn get note => text().nullable()();
 
-  TextColumn get createdBy =>
-      text().nullable().withLength(max: 100)();
+  TextColumn get createdBy => text().nullable().withLength(max: 100)();
 
   // =====================================================
   // Timestamps
@@ -111,8 +103,7 @@ class StockMovements extends Table {
   DateTimeColumn get movementDate =>
       dateTime().withDefault(currentDateAndTime)();
 
-  DateTimeColumn get createdAt =>
-      dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
   // =====================================================
   // Constraints
   // =====================================================

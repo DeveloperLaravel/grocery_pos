@@ -67,7 +67,7 @@ class ProductImagesBloc extends Bloc<ProductImagesEvent, ProductImagesState> {
 
   List<ProductImage> _imagesForProduct(int productId) {
     return state.maybeWhen(
-      loaded: (id, images, _, __) => id == productId ? images : const [],
+      loaded: (id, images, _, _) => id == productId ? images : const [],
       processing: (id, images, _) => id == productId ? images : const [],
       error: (_, images, id) => id == productId ? images : const [],
       orElse: () => const [],
@@ -76,10 +76,10 @@ class ProductImagesBloc extends Bloc<ProductImagesEvent, ProductImagesState> {
 
   int? get _stateProductId {
     return state.maybeWhen(
-      loaded: (id, _, __, ___) => id,
-      processing: (id, _, __) => id,
+      loaded: (id, _, _, _) => id,
+      processing: (id, _, _) => id,
       loading: (id) => id,
-      error: (_, __, id) => id,
+      error: (_, _, id) => id,
       orElse: () => _currentProductId,
     );
   }
@@ -92,12 +92,14 @@ class ProductImagesBloc extends Bloc<ProductImagesEvent, ProductImagesState> {
     bool isProcessing = false,
   }) {
     _currentProductId = productId;
-    emit(ProductImagesState.loaded(
-      productId: productId,
-      images: images,
-      isWatching: isWatching,
-      isProcessing: isProcessing,
-    ));
+    emit(
+      ProductImagesState.loaded(
+        productId: productId,
+        images: images,
+        isWatching: isWatching,
+        isProcessing: isProcessing,
+      ),
+    );
   }
 
   void _emitError(
@@ -107,11 +109,13 @@ class ProductImagesBloc extends Bloc<ProductImagesEvent, ProductImagesState> {
     List<ProductImage>? images,
   }) {
     final id = productId ?? _stateProductId;
-    emit(ProductImagesState.error(
-      message: message,
-      images: images ?? (id == null ? const [] : _imagesForProduct(id)),
-      productId: id,
-    ));
+    emit(
+      ProductImagesState.error(
+        message: message,
+        images: images ?? (id == null ? const [] : _imagesForProduct(id)),
+        productId: id,
+      ),
+    );
   }
 
   Future<void> _onLoad(
@@ -129,9 +133,7 @@ class ProductImagesBloc extends Bloc<ProductImagesEvent, ProductImagesState> {
 
     _currentProductId = event.productId;
 
-    emit(ProductImagesState.loading(
-      productId: event.productId,
-    ));
+    emit(ProductImagesState.loading(productId: event.productId));
 
     final result = await _getProductImages(event.productId);
 
@@ -169,11 +171,7 @@ class ProductImagesBloc extends Bloc<ProductImagesEvent, ProductImagesState> {
 
     if (result.isLeft()) {
       result.match(
-        (failure) => _emitError(
-          emit,
-          failure,
-          productId: event.productId,
-        ),
+        (failure) => _emitError(emit, failure, productId: event.productId),
         (_) {},
       );
       return;
@@ -182,11 +180,7 @@ class ProductImagesBloc extends Bloc<ProductImagesEvent, ProductImagesState> {
     final stream = result.getRight().toNullable();
 
     if (stream == null) {
-      _emitError(
-        emit,
-        'تعذر إنشاء مراقبة الصور',
-        productId: event.productId,
-      );
+      _emitError(emit, 'تعذر إنشاء مراقبة الصور', productId: event.productId);
       return;
     }
 
@@ -202,9 +196,7 @@ class ProductImagesBloc extends Bloc<ProductImagesEvent, ProductImagesState> {
     _subscription = stream.listen(
       (images) {
         if (!isClosed && _currentProductId == event.productId) {
-          add(ProductImagesEvent.imagesUpdated(
-            images: images,
-          ));
+          add(ProductImagesEvent.imagesUpdated(images: images));
         }
       },
       onError: (Object error, StackTrace stackTrace) {
@@ -237,31 +229,28 @@ class ProductImagesBloc extends Bloc<ProductImagesEvent, ProductImagesState> {
     final productId = event.image.productId;
     final previousImages = _imagesForProduct(productId);
 
-    emit(ProductImagesState.processing(
-      productId: productId,
-      images: previousImages,
-      operation: 'insert',
-    ));
+    emit(
+      ProductImagesState.processing(
+        productId: productId,
+        images: previousImages,
+        operation: 'insert',
+      ),
+    );
 
     final result = await _insertProductImage(event.image);
 
     if (isClosed) return;
 
-    result.match(
-      (failure) => _emitError(
-        emit,
-        failure,
+    result.match((failure) => _emitError(emit, failure, productId: productId), (
+      _,
+    ) {
+      _emitLoaded(
+        emit: emit,
         productId: productId,
-      ),
-      (_) {
-        _emitLoaded(
-          emit: emit,
-          productId: productId,
-          images: _imagesForProduct(productId),
-          isWatching: _subscription != null,
-        );
-      },
-    );
+        images: _imagesForProduct(productId),
+        isWatching: _subscription != null,
+      );
+    });
 
     if (_subscription == null && result.isRight()) {
       add(ProductImagesEvent.load(productId: productId));
@@ -275,44 +264,41 @@ class ProductImagesBloc extends Bloc<ProductImagesEvent, ProductImagesState> {
     final productId = event.image.productId;
     final previousImages = _imagesForProduct(productId);
 
-    emit(ProductImagesState.processing(
-      productId: productId,
-      images: previousImages,
-      operation: 'update',
-    ));
+    emit(
+      ProductImagesState.processing(
+        productId: productId,
+        images: previousImages,
+        operation: 'update',
+      ),
+    );
 
     final result = await _updateProductImage(event.image);
 
     if (isClosed) return;
 
-    result.match(
-      (failure) => _emitError(
-        emit,
-        failure,
-        productId: productId,
-      ),
-      (success) {
-        if (!success) {
-          _emitError(
-            emit,
-            'لم يتم العثور على الصورة لتحديثها',
-            productId: productId,
-          );
-          return;
-        }
-
-        _emitLoaded(
-          emit: emit,
+    result.match((failure) => _emitError(emit, failure, productId: productId), (
+      success,
+    ) {
+      if (!success) {
+        _emitError(
+          emit,
+          'لم يتم العثور على الصورة لتحديثها',
           productId: productId,
-          images: _imagesForProduct(productId),
-          isWatching: _subscription != null,
         );
+        return;
+      }
 
-        if (_subscription == null) {
-          add(ProductImagesEvent.load(productId: productId));
-        }
-      },
-    );
+      _emitLoaded(
+        emit: emit,
+        productId: productId,
+        images: _imagesForProduct(productId),
+        isWatching: _subscription != null,
+      );
+
+      if (_subscription == null) {
+        add(ProductImagesEvent.load(productId: productId));
+      }
+    });
   }
 
   Future<void> _onSetPrimary(
@@ -321,11 +307,13 @@ class ProductImagesBloc extends Bloc<ProductImagesEvent, ProductImagesState> {
   ) async {
     final previousImages = _imagesForProduct(event.productId);
 
-    emit(ProductImagesState.processing(
-      productId: event.productId,
-      images: previousImages,
-      operation: 'setPrimary',
-    ));
+    emit(
+      ProductImagesState.processing(
+        productId: event.productId,
+        images: previousImages,
+        operation: 'setPrimary',
+      ),
+    );
 
     final result = await _setPrimaryProductImage(
       productId: event.productId,
@@ -335,11 +323,7 @@ class ProductImagesBloc extends Bloc<ProductImagesEvent, ProductImagesState> {
     if (isClosed) return;
 
     result.match(
-      (failure) => _emitError(
-        emit,
-        failure,
-        productId: event.productId,
-      ),
+      (failure) => _emitError(emit, failure, productId: event.productId),
       (_) {
         _emitLoaded(
           emit: emit,
@@ -349,9 +333,7 @@ class ProductImagesBloc extends Bloc<ProductImagesEvent, ProductImagesState> {
         );
 
         if (_subscription == null) {
-          add(ProductImagesEvent.load(
-            productId: event.productId,
-          ));
+          add(ProductImagesEvent.load(productId: event.productId));
         }
       },
     );
@@ -370,51 +352,44 @@ class ProductImagesBloc extends Bloc<ProductImagesEvent, ProductImagesState> {
 
     final previousImages = _imagesForProduct(productId);
 
-    emit(ProductImagesState.processing(
-      productId: productId,
-      images: previousImages,
-      operation: 'delete',
-    ));
+    emit(
+      ProductImagesState.processing(
+        productId: productId,
+        images: previousImages,
+        operation: 'delete',
+      ),
+    );
 
     final result = await _deleteProductImage(event.id);
 
     if (isClosed) return;
 
-    result.match(
-      (failure) => _emitError(
-        emit,
-        failure,
-        productId: productId,
-      ),
-      (success) {
-        if (!success) {
-          _emitError(
-            emit,
-            'لم يتم العثور على الصورة لحذفها',
-            productId: productId,
-          );
-          return;
-        }
-
-        _emitLoaded(
-          emit: emit,
+    result.match((failure) => _emitError(emit, failure, productId: productId), (
+      success,
+    ) {
+      if (!success) {
+        _emitError(
+          emit,
+          'لم يتم العثور على الصورة لحذفها',
           productId: productId,
-          images: _imagesForProduct(productId),
-          isWatching: _subscription != null,
         );
+        return;
+      }
 
-        if (_subscription == null) {
-          add(ProductImagesEvent.load(
-            productId: productId,
-          ));
-        }
-      },
-    );
+      _emitLoaded(
+        emit: emit,
+        productId: productId,
+        images: _imagesForProduct(productId),
+        isWatching: _subscription != null,
+      );
+
+      if (_subscription == null) {
+        add(ProductImagesEvent.load(productId: productId));
+      }
+    });
   }
 
-  Future<void> _onStopWatching(
-    Emitter<ProductImagesState> emit,
-  ) async {
+  Future<void> _onStopWatching(Emitter<ProductImagesState> emit) async {
     ++_requestGeneration;
     await _subscription?.cancel();
     _subscription = null;

@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -193,166 +192,151 @@ class _StoresFormDialogState extends State<StoresFormDialog> {
           ),
           child: Column(
             children: [
-            Padding(
-              padding: const EdgeInsets.all(20),
-              child: Row(
-                children: [
-                  Icon(
-                    widget.isEditing
-                        ? Icons.edit_outlined
-                        : Icons.add_business_outlined,
-                    color: colors.primary,
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      widget.isEditing
-                          ? 'تعديل بيانات المخزن'
-                          : 'إضافة مخزن جديد',
-                      style: Theme.of(context)
-                          .textTheme
-                          .titleLarge
-                          ?.copyWith(
-                            fontWeight: FontWeight.bold,
-                          ),
-                    ),
-                  ),
-                  IconButton(
-                    onPressed: () => Navigator.pop(context),
-                    icon: const Icon(Icons.close),
-                  ),
-                ],
-              ),
-            ),
-            const Divider(height: 1),
-            Expanded(
-              child: Form(
-                key: _formKey,
-                child: ListView(
-                  padding: const EdgeInsets.all(20),
+              Padding(
+                padding: const EdgeInsets.all(20),
+                child: Row(
                   children: [
-                    _sectionTitle('المعلومات الأساسية'),
-                    const SizedBox(height: 14),
-
-                    _field(
-                      controller: _nameController,
-                      label: 'اسم المخزن',
-                      icon: Icons.warehouse_outlined,
-                      required: true,
-                      validator: _requiredValidator,
+                    Icon(
+                      widget.isEditing
+                          ? Icons.edit_outlined
+                          : Icons.add_business_outlined,
+                      color: colors.primary,
                     ),
-                    const SizedBox(height: 14),
-
-                    _field(
-                      controller: _codeController,
-                      label: 'كود المخزن',
-                      icon: Icons.qr_code_rounded,
-                    ),
-                    const SizedBox(height: 14),
-
-                    _field(
-                      controller: _descriptionController,
-                      label: 'وصف المخزن',
-                      icon: Icons.description_outlined,
-                      maxLines: 2,
-                    ),
-
-                    const SizedBox(height: 24),
-                    _sectionTitle('بيانات التواصل'),
-                    const SizedBox(height: 14),
-
-                    _field(
-                      controller: _phoneController,
-                      label: 'رقم الهاتف',
-                      icon: Icons.phone_outlined,
-                      keyboardType: TextInputType.phone,
-                    ),
-                    const SizedBox(height: 14),
-
-                    _field(
-                      controller: _emailController,
-                      label: 'البريد الإلكتروني',
-                      icon: Icons.email_outlined,
-                      keyboardType: TextInputType.emailAddress,
-                      validator: _emailValidator,
-                    ),
-                    const SizedBox(height: 14),
-
-                    _field(
-                      controller: _cityController,
-                      label: 'المدينة',
-                      icon: Icons.location_city_outlined,
-                    ),
-                    const SizedBox(height: 14),
-
-                    _field(
-                      controller: _addressController,
-                      label: 'العنوان',
-                      icon: Icons.location_on_outlined,
-                      maxLines: 2,
-                    ),
-
-                    const SizedBox(height: 24),
-                    _sectionTitle('إعدادات المخزن'),
-                    const SizedBox(height: 8),
-
-                    SwitchListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: const Text('المخزن نشط'),
-                      subtitle: const Text(
-                        'السماح باستخدام المخزن في العمليات',
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        widget.isEditing
+                            ? 'تعديل بيانات المخزن'
+                            : 'إضافة مخزن جديد',
+                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                              fontWeight: FontWeight.bold,
+                            ),
                       ),
-                      value: _isActive,
-                      onChanged: (value) {
-                        setState(() => _isActive = value);
-                      },
                     ),
-
-                    const SizedBox(height: 12),
-                    _field(
-                      controller: _notesController,
-                      label: 'ملاحظات إضافية',
-                      icon: Icons.notes_outlined,
-                      maxLines: 3,
+                    IconButton(
+                      onPressed: () => Navigator.pop(context),
+                      icon: const Icon(Icons.close),
                     ),
                   ],
                 ),
               ),
-            ),
-            const Divider(height: 1),
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton(
-                      onPressed: _saving
-                          ? null
-                          : () => Navigator.pop(context),
-                      child: const Text('إلغاء'),
-                    ),
+              const Divider(height: 1),
+              Expanded(
+                child: Form(
+                  key: _formKey,
+                  child: ListView(
+                    padding: const EdgeInsets.all(20),
+                    children: [
+                      _sectionTitle('المعلومات الأساسية'),
+                      const SizedBox(height: 14),
+                      _field(
+                        controller: _nameController,
+                        label: 'اسم المخزن',
+                        icon: Icons.warehouse_outlined,
+                        required: true,
+                        validator: _requiredValidator,
+                      ),
+                      const SizedBox(height: 14),
+                      _field(
+                        controller: _codeController,
+                        label: 'كود المخزن',
+                        icon: Icons.qr_code_rounded,
+                      ),
+                      const SizedBox(height: 14),
+                      _field(
+                        controller: _descriptionController,
+                        label: 'وصف المخزن',
+                        icon: Icons.description_outlined,
+                        maxLines: 2,
+                      ),
+                      const SizedBox(height: 24),
+                      _sectionTitle('بيانات التواصل'),
+                      const SizedBox(height: 14),
+                      _field(
+                        controller: _phoneController,
+                        label: 'رقم الهاتف',
+                        icon: Icons.phone_outlined,
+                        keyboardType: TextInputType.phone,
+                      ),
+                      const SizedBox(height: 14),
+                      _field(
+                        controller: _emailController,
+                        label: 'البريد الإلكتروني',
+                        icon: Icons.email_outlined,
+                        keyboardType: TextInputType.emailAddress,
+                        validator: _emailValidator,
+                      ),
+                      const SizedBox(height: 14),
+                      _field(
+                        controller: _cityController,
+                        label: 'المدينة',
+                        icon: Icons.location_city_outlined,
+                      ),
+                      const SizedBox(height: 14),
+                      _field(
+                        controller: _addressController,
+                        label: 'العنوان',
+                        icon: Icons.location_on_outlined,
+                        maxLines: 2,
+                      ),
+                      const SizedBox(height: 24),
+                      _sectionTitle('إعدادات المخزن'),
+                      const SizedBox(height: 8),
+                      SwitchListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: const Text('المخزن نشط'),
+                        subtitle: const Text(
+                          'السماح باستخدام المخزن في العمليات',
+                        ),
+                        value: _isActive,
+                        onChanged: (value) {
+                          setState(() => _isActive = value);
+                        },
+                      ),
+                      const SizedBox(height: 12),
+                      _field(
+                        controller: _notesController,
+                        label: 'ملاحظات إضافية',
+                        icon: Icons.notes_outlined,
+                        maxLines: 3,
+                      ),
+                    ],
                   ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: FilledButton.icon(
-                      onPressed: _saving ? null : _save,
-                      icon: _saving
-                          ? const SizedBox(
-                              width: 17,
-                              height: 17,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                              ),
-                            )
-                          : const Icon(Icons.save_outlined),
-                      label: Text(
-                        widget.isEditing ? 'حفظ التعديلات' : 'إضافة المخزن',
+                ),
+              ),
+              const Divider(height: 1),
+              Padding(
+                padding: const EdgeInsets.all(16),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton(
+                        onPressed:
+                            _saving ? null : () => Navigator.pop(context),
+                        child: const Text('إلغاء'),
                       ),
                     ),
-                  ),
-                ],
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: FilledButton.icon(
+                        onPressed: _saving ? null : _save,
+                        icon: _saving
+                            ? const SizedBox(
+                                width: 17,
+                                height: 17,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
+                              )
+                            : const Icon(Icons.save_outlined),
+                        label: Text(
+                          widget.isEditing ? 'حفظ التعديلات' : 'إضافة المخزن',
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
             ],
           ),
         ),

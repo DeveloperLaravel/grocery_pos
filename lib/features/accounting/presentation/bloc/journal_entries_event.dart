@@ -1,4 +1,3 @@
-
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import '../../domain/entities/journal_entry.dart';
@@ -7,11 +6,9 @@ part 'journal_entries_event.freezed.dart';
 
 @freezed
 sealed class JournalEntriesEvent with _$JournalEntriesEvent {
-  const factory JournalEntriesEvent.load() =
-      JournalEntriesLoadRequested;
+  const factory JournalEntriesEvent.load() = JournalEntriesLoadRequested;
 
-  const factory JournalEntriesEvent.watch() =
-      JournalEntriesWatchRequested;
+  const factory JournalEntriesEvent.watch() = JournalEntriesWatchRequested;
 
   const factory JournalEntriesEvent.watchData(
     List<JournalEntry> entries,
@@ -46,4 +43,9 @@ sealed class JournalEntriesEvent with _$JournalEntriesEvent {
 
   const factory JournalEntriesEvent.deleteDraft(int id) =
       JournalEntryDeleteDraftRequested;
+  const factory JournalEntriesEvent.changePosting(
+    int id,
+    bool reverse,
+    String reason,
+  ) = ChangePostingRequested;
 }

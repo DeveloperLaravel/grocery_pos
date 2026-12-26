@@ -1,4 +1,3 @@
-
 import 'package:drift/drift.dart';
 
 import '../master_data/products/products_table.dart';
@@ -25,11 +24,9 @@ class ProductStocks extends Table {
   // Quantities (Base Unit)
   RealColumn get quantity => real().withDefault(const Constant(0))();
 
-  RealColumn get reservedQuantity =>
-      real().withDefault(const Constant(0))();
+  RealColumn get reservedQuantity => real().withDefault(const Constant(0))();
 
-  RealColumn get availableQuantity =>
-      real().withDefault(const Constant(0))();
+  RealColumn get availableQuantity => real().withDefault(const Constant(0))();
 
   // Stock Limits
   RealColumn get minStock => real().withDefault(const Constant(0))();
@@ -47,11 +44,9 @@ class ProductStocks extends Table {
   // Timestamps
   DateTimeColumn get lastMovementAt => dateTime().nullable()();
 
-  DateTimeColumn get createdAt =>
-      dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
 
-  DateTimeColumn get updatedAt =>
-      dateTime().nullable()();
+  DateTimeColumn get updatedAt => dateTime().nullable()();
 
   @override
   List<Set<Column>> get uniqueKeys => [

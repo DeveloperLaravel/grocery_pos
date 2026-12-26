@@ -15,5 +15,7 @@ class DeviceRegistrationsDaoManager {
   DeviceRegistrationsDaoManager(this._db);
   $$DeviceRegistrationsTableTableManager get deviceRegistrations =>
       $$DeviceRegistrationsTableTableManager(
-          _db.attachedDatabase, _db.deviceRegistrations);
+        _db.attachedDatabase,
+        _db.deviceRegistrations,
+      );
 }

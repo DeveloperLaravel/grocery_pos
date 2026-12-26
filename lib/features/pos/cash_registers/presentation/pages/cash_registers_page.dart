@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -25,8 +24,7 @@ class CashRegistersPage extends StatefulWidget {
 }
 
 class _CashRegistersPageState extends State<CashRegistersPage> {
-  final TextEditingController _searchController =
-      TextEditingController();
+  final TextEditingController _searchController = TextEditingController();
 
   bool _activeOnly = false;
   String _searchQuery = '';
@@ -62,8 +60,7 @@ class _CashRegistersPageState extends State<CashRegistersPage> {
           register.registerCode.toLowerCase().contains(query) ||
           (register.drawerCode ?? '').toLowerCase().contains(query);
 
-      final matchesActive =
-          !_activeOnly || register.isActive;
+      final matchesActive = !_activeOnly || register.isActive;
 
       return matchesSearch && matchesActive;
     }).toList();
@@ -191,12 +188,9 @@ class _CashRegistersPageState extends State<CashRegistersPage> {
             final registers = _filterRegisters(state.registers);
 
             final totalCount = state.registers.length;
-            final activeCount = state.registers
-                .where((e) => e.isActive)
-                .length;
-            final defaultCount = state.registers
-                .where((e) => e.isDefault)
-                .length;
+            final activeCount = state.registers.where((e) => e.isActive).length;
+            final defaultCount =
+                state.registers.where((e) => e.isDefault).length;
 
             return Column(
               children: [
@@ -380,7 +374,7 @@ class _CashRegistersPageState extends State<CashRegistersPage> {
             itemBuilder: (context, index) {
               final register = registers[index];
 
-              return  CashRegisterCard(
+              return CashRegisterCard(
                 register: register,
                 onEdit: () => _showForm(register: register),
                 onDelete: () => _deleteRegister(register),

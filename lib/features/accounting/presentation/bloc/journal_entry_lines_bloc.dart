@@ -1,17 +1,15 @@
-
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:injectable/injectable.dart';
 
-
 import '../../domain/entities/journal_entry_line.dart';
 import '../../domain/usecases/journal_entry_lines/journal_entry_line_usecases.dart';
 import 'journal_entry_lines_event.dart';
 import 'journal_entry_lines_state.dart';
 
-@lazySingleton
+@injectable
 class JournalEntryLinesBloc
     extends Bloc<JournalEntryLinesEvent, JournalEntryLinesState> {
   final GetJournalEntryLines _getLines;
@@ -22,8 +20,7 @@ class JournalEntryLinesBloc
   final GetJournalEntryTotalDebit _getTotalDebit;
   final GetJournalEntryTotalCredit _getTotalCredit;
 
-  StreamSubscription<Either<String, List<JournalEntryLine>>>?
-      _subscription;
+  StreamSubscription<Either<String, List<JournalEntryLine>>>? _subscription;
 
   JournalEntryLinesBloc(
     this._getLines,

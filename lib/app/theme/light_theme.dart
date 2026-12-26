@@ -1,7 +1,7 @@
-
 import 'package:flutter/material.dart';
 
 import 'app_colors.dart';
+import 'app_theme_extensions.dart';
 
 class LightTheme {
   const LightTheme._();
@@ -9,58 +9,44 @@ class LightTheme {
   static ThemeData get theme {
     const colorScheme = ColorScheme(
       brightness: Brightness.light,
-
       primary: AppColors.primary,
       onPrimary: Colors.white,
-
       secondary: AppColors.secondary,
       onSecondary: Colors.white,
-
       error: AppColors.error,
       onError: Colors.white,
-
       surface: AppColors.lightSurface,
       onSurface: AppColors.lightText,
-
       surfaceContainerHighest: AppColors.lightSurfaceVariant,
       onSurfaceVariant: AppColors.lightSecondaryText,
-
       outline: AppColors.lightBorder,
       outlineVariant: Color(0xFFD5E2DA),
-
       shadow: Colors.black,
       scrim: Colors.black54,
-
       inverseSurface: Color(0xFF263B31),
       onInverseSurface: Colors.white,
       inversePrimary: Color(0xFF8AD9B7),
-
       primaryContainer: Color(0xFFD5F2E4),
       onPrimaryContainer: Color(0xFF064D36),
-
       secondaryContainer: Color(0xFFD5EEEA),
       onSecondaryContainer: Color(0xFF124D47),
-
       tertiary: AppColors.accent,
       onTertiary: Color(0xFF332300),
-
       tertiaryContainer: Color(0xFFFFEDC7),
       onTertiaryContainer: Color(0xFF4D3700),
-
       errorContainer: Color(0xFFFFDAD9),
       onErrorContainer: Color(0xFF690005),
-
       surfaceContainerLowest: Colors.white,
       surfaceContainerLow: Color(0xFFF8FAF8),
       surfaceContainer: Color(0xFFF1F5F2),
       surfaceContainerHigh: Color(0xFFEAF0EC),
-
     );
 
     return ThemeData(
       useMaterial3: true,
       brightness: Brightness.light,
       colorScheme: colorScheme,
+      extensions: const [AppThemeExtension.light],
 
       fontFamily: 'Cairo',
 
@@ -71,7 +57,6 @@ class LightTheme {
       // ======================================
       // AppBar
       // ======================================
-
       appBarTheme: const AppBarTheme(
         backgroundColor: AppColors.lightBackground,
         foregroundColor: AppColors.lightText,
@@ -90,7 +75,6 @@ class LightTheme {
       // ======================================
       // Cards
       // ======================================
-
       cardTheme: CardThemeData(
         color: AppColors.lightSurface,
         elevation: 0,
@@ -98,17 +82,13 @@ class LightTheme {
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(18),
-          side: const BorderSide(
-            color: AppColors.lightBorder,
-            width: 1,
-          ),
+          side: const BorderSide(color: AppColors.lightBorder, width: 1),
         ),
       ),
 
       // ======================================
       // Inputs
       // ======================================
-
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: AppColors.lightSurface,
@@ -120,51 +100,36 @@ class LightTheme {
           color: AppColors.lightSecondaryText,
           fontSize: 13,
         ),
-        labelStyle: const TextStyle(
-          color: AppColors.lightSecondaryText,
-        ),
+        labelStyle: const TextStyle(color: AppColors.lightSecondaryText),
         prefixIconColor: AppColors.lightSecondaryText,
         suffixIconColor: AppColors.lightSecondaryText,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(
-            color: AppColors.lightBorder,
-          ),
+          borderSide: const BorderSide(color: AppColors.lightBorder),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(
-            color: AppColors.lightBorder,
-          ),
+          borderSide: const BorderSide(color: AppColors.lightBorder),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(
-            color: AppColors.primary,
-            width: 1.5,
-          ),
+          borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(
-            color: AppColors.error,
-          ),
+          borderSide: const BorderSide(color: AppColors.error),
         ),
       ),
 
       // ======================================
       // Elevated Buttons
       // ======================================
-
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.primary,
           foregroundColor: Colors.white,
           elevation: 0,
-          padding: const EdgeInsets.symmetric(
-            horizontal: 22,
-            vertical: 15,
-          ),
+          padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 15),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(13),
           ),
@@ -179,16 +144,12 @@ class LightTheme {
       // ======================================
       // Filled Buttons
       // ======================================
-
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           backgroundColor: AppColors.primary,
           foregroundColor: Colors.white,
           elevation: 0,
-          padding: const EdgeInsets.symmetric(
-            horizontal: 22,
-            vertical: 15,
-          ),
+          padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 15),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(13),
           ),
@@ -203,17 +164,11 @@ class LightTheme {
       // ======================================
       // Outlined Buttons
       // ======================================
-
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           foregroundColor: AppColors.primary,
-          side: const BorderSide(
-            color: AppColors.lightBorder,
-          ),
-          padding: const EdgeInsets.symmetric(
-            horizontal: 18,
-            vertical: 14,
-          ),
+          side: const BorderSide(color: AppColors.lightBorder),
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(13),
           ),
@@ -223,7 +178,6 @@ class LightTheme {
       // ======================================
       // Text Buttons
       // ======================================
-
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           foregroundColor: AppColors.primary,
@@ -237,20 +191,15 @@ class LightTheme {
       // ======================================
       // Navigation Bar
       // ======================================
-
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: AppColors.lightSurface,
         elevation: 0,
         indicatorColor: const Color(0xFFDDF3E8),
         height: 72,
-        labelBehavior:
-            NavigationDestinationLabelBehavior.alwaysShow,
+        labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
         iconTheme: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
-            return const IconThemeData(
-              color: AppColors.primary,
-              size: 24,
-            );
+            return const IconThemeData(color: AppColors.primary, size: 24);
           }
 
           return const IconThemeData(
@@ -275,14 +224,11 @@ class LightTheme {
       // ======================================
       // Dialog
       // ======================================
-
       dialogTheme: DialogThemeData(
         backgroundColor: AppColors.lightSurface,
         surfaceTintColor: Colors.transparent,
         elevation: 8,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         titleTextStyle: const TextStyle(
           color: AppColors.lightText,
           fontSize: 18,
@@ -299,20 +245,15 @@ class LightTheme {
       // ======================================
       // List Tiles
       // ======================================
-
       listTileTheme: const ListTileThemeData(
         iconColor: AppColors.primary,
         textColor: AppColors.lightText,
-        contentPadding: EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: 4,
-        ),
+        contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       ),
 
       // ======================================
       // Divider
       // ======================================
-
       dividerTheme: const DividerThemeData(
         color: AppColors.lightBorder,
         thickness: 1,
@@ -322,7 +263,6 @@ class LightTheme {
       // ======================================
       // SnackBar
       // ======================================
-
       snackBarTheme: SnackBarThemeData(
         backgroundColor: const Color(0xFF263B31),
         contentTextStyle: const TextStyle(
@@ -330,22 +270,17 @@ class LightTheme {
           fontFamily: 'Cairo',
         ),
         behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       ),
 
       // ======================================
       // Chip
       // ======================================
-
       chipTheme: ChipThemeData(
         backgroundColor: AppColors.lightSurfaceVariant,
         selectedColor: const Color(0xFFD5F2E4),
         side: BorderSide.none,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(10),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
         labelStyle: const TextStyle(
           color: AppColors.lightText,
           fontFamily: 'Cairo',
@@ -355,7 +290,6 @@ class LightTheme {
       // ======================================
       // Progress
       // ======================================
-
       progressIndicatorTheme: const ProgressIndicatorThemeData(
         color: AppColors.primary,
         linearTrackColor: AppColors.lightSurfaceVariant,
@@ -364,7 +298,6 @@ class LightTheme {
       // ======================================
       // Switch
       // ======================================
-
       switchTheme: SwitchThemeData(
         thumbColor: WidgetStateProperty.resolveWith((states) {
           return states.contains(WidgetState.selected)
@@ -381,27 +314,20 @@ class LightTheme {
       // ======================================
       // Floating Action Button
       // ======================================
-
-      floatingActionButtonTheme:
-          const FloatingActionButtonThemeData(
+      floatingActionButtonTheme: const FloatingActionButtonThemeData(
         backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
         elevation: 3,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.all(
-            Radius.circular(16),
-          ),
+          borderRadius: BorderRadius.all(Radius.circular(16)),
         ),
       ),
 
       // ======================================
       // Data Tables
       // ======================================
-
       dataTableTheme: const DataTableThemeData(
-        headingRowColor: WidgetStatePropertyAll(
-          AppColors.lightSurfaceVariant,
-        ),
+        headingRowColor: WidgetStatePropertyAll(AppColors.lightSurfaceVariant),
         headingTextStyle: TextStyle(
           color: AppColors.lightText,
           fontWeight: FontWeight.bold,

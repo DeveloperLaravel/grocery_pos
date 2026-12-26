@@ -1,4 +1,3 @@
-
 import 'package:drift/drift.dart';
 
 @DataClassName('AccountDb')
@@ -34,9 +33,7 @@ class Accounts extends Table {
       )();
 
   // Parent Account (Self Relation)
-  IntColumn get parentId => integer()
-      .nullable()
-      .references(
+  IntColumn get parentId => integer().nullable().references(
         Accounts,
         #id,
         onDelete: KeyAction.setNull,
@@ -61,11 +58,9 @@ class Accounts extends Table {
       )();
 
   // Audit
-  DateTimeColumn get createdAt =>
-      dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
 
-  DateTimeColumn get updatedAt =>
-      dateTime().nullable()();
+  DateTimeColumn get updatedAt => dateTime().nullable()();
 
   @override
   List<String> get customConstraints => [

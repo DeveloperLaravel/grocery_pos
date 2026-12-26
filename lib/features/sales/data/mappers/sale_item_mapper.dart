@@ -1,4 +1,3 @@
-
 import 'package:drift/drift.dart';
 
 import '../../../../core/database/app_database.dart';
@@ -44,7 +43,7 @@ class SaleItemMapper {
       unitName: Value(entity.unitName ?? ''),
       quantity: Value(entity.quantity),
       conversionFactor: Value(entity.conversionFactor),
-      baseQuantity: Value(entity.baseQuantity),
+      baseQuantity: Value(entity.quantity * entity.conversionFactor),
       unitPrice: Value(entity.unitPrice),
       costPrice: Value(entity.costPrice),
       subtotal: Value(entity.subtotal),

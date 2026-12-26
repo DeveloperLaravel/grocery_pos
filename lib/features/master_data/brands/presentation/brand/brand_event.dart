@@ -13,8 +13,7 @@ sealed class BrandEvent with _$BrandEvent {
   const factory BrandEvent.watchRequested() = BrandWatchRequested;
 
   // جلب علامة تجارية بواسطة ID
-  const factory BrandEvent.getByIdRequested(int id) =
-      BrandGetByIdRequested;
+  const factory BrandEvent.getByIdRequested(int id) = BrandGetByIdRequested;
 
   // استقبال تحديث القائمة من Stream
   const factory BrandEvent.brandsUpdated(
@@ -27,20 +26,16 @@ sealed class BrandEvent with _$BrandEvent {
   ) = BrandWatchFailed;
 
   // إضافة علامة تجارية
-  const factory BrandEvent.createRequested(Brand brand) =
-      BrandCreateRequested;
+  const factory BrandEvent.createRequested(Brand brand) = BrandCreateRequested;
 
   // تعديل علامة تجارية
-  const factory BrandEvent.updateRequested(Brand brand) =
-      BrandUpdateRequested;
+  const factory BrandEvent.updateRequested(Brand brand) = BrandUpdateRequested;
 
   // حذف علامة تجارية
-  const factory BrandEvent.deleteRequested(int id) =
-      BrandDeleteRequested;
+  const factory BrandEvent.deleteRequested(int id) = BrandDeleteRequested;
 
   // البحث
-  const factory BrandEvent.searchChanged(String query) =
-      BrandSearchChanged;
+  const factory BrandEvent.searchChanged(String query) = BrandSearchChanged;
 
   // مسح رسائل النجاح والخطأ
   const factory BrandEvent.clearMessages() = BrandClearMessages;

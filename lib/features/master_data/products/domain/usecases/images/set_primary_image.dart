@@ -2,8 +2,6 @@ import 'package:injectable/injectable.dart';
 
 import '../../repositories/product_repository.dart';
 
-
-
 @lazySingleton
 class SetPrimaryImageUseCase {
   final ProductsRepository _repository;

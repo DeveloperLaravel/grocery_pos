@@ -1,6 +1,5 @@
 import 'dart:ui' as ui;
 
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
@@ -29,8 +28,7 @@ class ExpensesPage extends StatefulWidget {
 }
 
 class _ExpensesPageState extends State<ExpensesPage> {
-  final TextEditingController _searchController =
-      TextEditingController();
+  final TextEditingController _searchController = TextEditingController();
 
   String _selectedFilter = 'all';
 
@@ -125,10 +123,10 @@ class _ExpensesPageState extends State<ExpensesPage> {
     setState(() {});
 
     context.read<ExpensesBloc>().add(
-      ExpensesEvent.searchExpenses(
-        keyword: value,
-      ),
-    );
+          ExpensesEvent.searchExpenses(
+            keyword: value,
+          ),
+        );
   }
 
   // =====================================================
@@ -186,23 +184,23 @@ class _ExpensesPageState extends State<ExpensesPage> {
     });
 
     context.read<ExpensesBloc>().add(
-      ExpensesEvent.filterByDateRange(
-        startDate: DateTime(
-          result.start.year,
-          result.start.month,
-          result.start.day,
-        ),
-        endDate: DateTime(
-          result.end.year,
-          result.end.month,
-          result.end.day,
-          23,
-          59,
-          59,
-          999,
-        ),
-      ),
-    );
+          ExpensesEvent.filterByDateRange(
+            startDate: DateTime(
+              result.start.year,
+              result.start.month,
+              result.start.day,
+            ),
+            endDate: DateTime(
+              result.end.year,
+              result.end.month,
+              result.end.day,
+              23,
+              59,
+              59,
+              999,
+            ),
+          ),
+        );
   }
 
   // =====================================================
@@ -218,8 +216,7 @@ class _ExpensesPageState extends State<ExpensesPage> {
       return;
     }
 
-    if (widget.currentUserId == null ||
-        widget.currentUserId! <= 0) {
+    if (widget.currentUserId == null || widget.currentUserId! <= 0) {
       _showMessage('معرف المستخدم الحالي غير متوفر');
       return;
     }
@@ -277,12 +274,12 @@ class _ExpensesPageState extends State<ExpensesPage> {
 
     if (confirmed == true && mounted) {
       context.read<ExpensesBloc>().add(
-        ExpensesEvent.cancelExpense(
-          id: expenseId,
-          cancelledBy: widget.currentUserId!,
-          reason: reasonController.text.trim(),
-        ),
-      );
+            ExpensesEvent.cancelExpense(
+              id: expenseId,
+              cancelledBy: widget.currentUserId!,
+              reason: reasonController.text.trim(),
+            ),
+          );
     }
 
     reasonController.dispose();
@@ -334,16 +331,16 @@ class _ExpensesPageState extends State<ExpensesPage> {
               child: RefreshIndicator(
                 onRefresh: () async {
                   context.read<ExpensesBloc>().add(
-                    const ExpensesEvent.loadExpenses(),
-                  );
+                        const ExpensesEvent.loadExpenses(),
+                      );
 
                   context.read<ExpensesBloc>().add(
-                    const ExpensesEvent.loadStatistics(),
-                  );
+                        const ExpensesEvent.loadStatistics(),
+                      );
 
                   context.read<ExpensesBloc>().add(
-                    const ExpensesEvent.loadCounts(),
-                  );
+                        const ExpensesEvent.loadCounts(),
+                      );
                 },
                 child: CustomScrollView(
                   physics: const AlwaysScrollableScrollPhysics(),
@@ -396,8 +393,7 @@ class _ExpensesPageState extends State<ExpensesPage> {
                         ),
                         sliver: SliverLayoutBuilder(
                           builder: (context, constraints) {
-                            final width =
-                                constraints.crossAxisExtent;
+                            final width = constraints.crossAxisExtent;
 
                             final columns = width >= 1200
                                 ? 3
@@ -505,9 +501,7 @@ class _ExpensesPageState extends State<ExpensesPage> {
                 Text(
                   'إدارة ومتابعة مصروفات المتجر',
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: Theme.of(context)
-                            .colorScheme
-                            .onSurfaceVariant,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
                 ),
               ],
@@ -517,16 +511,16 @@ class _ExpensesPageState extends State<ExpensesPage> {
             tooltip: 'تحديث',
             onPressed: () {
               context.read<ExpensesBloc>().add(
-                const ExpensesEvent.loadExpenses(),
-              );
+                    const ExpensesEvent.loadExpenses(),
+                  );
 
               context.read<ExpensesBloc>().add(
-                const ExpensesEvent.loadStatistics(),
-              );
+                    const ExpensesEvent.loadStatistics(),
+                  );
 
               context.read<ExpensesBloc>().add(
-                const ExpensesEvent.loadCounts(),
-              );
+                    const ExpensesEvent.loadCounts(),
+                  );
             },
             icon: const Icon(Icons.refresh_rounded),
           ),
@@ -645,9 +639,7 @@ class _ExpensesPageState extends State<ExpensesPage> {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    color: Theme.of(context)
-                        .colorScheme
-                        .onSurfaceVariant,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
             ),
           ],
@@ -767,8 +759,8 @@ class _ExpensesPageState extends State<ExpensesPage> {
                   });
 
                   context.read<ExpensesBloc>().add(
-                    const ExpensesEvent.clearFilters(),
-                  );
+                        const ExpensesEvent.clearFilters(),
+                      );
                 },
                 icon: const Icon(Icons.filter_alt_off_outlined),
                 label: const Text('إزالة فلتر التاريخ'),
@@ -905,9 +897,7 @@ class _ExpensesPageState extends State<ExpensesPage> {
                   Text(
                     _money(expense.totalAmount),
                     style: TextStyle(
-                      color: cancelled
-                          ? Colors.red
-                          : _primary,
+                      color: cancelled ? Colors.red : _primary,
                       fontSize: 15,
                       fontWeight: FontWeight.w900,
                     ),
@@ -1004,8 +994,8 @@ class _ExpensesPageState extends State<ExpensesPage> {
   // =====================================================
 
   Widget _buildEmptyState(BuildContext context) {
-    final searching = _searchController.text.trim().isNotEmpty ||
-        _selectedFilter != 'all';
+    final searching =
+        _searchController.text.trim().isNotEmpty || _selectedFilter != 'all';
 
     return Center(
       child: Padding(
@@ -1052,8 +1042,8 @@ class _ExpensesPageState extends State<ExpensesPage> {
                   });
 
                   context.read<ExpensesBloc>().add(
-                    const ExpensesEvent.clearFilters(),
-                  );
+                        const ExpensesEvent.clearFilters(),
+                      );
                 },
                 icon: const Icon(Icons.filter_alt_off_outlined),
                 label: const Text('إزالة الفلاتر'),

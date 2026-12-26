@@ -1,4 +1,3 @@
-
 import 'package:injectable/injectable.dart';
 
 import '../repositories/coupon_usage_repository.dart';

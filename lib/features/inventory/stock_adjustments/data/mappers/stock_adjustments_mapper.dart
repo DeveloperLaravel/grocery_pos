@@ -1,10 +1,8 @@
-
 import 'package:drift/drift.dart';
 
 import '../../../../../core/database/app_database.dart';
 import '../../domain/entities/stock_adjustment.dart';
 import '../../domain/entities/stock_adjustment_item.dart';
-
 
 class StockAdjustmentsMapper {
   const StockAdjustmentsMapper._();

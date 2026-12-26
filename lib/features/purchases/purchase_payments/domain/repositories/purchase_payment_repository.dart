@@ -1,4 +1,3 @@
-
 import 'package:fpdart/fpdart.dart';
 
 import '../entities/purchase_payment.dart';

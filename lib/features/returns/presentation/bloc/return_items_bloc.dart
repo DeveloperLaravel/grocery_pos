@@ -1,16 +1,14 @@
-
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
-
 
 import '../../domain/usecases/return_items_crud_usecases.dart';
 import '../../domain/usecases/return_items_query_usecases.dart';
 import 'return_items_event.dart';
 import 'return_items_state.dart';
 
-@lazySingleton
+@injectable
 class ReturnItemsBloc extends Bloc<ReturnItemsEvent, ReturnItemsState> {
   // =====================================================
   // CRUD USECASES
@@ -110,42 +108,41 @@ class ReturnItemsBloc extends Bloc<ReturnItemsEvent, ReturnItemsState> {
     ));
   }
 
- Future<void> _refreshStatistics(
-  int returnId,
-  Emitter<ReturnItemsState> emit,
-) async {
-  final count = await _getReturnItemsCount(returnId).run();
-  if (isClosed) return;
+  Future<void> _refreshStatistics(
+    int returnId,
+    Emitter<ReturnItemsState> emit,
+  ) async {
+    final count = await _getReturnItemsCount(returnId).run();
+    if (isClosed) return;
 
-  final quantity = await _getReturnTotalQuantity(returnId).run();
-  if (isClosed) return;
+    final quantity = await _getReturnTotalQuantity(returnId).run();
+    if (isClosed) return;
 
-  final baseQuantity =
-      await _getReturnTotalBaseQuantity(returnId).run();
-  if (isClosed) return;
+    final baseQuantity = await _getReturnTotalBaseQuantity(returnId).run();
+    if (isClosed) return;
 
-  final amount = await _getReturnItemsTotalAmount(returnId).run();
-  if (isClosed) return;
+    final amount = await _getReturnItemsTotalAmount(returnId).run();
+    if (isClosed) return;
 
-  emit(state.copyWith(
-    itemsCount: count.fold(
-      (_) => state.itemsCount,
-      (value) => value,
-    ),
-    totalQuantity: quantity.fold(
-      (_) => state.totalQuantity,
-      (value) => value,
-    ),
-    totalBaseQuantity: baseQuantity.fold(
-      (_) => state.totalBaseQuantity,
-      (value) => value,
-    ),
-    totalAmount: amount.fold(
-      (_) => state.totalAmount,
-      (value) => value,
-    ),
-  ));
-}
+    emit(state.copyWith(
+      itemsCount: count.fold(
+        (_) => state.itemsCount,
+        (value) => value,
+      ),
+      totalQuantity: quantity.fold(
+        (_) => state.totalQuantity,
+        (value) => value,
+      ),
+      totalBaseQuantity: baseQuantity.fold(
+        (_) => state.totalBaseQuantity,
+        (value) => value,
+      ),
+      totalAmount: amount.fold(
+        (_) => state.totalAmount,
+        (value) => value,
+      ),
+    ));
+  }
 
   // =====================================================
   // LOAD ALL
@@ -438,9 +435,11 @@ class ReturnItemsBloc extends Bloc<ReturnItemsEvent, ReturnItemsState> {
         emit(state.copyWith(
           items: item == null
               ? state.items
-              : state.items.map(
-                  (e) => e.id == item.id ? item : e,
-                ).toList(),
+              : state.items
+                  .map(
+                    (e) => e.id == item.id ? item : e,
+                  )
+                  .toList(),
           selectedItem: item ?? state.selectedItem,
           isSaving: false,
           successMessage: 'تم تعديل الصنف بنجاح',
@@ -478,14 +477,18 @@ class ReturnItemsBloc extends Bloc<ReturnItemsEvent, ReturnItemsState> {
           return;
         }
 
-        final item = state.items.where(
-          (e) => e.id == event.itemId,
-        ).firstOrNull;
+        final item = state.items
+            .where(
+              (e) => e.id == event.itemId,
+            )
+            .firstOrNull;
 
         emit(state.copyWith(
-          items: state.items.where(
-            (e) => e.id != event.itemId,
-          ).toList(),
+          items: state.items
+              .where(
+                (e) => e.id != event.itemId,
+              )
+              .toList(),
           selectedItem: state.selectedItem?.id == event.itemId
               ? null
               : state.selectedItem,

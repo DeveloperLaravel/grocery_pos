@@ -1,7 +1,4 @@
-
 import 'package:injectable/injectable.dart';
-
-
 
 import '../../../../../core/database/app_database.dart';
 import '../../../../../core/database/daos/pos/pos_held_sale_items_dao.dart';
@@ -15,8 +12,7 @@ import '../models/pos_held_sale_model.dart';
 import 'pos_held_sales_local_data_source.dart';
 
 @LazySingleton(as: PosHeldSalesLocalDataSource)
-class PosHeldSalesLocalDataSourceImpl
-    implements PosHeldSalesLocalDataSource {
+class PosHeldSalesLocalDataSourceImpl implements PosHeldSalesLocalDataSource {
   final PosHeldSalesDao _salesDao;
   final PosHeldSaleItemsDao _itemsDao;
 
@@ -164,9 +160,7 @@ class PosHeldSalesLocalDataSourceImpl
   Stream<List<PosHeldSaleItemModel>> watchItemsByHeldSale(
     int heldSaleId,
   ) {
-    return _itemsDao
-        .watchItemsByHeldSale(heldSaleId)
-        .map(
+    return _itemsDao.watchItemsByHeldSale(heldSaleId).map(
           (rows) => rows.map(PosHeldSaleItemMapper.fromDb).toList(),
         );
   }

@@ -1,7 +1,4 @@
-
-
 import '../../../../../core/database/app_database.dart';
-
 
 abstract class BrandLocalRepository {
   Future<BrandDb?> getBrandById(int id);

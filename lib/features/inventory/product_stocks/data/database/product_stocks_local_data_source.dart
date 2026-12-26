@@ -1,4 +1,3 @@
-
 import '../models/product_stock_model.dart';
 
 abstract class ProductStocksLocalDataSource {

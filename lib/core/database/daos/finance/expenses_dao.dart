@@ -4,8 +4,6 @@ import 'package:injectable/injectable.dart';
 import '../../app_database.dart';
 import '../../tables/finance/expenses_table.dart';
 
-
-
 part 'expenses_dao.g.dart';
 
 @DriftAccessor(tables: [Expenses])
@@ -25,8 +23,7 @@ class ExpensesDao extends DatabaseAccessor<AppDatabase>
       throw ArgumentError('Expense amount must be positive.');
     }
 
-    if (entry.totalAmount.present &&
-        entry.totalAmount.value <= 0) {
+    if (entry.totalAmount.present && entry.totalAmount.value <= 0) {
       throw ArgumentError('Total amount must be positive.');
     }
 
@@ -68,9 +65,7 @@ class ExpensesDao extends DatabaseAccessor<AppDatabase>
   // =====================================================
 
   Future<ExpenseDb?> getExpenseById(int id) {
-    return (select(expenses)
-          ..where((t) => t.id.equals(id)))
-        .getSingleOrNull();
+    return (select(expenses)..where((t) => t.id.equals(id))).getSingleOrNull();
   }
 
   Future<List<ExpenseDb>> getAllExpenses() {
@@ -223,9 +218,7 @@ class ExpensesDao extends DatabaseAccessor<AppDatabase>
       throw ArgumentError('Cancellation reason is required.');
     }
 
-    return (update(expenses)
-          ..where((t) => t.id.equals(id)))
-        .write(
+    return (update(expenses)..where((t) => t.id.equals(id))).write(
       ExpensesCompanion(
         status: const Value('cancelled'),
         cancelledBy: Value(cancelledBy),
@@ -247,9 +240,7 @@ class ExpensesDao extends DatabaseAccessor<AppDatabase>
       ..addColumns([total])
       ..where(expenses.status.equals('paid'));
 
-    return await query
-        .map((row) => row.read(total) ?? 0.0)
-        .getSingle();
+    return await query.map((row) => row.read(total) ?? 0.0).getSingle();
   }
 
   // =====================================================
@@ -270,9 +261,7 @@ class ExpensesDao extends DatabaseAccessor<AppDatabase>
             expenses.expenseDate.isSmallerOrEqualValue(endDate),
       );
 
-    return await query
-        .map((row) => row.read(total) ?? 0.0)
-        .getSingle();
+    return await query.map((row) => row.read(total) ?? 0.0).getSingle();
   }
 
   // =====================================================
@@ -289,9 +278,7 @@ class ExpensesDao extends DatabaseAccessor<AppDatabase>
             expenses.status.equals('paid'),
       );
 
-    return await query
-        .map((row) => row.read(total) ?? 0.0)
-        .getSingle();
+    return await query.map((row) => row.read(total) ?? 0.0).getSingle();
   }
 
   // =====================================================
@@ -310,9 +297,7 @@ class ExpensesDao extends DatabaseAccessor<AppDatabase>
             expenses.status.equals('paid'),
       );
 
-    return await query
-        .map((row) => row.read(total) ?? 0.0)
-        .getSingle();
+    return await query.map((row) => row.read(total) ?? 0.0).getSingle();
   }
 
   // =====================================================
@@ -322,12 +307,9 @@ class ExpensesDao extends DatabaseAccessor<AppDatabase>
   Future<int> countExpenses() async {
     final count = expenses.id.count();
 
-    final query = selectOnly(expenses)
-      ..addColumns([count]);
+    final query = selectOnly(expenses)..addColumns([count]);
 
-    return await query
-        .map((row) => row.read(count) ?? 0)
-        .getSingle();
+    return await query.map((row) => row.read(count) ?? 0).getSingle();
   }
 
   // =====================================================
@@ -341,8 +323,6 @@ class ExpensesDao extends DatabaseAccessor<AppDatabase>
       ..addColumns([count])
       ..where(expenses.status.equals(status));
 
-    return await query
-        .map((row) => row.read(count) ?? 0)
-        .getSingle();
+    return await query.map((row) => row.read(count) ?? 0).getSingle();
   }
 }

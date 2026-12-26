@@ -1,4 +1,3 @@
-
 import 'package:injectable/injectable.dart';
 
 import '../../../../../core/database/daos/pricing/coupon_usages_dao.dart';
@@ -7,8 +6,7 @@ import '../models/coupon_usage_model.dart';
 import 'coupon_usages_local_datasource.dart';
 
 @LazySingleton(as: CouponUsagesLocalDataSource)
-class CouponUsagesLocalDataSourceImpl
-    implements CouponUsagesLocalDataSource {
+class CouponUsagesLocalDataSourceImpl implements CouponUsagesLocalDataSource {
   final CouponUsagesDao _dao;
 
   CouponUsagesLocalDataSourceImpl(this._dao);
@@ -40,8 +38,8 @@ class CouponUsagesLocalDataSourceImpl
   @override
   Stream<List<CouponUsageModel>> watchByCoupon(int couponId) {
     return _dao.watchByCoupon(couponId).map(
-      (items) => items.map(CouponUsageMapper.fromDb).toList(),
-    );
+          (items) => items.map(CouponUsageMapper.fromDb).toList(),
+        );
   }
 
   @override

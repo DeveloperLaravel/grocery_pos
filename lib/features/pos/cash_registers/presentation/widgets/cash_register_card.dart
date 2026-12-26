@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 import '../../domain/entities/cash_register.dart';
@@ -34,8 +33,8 @@ class CashRegisterCard extends StatelessWidget {
             Row(
               children: [
                 CircleAvatar(
-                  backgroundColor: const Color(0xFF087F5B)
-                      .withValues(alpha: 0.12),
+                  backgroundColor:
+                      const Color(0xFF087F5B).withValues(alpha: 0.12),
                   child: const Icon(
                     Icons.point_of_sale,
                     color: Color(0xFF087F5B),
@@ -82,9 +81,7 @@ class CashRegisterCard extends StatelessWidget {
               icon: Icons.info_outline,
               label: 'الحالة',
               value: register.isActive ? 'نشط' : 'غير نشط',
-              valueColor: register.isActive
-                  ? Colors.green
-                  : Colors.red,
+              valueColor: register.isActive ? Colors.green : Colors.red,
             ),
             if (register.description?.isNotEmpty == true) ...[
               const SizedBox(height: 9),
@@ -229,7 +226,7 @@ class _InfoRow extends StatelessWidget {
   final String value;
   final Color? valueColor;
 
-  const  _InfoRow({
+  const _InfoRow({
     required this.icon,
     required this.label,
     required this.value,

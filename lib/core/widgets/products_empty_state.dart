@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 class ProductsEmptyState extends StatelessWidget {
@@ -29,7 +28,6 @@ class ProductsEmptyState extends StatelessWidget {
                 color: scheme.primaryContainer,
                 borderRadius: BorderRadius.circular(30),
               ),
-
               child: Icon(
                 searching
                     ? Icons.search_off_rounded
@@ -40,9 +38,7 @@ class ProductsEmptyState extends StatelessWidget {
             ),
             const SizedBox(height: 20),
             Text(
-              searching
-                  ? 'لا توجد نتائج'
-                  : 'لا توجد منتجات حتى الآن',
+              searching ? 'لا توجد نتائج' : 'لا توجد منتجات حتى الآن',
               style: Theme.of(context).textTheme.titleLarge?.copyWith(
                     fontWeight: FontWeight.w800,
                   ),

@@ -1,10 +1,7 @@
-
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
-
-
 
 import '../../domain/entities/discount_rule.dart';
 import '../../domain/usecases/delete_discount_rule.dart';
@@ -23,8 +20,7 @@ import 'discount_rules_event.dart';
 import 'discount_rules_state.dart';
 
 @injectable
-class DiscountRulesBloc
-    extends Bloc<DiscountRulesEvent, DiscountRulesState> {
+class DiscountRulesBloc extends Bloc<DiscountRulesEvent, DiscountRulesState> {
   final GetDiscountRules _getDiscountRules;
   final WatchDiscountRules _watchDiscountRules;
   final GetDiscountRuleById _getDiscountRuleById;
@@ -257,9 +253,7 @@ class DiscountRulesBloc
         emit(state.copyWith(
           selectedRule: rule,
           isLoading: false,
-          errorMessage: rule == null
-              ? 'قاعدة الخصم غير موجودة'
-              : null,
+          errorMessage: rule == null ? 'قاعدة الخصم غير موجودة' : null,
         ));
       },
     );
@@ -291,9 +285,7 @@ class DiscountRulesBloc
         emit(state.copyWith(
           selectedRule: rule,
           isLoading: false,
-          errorMessage: rule == null
-              ? 'كود الخصم غير موجود'
-              : null,
+          errorMessage: rule == null ? 'كود الخصم غير موجود' : null,
         ));
       },
     );
@@ -517,9 +509,8 @@ class DiscountRulesBloc
 
         emit(state.copyWith(
           isSaving: false,
-          successMessage: active
-              ? 'تم تفعيل قاعدة الخصم'
-              : 'تم إيقاف قاعدة الخصم',
+          successMessage:
+              active ? 'تم تفعيل قاعدة الخصم' : 'تم إيقاف قاعدة الخصم',
         ));
 
         await _refresh(emit);
@@ -561,9 +552,8 @@ class DiscountRulesBloc
 
         emit(state.copyWith(
           isSaving: false,
-          selectedRule: state.selectedRule?.id == id
-              ? null
-              : state.selectedRule,
+          selectedRule:
+              state.selectedRule?.id == id ? null : state.selectedRule,
           successMessage: 'تم حذف قاعدة الخصم بنجاح',
         ));
 

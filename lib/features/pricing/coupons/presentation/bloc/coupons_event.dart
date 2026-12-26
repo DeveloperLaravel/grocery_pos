@@ -1,9 +1,7 @@
-
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import '../../domain/entities/coupon.dart';
 import '../../domain/entities/coupon_input.dart';
-
 
 part 'coupons_event.freezed.dart';
 
@@ -35,19 +33,18 @@ sealed class CouponsEvent with _$CouponsEvent {
 
   // Update coupon
   const factory CouponsEvent.update(Coupon coupon) = UpdateCouponEvent;
-const factory CouponsEvent.watchUpdated(
-  List<Coupon> coupons,
-) = WatchUpdatedCouponsEvent;
+  const factory CouponsEvent.watchUpdated(
+    List<Coupon> coupons,
+  ) = WatchUpdatedCouponsEvent;
   // Activate / Deactivate
   const factory CouponsEvent.setActive({
     required int id,
     required bool active,
   }) = SetCouponActiveEvent;
 
-
-const factory CouponsEvent.watchFailed(
-  String message,
-) = WatchFailedCouponsEvent;
+  const factory CouponsEvent.watchFailed(
+    String message,
+  ) = WatchFailedCouponsEvent;
   // Delete coupon
   const factory CouponsEvent.delete(int id) = DeleteCouponEvent;
 

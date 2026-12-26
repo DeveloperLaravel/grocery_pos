@@ -1,4 +1,3 @@
-
 import '../models/supplier_transaction_model.dart';
 
 abstract class SupplierTransactionsLocalDataSource {

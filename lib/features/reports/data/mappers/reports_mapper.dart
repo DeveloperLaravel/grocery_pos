@@ -1,11 +1,10 @@
-
 import '../../domain/entities/sales_report.dart';
 import '../../domain/entities/top_product_report_entity.dart';
 import '../../domain/entities/daily_sales_report_entity.dart';
 
 import '../models/sales_report_model.dart';
 import '../models/daily_sales_report_model.dart';
-import 'top_product_report_model.dart';
+import '../models/top_product_report_model.dart';
 
 extension SalesReportMapper on SalesReportModel {
   SalesReportEntity toEntity() {

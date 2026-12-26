@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -17,12 +16,10 @@ class PosTerminalFormDialog extends StatefulWidget {
   });
 
   @override
-  State<PosTerminalFormDialog> createState() =>
-      _PosTerminalFormDialogState();
+  State<PosTerminalFormDialog> createState() => _PosTerminalFormDialogState();
 }
 
-class _PosTerminalFormDialogState
-    extends State<PosTerminalFormDialog> {
+class _PosTerminalFormDialogState extends State<PosTerminalFormDialog> {
   final _formKey = GlobalKey<FormState>();
 
   late final TextEditingController _storeIdController;
@@ -188,7 +185,10 @@ class _PosTerminalFormDialogState
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(
-                22, 18, 12, 14,
+                22,
+                18,
+                12,
+                14,
               ),
               child: Row(
                 children: [
@@ -201,9 +201,7 @@ class _PosTerminalFormDialogState
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
-                      _isEditing
-                          ? 'تعديل نقطة البيع'
-                          : 'إضافة نقطة بيع جديدة',
+                      _isEditing ? 'تعديل نقطة البيع' : 'إضافة نقطة بيع جديدة',
                       style: const TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 17,
@@ -224,12 +222,10 @@ class _PosTerminalFormDialogState
                 child: SingleChildScrollView(
                   padding: const EdgeInsets.all(22),
                   child: Column(
-                    crossAxisAlignment:
-                        CrossAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       _sectionTitle('المعلومات الأساسية'),
                       const SizedBox(height: 14),
-
                       _field(
                         controller: _storeIdController,
                         label: 'رقم المتجر',
@@ -237,9 +233,7 @@ class _PosTerminalFormDialogState
                         required: true,
                         keyboardType: TextInputType.number,
                       ),
-
                       const SizedBox(height: 14),
-
                       _field(
                         controller: _codeController,
                         label: 'كود نقطة البيع',
@@ -247,74 +241,56 @@ class _PosTerminalFormDialogState
                         required: true,
                         enabled: !_isEditing,
                       ),
-
                       const SizedBox(height: 14),
-
                       _field(
                         controller: _nameController,
                         label: 'اسم نقطة البيع',
                         icon: Icons.point_of_sale_rounded,
                         required: true,
                       ),
-
                       const SizedBox(height: 24),
-
                       _sectionTitle('معلومات الجهاز'),
                       const SizedBox(height: 14),
-
                       _field(
                         controller: _deviceIdController,
                         label: 'معرف الجهاز Device ID',
                         icon: Icons.fingerprint_rounded,
                       ),
-
                       const SizedBox(height: 14),
-
                       _field(
                         controller: _deviceNameController,
                         label: 'اسم الجهاز',
                         icon: Icons.devices_rounded,
                       ),
-
                       const SizedBox(height: 14),
-
                       _field(
                         controller: _osController,
                         label: 'نظام التشغيل',
                         icon: Icons.computer_rounded,
                       ),
-
                       const SizedBox(height: 14),
-
                       _field(
                         controller: _versionController,
                         label: 'إصدار التطبيق',
                         icon: Icons.info_outline_rounded,
                       ),
-
                       const SizedBox(height: 24),
-
                       _sectionTitle('معلومات إضافية'),
                       const SizedBox(height: 14),
-
                       _field(
                         controller: _descriptionController,
                         label: 'الوصف',
                         icon: Icons.description_outlined,
                         maxLines: 2,
                       ),
-
                       const SizedBox(height: 14),
-
                       _field(
                         controller: _notesController,
                         label: 'ملاحظات',
                         icon: Icons.notes_rounded,
                         maxLines: 3,
                       ),
-
                       const SizedBox(height: 22),
-
                       SwitchListTile(
                         contentPadding: EdgeInsets.zero,
                         title: const Text('نقطة البيع نشطة'),
@@ -326,7 +302,6 @@ class _PosTerminalFormDialogState
                           setState(() => _isActive = value);
                         },
                       ),
-
                       SwitchListTile(
                         contentPadding: EdgeInsets.zero,
                         title: const Text('نقطة البيع الافتراضية'),

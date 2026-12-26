@@ -1,4 +1,3 @@
-
 class Customer {
   // =====================================================
   // 1. Primary Key & Code
@@ -103,22 +102,18 @@ class Customer {
     required this.id,
     this.customerCode,
     this.customerType = 'individual',
-
     required this.name,
     this.companyName,
     this.contactPerson,
     this.imagePath,
-
     this.phone,
     this.secondaryPhone,
     this.whatsapp,
     this.email,
     this.website,
-
     this.nationalId,
     this.taxNumber,
     this.commercialRegister,
-
     this.address,
     this.country,
     this.city,
@@ -128,10 +123,8 @@ class Customer {
     this.postalCode,
     this.billingAddress,
     this.shippingAddress,
-
     this.customerCategory = 'normal',
     this.priceLevel = 'retail',
-
     this.allowCredit = false,
     this.creditLimit = 0.0,
     this.openingBalance = 0.0,
@@ -139,15 +132,11 @@ class Customer {
     this.paymentTermsDays = 0,
     this.defaultDiscount = 0.0,
     this.preferredPaymentMethod = 'cash',
-
     this.loyaltyPoints = 0,
-
     this.lastSaleAt,
     this.lastPaymentAt,
     this.isActive = true,
-
     this.notes,
-
     required this.createdAt,
     required this.updatedAt,
   });

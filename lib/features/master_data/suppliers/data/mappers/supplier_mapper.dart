@@ -1,9 +1,11 @@
 import 'package:drift/drift.dart';
+import 'package:injectable/injectable.dart';
 
-import '../../../../../../core/database/app_database.dart';
+import 'package:grocery_pos/core/database/app_database.dart';
 import '../../domain/entities/supplier.dart';
 import '../models/supplier_model.dart';
 
+@lazySingleton
 class SupplierMapper {
   const SupplierMapper();
 
@@ -190,17 +192,11 @@ class SupplierMapper {
   // 6. Database Stream → Entity Stream
   // =====================================================
 
-  Stream<List<Supplier>> fromDbStream(
-    Stream<List<SupplierDb>> stream,
-  ) {
+  Stream<List<Supplier>> fromDbStream(Stream<List<SupplierDb>> stream) {
     return stream.map(fromDbList);
   }
 
-  Stream<Supplier?> fromDbSingleStream(
-    Stream<SupplierDb?> stream,
-  ) {
-    return stream.map(
-      (row) => row == null ? null : fromDb(row).toEntity(),
-    );
+  Stream<Supplier?> fromDbSingleStream(Stream<SupplierDb?> stream) {
+    return stream.map((row) => row == null ? null : fromDb(row).toEntity());
   }
 }

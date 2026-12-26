@@ -4,8 +4,6 @@ import 'package:injectable/injectable.dart';
 import '../../app_database.dart';
 import '../../tables/accounting/accounts_table.dart';
 
-
-
 part 'accounts_dao.g.dart';
 
 @DriftAccessor(tables: [Accounts])
@@ -24,13 +22,13 @@ class AccountsDao extends DatabaseAccessor<AppDatabase>
     int id,
     AccountsCompanion account,
   ) async {
-    return (update(accounts)
-          ..where((t) => t.id.equals(id)))
+    return (update(accounts)..where((t) => t.id.equals(id)))
         .write(
-      account.copyWith(
-        updatedAt: Value(DateTime.now()),
-      ),
-    ).then((rows) => rows > 0);
+          account.copyWith(
+            updatedAt: Value(DateTime.now()),
+          ),
+        )
+        .then((rows) => rows > 0);
   }
 
   // Get All
@@ -53,15 +51,12 @@ class AccountsDao extends DatabaseAccessor<AppDatabase>
 
   // Get By ID
   Future<AccountDb?> getAccountById(int id) {
-    return (select(accounts)
-          ..where((t) => t.id.equals(id)))
-        .getSingleOrNull();
+    return (select(accounts)..where((t) => t.id.equals(id))).getSingleOrNull();
   }
 
   // Get By Code
   Future<AccountDb?> getAccountByCode(String code) {
-    return (select(accounts)
-          ..where((t) => t.code.equals(code)))
+    return (select(accounts)..where((t) => t.code.equals(code)))
         .getSingleOrNull();
   }
 
@@ -104,18 +99,14 @@ class AccountsDao extends DatabaseAccessor<AppDatabase>
   Future<List<AccountDb>> searchAccounts(String query) {
     return (select(accounts)
           ..where(
-            (t) =>
-                t.name.contains(query) |
-                t.code.contains(query),
+            (t) => t.name.contains(query) | t.code.contains(query),
           ))
         .get();
   }
 
   // Activate / Deactivate
   Future<int> setAccountActive(int id, bool active) {
-    return (update(accounts)
-          ..where((t) => t.id.equals(id)))
-        .write(
+    return (update(accounts)..where((t) => t.id.equals(id))).write(
       AccountsCompanion(
         isActive: Value(active),
         updatedAt: Value(DateTime.now()),
@@ -125,8 +116,6 @@ class AccountsDao extends DatabaseAccessor<AppDatabase>
 
   // Delete
   Future<int> deleteAccount(int id) {
-    return (delete(accounts)
-          ..where((t) => t.id.equals(id)))
-        .go();
+    return (delete(accounts)..where((t) => t.id.equals(id))).go();
   }
 }

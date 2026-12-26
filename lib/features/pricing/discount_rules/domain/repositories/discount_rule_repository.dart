@@ -1,4 +1,3 @@
-
 import '../entities/discount_rule.dart';
 
 abstract class DiscountRuleRepository {

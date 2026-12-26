@@ -1,6 +1,4 @@
-
 import 'package:drift/drift.dart';
-
 
 import '../../../../../../core/database/app_database.dart';
 import '../../domain/entities/product_image.dart';
@@ -84,5 +82,4 @@ class ProductImageMapper {
       updatedAt: Value(DateTime.now()),
     );
   }
-  
 }

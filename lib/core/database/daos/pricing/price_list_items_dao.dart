@@ -4,7 +4,6 @@ import 'package:injectable/injectable.dart';
 import '../../app_database.dart';
 import '../../tables/pricing/price_list_items_table.dart';
 
-
 part 'price_list_items_dao.g.dart';
 
 @DriftAccessor(tables: [PriceListItems])
@@ -47,14 +46,12 @@ class PriceListItemsDao extends DatabaseAccessor<AppDatabase>
   Future<List<PriceListItemDb>> getByProduct(
     int productId,
   ) {
-    return (select(priceListItems)
-          ..where((t) => t.productId.equals(productId)))
+    return (select(priceListItems)..where((t) => t.productId.equals(productId)))
         .get();
   }
 
   Future<PriceListItemDb?> getById(int id) {
-    return (select(priceListItems)
-          ..where((t) => t.id.equals(id)))
+    return (select(priceListItems)..where((t) => t.id.equals(id)))
         .getSingleOrNull();
   }
 
@@ -79,10 +76,8 @@ class PriceListItemsDao extends DatabaseAccessor<AppDatabase>
           t.minimumQuantity.isSmallerOrEqualValue(quantity) &
           (t.maximumQuantity.isNull() |
               t.maximumQuantity.isBiggerOrEqualValue(quantity)) &
-          (t.startsAt.isNull() |
-              t.startsAt.isSmallerOrEqualValue(now)) &
-          (t.endsAt.isNull() |
-              t.endsAt.isBiggerOrEqualValue(now)));
+          (t.startsAt.isNull() | t.startsAt.isSmallerOrEqualValue(now)) &
+          (t.endsAt.isNull() | t.endsAt.isBiggerOrEqualValue(now)));
 
     if (productUnitId == null) {
       query.where((t) => t.productUnitId.isNull());
@@ -108,8 +103,7 @@ class PriceListItemsDao extends DatabaseAccessor<AppDatabase>
   }) async {
     final query = select(priceListItems)
       ..where((t) =>
-          t.priceListId.equals(priceListId) &
-          t.productId.equals(productId));
+          t.priceListId.equals(priceListId) & t.productId.equals(productId));
 
     if (productUnitId == null) {
       query.where((t) => t.productUnitId.isNull());
@@ -130,9 +124,8 @@ class PriceListItemsDao extends DatabaseAccessor<AppDatabase>
 
     final priceListId = entry.priceListId.value;
     final productId = entry.productId.value;
-    final unitId = entry.productUnitId.present
-        ? entry.productUnitId.value
-        : null;
+    final unitId =
+        entry.productUnitId.present ? entry.productUnitId.value : null;
 
     if (await exists(
       priceListId: priceListId,
@@ -155,9 +148,8 @@ class PriceListItemsDao extends DatabaseAccessor<AppDatabase>
     _validate(entry);
 
     if (entry.price.present) {
-      final affected = await (update(priceListItems)
-            ..where((t) => t.id.equals(id)))
-          .write(
+      final affected =
+          await (update(priceListItems)..where((t) => t.id.equals(id))).write(
         entry.copyWith(
           updatedAt: Value(DateTime.now()),
         ),
@@ -170,9 +162,8 @@ class PriceListItemsDao extends DatabaseAccessor<AppDatabase>
   }
 
   Future<bool> setActive(int id, bool active) async {
-    final affected = await (update(priceListItems)
-          ..where((t) => t.id.equals(id)))
-        .write(
+    final affected =
+        await (update(priceListItems)..where((t) => t.id.equals(id))).write(
       PriceListItemsCompanion(
         isActive: Value(active),
         updatedAt: Value(DateTime.now()),
@@ -183,9 +174,7 @@ class PriceListItemsDao extends DatabaseAccessor<AppDatabase>
   }
 
   Future<int> deletePrice(int id) {
-    return (delete(priceListItems)
-          ..where((t) => t.id.equals(id)))
-        .go();
+    return (delete(priceListItems)..where((t) => t.id.equals(id))).go();
   }
 
   Future<int> deleteByPriceList(int priceListId) {
@@ -207,8 +196,7 @@ class PriceListItemsDao extends DatabaseAccessor<AppDatabase>
       throw ArgumentError('Price cannot be negative.');
     }
 
-    if (entry.minimumQuantity.present &&
-        entry.minimumQuantity.value <= 0) {
+    if (entry.minimumQuantity.present && entry.minimumQuantity.value <= 0) {
       throw ArgumentError(
         'Minimum quantity must be greater than zero.',
       );
@@ -217,8 +205,7 @@ class PriceListItemsDao extends DatabaseAccessor<AppDatabase>
     if (entry.maximumQuantity.present &&
         entry.maximumQuantity.value != null &&
         entry.minimumQuantity.present &&
-        entry.maximumQuantity.value! <
-            entry.minimumQuantity.value) {
+        entry.maximumQuantity.value! < entry.minimumQuantity.value) {
       throw ArgumentError(
         'Maximum quantity cannot be less than minimum quantity.',
       );

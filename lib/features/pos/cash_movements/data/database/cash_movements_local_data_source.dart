@@ -1,4 +1,3 @@
-
 import '../models/cash_movement_model.dart';
 
 abstract class CashMovementsLocalDataSource {

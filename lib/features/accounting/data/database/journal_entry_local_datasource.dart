@@ -1,4 +1,3 @@
-
 import '../../../../core/database/app_database.dart';
 
 abstract class JournalEntryLocalDataSource {
@@ -25,4 +24,6 @@ abstract class JournalEntryLocalDataSource {
     DateTime from,
     DateTime to,
   );
+  Future<int> changePosting(int id,
+      {required bool reverse, required String reason});
 }

@@ -6,7 +6,6 @@ import '../../domain/entities/tax.dart';
 import '../../domain/repositories/taxes_repository.dart';
 import '../mappers/tax_mapper.dart';
 
-
 @LazySingleton(as: TaxesRepository)
 class TaxesRepositoryImpl implements TaxesRepository {
   final TaxesLocalDataSource _local;
@@ -36,8 +35,8 @@ class TaxesRepositoryImpl implements TaxesRepository {
   @override
   Stream<List<Tax>> watchAllTaxes() {
     return _local.watchAllTaxes().map(
-      (rows) => rows.map((e) => e.toEntity()).toList(),
-    );
+          (rows) => rows.map((e) => e.toEntity()).toList(),
+        );
   }
 
   @override
@@ -51,8 +50,8 @@ class TaxesRepositoryImpl implements TaxesRepository {
   @override
   Stream<List<Tax>> watchActiveTaxes() {
     return _local.watchActiveTaxes().map(
-      (rows) => rows.map((e) => e.toEntity()).toList(),
-    );
+          (rows) => rows.map((e) => e.toEntity()).toList(),
+        );
   }
 
   @override

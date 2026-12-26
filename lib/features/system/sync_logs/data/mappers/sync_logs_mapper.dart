@@ -1,4 +1,3 @@
-
 import '../../../../../core/database/app_database.dart';
 import '../../domain/entities/sync_log.dart';
 import '../models/sync_log_model.dart';

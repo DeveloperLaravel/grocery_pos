@@ -1,4 +1,3 @@
-
 import 'package:fpdart/fpdart.dart';
 import 'package:injectable/injectable.dart';
 
@@ -8,8 +7,7 @@ import '../database/cash_registers_local_data_source.dart';
 import '../mappers/cash_register_mapper.dart';
 
 @LazySingleton(as: CashRegistersRepository)
-class CashRegistersRepositoryImpl
-    implements CashRegistersRepository {
+class CashRegistersRepositoryImpl implements CashRegistersRepository {
   final CashRegistersLocalDataSource _localDataSource;
 
   CashRegistersRepositoryImpl(this._localDataSource);

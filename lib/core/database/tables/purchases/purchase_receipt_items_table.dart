@@ -1,4 +1,3 @@
-
 import 'package:drift/drift.dart';
 
 import 'purchase_receipts_table.dart';
@@ -26,8 +25,7 @@ class PurchaseReceiptItems extends Table {
   RealColumn get quantity => real()();
 
   // Rejected Quantity
-  RealColumn get rejectedQuantity =>
-      real().withDefault(const Constant(0.0))();
+  RealColumn get rejectedQuantity => real().withDefault(const Constant(0.0))();
 
   // Additional
   TextColumn get notes => text().nullable()();

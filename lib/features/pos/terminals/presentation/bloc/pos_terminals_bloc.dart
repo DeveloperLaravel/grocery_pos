@@ -1,4 +1,3 @@
-
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -10,14 +9,12 @@ import 'pos_terminals_event.dart';
 import 'pos_terminals_state.dart';
 
 @injectable
-class PosTerminalsBloc
-    extends Bloc<PosTerminalsEvent, PosTerminalsState> {
+class PosTerminalsBloc extends Bloc<PosTerminalsEvent, PosTerminalsState> {
   final PosTerminalsRepository _repository;
 
   StreamSubscription? _subscription;
 
-  PosTerminalsBloc(this._repository)
-      : super(PosTerminalsState.initial()) {
+  PosTerminalsBloc(this._repository) : super(PosTerminalsState.initial()) {
     on<PosTerminalsEvent>(_onEvent);
   }
 
@@ -30,22 +27,13 @@ class PosTerminalsBloc
     Emitter<PosTerminalsState> emit,
   ) async {
     await event.when(
-
-      load: (storeId, activeOnly) =>
-          _loadTerminals(storeId, activeOnly, emit),
-
+      load: (storeId, activeOnly) => _loadTerminals(storeId, activeOnly, emit),
       watch: (storeId, activeOnly) =>
           _watchTerminals(storeId, activeOnly, emit),
-
       stopWatching: () => _stopWatching(emit),
-
       getById: (id) => _getTerminalById(id, emit),
-
       getByCode: (code) => _getTerminalByCode(code, emit),
-
-      getByDeviceId: (deviceId) =>
-          _getTerminalByDeviceId(deviceId, emit),
-
+      getByDeviceId: (deviceId) => _getTerminalByDeviceId(deviceId, emit),
       watchData: (terminals) {
         emit(state.copyWith(
           terminals: terminals,
@@ -54,14 +42,12 @@ class PosTerminalsBloc
           errorMessage: null,
         ));
       },
-
       watchError: (message) {
         emit(state.copyWith(
           isLoading: false,
           errorMessage: message,
         ));
       },
-
       create: (
         storeId,
         terminalCode,
@@ -91,18 +77,11 @@ class PosTerminalsBloc
         notes: notes,
         emit: emit,
       ),
-
-      update: (terminal) =>
-          _updateTerminal(terminal, emit),
-
-      setActive: (id, isActive) =>
-          _setTerminalActive(id, isActive, emit),
-
+      update: (terminal) => _updateTerminal(terminal, emit),
+      setActive: (id, isActive) => _setTerminalActive(id, isActive, emit),
       setDefault: (storeId, terminalId) =>
           _setDefaultTerminal(storeId, terminalId, emit),
-
       delete: (id) => _deleteTerminal(id, emit),
-
       clearMessages: () {
         emit(state.copyWith(
           errorMessage: null,
@@ -155,50 +134,48 @@ class PosTerminalsBloc
   // Watch All Terminals
   // =====================================================
 
- 
-Future<void> _watchTerminals(
-  int? storeId,
-  bool activeOnly,
-  Emitter<PosTerminalsState> emit,
-) async {
-  await _subscription?.cancel();
+  Future<void> _watchTerminals(
+    int? storeId,
+    bool activeOnly,
+    Emitter<PosTerminalsState> emit,
+  ) async {
+    await _subscription?.cancel();
 
-  emit(state.copyWith(
-    isWatching: true,
-    isLoading: true,
-    storeId: storeId,
-    activeOnly: activeOnly,
-    errorMessage: null,
-  ));
+    emit(state.copyWith(
+      isWatching: true,
+      isLoading: true,
+      storeId: storeId,
+      activeOnly: activeOnly,
+      errorMessage: null,
+    ));
 
-  _subscription = _repository
-      .watchAllTerminals(
-        storeId: storeId,
-        activeOnly: activeOnly,
-      )
-      .listen(
-    (result) {
-      result.fold(
-        (error) {
-          add(PosTerminalsEvent.watchError(
-            message: error.toString(),
-          ));
-        },
-        (terminals) {
-          add(PosTerminalsEvent.watchData(
-            terminals: terminals,
-          ));
-        },
-      );
-    },
-    onError: (Object error) {
-      add(PosTerminalsEvent.watchError(
-        message: error.toString(),
-      ));
-    },
-  );
-}
-
+    _subscription = _repository
+        .watchAllTerminals(
+      storeId: storeId,
+      activeOnly: activeOnly,
+    )
+        .listen(
+      (result) {
+        result.fold(
+          (error) {
+            add(PosTerminalsEvent.watchError(
+              message: error.toString(),
+            ));
+          },
+          (terminals) {
+            add(PosTerminalsEvent.watchData(
+              terminals: terminals,
+            ));
+          },
+        );
+      },
+      onError: (Object error) {
+        add(PosTerminalsEvent.watchError(
+          message: error.toString(),
+        ));
+      },
+    );
+  }
 
   // =====================================================
   // Stop Watching
@@ -290,8 +267,7 @@ Future<void> _watchTerminals(
       errorMessage: null,
     ));
 
-    final result =
-        await _repository.getTerminalByDeviceId(deviceId);
+    final result = await _repository.getTerminalByDeviceId(deviceId);
 
     result.fold(
       (error) {
@@ -454,9 +430,8 @@ Future<void> _watchTerminals(
 
         emit(state.copyWith(
           isSaving: false,
-          successMessage: isActive
-              ? 'تم تفعيل نقطة البيع'
-              : 'تم إيقاف نقطة البيع',
+          successMessage:
+              isActive ? 'تم تفعيل نقطة البيع' : 'تم إيقاف نقطة البيع',
         ));
 
         add(PosTerminalsEvent.load(
@@ -551,9 +526,7 @@ Future<void> _watchTerminals(
         emit(state.copyWith(
           isDeleting: false,
           selectedTerminal:
-              state.selectedTerminal?.id == id
-                  ? null
-                  : state.selectedTerminal,
+              state.selectedTerminal?.id == id ? null : state.selectedTerminal,
           successMessage: 'تم حذف نقطة البيع بنجاح',
         ));
 

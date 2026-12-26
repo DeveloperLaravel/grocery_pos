@@ -1,4 +1,3 @@
-
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'coupon.freezed.dart';
@@ -32,24 +31,18 @@ abstract class Coupon with _$Coupon {
   bool get isFixed => discountType == 'fixed';
 
   bool get isExpired {
-    return expiresAt != null &&
-        DateTime.now().isAfter(expiresAt!);
+    return expiresAt != null && DateTime.now().isAfter(expiresAt!);
   }
 
   bool get isNotStarted {
-    return startsAt != null &&
-        DateTime.now().isBefore(startsAt!);
+    return startsAt != null && DateTime.now().isBefore(startsAt!);
   }
 
   bool get hasUsageLimit {
-    return usageLimit != null &&
-        usageCount >= usageLimit!;
+    return usageLimit != null && usageCount >= usageLimit!;
   }
 
   bool get isAvailable {
-    return isActive &&
-        !isExpired &&
-        !isNotStarted &&
-        !hasUsageLimit;
+    return isActive && !isExpired && !isNotStarted && !hasUsageLimit;
   }
 }

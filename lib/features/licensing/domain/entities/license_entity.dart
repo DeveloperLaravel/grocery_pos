@@ -10,10 +10,22 @@ class LicenseEntity {
   final bool isOffline;
   final String? deviceFingerprint;
 
-  const LicenseEntity({this.id, required this.licenseKey, required this.payload,
-    required this.signature, required this.status, required this.issuedAt,
-    required this.expiresAt, required this.maxDevices, required this.isOffline,
-    this.deviceFingerprint});
+  const LicenseEntity(
+      {this.id,
+      required this.licenseKey,
+      required this.payload,
+      required this.signature,
+      required this.status,
+      required this.issuedAt,
+      required this.expiresAt,
+      required this.maxDevices,
+      required this.isOffline,
+      this.deviceFingerprint});
 
-  bool get isExpired => expiresAt.isBefore(DateTime.now().toUtc());
+  bool get isExpired => !DateTime.now().toUtc().isBefore(expiresAt);
+
+  bool expiresSoon(DateTime now) {
+    final remaining = expiresAt.difference(now);
+    return remaining > Duration.zero && remaining <= const Duration(days: 7);
+  }
 }

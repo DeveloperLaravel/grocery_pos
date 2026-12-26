@@ -76,9 +76,7 @@ class _CategoryViewState extends State<_CategoryView> {
             ),
           );
 
-        context.read<CategoryBloc>().add(
-              const CategoryEvent.clearMessages(),
-            );
+        context.read<CategoryBloc>().add(const CategoryEvent.clearMessages());
       },
       builder: (context, state) {
         return Scaffold(
@@ -89,8 +87,8 @@ class _CategoryViewState extends State<_CategoryView> {
                 tooltip: 'تحديث',
                 onPressed: () {
                   context.read<CategoryBloc>().add(
-                        const CategoryEvent.loadRequested(),
-                      );
+                    const CategoryEvent.loadRequested(),
+                  );
                 },
                 icon: const Icon(Icons.refresh_rounded),
               ),
@@ -102,9 +100,7 @@ class _CategoryViewState extends State<_CategoryView> {
               children: [
                 _buildHeader(context, state),
                 _buildSearch(context),
-                Expanded(
-                  child: _buildContent(context, state),
-                ),
+                Expanded(child: _buildContent(context, state)),
               ],
             ),
           ),
@@ -126,14 +122,17 @@ class _CategoryViewState extends State<_CategoryView> {
   Widget _buildHeader(BuildContext context, CategoryState state) {
     final colors = Theme.of(context).colorScheme;
 
-    final rootCount =
-        state.categories.where((category) => category.parentId == null).length;
+    final rootCount = state.categories
+        .where((category) => category.parentId == null)
+        .length;
 
-    final childCount =
-        state.categories.where((category) => category.parentId != null).length;
+    final childCount = state.categories
+        .where((category) => category.parentId != null)
+        .length;
 
-    final activeCount =
-        state.categories.where((category) => category.isActive).length;
+    final activeCount = state.categories
+        .where((category) => category.isActive)
+        .length;
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
@@ -142,9 +141,9 @@ class _CategoryViewState extends State<_CategoryView> {
         children: [
           Text(
             'نظّم منتجات متجرك في تصنيفات واضحة',
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: colors.onSurfaceVariant,
-                ),
+            style: Theme.of(
+              context,
+            ).textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
           ),
           const SizedBox(height: 16),
           LayoutBuilder(
@@ -152,8 +151,8 @@ class _CategoryViewState extends State<_CategoryView> {
               final columns = constraints.maxWidth >= 850
                   ? 3
                   : constraints.maxWidth >= 500
-                      ? 3
-                      : 1;
+                  ? 3
+                  : 1;
 
               return GridView.count(
                 crossAxisCount: columns,
@@ -202,8 +201,8 @@ class _CategoryViewState extends State<_CategoryView> {
         controller: _searchController,
         onChanged: (value) {
           context.read<CategoryBloc>().add(
-                CategoryEvent.searchChanged(query: value),
-              );
+            CategoryEvent.searchChanged(query: value),
+          );
         },
         decoration: InputDecoration(
           hintText: 'ابحث عن تصنيف بالاسم أو الوصف...',
@@ -220,8 +219,8 @@ class _CategoryViewState extends State<_CategoryView> {
                 onPressed: () {
                   _searchController.clear();
                   context.read<CategoryBloc>().add(
-                        const CategoryEvent.searchChanged(query: ''),
-                      );
+                    const CategoryEvent.searchChanged(query: ''),
+                  );
                 },
                 icon: const Icon(Icons.close_rounded),
               );
@@ -238,18 +237,14 @@ class _CategoryViewState extends State<_CategoryView> {
 
   Widget _buildContent(BuildContext context, CategoryState state) {
     if (state.isLoading && state.categories.isEmpty) {
-      return const Center(
-        child: CircularProgressIndicator(),
-      );
+      return const Center(child: CircularProgressIndicator());
     }
 
     if (state.errorMessage != null && state.categories.isEmpty) {
       return _ErrorView(
         message: state.errorMessage!,
         onRetry: () {
-          context.read<CategoryBloc>().add(
-                const CategoryEvent.loadRequested(),
-              );
+          context.read<CategoryBloc>().add(const CategoryEvent.loadRequested());
         },
       );
     }
@@ -268,14 +263,14 @@ class _CategoryViewState extends State<_CategoryView> {
         final columns = constraints.maxWidth >= 1200
             ? 3
             : constraints.maxWidth >= 750
-                ? 2
-                : 1;
+            ? 2
+            : 1;
 
         return RefreshIndicator(
           onRefresh: () async {
             context.read<CategoryBloc>().add(
-                  const CategoryEvent.loadRequested(),
-                );
+              const CategoryEvent.loadRequested(),
+            );
           },
           child: GridView.builder(
             padding: const EdgeInsets.fromLTRB(20, 4, 20, 100),
@@ -292,18 +287,9 @@ class _CategoryViewState extends State<_CategoryView> {
 
               return _CategoryCard(
                 category: category,
-                parentName: _getParentName(
-                  category.parentId,
-                  state.categories,
-                ),
-                onEdit: () => _openCategoryForm(
-                  context,
-                  category: category,
-                ),
-                onDelete: () => _confirmDelete(
-                  context,
-                  category,
-                ),
+                parentName: _getParentName(category.parentId, state.categories),
+                onEdit: () => _openCategoryForm(context, category: category),
+                onDelete: () => _confirmDelete(context, category),
               );
             },
           ),
@@ -337,7 +323,7 @@ class _CategoryViewState extends State<_CategoryView> {
       context: context,
       barrierDismissible: false,
       builder: (dialogContext) {
-        return _CategoryFormDialog(
+        return CategoryFormDialog(
           category: category,
           categories: categories,
           onSave: (model) {
@@ -356,10 +342,7 @@ class _CategoryViewState extends State<_CategoryView> {
   // Delete confirmation
   // -----------------------------------------------------
 
-  Future<void> _confirmDelete(
-    BuildContext context,
-    Category category,
-  ) async {
+  Future<void> _confirmDelete(BuildContext context, Category category) async {
     final colors = Theme.of(context).colorScheme;
 
     final confirmed = await showDialog<bool>(
@@ -396,8 +379,8 @@ class _CategoryViewState extends State<_CategoryView> {
 
     if (confirmed == true && context.mounted) {
       context.read<CategoryBloc>().add(
-            CategoryEvent.deleteRequested(id: category.id),
-          );
+        CategoryEvent.deleteRequested(id: category.id),
+      );
     }
   }
 }
@@ -450,23 +433,23 @@ class _StatCard extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: colors.onSurfaceVariant,
-                        ),
+                      color: colors.onSurfaceVariant,
+                    ),
                   ),
                   const SizedBox(height: 3),
                   Text(
                     value,
                     style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                          fontWeight: FontWeight.bold,
-                          color: colors.onSurface,
-                        ),
+                      fontWeight: FontWeight.bold,
+                      color: colors.onSurface,
+                    ),
                   ),
                   if (subtitle != null)
                     Text(
                       subtitle!,
                       style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                            color: colors.onSurfaceVariant,
-                          ),
+                        color: colors.onSurfaceVariant,
+                      ),
                     ),
                 ],
               ),
@@ -532,10 +515,8 @@ class _CategoryCard extends StatelessWidget {
                         category.name,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style:
-                            Theme.of(context).textTheme.titleMedium?.copyWith(
-                                  fontWeight: FontWeight.bold,
-                                ),
+                        style: Theme.of(context).textTheme.titleMedium
+                            ?.copyWith(fontWeight: FontWeight.bold),
                       ),
                       const SizedBox(height: 3),
                       Text(
@@ -545,8 +526,8 @@ class _CategoryCard extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: colors.onSurfaceVariant,
-                            ),
+                          color: colors.onSurfaceVariant,
+                        ),
                       ),
                     ],
                   ),
@@ -584,16 +565,16 @@ class _CategoryCard extends StatelessWidget {
                 category.description!,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: colors.onSurfaceVariant,
-                    ),
+                style: Theme.of(
+                  context,
+                ).textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
               )
             else
               Text(
                 'لا يوجد وصف لهذا التصنيف',
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: colors.onSurfaceVariant,
-                    ),
+                style: Theme.of(
+                  context,
+                ).textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
               ),
             const SizedBox(height: 12),
             Row(
@@ -624,8 +605,8 @@ class _CategoryCard extends StatelessWidget {
                 Text(
                   'الترتيب: ${category.sortOrder}',
                   style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                        color: colors.onSurfaceVariant,
-                      ),
+                    color: colors.onSurfaceVariant,
+                  ),
                 ),
                 const SizedBox(width: 10),
                 Icon(
@@ -634,10 +615,7 @@ class _CategoryCard extends StatelessWidget {
                   color: colors.onSurfaceVariant,
                 ),
                 const SizedBox(width: 4),
-                TextButton(
-                  onPressed: onEdit,
-                  child: const Text('تعديل'),
-                ),
+                TextButton(onPressed: onEdit, child: const Text('تعديل')),
               ],
             ),
           ],
@@ -651,22 +629,23 @@ class _CategoryCard extends StatelessWidget {
 // Category form dialog
 // =======================================================
 
-class _CategoryFormDialog extends StatefulWidget {
+class CategoryFormDialog extends StatefulWidget {
   final Category? category;
   final List<Category> categories;
   final ValueChanged<Category> onSave;
 
-  const _CategoryFormDialog({
+  const CategoryFormDialog({
+    super.key,
     required this.category,
     required this.categories,
     required this.onSave,
   });
 
   @override
-  State<_CategoryFormDialog> createState() => _CategoryFormDialogState();
+  State<CategoryFormDialog> createState() => _CategoryFormDialogState();
 }
 
-class _CategoryFormDialogState extends State<_CategoryFormDialog> {
+class _CategoryFormDialogState extends State<CategoryFormDialog> {
   final _formKey = GlobalKey<FormState>();
 
   late final TextEditingController _nameController;
@@ -684,9 +663,7 @@ class _CategoryFormDialogState extends State<_CategoryFormDialog> {
 
     final category = widget.category;
 
-    _nameController = TextEditingController(
-      text: category?.name ?? '',
-    );
+    _nameController = TextEditingController(text: category?.name ?? '');
 
     _descriptionController = TextEditingController(
       text: category?.description ?? '',
@@ -887,10 +864,7 @@ class _EmptyCategoriesView extends StatelessWidget {
   final bool searching;
   final VoidCallback onAdd;
 
-  const _EmptyCategoriesView({
-    required this.searching,
-    required this.onAdd,
-  });
+  const _EmptyCategoriesView({required this.searching, required this.onAdd});
 
   @override
   Widget build(BuildContext context) {
@@ -918,9 +892,9 @@ class _EmptyCategoriesView extends StatelessWidget {
             const SizedBox(height: 20),
             Text(
               searching ? 'لا توجد نتائج مطابقة' : 'لا توجد تصنيفات حتى الآن',
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
+              style: Theme.of(
+                context,
+              ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
             Text(
@@ -928,9 +902,9 @@ class _EmptyCategoriesView extends StatelessWidget {
                   ? 'جرّب البحث بكلمة أخرى'
                   : 'ابدأ بتنظيم منتجاتك من خلال إضافة أول تصنيف',
               textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: colors.onSurfaceVariant,
-                  ),
+              style: Theme.of(
+                context,
+              ).textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
             ),
             if (!searching) ...[
               const SizedBox(height: 20),
@@ -955,10 +929,7 @@ class _ErrorView extends StatelessWidget {
   final String message;
   final VoidCallback onRetry;
 
-  const _ErrorView({
-    required this.message,
-    required this.onRetry,
-  });
+  const _ErrorView({required this.message, required this.onRetry});
 
   @override
   Widget build(BuildContext context) {
@@ -970,11 +941,7 @@ class _ErrorView extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              Icons.error_outline_rounded,
-              size: 54,
-              color: colors.error,
-            ),
+            Icon(Icons.error_outline_rounded, size: 54, color: colors.error),
             const SizedBox(height: 12),
             const Text(
               'تعذر تحميل التصنيفات',

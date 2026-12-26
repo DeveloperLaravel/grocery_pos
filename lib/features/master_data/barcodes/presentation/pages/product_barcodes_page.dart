@@ -27,85 +27,111 @@ class _BarcodeProductsPageState extends State<BarcodeProductsPage> {
   String query = '';
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar:
-            AppBar(title: const Text('اختر منتجاً لإدارة الباركود والطباعة')),
-        body: Column(children: [
-          Padding(
-              padding: const EdgeInsets.all(16),
-              child: TextField(
-                decoration: const InputDecoration(
-                    labelText: 'بحث باسم المنتج',
-                    prefixIcon: Icon(Icons.search)),
-                onChanged: (text) =>
-                    setState(() => query = text.trim().toLowerCase()),
-              )),
-          Expanded(child: BlocBuilder<ProductsBloc, ProductsState>(
-              builder: (context, state) {
-            if (state.isLoading || state.status == ProductsStatus.initial) {
-              return const Center(child: CircularProgressIndicator());
-            }
-            if (state.errorMessage != null) {
-              return Center(
+    appBar: AppBar(title: const Text('اختر منتجاً لإدارة الباركود والطباعة')),
+    body: Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.all(16),
+          child: TextField(
+            decoration: const InputDecoration(
+              labelText: 'بحث باسم المنتج',
+              prefixIcon: Icon(Icons.search),
+            ),
+            onChanged: (text) =>
+                setState(() => query = text.trim().toLowerCase()),
+          ),
+        ),
+        Expanded(
+          child: BlocBuilder<ProductsBloc, ProductsState>(
+            builder: (context, state) {
+              if (state.isLoading || state.status == ProductsStatus.initial) {
+                return const Center(child: CircularProgressIndicator());
+              }
+              if (state.errorMessage != null) {
+                return Center(
                   child: TextButton(
-                      onPressed: () => context
-                          .read<ProductsBloc>()
-                          .add(const WatchProducts()),
-                      child: Text('${state.errorMessage} • إعادة المحاولة')));
-            }
-            final products = state.products
-                .where((p) => p.name.toLowerCase().contains(query))
-                .toList();
-            if (products.isEmpty) {
-              return Center(
-                  child: Text(query.isEmpty
-                      ? 'لا توجد منتجات'
-                      : 'لا توجد نتائج مطابقة'));
-            }
-            return ListView.builder(
+                    onPressed: () =>
+                        context.read<ProductsBloc>().add(const WatchProducts()),
+                    child: Text('${state.errorMessage} • إعادة المحاولة'),
+                  ),
+                );
+              }
+              final products = state.products
+                  .where((p) => p.name.toLowerCase().contains(query))
+                  .toList();
+              if (products.isEmpty) {
+                return Center(
+                  child: Text(
+                    query.isEmpty ? 'لا توجد منتجات' : 'لا توجد نتائج مطابقة',
+                  ),
+                );
+              }
+              return ListView.builder(
                 itemCount: products.length,
                 itemBuilder: (context, index) {
                   final product = products[index];
                   return ListTile(
-                      leading: const Icon(Icons.barcode_reader),
-                      title: Text(product.name),
-                      subtitle: Text('رقم المنتج: ${product.id}'),
-                      trailing: const Icon(Icons.chevron_right),
-                      onTap: () => AppNavigation.productBarcodes(context,
-                          productId: product.id, productName: product.name));
-                });
-          })),
-        ]),
-      );
+                    leading: const Icon(Icons.barcode_reader),
+                    title: Text(product.name),
+                    subtitle: Text('رقم المنتج: ${product.id}'),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => AppNavigation.productBarcodes(
+                      context,
+                      productId: product.id,
+                      productName: product.name,
+                    ),
+                  );
+                },
+              );
+            },
+          ),
+        ),
+      ],
+    ),
+  );
 }
 
-const _labelFormat = PdfPageFormat(50 * PdfPageFormat.mm, 30 * PdfPageFormat.mm,
-    marginAll: 3 * PdfPageFormat.mm);
+const _labelFormat = PdfPageFormat(
+  50 * PdfPageFormat.mm,
+  30 * PdfPageFormat.mm,
+  marginAll: 3 * PdfPageFormat.mm,
+);
 
 Future<Uint8List> buildBarcodeLabel(String name, String code) async {
   final font = pw.Font.ttf(
-      await rootBundle.load('assets/fonts/cairo/Cairo-Regular.ttf'));
+    await rootBundle.load('assets/fonts/cairo/Cairo-Regular.ttf'),
+  );
   final document = pw.Document();
-  document.addPage(pw.Page(
+  document.addPage(
+    pw.Page(
       pageFormat: _labelFormat,
       build: (_) => pw.Column(
-            crossAxisAlignment: pw.CrossAxisAlignment.stretch,
-            mainAxisAlignment: pw.MainAxisAlignment.spaceEvenly,
-            children: [
-              pw.FittedBox(
-                  fit: pw.BoxFit.scaleDown,
-                  child: pw.Text(name,
-                      textDirection: pw.TextDirection.rtl,
-                      style: pw.TextStyle(font: font, fontSize: 10))),
-              pw.BarcodeWidget(
-                  barcode: pw.Barcode.code128(),
-                  data: code,
-                  drawText: false,
-                  height: 34),
-              pw.Text(code,
-                  textAlign: pw.TextAlign.center,
-                  style: const pw.TextStyle(fontSize: 9)),
-            ],
-          )));
+        crossAxisAlignment: pw.CrossAxisAlignment.stretch,
+        mainAxisAlignment: pw.MainAxisAlignment.spaceEvenly,
+        children: [
+          pw.FittedBox(
+            fit: pw.BoxFit.scaleDown,
+            child: pw.Text(
+              name,
+              textDirection: pw.TextDirection.rtl,
+              style: pw.TextStyle(font: font, fontSize: 10),
+            ),
+          ),
+          pw.BarcodeWidget(
+            barcode: pw.Barcode.code128(),
+            data: code,
+            drawText: false,
+            height: 34,
+          ),
+          pw.Text(
+            code,
+            textAlign: pw.TextAlign.center,
+            style: pw.TextStyle(font: font, fontSize: 9),
+          ),
+        ],
+      ),
+    ),
+  );
   return document.save();
 }
 
@@ -136,10 +162,8 @@ class _ProductBarcodesPageState extends State<ProductBarcodesPage> {
       if (!mounted) return;
 
       context.read<ProductBarcodesBloc>().add(
-            ProductBarcodesEvent.watch(
-              productId: widget.productId,
-            ),
-          );
+        ProductBarcodesEvent.watch(productId: widget.productId),
+      );
     });
   }
 
@@ -149,9 +173,7 @@ class _ProductBarcodesPageState extends State<ProductBarcodesPage> {
     super.dispose();
   }
 
-  List<ProductBarcode> _filterBarcodes(
-    List<ProductBarcode> barcodes,
-  ) {
+  List<ProductBarcode> _filterBarcodes(List<ProductBarcode> barcodes) {
     if (_searchQuery.trim().isEmpty) {
       return barcodes;
     }
@@ -169,31 +191,34 @@ class _ProductBarcodesPageState extends State<ProductBarcodesPage> {
     try {
       pw.Barcode.code128().verify(item.barcode);
       final bytes = await buildBarcodeLabel(
-          widget.productName ?? 'منتج رقم ${widget.productId}', item.barcode);
+        widget.productName ?? 'منتج رقم ${widget.productId}',
+        item.barcode,
+      );
       if (!mounted) return;
       await Printing.layoutPdf(
-          name: 'Barcode-${item.id}',
-          format: _labelFormat,
-          dynamicLayout: false,
-          onLayout: (_) => bytes);
+        name: 'Barcode-${item.id}',
+        format: _labelFormat,
+        dynamicLayout: false,
+        onLayout: (_) => bytes,
+      );
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
             content: Text(
-                'تعذرت طباعة الملصق. تحقق من الطابعة وصلاحية الرمز لنوع Code 128.')));
+              'تعذرت طباعة الملصق. تحقق من الطابعة وصلاحية الرمز لنوع Code 128.',
+            ),
+          ),
+        );
       }
     }
   }
 
-  Future<void> _showBarcodeForm({
-    ProductBarcode? barcode,
-  }) async {
+  Future<void> _showBarcodeForm({ProductBarcode? barcode}) async {
     final result = await showDialog<_BarcodeDraft>(
       context: context,
       barrierDismissible: false,
-      builder: (_) => _BarcodeFormDialog(
-        barcode: barcode,
-      ),
+      builder: (_) => _BarcodeFormDialog(barcode: barcode),
     );
 
     if (!mounted || result == null) return;
@@ -216,40 +241,26 @@ class _ProductBarcodesPageState extends State<ProductBarcodesPage> {
     );
 
     if (barcode == null) {
-      bloc.add(
-        ProductBarcodesEvent.insert(
-          barcode: productBarcode,
-        ),
-      );
+      bloc.add(ProductBarcodesEvent.insert(barcode: productBarcode));
     } else {
-      bloc.add(
-        ProductBarcodesEvent.update(
-          barcode: productBarcode,
-        ),
-      );
+      bloc.add(ProductBarcodesEvent.update(barcode: productBarcode));
     }
   }
 
-  Future<void> _deleteBarcode(
-    ProductBarcode barcode,
-  ) async {
+  Future<void> _deleteBarcode(ProductBarcode barcode) async {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) {
         return AlertDialog(
           title: const Text('حذف الباركود'),
-          content: Text(
-            'هل أنت متأكد من حذف الباركود ${barcode.barcode}؟',
-          ),
+          content: Text('هل أنت متأكد من حذف الباركود ${barcode.barcode}؟'),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext, false),
               child: const Text('إلغاء'),
             ),
             FilledButton(
-              style: FilledButton.styleFrom(
-                backgroundColor: AppColors.error,
-              ),
+              style: FilledButton.styleFrom(backgroundColor: AppColors.error),
               onPressed: () => Navigator.pop(dialogContext, true),
               child: const Text('حذف'),
             ),
@@ -261,31 +272,23 @@ class _ProductBarcodesPageState extends State<ProductBarcodesPage> {
     if (!mounted || confirmed != true) return;
 
     context.read<ProductBarcodesBloc>().add(
-          ProductBarcodesEvent.delete(
-            id: barcode.id,
-          ),
-        );
+      ProductBarcodesEvent.delete(id: barcode.id),
+    );
   }
 
-  void _toggleBarcode(
-    ProductBarcode barcode,
-    bool value,
-  ) {
+  void _toggleBarcode(ProductBarcode barcode, bool value) {
     context.read<ProductBarcodesBloc>().add(
-          ProductBarcodesEvent.toggle(
-            id: barcode.id,
-            isActive: value,
-          ),
-        );
+      ProductBarcodesEvent.toggle(id: barcode.id, isActive: value),
+    );
   }
 
   void _setDefaultBarcode(ProductBarcode barcode) {
     context.read<ProductBarcodesBloc>().add(
-          ProductBarcodesEvent.setDefault(
-            productId: widget.productId,
-            barcodeId: barcode.id,
-          ),
-        );
+      ProductBarcodesEvent.setDefault(
+        productId: widget.productId,
+        barcodeId: barcode.id,
+      ),
+    );
   }
 
   @override
@@ -335,10 +338,8 @@ class _ProductBarcodesPageState extends State<ProductBarcodesPage> {
                 tooltip: 'تحديث',
                 onPressed: () {
                   context.read<ProductBarcodesBloc>().add(
-                        ProductBarcodesEvent.load(
-                          productId: widget.productId,
-                        ),
-                      );
+                    ProductBarcodesEvent.load(productId: widget.productId),
+                  );
                 },
                 icon: const Icon(Icons.refresh_rounded),
               ),
@@ -358,14 +359,10 @@ class _ProductBarcodesPageState extends State<ProductBarcodesPage> {
                   child: RefreshIndicator(
                     onRefresh: () async {
                       context.read<ProductBarcodesBloc>().add(
-                            ProductBarcodesEvent.load(
-                              productId: widget.productId,
-                            ),
-                          );
-
-                      await Future.delayed(
-                        const Duration(milliseconds: 400),
+                        ProductBarcodesEvent.load(productId: widget.productId),
                       );
+
+                      await Future.delayed(const Duration(milliseconds: 400));
                     },
                     child: CustomScrollView(
                       physics: const AlwaysScrollableScrollPhysics(),
@@ -393,10 +390,8 @@ class _ProductBarcodesPageState extends State<ProductBarcodesPage> {
                                   const SizedBox(width: 8),
                                   Text(
                                     'قائمة الباركودات',
-                                    style:
-                                        theme.textTheme.titleMedium?.copyWith(
-                                      fontWeight: FontWeight.bold,
-                                    ),
+                                    style: theme.textTheme.titleMedium
+                                        ?.copyWith(fontWeight: FontWeight.bold),
                                   ),
                                   const Spacer(),
                                   Text(
@@ -412,9 +407,7 @@ class _ProductBarcodesPageState extends State<ProductBarcodesPage> {
                         if (state.isLoading && state.barcodes.isEmpty)
                           const SliverFillRemaining(
                             hasScrollBody: false,
-                            child: Center(
-                              child: CircularProgressIndicator(),
-                            ),
+                            child: Center(child: CircularProgressIndicator()),
                           )
                         else if (barcodes.isEmpty)
                           SliverFillRemaining(
@@ -425,20 +418,13 @@ class _ProductBarcodesPageState extends State<ProductBarcodesPage> {
                           )
                         else
                           SliverPadding(
-                            padding: const EdgeInsets.fromLTRB(
-                              20,
-                              0,
-                              20,
-                              100,
-                            ),
+                            padding: const EdgeInsets.fromLTRB(20, 0, 20, 100),
                             sliver: SliverList.separated(
                               itemCount: barcodes.length,
-                              separatorBuilder: (_, __) =>
+                              separatorBuilder: (_, _) =>
                                   const SizedBox(height: 12),
                               itemBuilder: (context, index) {
-                                return _buildBarcodeCard(
-                                  barcodes[index],
-                                );
+                                return _buildBarcodeCard(barcodes[index]);
                               },
                             ),
                           ),
@@ -447,9 +433,7 @@ class _ProductBarcodesPageState extends State<ProductBarcodesPage> {
                   ),
                 ),
                 if (state.isSaving || state.isDeleting)
-                  const LinearProgressIndicator(
-                    minHeight: 2,
-                  ),
+                  const LinearProgressIndicator(minHeight: 2),
               ],
             ),
           ),
@@ -631,10 +615,12 @@ class _ProductBarcodesPageState extends State<ProductBarcodesPage> {
                   ),
                 ),
                 IconButton(
-                    tooltip: 'طباعة ملصق 50 × 30 مم',
-                    icon: const Icon(Icons.print_outlined),
-                    onPressed:
-                        barcode.isActive ? () => _printLabel(barcode) : null),
+                  tooltip: 'طباعة ملصق 50 × 30 مم',
+                  icon: const Icon(Icons.print_outlined),
+                  onPressed: barcode.isActive
+                      ? () => _printLabel(barcode)
+                      : null,
+                ),
                 PopupMenuButton<String>(
                   tooltip: 'المزيد',
                   onSelected: (value) {
@@ -750,10 +736,7 @@ class _ProductBarcodesPageState extends State<ProductBarcodesPage> {
             const SizedBox(height: 16),
             const Text(
               'لا توجد باركودات',
-              style: TextStyle(
-                fontSize: 17,
-                fontWeight: FontWeight.bold,
-              ),
+              style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
             Text(
@@ -799,10 +782,7 @@ class _StatisticCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Card(
       child: Padding(
-        padding: const EdgeInsets.symmetric(
-          vertical: 14,
-          horizontal: 8,
-        ),
+        padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
         child: Column(
           children: [
             Icon(icon, color: color, size: 23),
@@ -810,15 +790,12 @@ class _StatisticCard extends StatelessWidget {
             Text(
               '$value',
               style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: color,
-                  ),
+                fontWeight: FontWeight.bold,
+                color: color,
+              ),
             ),
             const SizedBox(height: 3),
-            Text(
-              title,
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
+            Text(title, style: Theme.of(context).textTheme.bodySmall),
           ],
         ),
       ),
@@ -834,18 +811,12 @@ class _StatusChip extends StatelessWidget {
   final String label;
   final Color color;
 
-  const _StatusChip({
-    required this.label,
-    required this.color,
-  });
+  const _StatusChip({required this.label, required this.color});
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 9,
-        vertical: 4,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(7),
@@ -889,9 +860,7 @@ class _BarcodeDraft {
 class _BarcodeFormDialog extends StatefulWidget {
   final ProductBarcode? barcode;
 
-  const _BarcodeFormDialog({
-    this.barcode,
-  });
+  const _BarcodeFormDialog({this.barcode});
 
   @override
   State<_BarcodeFormDialog> createState() => _BarcodeFormDialogState();
@@ -926,9 +895,7 @@ class _BarcodeFormDialogState extends State<_BarcodeFormDialog> {
       text: barcode?.productUnitId?.toString() ?? '',
     );
 
-    _sourceController = TextEditingController(
-      text: barcode?.source ?? '',
-    );
+    _sourceController = TextEditingController(text: barcode?.source ?? '');
 
     _barcodeType = barcode?.barcodeType ?? 'internal';
     _isActive = barcode?.isActive ?? true;
@@ -949,11 +916,9 @@ class _BarcodeFormDialogState extends State<_BarcodeFormDialog> {
     final unitId = unitText.isEmpty ? null : int.tryParse(unitText);
 
     if (unitText.isNotEmpty && (unitId == null || unitId <= 0)) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('رقم وحدة المنتج غير صحيح'),
-        ),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('رقم وحدة المنتج غير صحيح')));
       return;
     }
 
@@ -974,9 +939,7 @@ class _BarcodeFormDialogState extends State<_BarcodeFormDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: Text(
-        isEditing ? 'تعديل الباركود' : 'إضافة باركود جديد',
-      ),
+      title: Text(isEditing ? 'تعديل الباركود' : 'إضافة باركود جديد'),
       content: SizedBox(
         width: 440,
         child: SingleChildScrollView(
@@ -996,7 +959,8 @@ class _BarcodeFormDialogState extends State<_BarcodeFormDialog> {
                             tooltip: 'توليد باركود داخلي',
                             icon: const Icon(Icons.autorenew),
                             onPressed: () =>
-                                _barcodeController.text = _generateCode())
+                                _barcodeController.text = _generateCode(),
+                          )
                         : null,
                     labelText: 'رقم الباركود',
                     hintText: 'أدخل رقم الباركود',
@@ -1061,9 +1025,7 @@ class _BarcodeFormDialogState extends State<_BarcodeFormDialog> {
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
                   title: const Text('الباركود نشط'),
-                  subtitle: const Text(
-                    'السماح باستخدام هذا الباركود',
-                  ),
+                  subtitle: const Text('السماح باستخدام هذا الباركود'),
                   value: _isActive,
                   onChanged: (value) {
                     setState(() => _isActive = value);
@@ -1074,10 +1036,7 @@ class _BarcodeFormDialogState extends State<_BarcodeFormDialog> {
                     alignment: Alignment.centerRight,
                     child: Text(
                       'هذا الباركود هو الافتراضي حالياً',
-                      style: TextStyle(
-                        color: AppColors.success,
-                        fontSize: 12,
-                      ),
+                      style: TextStyle(color: AppColors.success, fontSize: 12),
                     ),
                   ),
               ],
@@ -1092,12 +1051,8 @@ class _BarcodeFormDialogState extends State<_BarcodeFormDialog> {
         ),
         FilledButton.icon(
           onPressed: _submit,
-          icon: Icon(
-            isEditing ? Icons.save_outlined : Icons.add,
-          ),
-          label: Text(
-            isEditing ? 'حفظ التعديلات' : 'إضافة',
-          ),
+          icon: Icon(isEditing ? Icons.save_outlined : Icons.add),
+          label: Text(isEditing ? 'حفظ التعديلات' : 'إضافة'),
         ),
       ],
     );

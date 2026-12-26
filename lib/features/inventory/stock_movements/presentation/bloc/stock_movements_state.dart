@@ -1,4 +1,3 @@
-
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import '../../domain/entities/stock_movement.dart';
@@ -14,7 +13,6 @@ abstract class StockMovementsState with _$StockMovementsState {
     // =====================================================
 
     @Default([]) List<StockMovement> movements,
-
     StockMovement? selectedMovement,
 
     // =====================================================
@@ -22,13 +20,9 @@ abstract class StockMovementsState with _$StockMovementsState {
     // =====================================================
 
     @Default(false) bool isLoading,
-
     @Default(false) bool isRecording,
-
     @Default(false) bool isTransferring,
-
     @Default(false) bool isLoadingStatistics,
-
     @Default(false) bool isLoadingBalance,
 
     // =====================================================
@@ -36,7 +30,6 @@ abstract class StockMovementsState with _$StockMovementsState {
     // =====================================================
 
     @Default(false) bool isWatching,
-
     StockMovementsWatchList? activeWatch,
 
     // =====================================================
@@ -44,13 +37,9 @@ abstract class StockMovementsState with _$StockMovementsState {
     // =====================================================
 
     @Default(0) int totalMovements,
-
     @Default(0) int incomingCount,
-
     @Default(0) int outgoingCount,
-
     @Default(0) int adjustmentCount,
-
     @Default(0) int transferCount,
 
     // =====================================================
@@ -58,9 +47,7 @@ abstract class StockMovementsState with _$StockMovementsState {
     // =====================================================
 
     int? storeMovementCount,
-
     int? productMovementCount,
-
     int? typeMovementCount,
 
     // =====================================================
@@ -68,9 +55,7 @@ abstract class StockMovementsState with _$StockMovementsState {
     // =====================================================
 
     double? currentStock,
-
     double? availableStock,
-
     double? averageCost,
 
     // =====================================================
@@ -78,13 +63,9 @@ abstract class StockMovementsState with _$StockMovementsState {
     // =====================================================
 
     int? selectedStoreId,
-
     int? selectedProductId,
-
     String? selectedMovementType,
-
     DateTime? startDate,
-
     DateTime? endDate,
 
     // =====================================================
@@ -92,9 +73,7 @@ abstract class StockMovementsState with _$StockMovementsState {
     // =====================================================
 
     @Default(0) int currentPage,
-
     @Default(20) int pageSize,
-
     @Default(false) bool hasMore,
 
     // =====================================================
@@ -102,9 +81,7 @@ abstract class StockMovementsState with _$StockMovementsState {
     // =====================================================
 
     int? lastCreatedMovementId,
-
     @Default(false) bool operationSuccess,
-
     String? successMessage,
 
     // =====================================================
@@ -112,14 +89,9 @@ abstract class StockMovementsState with _$StockMovementsState {
     // =====================================================
 
     String? errorMessage,
-
     String? recordError,
-
     String? transferError,
-
     String? statisticsError,
-
     String? balanceError,
   }) = _StockMovementsState;
 }
-

@@ -1,4 +1,3 @@
-
 import 'package:injectable/injectable.dart';
 
 import '../repositories/cash_movements_repository.dart';

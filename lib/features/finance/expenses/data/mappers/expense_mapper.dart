@@ -1,4 +1,3 @@
-
 import 'package:drift/drift.dart';
 
 import '../../../../../core/database/app_database.dart';
@@ -117,44 +116,33 @@ class ExpenseMapper {
     bool forUpdate = false,
   }) {
     return ExpensesCompanion(
-      id: model.id == null
-          ? const Value.absent()
-          : Value(model.id!),
-
+      id: model.id == null ? const Value.absent() : Value(model.id!),
       expenseCategoryId: Value(model.expenseCategoryId),
       paymentMethodId: Value(model.paymentMethodId),
-
       expenseNumber: Value(model.expenseNumber),
       title: Value(model.title),
       description: Value(model.description),
-
       amount: Value(model.amount),
       taxAmount: Value(model.taxAmount),
       discountAmount: Value(model.discountAmount),
       totalAmount: Value(model.totalAmount),
-
       status: Value(model.status),
       expenseDate: Value(model.expenseDate),
       paidAt: Value(model.paidAt),
-
       referenceNumber: Value(model.referenceNumber),
       recipientName: Value(model.recipientName),
       recipientPhone: Value(model.recipientPhone),
       attachmentPath: Value(model.attachmentPath),
       notes: Value(model.notes),
-
       createdBy: Value(model.createdBy),
       updatedBy: Value(model.updatedBy),
       cancelledBy: Value(model.cancelledBy),
-
       cancelledAt: Value(model.cancelledAt),
       cancellationReason: Value(model.cancellationReason),
       createdAt: model.createdAt == null
           ? const Value.absent()
           : Value(model.createdAt!),
-      updatedAt: forUpdate
-          ? Value(DateTime.now())
-          : Value(model.updatedAt),
+      updatedAt: forUpdate ? Value(DateTime.now()) : Value(model.updatedAt),
     );
   }
 }

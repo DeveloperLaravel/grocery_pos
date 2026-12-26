@@ -1,4 +1,5 @@
 import 'dart:io';
+import '../../../../core/constants/app_constants.dart';
 
 import 'package:googleapis/drive/v3.dart' as drive;
 import 'package:injectable/injectable.dart';
@@ -17,13 +18,9 @@ class GoogleDriveDataSource {
 
   /// ينشئ HTTP Client و DriveApi،
   /// ثم يغلق الـ Client بشكل صحيح بعد انتهاء العملية.
-  Future<T> _withApi<T>(
-    Future<T> Function(drive.DriveApi api) action,
-  ) async {
+  Future<T> _withApi<T>(Future<T> Function(drive.DriveApi api) action) async {
     if (!await auth.isConnected()) {
-      throw StateError(
-        'Google Drive غير متصل. قم بربط الحساب أولاً.',
-      );
+      throw StateError('Google Drive غير متصل. قم بربط الحساب أولاً.');
     }
 
     final client = GoogleAuthHttpClient(auth);
@@ -37,34 +34,23 @@ class GoogleDriveDataSource {
   }
 
   /// رفع Backup إلى Google Drive appDataFolder
-  Future<BackupFile> uploadBackup(
-    File localFile,
-  ) {
+  Future<BackupFile> uploadBackup(File localFile) {
     return _withApi((api) async {
       if (!await localFile.exists()) {
-        throw StateError(
-          'ملف النسخة الاحتياطية غير موجود: ${localFile.path}',
-        );
+        throw StateError('ملف النسخة الاحتياطية غير موجود: ${localFile.path}');
       }
 
       final length = await localFile.length();
 
       if (length <= 0) {
-        throw StateError(
-          'ملف النسخة الاحتياطية فارغ.',
-        );
+        throw StateError('ملف النسخة الاحتياطية فارغ.');
       }
 
       final metadata = drive.File()
         ..name = p.basename(localFile.path)
-        ..parents = const <String>[
-          'appDataFolder',
-        ];
+        ..parents = const <String>['appDataFolder'];
 
-      final media = drive.Media(
-        localFile.openRead(),
-        length,
-      );
+      final media = drive.Media(localFile.openRead(), length);
 
       final uploaded = await api.files.create(
         metadata,
@@ -72,11 +58,8 @@ class GoogleDriveDataSource {
         $fields: 'id,name,size,modifiedTime',
       );
 
-      if (uploaded.id == null ||
-          uploaded.id!.isEmpty) {
-        throw StateError(
-          'تم الرفع ولكن Google Drive لم يرجع File ID.',
-        );
+      if (uploaded.id == null || uploaded.id!.isEmpty) {
+        throw StateError('تم الرفع ولكن Google Drive لم يرجع File ID.');
       }
 
       return _mapFile(uploaded);
@@ -93,62 +76,47 @@ class GoogleDriveDataSource {
       do {
         final result = await api.files.list(
           spaces: 'appDataFolder',
-          // ignore: prefer_single_quotes
-          q: "trashed = false "
-              "and name contains 'grocery_pos_backup_'",
+          q:
+              'trashed = false '
+              "and name contains '${AppConstants.databaseName}_backup_'",
           orderBy: 'modifiedTime desc',
           pageSize: 100,
           pageToken: pageToken,
-          $fields:
-              'nextPageToken,files(id,name,size,modifiedTime)',
+          $fields: 'nextPageToken,files(id,name,size,modifiedTime)',
         );
 
-        final files =
-            result.files ?? const <drive.File>[];
+        final files = result.files ?? const <drive.File>[];
 
         backups.addAll(
           files
-              .where(
-                (file) =>
-                    file.id != null &&
-                    file.id!.isNotEmpty,
-              )
+              .where((file) => file.id != null && file.id!.isNotEmpty)
               .map(_mapFile),
         );
 
         pageToken = result.nextPageToken;
-      } while (
-          pageToken != null && pageToken.isNotEmpty);
+      } while (pageToken != null && pageToken.isNotEmpty);
 
       return backups;
     });
   }
 
   /// تنزيل Backup من Google Drive
-  Future<File> downloadBackup(
-    String fileId,
-  ) {
+  Future<File> downloadBackup(String fileId) {
     return _withApi((api) async {
       if (fileId.trim().isEmpty) {
-        throw ArgumentError(
-          'Google Drive File ID فارغ.',
-        );
+        throw ArgumentError('Google Drive File ID فارغ.');
       }
 
       final response = await api.files.get(
         fileId,
-        downloadOptions:
-            drive.DownloadOptions.fullMedia,
+        downloadOptions: drive.DownloadOptions.fullMedia,
       );
 
       if (response is! drive.Media) {
-        throw StateError(
-          'Google Drive لم يرجع بيانات الملف.',
-        );
+        throw StateError('Google Drive لم يرجع بيانات الملف.');
       }
 
-      final tempDirectory =
-          await getTemporaryDirectory();
+      final tempDirectory = await getTemporaryDirectory();
 
       final outputFile = File(
         p.join(
@@ -167,20 +135,15 @@ class GoogleDriveDataSource {
       }
 
       if (!await outputFile.exists()) {
-        throw StateError(
-          'فشل إنشاء ملف النسخة بعد التنزيل.',
-        );
+        throw StateError('فشل إنشاء ملف النسخة بعد التنزيل.');
       }
 
-      final length =
-          await outputFile.length();
+      final length = await outputFile.length();
 
       if (length <= 0) {
         await outputFile.delete();
 
-        throw StateError(
-          'النسخة التي تم تنزيلها فارغة.',
-        );
+        throw StateError('النسخة التي تم تنزيلها فارغة.');
       }
 
       return outputFile;
@@ -191,66 +154,49 @@ class GoogleDriveDataSource {
   ///
   /// ملاحظة:
   /// ملفات appDataFolder يتم حذفها نهائياً.
-  Future<void> deleteBackup(
-    String fileId,
-  ) {
+  Future<void> deleteBackup(String fileId) {
     return _withApi((api) async {
       if (fileId.trim().isEmpty) {
-        throw ArgumentError(
-          'Google Drive File ID فارغ.',
-        );
+        throw ArgumentError('Google Drive File ID فارغ.');
       }
 
-      await api.files.delete(
-        fileId,
-      );
+      await api.files.delete(fileId);
     });
   }
 
   /// التحقق من وجود Backup
-Future<bool> backupExists(String fileId) {
-  return _withApi((api) async {
-    if (fileId.trim().isEmpty) {
-      return false;
-    }
-
-    try {
-      final file = await api.files.get(
-        fileId,
-        $fields: 'id',
-      );
-
-      if (file is! drive.File) {
+  Future<bool> backupExists(String fileId) {
+    return _withApi((api) async {
+      if (fileId.trim().isEmpty) {
         return false;
       }
 
-      return file.id?.isNotEmpty == true;
-    } catch (_) {
-      return false;
-    }
-  });
-}
+      try {
+        final file = await api.files.get(fileId, $fields: 'id');
+
+        if (file is! drive.File) {
+          return false;
+        }
+
+        return file.id?.isNotEmpty == true;
+      } catch (_) {
+        return false;
+      }
+    });
+  }
 
   /// تحويل Google Drive File إلى Entity
-  BackupFile _mapFile(
-    drive.File file,
-  ) {
+  BackupFile _mapFile(drive.File file) {
     return BackupFile(
       id: file.id ?? '',
-      name:
-          file.name ?? 'grocery_pos_backup.zip',
+      name: file.name ?? 'grocery_pos_backup.zip',
       modifiedTime: file.modifiedTime,
-      sizeBytes: _parseSize(
-        file.size,
-      ),
+      sizeBytes: _parseSize(file.size),
     );
   }
 
-  int? _parseSize(
-    String? value,
-  ) {
-    if (value == null ||
-        value.isEmpty) {
+  int? _parseSize(String? value) {
+    if (value == null || value.isEmpty) {
       return null;
     }
 

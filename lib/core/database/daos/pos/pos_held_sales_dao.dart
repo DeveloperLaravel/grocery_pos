@@ -9,7 +9,6 @@ import '../../tables/pos/pos_held_sale_items_table.dart';
 import '../../tables/pos/pos_held_sales_table.dart';
 import '../../tables/pos/pos_terminals_table.dart';
 
-
 part 'pos_held_sales_dao.g.dart';
 
 @DriftAccessor(
@@ -23,7 +22,6 @@ part 'pos_held_sales_dao.g.dart';
   ],
 )
 @lazySingleton
-
 class PosHeldSalesDao extends DatabaseAccessor<AppDatabase>
     with _$PosHeldSalesDaoMixin {
   PosHeldSalesDao(super.db);
@@ -34,8 +32,7 @@ class PosHeldSalesDao extends DatabaseAccessor<AppDatabase>
     int? cashierId,
     String status = 'held',
   }) {
-    final query = select(posHeldSales)
-      ..where((t) => t.status.equals(status));
+    final query = select(posHeldSales)..where((t) => t.status.equals(status));
 
     if (terminalId != null) {
       query.where((t) => t.terminalId.equals(terminalId));
@@ -55,8 +52,7 @@ class PosHeldSalesDao extends DatabaseAccessor<AppDatabase>
     int? registerId,
     int? cashierId,
   }) {
-    final query = select(posHeldSales)
-      ..where((t) => t.status.equals('held'));
+    final query = select(posHeldSales)..where((t) => t.status.equals('held'));
 
     if (terminalId != null) {
       query.where((t) => t.terminalId.equals(terminalId));
@@ -158,9 +154,7 @@ class PosHeldSalesDao extends DatabaseAccessor<AppDatabase>
         throw StateError('الفاتورة ليست معلقة حالياً.');
       }
 
-      await (update(posHeldSales)
-            ..where((t) => t.id.equals(heldSaleId)))
-          .write(
+      await (update(posHeldSales)..where((t) => t.id.equals(heldSaleId))).write(
         PosHeldSalesCompanion(
           status: const Value('resumed'),
           resumedAt: Value(DateTime.now()),
@@ -168,8 +162,7 @@ class PosHeldSalesDao extends DatabaseAccessor<AppDatabase>
         ),
       );
 
-      return (select(posHeldSales)
-            ..where((t) => t.id.equals(heldSaleId)))
+      return (select(posHeldSales)..where((t) => t.id.equals(heldSaleId)))
           .getSingle();
     });
   }
@@ -191,8 +184,7 @@ class PosHeldSalesDao extends DatabaseAccessor<AppDatabase>
         throw StateError('يمكن إلغاء الفواتير المعلقة فقط.');
       }
 
-      return (update(posHeldSales)
-            ..where((t) => t.id.equals(heldSaleId)))
+      return (update(posHeldSales)..where((t) => t.id.equals(heldSaleId)))
           .write(
         PosHeldSalesCompanion(
           status: const Value('cancelled'),
@@ -208,8 +200,8 @@ class PosHeldSalesDao extends DatabaseAccessor<AppDatabase>
   Future<int> deleteHeldSalePermanently(int heldSaleId) {
     // الحذف الفعلي يحذف التفاصيل تلقائياً عبر onDelete: cascade.
     return (delete(posHeldSales)
-          ..where((t) =>
-              t.id.equals(heldSaleId) & t.status.equals('cancelled')))
+          ..where(
+              (t) => t.id.equals(heldSaleId) & t.status.equals('cancelled')))
         .go();
   }
 }

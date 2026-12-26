@@ -1,13 +1,12 @@
 import 'package:injectable/injectable.dart';
 
-import '../../../../../../core/database/daos/master_data/parties/suppliers_dao.dart';
+import 'package:grocery_pos/core/database/daos/master_data/parties/suppliers_dao.dart';
 import '../../domain/entities/supplier.dart';
 import '../mappers/supplier_mapper.dart';
 import 'suppliers_local_data_source.dart';
 
 @LazySingleton(as: SupplierLocalDataSource)
-class SupplierLocalDataSourceImpl
-    implements SupplierLocalDataSource {
+class SupplierLocalDataSourceImpl implements SupplierLocalDataSource {
   final SuppliersDao _dao;
   final SupplierMapper _mapper;
 
@@ -68,18 +67,14 @@ class SupplierLocalDataSourceImpl
   Future<Supplier?> getSupplierById(int id) async {
     final row = await _dao.getSupplierById(id);
 
-    return row == null
-        ? null
-        : _mapper.fromDb(row).toEntity();
+    return row == null ? null : _mapper.fromDb(row).toEntity();
   }
 
   @override
   Future<Supplier?> getSupplierByCode(String code) async {
     final row = await _dao.getSupplierByCode(code);
 
-    return row == null
-        ? null
-        : _mapper.fromDb(row).toEntity();
+    return row == null ? null : _mapper.fromDb(row).toEntity();
   }
 
   // =====================================================

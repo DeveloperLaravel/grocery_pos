@@ -22,12 +22,9 @@ class CashRegisters extends Table {
       )();
 
   // Register Information
-  TextColumn get registerCode => text()
-      .withLength(min: 1, max: 30)
-      .unique()();
+  TextColumn get registerCode => text().withLength(min: 1, max: 30).unique()();
 
-  TextColumn get name => text()
-      .withLength(min: 1, max: 100)();
+  TextColumn get name => text().withLength(min: 1, max: 100)();
 
   TextColumn get description => text().nullable()();
 
@@ -35,19 +32,16 @@ class CashRegisters extends Table {
   TextColumn get drawerCode => text().nullable()();
 
   // Status
-  BoolColumn get isActive =>
-      boolean().withDefault(const Constant(true))();
+  BoolColumn get isActive => boolean().withDefault(const Constant(true))();
 
-  BoolColumn get isDefault =>
-      boolean().withDefault(const Constant(false))();
+  BoolColumn get isDefault => boolean().withDefault(const Constant(false))();
 
   // Audit
   IntColumn get createdBy => integer().nullable()();
 
   IntColumn get updatedBy => integer().nullable()();
 
-  DateTimeColumn get createdAt =>
-      dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
 
   DateTimeColumn get updatedAt => dateTime().nullable()();
 

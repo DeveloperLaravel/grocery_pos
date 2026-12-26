@@ -1,7 +1,6 @@
 import '../../domain/entities/supplier.dart';
 
 abstract class SupplierLocalDataSource {
-
   // CRUD
   Future<int> insertSupplier(Supplier supplier);
 

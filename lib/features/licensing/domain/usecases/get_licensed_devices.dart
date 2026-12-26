@@ -6,5 +6,8 @@ import '../repositories/license_repository.dart';
 class GetLicensedDevices {
   final LicenseRepository repository;
   GetLicensedDevices(this.repository);
-  Future<List<LicenseDeviceEntity>> call() => repository.getDevices().run().then((r) => r.getOrElse((_) => []));
+  Future<List<LicenseDeviceEntity>> call() => repository
+      .getDevices()
+      .run()
+      .then((r) => r.getOrElse((failure) => throw failure));
 }

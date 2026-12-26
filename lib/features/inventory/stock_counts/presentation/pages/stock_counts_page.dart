@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:grocery_pos/app/di/injection.dart';
@@ -9,15 +8,14 @@ import '../bloc/stock_counts_bloc.dart';
 import '../bloc/stock_counts_event.dart';
 import '../bloc/stock_counts_state.dart';
 
-
 class StockCountsPage extends StatelessWidget {
   const StockCountsPage({super.key});
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => getIt<StockCountsBloc>()
-        ..add(const StockCountsEvent.loadAll()),
+      create: (_) =>
+          getIt<StockCountsBloc>()..add(const StockCountsEvent.loadAll()),
       child: const _StockCountsView(),
     );
   }
@@ -31,8 +29,7 @@ class _StockCountsView extends StatefulWidget {
 }
 
 class _StockCountsViewState extends State<_StockCountsView> {
-  final TextEditingController _searchController =
-      TextEditingController();
+  final TextEditingController _searchController = TextEditingController();
 
   StockCountStatus? _selectedStatus;
 
@@ -46,17 +43,14 @@ class _StockCountsViewState extends State<_StockCountsView> {
     var result = counts;
 
     if (_selectedStatus != null) {
-      result = result
-          .where((e) => e.status == _selectedStatus)
-          .toList();
+      result = result.where((e) => e.status == _selectedStatus).toList();
     }
 
     final query = _searchController.text.trim().toLowerCase();
 
     if (query.isNotEmpty) {
       result = result
-          .where((e) =>
-              e.countNumber.toLowerCase().contains(query))
+          .where((e) => e.countNumber.toLowerCase().contains(query))
           .toList();
     }
 
@@ -99,8 +93,7 @@ class _StockCountsViewState extends State<_StockCountsView> {
             );
           }
 
-          if (state.errorMessage != null &&
-              state.counts.isEmpty) {
+          if (state.errorMessage != null && state.counts.isEmpty) {
             return _ErrorView(
               message: state.errorMessage!,
               onRetry: () {
@@ -124,19 +117,12 @@ class _StockCountsViewState extends State<_StockCountsView> {
               children: [
                 _buildHeader(context),
                 const SizedBox(height: 20),
-
                 _buildStatistics(context, state.counts),
-
                 const SizedBox(height: 24),
-
                 _buildSearch(context),
-
                 const SizedBox(height: 12),
-
                 _buildFilters(context),
-
                 const SizedBox(height: 20),
-
                 Row(
                   children: [
                     const Expanded(
@@ -157,13 +143,10 @@ class _StockCountsViewState extends State<_StockCountsView> {
                     ),
                   ],
                 ),
-
                 const SizedBox(height: 12),
-
                 if (counts.isEmpty)
                   _EmptyView(
-                    searching:
-                        _searchController.text.isNotEmpty ||
+                    searching: _searchController.text.isNotEmpty ||
                         _selectedStatus != null,
                     onAdd: () => _showCreateDialog(context),
                   )
@@ -253,11 +236,9 @@ class _StockCountsViewState extends State<_StockCountsView> {
   ) {
     final total = counts.length;
     final draft = counts.where((e) => e.isDraft).length;
-    final progress =
-        counts.where((e) => e.isInProgress).length;
+    final progress = counts.where((e) => e.isInProgress).length;
     final completed = counts
-        .where((e) =>
-            e.isCompleted || e.isApproved || e.isApplied)
+        .where((e) => e.isCompleted || e.isApproved || e.isApplied)
         .length;
 
     return GridView.count(
@@ -332,9 +313,7 @@ class _StockCountsViewState extends State<_StockCountsView> {
             padding: const EdgeInsetsDirectional.only(end: 8),
             child: ChoiceChip(
               label: Text(
-                status == null
-                    ? 'الكل'
-                    : _statusName(status),
+                status == null ? 'الكل' : _statusName(status),
               ),
               selected: selected,
               onSelected: (_) {
@@ -441,14 +420,12 @@ class _StockCountsViewState extends State<_StockCountsView> {
               ),
               actions: [
                 TextButton(
-                  onPressed: () =>
-                      Navigator.pop(dialogContext, false),
+                  onPressed: () => Navigator.pop(dialogContext, false),
                   child: const Text('إلغاء'),
                 ),
                 FilledButton.icon(
                   onPressed: () {
-                    final storeId =
-                        int.tryParse(storeController.text.trim());
+                    final storeId = int.tryParse(storeController.text.trim());
 
                     if (numberController.text.trim().isEmpty ||
                         storeId == null ||
@@ -524,8 +501,7 @@ class _StockCountsViewState extends State<_StockCountsView> {
                 ),
                 _DetailRow(
                   label: 'التاريخ',
-                  value: DateFormat('yyyy/MM/dd')
-                      .format(count.countDate),
+                  value: DateFormat('yyyy/MM/dd').format(count.countDate),
                 ),
                 _DetailRow(
                   label: 'الحالة',
@@ -690,13 +666,11 @@ class _StockCountsViewState extends State<_StockCountsView> {
             content: Text(message),
             actions: [
               TextButton(
-                onPressed: () =>
-                    Navigator.pop(dialogContext, false),
+                onPressed: () => Navigator.pop(dialogContext, false),
                 child: const Text('رجوع'),
               ),
               FilledButton(
-                onPressed: () =>
-                    Navigator.pop(dialogContext, true),
+                onPressed: () => Navigator.pop(dialogContext, true),
                 child: const Text('تأكيد'),
               ),
             ],
@@ -765,8 +739,7 @@ class _CountCard extends StatelessWidget {
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(
-                      crossAxisAlignment:
-                          CrossAxisAlignment.start,
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
                           count.countNumber,
@@ -801,8 +774,7 @@ class _CountCard extends StatelessWidget {
                 children: [
                   _InfoItem(
                     icon: Icons.calendar_today_outlined,
-                    text: DateFormat('yyyy/MM/dd')
-                        .format(count.countDate),
+                    text: DateFormat('yyyy/MM/dd').format(count.countDate),
                   ),
                   const Spacer(),
                   _InfoItem(
@@ -999,9 +971,7 @@ class _StatCard extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontSize: 10,
-                    color: Theme.of(context)
-                        .colorScheme
-                        .onSurfaceVariant,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
                 ),
               ],
@@ -1143,9 +1113,7 @@ class _SmallTag extends StatelessWidget {
         vertical: 4,
       ),
       decoration: BoxDecoration(
-        color: Theme.of(context)
-            .colorScheme
-            .surfaceContainerHighest,
+        color: Theme.of(context).colorScheme.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(7),
       ),
       child: Row(
@@ -1182,9 +1150,7 @@ class _DetailRow extends StatelessWidget {
             child: Text(
               label,
               style: TextStyle(
-                color: Theme.of(context)
-                    .colorScheme
-                    .onSurfaceVariant,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
             ),
           ),
@@ -1216,17 +1182,13 @@ class _EmptyView extends StatelessWidget {
       child: Column(
         children: [
           Icon(
-            searching
-                ? Icons.search_off_rounded
-                : Icons.fact_check_outlined,
+            searching ? Icons.search_off_rounded : Icons.fact_check_outlined,
             size: 65,
             color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
           const SizedBox(height: 14),
           Text(
-            searching
-                ? 'لا توجد نتائج مطابقة'
-                : 'لا توجد عمليات جرد',
+            searching ? 'لا توجد نتائج مطابقة' : 'لا توجد عمليات جرد',
             style: const TextStyle(
               fontWeight: FontWeight.bold,
               fontSize: 16,

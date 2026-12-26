@@ -1,4 +1,3 @@
-
 import 'dart:async';
 
 import 'package:fpdart/fpdart.dart';
@@ -61,19 +60,19 @@ class AccountRepositoryImpl implements AccountRepository {
   @override
   Stream<Either<String, List<Account>>> watchAllAccounts() {
     return _local.watchAllAccounts().transform(
-      StreamTransformer.fromHandlers(
-        handleData: (data, sink) {
-          sink.add(
-            Either.right(
-              data.map(AccountMapper.fromDb).toList(),
-            ),
-          );
-        },
-        handleError: (error, stackTrace, sink) {
-          sink.add(Either.left(error.toString()));
-        },
-      ),
-    );
+          StreamTransformer.fromHandlers(
+            handleData: (data, sink) {
+              sink.add(
+                Either.right(
+                  data.map(AccountMapper.fromDb).toList(),
+                ),
+              );
+            },
+            handleError: (error, stackTrace, sink) {
+              sink.add(Either.left(error.toString()));
+            },
+          ),
+        );
   }
 
   @override
@@ -81,9 +80,7 @@ class AccountRepositoryImpl implements AccountRepository {
     return TaskEither.tryCatch(
       () async {
         final result = await _local.getAccountById(id);
-        return result == null
-            ? null
-            : AccountMapper.fromDb(result);
+        return result == null ? null : AccountMapper.fromDb(result);
       },
       (error, stackTrace) => error.toString(),
     );
@@ -94,9 +91,7 @@ class AccountRepositoryImpl implements AccountRepository {
     return TaskEither.tryCatch(
       () async {
         final result = await _local.getAccountByCode(code);
-        return result == null
-            ? null
-            : AccountMapper.fromDb(result);
+        return result == null ? null : AccountMapper.fromDb(result);
       },
       (error, stackTrace) => error.toString(),
     );

@@ -1,9 +1,7 @@
-
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import '../../domain/entities/cashier_shift.dart';
 import '../../domain/entities/cashier_shift_filter.dart';
-
 
 part 'cashier_shifts_event.freezed.dart';
 
@@ -20,8 +18,7 @@ abstract class CashierShiftsEvent with _$CashierShiftsEvent {
   }) = WatchCashierShifts;
 
   // Stop watching
-  const factory CashierShiftsEvent.stopWatching() =
-      StopWatchingCashierShifts;
+  const factory CashierShiftsEvent.stopWatching() = StopWatchingCashierShifts;
 
   // Get shift by ID
   const factory CashierShiftsEvent.getById({
@@ -58,7 +55,6 @@ abstract class CashierShiftsEvent with _$CashierShiftsEvent {
     required String reason,
   }) = CancelCashierShiftEvent;
 
-
   // Internal stream events
   const factory CashierShiftsEvent.updated({
     required List<CashierShift> shifts,
@@ -69,6 +65,5 @@ abstract class CashierShiftsEvent with _$CashierShiftsEvent {
   }) = CashierShiftsWatchFailed;
 
   // Clear messages
-  const factory CashierShiftsEvent.clearMessage() =
-      ClearCashierShiftsMessage;
+  const factory CashierShiftsEvent.clearMessage() = ClearCashierShiftsMessage;
 }

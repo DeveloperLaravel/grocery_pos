@@ -1,4 +1,3 @@
-
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -315,9 +314,8 @@ class PurchaseReceiptBloc
       errorMessage: null,
     ));
 
-    _receiptsSubscription = _getPurchaseReceipts
-        .watchByPurchaseOrder(event.purchaseOrderId)
-        .listen(
+    _receiptsSubscription =
+        _getPurchaseReceipts.watchByPurchaseOrder(event.purchaseOrderId).listen(
       (receipts) {
         if (!isClosed) {
           add(PurchaseReceiptEvent.receiptsUpdated(

@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -30,13 +29,11 @@ class _PaymentMethodsView extends StatefulWidget {
   const _PaymentMethodsView();
 
   @override
-  State<_PaymentMethodsView> createState() =>
-      _PaymentMethodsViewState();
+  State<_PaymentMethodsView> createState() => _PaymentMethodsViewState();
 }
 
 class _PaymentMethodsViewState extends State<_PaymentMethodsView> {
-  final TextEditingController _searchController =
-      TextEditingController();
+  final TextEditingController _searchController = TextEditingController();
 
   String _search = '';
 
@@ -66,8 +63,7 @@ class _PaymentMethodsViewState extends State<_PaymentMethodsView> {
               );
             }
 
-            if (state.errorMessage != null &&
-                state.errorMessage!.isNotEmpty) {
+            if (state.errorMessage != null && state.errorMessage!.isNotEmpty) {
               _showMessage(
                 context,
                 state.errorMessage!,
@@ -479,8 +475,7 @@ class _PaymentMethodsViewState extends State<_PaymentMethodsView> {
               ),
             ],
           ),
-          if (method.bankName != null &&
-              method.bankName!.isNotEmpty) ...[
+          if (method.bankName != null && method.bankName!.isNotEmpty) ...[
             const SizedBox(height: 9),
             _smallInfo(
               icon: Icons.account_balance_outlined,
@@ -495,8 +490,7 @@ class _PaymentMethodsViewState extends State<_PaymentMethodsView> {
               text: method.accountNumber!,
             ),
           ],
-          if (method.description != null &&
-              method.description!.isNotEmpty) ...[
+          if (method.description != null && method.description!.isNotEmpty) ...[
             const SizedBox(height: 9),
             Align(
               alignment: Alignment.centerRight,
@@ -540,9 +534,7 @@ class _PaymentMethodsViewState extends State<_PaymentMethodsView> {
                     ? Icons.pause_circle_outline
                     : Icons.play_circle_outline,
                 label: method.isActive ? 'تعطيل' : 'تفعيل',
-                color: method.isActive
-                    ? Colors.orange
-                    : Colors.green,
+                color: method.isActive ? Colors.orange : Colors.green,
                 onPressed: () {
                   final bloc = context.read<PaymentMethodsBloc>();
                   if (method.isActive) {
@@ -748,9 +740,8 @@ class _PaymentMethodsViewState extends State<_PaymentMethodsView> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(message),
-        backgroundColor: isError
-            ? Colors.red.shade700
-            : PaymentMethodsPage.primary,
+        backgroundColor:
+            isError ? Colors.red.shade700 : PaymentMethodsPage.primary,
         behavior: SnackBarBehavior.floating,
       ),
     );
@@ -824,8 +815,7 @@ class _PaymentMethodFormDialog extends StatefulWidget {
       _PaymentMethodFormDialogState();
 }
 
-class _PaymentMethodFormDialogState
-    extends State<_PaymentMethodFormDialog> {
+class _PaymentMethodFormDialogState extends State<_PaymentMethodFormDialog> {
   final _formKey = GlobalKey<FormState>();
 
   late final TextEditingController _nameController;
@@ -987,8 +977,7 @@ class _PaymentMethodFormDialogState
                               style: TextStyle(fontSize: 13),
                             ),
                             value: _isDefault,
-                            activeThumbColor:
-                                PaymentMethodsPage.primary,
+                            activeThumbColor: PaymentMethodsPage.primary,
                             onChanged: (value) {
                               setState(() => _isDefault = value);
                             },
@@ -1000,8 +989,7 @@ class _PaymentMethodFormDialogState
                               style: TextStyle(fontSize: 13),
                             ),
                             value: _isActive,
-                            activeThumbColor:
-                                PaymentMethodsPage.primary,
+                            activeThumbColor: PaymentMethodsPage.primary,
                             onChanged: (value) {
                               setState(() => _isActive = value);
                             },
@@ -1038,9 +1026,7 @@ class _PaymentMethodFormDialogState
           const SizedBox(width: 10),
           Expanded(
             child: Text(
-              _isEditing
-                  ? 'تعديل طريقة الدفع'
-                  : 'إضافة طريقة دفع جديدة',
+              _isEditing ? 'تعديل طريقة الدفع' : 'إضافة طريقة دفع جديدة',
               style: const TextStyle(
                 color: Colors.white,
                 fontWeight: FontWeight.bold,
@@ -1170,9 +1156,7 @@ class _PaymentMethodFormDialogState
         children: [
           Expanded(
             child: OutlinedButton(
-              onPressed: state.isSaving
-                  ? null
-                  : () => Navigator.pop(context),
+              onPressed: state.isSaving ? null : () => Navigator.pop(context),
               child: const Text('إلغاء'),
             ),
           ),

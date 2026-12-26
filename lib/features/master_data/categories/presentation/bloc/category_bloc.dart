@@ -18,35 +18,27 @@ import 'category_state.dart';
 
 @injectable
 class CategoryBloc extends Bloc<CategoryEvent, CategoryState> {
-  final GetCategoryById _getCategoryById;
-  final GetAllCategories _getAllCategories;
-  final WatchAllCategories _watchAllCategories;
-  final GetRootCategories _getRootCategories;
-  final GetChildCategories _getChildCategories;
-  final CreateCategory _createCategory;
-  final UpdateCategory _updateCategory;
-  final DeleteCategory _deleteCategory;
+  final GetCategoryById getCategoryById;
+  final GetAllCategories getAllCategories;
+  final WatchAllCategories watchAllCategories;
+  final GetRootCategories getRootCategories;
+  final GetChildCategories getChildCategories;
+  final CreateCategory createCategory;
+  final UpdateCategory updateCategory;
+  final DeleteCategory deleteCategory;
 
   StreamSubscription<List<Category>>? _categoriesSubscription;
 
   CategoryBloc({
-    required GetCategoryById getCategoryById,
-    required GetAllCategories getAllCategories,
-    required WatchAllCategories watchAllCategories,
-    required GetRootCategories getRootCategories,
-    required GetChildCategories getChildCategories,
-    required CreateCategory createCategory,
-    required UpdateCategory updateCategory,
-    required DeleteCategory deleteCategory,
-  })  : _getCategoryById = getCategoryById,
-        _getAllCategories = getAllCategories,
-        _watchAllCategories = watchAllCategories,
-        _getRootCategories = getRootCategories,
-        _getChildCategories = getChildCategories,
-        _createCategory = createCategory,
-        _updateCategory = updateCategory,
-        _deleteCategory = deleteCategory,
-        super(const CategoryState()) {
+    required this.getCategoryById,
+    required this.getAllCategories,
+    required this.watchAllCategories,
+    required this.getRootCategories,
+    required this.getChildCategories,
+    required this.createCategory,
+    required this.updateCategory,
+    required this.deleteCategory,
+  }) : super(const CategoryState()) {
     on<CategoryLoadRequested>(_onLoadRequested);
     on<CategoryWatchRequested>(_onWatchRequested);
     on<CategoryGetByIdRequested>(_onGetByIdRequested);
@@ -73,8 +65,8 @@ class CategoryBloc extends Bloc<CategoryEvent, CategoryState> {
   //   ));
 
   //   try {
-  //     final categories = await _getAllCategories();
-  //     final roots = await _getRootCategories();
+  //     final categories = await getAllCategories();
+  //     final roots = await getRootCategories();
 
   //     emit(state.copyWith(
   //       categories: categories,
@@ -93,82 +85,61 @@ class CategoryBloc extends Bloc<CategoryEvent, CategoryState> {
   //   }
   // }
   void _logInfo(String message) {
-  developer.log(
-    message,
-    name: 'CategoryBloc',
-    level: 800,
-  );
-}
-
-void _logError(
-  String message,
-  Object error, [
-  StackTrace? stackTrace,
-]) {
-  developer.log(
-    message,
-    name: 'CategoryBloc',
-    level: 1000,
-    error: error,
-    stackTrace: stackTrace,
-  );
-}
-Future<void> _onLoadRequested(
-  CategoryLoadRequested event,
-  Emitter<CategoryState> emit,
-) async {
-  _logInfo('بدء تحميل التصنيفات');
-
-  emit(state.copyWith(
-    isLoading: true,
-    errorMessage: null,
-  ));
-
-  try {
-    final categories = await _getAllCategories();
-    final roots = await _getRootCategories();
-
-    _logInfo(
-      'تم جلب ${categories.length} تصنيف بنجاح',
-    );
-
-    _logInfo(
-      'عدد التصنيفات الرئيسية: ${roots.length}',
-    );
-
-    for (final category in categories) {
-      _logInfo(
-        'Category: '
-        'ID=${category.id}, '
-        'Name=${category.name}, '
-        'ParentID=${category.parentId}',
-      );
-    }
-
-    emit(state.copyWith(
-      categories: categories,
-      filteredCategories: _filterCategories(
-        categories,
-        state.searchQuery,
-      ),
-      rootCategories: roots,
-      isLoading: false,
-    ));
-
-    _logInfo('انتهى تحميل التصنيفات بنجاح');
-  } catch (e, stackTrace) {
-    _logError(
-      'فشل تحميل التصنيفات',
-      e,
-      stackTrace,
-    );
-
-    emit(state.copyWith(
-      isLoading: false,
-      errorMessage: _errorText(e),
-    ));
+    developer.log(message, name: 'CategoryBloc', level: 800);
   }
-}
+
+  void _logError(String message, Object error, [StackTrace? stackTrace]) {
+    developer.log(
+      message,
+      name: 'CategoryBloc',
+      level: 1000,
+      error: error,
+      stackTrace: stackTrace,
+    );
+  }
+
+  Future<void> _onLoadRequested(
+    CategoryLoadRequested event,
+    Emitter<CategoryState> emit,
+  ) async {
+    _logInfo('بدء تحميل التصنيفات');
+
+    emit(state.copyWith(isLoading: true, errorMessage: null));
+
+    try {
+      final categories = await getAllCategories();
+      final roots = await getRootCategories();
+
+      _logInfo('تم جلب ${categories.length} تصنيف بنجاح');
+
+      _logInfo('عدد التصنيفات الرئيسية: ${roots.length}');
+
+      for (final category in categories) {
+        _logInfo(
+          'Category: '
+          'ID=${category.id}, '
+          'Name=${category.name}, '
+          'ParentID=${category.parentId}',
+        );
+      }
+
+      emit(
+        state.copyWith(
+          categories: categories,
+          filteredCategories: _filterCategories(categories, state.searchQuery),
+          rootCategories: roots,
+          isLoading: false,
+        ),
+      );
+
+      _logInfo('انتهى تحميل التصنيفات بنجاح');
+    } catch (e, stackTrace) {
+      _logError('فشل تحميل التصنيفات', e, stackTrace);
+
+      emit(state.copyWith(isLoading: false, errorMessage: _errorText(e)));
+    }
+  }
+
   // الاستماع المباشر لتغييرات قاعدة البيانات
   Future<void> _onWatchRequested(
     CategoryWatchRequested event,
@@ -176,12 +147,9 @@ Future<void> _onLoadRequested(
   ) async {
     await _categoriesSubscription?.cancel();
 
-    emit(state.copyWith(
-      isWatching: true,
-      errorMessage: null,
-    ));
+    emit(state.copyWith(isWatching: true, errorMessage: null));
 
-    _categoriesSubscription = _watchAllCategories().listen(
+    _categoriesSubscription = watchAllCategories().listen(
       (categories) {
         add(CategoryEvent.categoriesUpdated(categories: categories));
       },
@@ -196,17 +164,19 @@ Future<void> _onLoadRequested(
     CategoryCategoriesUpdated event,
     Emitter<CategoryState> emit,
   ) {
-    emit(state.copyWith(
-      categories: event.categories,
-      filteredCategories: _filterCategories(
-        event.categories,
-        state.searchQuery,
+    emit(
+      state.copyWith(
+        categories: event.categories,
+        filteredCategories: _filterCategories(
+          event.categories,
+          state.searchQuery,
+        ),
+        rootCategories: event.categories
+            .where((category) => category.parentId == null)
+            .toList(),
+        isWatching: true,
       ),
-      rootCategories: event.categories
-          .where((category) => category.parentId == null)
-          .toList(),
-      isWatching: true,
-    ));
+    );
   }
 
   // جلب تصنيف بواسطة ID
@@ -214,23 +184,14 @@ Future<void> _onLoadRequested(
     CategoryGetByIdRequested event,
     Emitter<CategoryState> emit,
   ) async {
-    emit(state.copyWith(
-      isLoading: true,
-      errorMessage: null,
-    ));
+    emit(state.copyWith(isLoading: true, errorMessage: null));
 
     try {
-      final category = await _getCategoryById(event.id);
+      final category = await getCategoryById(event.id);
 
-      emit(state.copyWith(
-        selectedCategory: category,
-        isLoading: false,
-      ));
+      emit(state.copyWith(selectedCategory: category, isLoading: false));
     } catch (e) {
-      emit(state.copyWith(
-        isLoading: false,
-        errorMessage: _errorText(e),
-      ));
+      emit(state.copyWith(isLoading: false, errorMessage: _errorText(e)));
     }
   }
 
@@ -239,23 +200,14 @@ Future<void> _onLoadRequested(
     CategoryGetRootRequested event,
     Emitter<CategoryState> emit,
   ) async {
-    emit(state.copyWith(
-      isLoading: true,
-      errorMessage: null,
-    ));
+    emit(state.copyWith(isLoading: true, errorMessage: null));
 
     try {
-      final categories = await _getRootCategories();
+      final categories = await getRootCategories();
 
-      emit(state.copyWith(
-        rootCategories: categories,
-        isLoading: false,
-      ));
+      emit(state.copyWith(rootCategories: categories, isLoading: false));
     } catch (e) {
-      emit(state.copyWith(
-        isLoading: false,
-        errorMessage: _errorText(e),
-      ));
+      emit(state.copyWith(isLoading: false, errorMessage: _errorText(e)));
     }
   }
 
@@ -264,23 +216,14 @@ Future<void> _onLoadRequested(
     CategoryGetChildrenRequested event,
     Emitter<CategoryState> emit,
   ) async {
-    emit(state.copyWith(
-      isLoading: true,
-      errorMessage: null,
-    ));
+    emit(state.copyWith(isLoading: true, errorMessage: null));
 
     try {
-      final categories = await _getChildCategories(event.parentId);
+      final categories = await getChildCategories(event.parentId);
 
-      emit(state.copyWith(
-        childCategories: categories,
-        isLoading: false,
-      ));
+      emit(state.copyWith(childCategories: categories, isLoading: false));
     } catch (e) {
-      emit(state.copyWith(
-        isLoading: false,
-        errorMessage: _errorText(e),
-      ));
+      emit(state.copyWith(isLoading: false, errorMessage: _errorText(e)));
     }
   }
 
@@ -289,26 +232,23 @@ Future<void> _onLoadRequested(
     CategoryCreateRequested event,
     Emitter<CategoryState> emit,
   ) async {
-    emit(state.copyWith(
-      isSaving: true,
-      errorMessage: null,
-      successMessage: null,
-    ));
+    emit(
+      state.copyWith(isSaving: true, errorMessage: null, successMessage: null),
+    );
 
     try {
-      await _createCategory(event.category);
+      await createCategory(event.category);
 
-      emit(state.copyWith(
-        isSaving: false,
-        successMessage: 'تمت إضافة التصنيف بنجاح',
-      ));
+      emit(
+        state.copyWith(
+          isSaving: false,
+          successMessage: 'تمت إضافة التصنيف بنجاح',
+        ),
+      );
 
       add(const CategoryEvent.loadRequested());
     } catch (e) {
-      emit(state.copyWith(
-        isSaving: false,
-        errorMessage: _errorText(e),
-      ));
+      emit(state.copyWith(isSaving: false, errorMessage: _errorText(e)));
     }
   }
 
@@ -317,30 +257,27 @@ Future<void> _onLoadRequested(
     CategoryUpdateRequested event,
     Emitter<CategoryState> emit,
   ) async {
-    emit(state.copyWith(
-      isSaving: true,
-      errorMessage: null,
-      successMessage: null,
-    ));
+    emit(
+      state.copyWith(isSaving: true, errorMessage: null, successMessage: null),
+    );
 
     try {
-      final updated = await _updateCategory(event.category);
+      final updated = await updateCategory(event.category);
 
       if (!updated) {
         throw StateError('لم يتم تعديل التصنيف');
       }
 
-      emit(state.copyWith(
-        isSaving: false,
-        successMessage: 'تم تعديل التصنيف بنجاح',
-      ));
+      emit(
+        state.copyWith(
+          isSaving: false,
+          successMessage: 'تم تعديل التصنيف بنجاح',
+        ),
+      );
 
       add(const CategoryEvent.loadRequested());
     } catch (e) {
-      emit(state.copyWith(
-        isSaving: false,
-        errorMessage: _errorText(e),
-      ));
+      emit(state.copyWith(isSaving: false, errorMessage: _errorText(e)));
     }
   }
 
@@ -349,30 +286,31 @@ Future<void> _onLoadRequested(
     CategoryDeleteRequested event,
     Emitter<CategoryState> emit,
   ) async {
-    emit(state.copyWith(
-      isDeleting: true,
-      errorMessage: null,
-      successMessage: null,
-    ));
+    emit(
+      state.copyWith(
+        isDeleting: true,
+        errorMessage: null,
+        successMessage: null,
+      ),
+    );
 
     try {
-      final deleted = await _deleteCategory(event.id);
+      final deleted = await deleteCategory(event.id);
 
       if (!deleted) {
         throw StateError('لم يتم حذف التصنيف');
       }
 
-      emit(state.copyWith(
-        isDeleting: false,
-        successMessage: 'تم حذف التصنيف بنجاح',
-      ));
+      emit(
+        state.copyWith(
+          isDeleting: false,
+          successMessage: 'تم حذف التصنيف بنجاح',
+        ),
+      );
 
       add(const CategoryEvent.loadRequested());
     } catch (e) {
-      emit(state.copyWith(
-        isDeleting: false,
-        errorMessage: _errorText(e),
-      ));
+      emit(state.copyWith(isDeleting: false, errorMessage: _errorText(e)));
     }
   }
 
@@ -381,13 +319,12 @@ Future<void> _onLoadRequested(
     CategorySearchChanged event,
     Emitter<CategoryState> emit,
   ) {
-    emit(state.copyWith(
-      searchQuery: event.query,
-      filteredCategories: _filterCategories(
-        state.categories,
-        event.query,
+    emit(
+      state.copyWith(
+        searchQuery: event.query,
+        filteredCategories: _filterCategories(state.categories, event.query),
       ),
-    ));
+    );
   }
 
   // مسح رسائل النجاح والخطأ
@@ -395,10 +332,7 @@ Future<void> _onLoadRequested(
     CategoryClearMessages event,
     Emitter<CategoryState> emit,
   ) {
-    emit(state.copyWith(
-      errorMessage: null,
-      successMessage: null,
-    ));
+    emit(state.copyWith(errorMessage: null, successMessage: null));
   }
 
   void _onClearSelection(
@@ -409,21 +343,12 @@ Future<void> _onLoadRequested(
   }
 
   // فشل مراقبة قاعدة البيانات
-  void _onWatchFailed(
-    CategoryWatchFailed event,
-    Emitter<CategoryState> emit,
-  ) {
-    emit(state.copyWith(
-      isWatching: false,
-      errorMessage: event.message,
-    ));
+  void _onWatchFailed(CategoryWatchFailed event, Emitter<CategoryState> emit) {
+    emit(state.copyWith(isWatching: false, errorMessage: event.message));
   }
 
   // تصفية التصنيفات حسب الاسم
-  List<Category> _filterCategories(
-    List<Category> categories,
-    String query,
-  ) {
+  List<Category> _filterCategories(List<Category> categories, String query) {
     final value = query.trim().toLowerCase();
 
     if (value.isEmpty) return categories;

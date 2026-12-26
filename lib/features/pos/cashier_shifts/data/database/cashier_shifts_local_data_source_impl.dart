@@ -1,4 +1,3 @@
-
 import 'package:injectable/injectable.dart';
 
 import '../../../../../core/database/daos/pos/cashier_shifts_dao.dart';
@@ -8,8 +7,7 @@ import '../mappers/cashier_shift_mapper.dart';
 import 'cashier_shifts_local_data_source.dart';
 
 @LazySingleton(as: CashierShiftsLocalDataSource)
-class CashierShiftsLocalDataSourceImpl
-    implements CashierShiftsLocalDataSource {
+class CashierShiftsLocalDataSourceImpl implements CashierShiftsLocalDataSource {
   final CashierShiftsDao dao;
 
   CashierShiftsLocalDataSourceImpl(this.dao);
@@ -34,12 +32,14 @@ class CashierShiftsLocalDataSourceImpl
   Stream<List<CashierShift>> watchShifts(
     CashierShiftFilter filter,
   ) {
-    return dao.watchShifts(
-      registerId: filter.registerId,
-      terminalId: filter.terminalId,
-      cashierId: filter.cashierId,
-      status: filter.status,
-    ).map(CashierShiftMapper.toEntityList);
+    return dao
+        .watchShifts(
+          registerId: filter.registerId,
+          terminalId: filter.terminalId,
+          cashierId: filter.cashierId,
+          status: filter.status,
+        )
+        .map(CashierShiftMapper.toEntityList);
   }
 
   @override

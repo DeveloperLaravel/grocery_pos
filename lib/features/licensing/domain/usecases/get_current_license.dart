@@ -6,5 +6,8 @@ import '../repositories/license_repository.dart';
 class GetCurrentLicense {
   final LicenseRepository repository;
   GetCurrentLicense(this.repository);
-  Future<LicenseEntity?> call() => repository.getCurrent().run().then((r) => r.getOrElse((_) => null));
+  Future<LicenseEntity?> call() => repository
+      .getCurrent()
+      .run()
+      .then((r) => r.getOrElse((failure) => throw failure));
 }

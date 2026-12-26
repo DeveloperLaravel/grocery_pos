@@ -1,10 +1,8 @@
-
 import 'package:flutter/material.dart';
 
 import 'app_settings_controller.dart';
 
-class AppSettingsScope
-    extends InheritedNotifier<AppSettingsController> {
+class AppSettingsScope extends InheritedNotifier<AppSettingsController> {
   const AppSettingsScope({
     super.key,
     required AppSettingsController controller,
@@ -13,8 +11,8 @@ class AppSettingsScope
 
   /// الحصول على Controller مع الاشتراك في التغييرات.
   static AppSettingsController of(BuildContext context) {
-    final scope = context
-        .dependOnInheritedWidgetOfExactType<AppSettingsScope>();
+    final scope =
+        context.dependOnInheritedWidgetOfExactType<AppSettingsScope>();
 
     assert(
       scope != null,
@@ -27,8 +25,7 @@ class AppSettingsScope
 
   /// الحصول على Controller دون الاشتراك في التغييرات.
   static AppSettingsController read(BuildContext context) {
-    final scope = context
-        .getInheritedWidgetOfExactType<AppSettingsScope>();
+    final scope = context.getInheritedWidgetOfExactType<AppSettingsScope>();
 
     assert(
       scope != null,

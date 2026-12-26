@@ -1,4 +1,3 @@
-
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -148,7 +147,6 @@ class CustomerBloc extends Bloc<CustomerEvent, CustomerState> {
       errorMessage: event.message,
     ));
   }
-
 
   // =====================================================
   // 3. Get Customer By ID
@@ -362,9 +360,7 @@ class CustomerBloc extends Bloc<CustomerEvent, CustomerState> {
       emit(state.copyWith(
         customers: customers,
         selectedCustomer: updatedSelected,
-        successMessage: event.isActive
-            ? 'تم تفعيل العميل'
-            : 'تم تعطيل العميل',
+        successMessage: event.isActive ? 'تم تفعيل العميل' : 'تم تعطيل العميل',
       ));
     } catch (e) {
       emit(state.copyWith(

@@ -5,14 +5,12 @@ import '../../domain/entities/expense_category.dart';
 part 'expense_categories_event.freezed.dart';
 
 @freezed
-sealed class ExpenseCategoriesEvent
-    with _$ExpenseCategoriesEvent {
+sealed class ExpenseCategoriesEvent with _$ExpenseCategoriesEvent {
   // LOAD
   const factory ExpenseCategoriesEvent.started() = Started;
 
   // WATCH
-  const factory ExpenseCategoriesEvent.watchCategories() =
-      WatchCategories;
+  const factory ExpenseCategoriesEvent.watchCategories() = WatchCategories;
 
   // SEARCH
   const factory ExpenseCategoriesEvent.searchChanged(
@@ -50,8 +48,7 @@ sealed class ExpenseCategoriesEvent
   ) = Deactivate;
 
   // LOAD PARENTS
-  const factory ExpenseCategoriesEvent.loadParents() =
-      LoadParents;
+  const factory ExpenseCategoriesEvent.loadParents() = LoadParents;
 
   // LOAD CHILDREN
   const factory ExpenseCategoriesEvent.loadChildren(
@@ -67,6 +64,5 @@ sealed class ExpenseCategoriesEvent
   ) = StreamFailed;
 
   // RESET MESSAGE
-  const factory ExpenseCategoriesEvent.clearMessage() =
-      ClearMessage;
+  const factory ExpenseCategoriesEvent.clearMessage() = ClearMessage;
 }

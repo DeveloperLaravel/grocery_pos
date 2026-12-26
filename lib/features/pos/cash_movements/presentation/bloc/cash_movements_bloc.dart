@@ -1,4 +1,3 @@
-
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -16,8 +15,7 @@ import 'cash_movements_event.dart';
 import 'cash_movements_state.dart';
 
 @injectable
-class CashMovementsBloc
-    extends Bloc<CashMovementsEvent, CashMovementsState> {
+class CashMovementsBloc extends Bloc<CashMovementsEvent, CashMovementsState> {
   final GetCashMovementsUseCase _getMovements;
   final WatchCashMovementsUseCase _watchMovements;
   final GetCashMovementByIdUseCase _getById;

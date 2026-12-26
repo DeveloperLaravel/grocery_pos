@@ -1,9 +1,7 @@
-
 import 'package:fpdart/fpdart.dart';
 import 'package:injectable/injectable.dart';
 
 import '../repositories/sales_repository.dart';
-
 
 @lazySingleton
 class CancelSale {

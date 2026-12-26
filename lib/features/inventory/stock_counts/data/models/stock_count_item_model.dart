@@ -1,4 +1,3 @@
-
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import '../../domain/entities/stock_count_item.dart';
@@ -13,28 +12,24 @@ abstract class StockCountItemModel with _$StockCountItemModel {
     required int countId,
     required int productId,
     int? productUnitId,
-
     required String unitName,
     @Default(1.0) double conversionFactor,
-
     required double systemQuantity,
     double? countedEnteredQuantity,
     double? countedQuantity,
     double? difference,
-
     @Default(0.0) double unitCost,
-
     String? note,
     DateTime? countedAt,
     String? countedBy,
-
     required DateTime createdAt,
     required DateTime updatedAt,
   }) = _StockCountItemModel;
 
   factory StockCountItemModel.fromJson(
     Map<String, dynamic> json,
-  ) => _$StockCountItemModelFromJson(json);
+  ) =>
+      _$StockCountItemModelFromJson(json);
 }
 
 extension StockCountItemModelMapper on StockCountItemModel {

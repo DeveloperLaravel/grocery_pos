@@ -1,3 +1,4 @@
+import 'package:go_router/go_router.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
@@ -5,75 +6,49 @@ import '../../../../app/di/injection.dart';
 import '../../../../app/router/app_navigation.dart';
 import '../../domain/entities/sale.dart';
 import '../../domain/entities/sale_item.dart';
-import '../../domain/repositories/sales_repository.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import '../bloc/sales_bloc.dart';
+import '../bloc/sales_event.dart';
+import '../bloc/sales_state.dart';
 
-class SaleDetailsPage extends StatefulWidget {
+class SaleDetailsPage extends StatelessWidget {
   final int saleId;
-
-  const SaleDetailsPage({
-    super.key,
-    required this.saleId,
-  });
+  const SaleDetailsPage({super.key, required this.saleId});
 
   @override
-  State<SaleDetailsPage> createState() => _SaleDetailsPageState();
+  Widget build(BuildContext context) => BlocProvider(
+        key: ValueKey(saleId),
+        create: (_) =>
+            getIt<SalesBloc>()..add(SalesEvent.detailsRequested(saleId)),
+        child: _InvoiceView(saleId),
+      );
 }
 
-class _SaleDetailsPageState extends State<SaleDetailsPage> {
-  final SalesRepository _repository = getIt<SalesRepository>();
-
-  Sale? _sale;
-  List<SaleItem> _items = [];
-  bool _loading = true;
-  String? _error;
+class _InvoiceView extends StatefulWidget {
+  final int saleId;
+  const _InvoiceView(this.saleId);
 
   @override
-  void initState() {
-    super.initState();
-    _loadSale();
-  }
+  State<_InvoiceView> createState() => _InvoiceViewState();
+}
+
+class _InvoiceViewState extends State<_InvoiceView> {
+  SalesState get _state => context.read<SalesBloc>().state;
+  Sale? get _sale => _state.selectedSale;
+  List<SaleItem> get _items => _state.selectedItems;
+  bool get _loading =>
+      _state.isLoadingDetails || (_sale == null && _error == null);
+  String? get _error => _state.errorMessage;
 
   Future<void> _loadSale() async {
-    setState(() {
-      _loading = true;
-      _error = null;
-    });
-
-    try {
-      final saleResult = await _repository.getSaleById(widget.saleId);
-      final sale = saleResult.fold<Sale?>(
-        (failure) => throw Exception(failure.toString()),
-        (value) => value,
-      );
-
-      if (sale == null) {
-        throw Exception('الفاتورة غير موجودة');
-      }
-
-      final itemsResult = await _repository.getItemsBySaleId(widget.saleId);
-      final items = itemsResult.fold<List<SaleItem>>(
-        (failure) => throw Exception(failure.toString()),
-        (value) => value,
-      );
-
-      if (!mounted) return;
-
-      setState(() {
-        _sale = sale;
-        _items = items;
-        _loading = false;
-      });
-    } catch (e) {
-      if (!mounted) return;
-
-      setState(() {
-        _error = e.toString();
-        _loading = false;
-      });
-    }
+    final bloc = context.read<SalesBloc>();
+    final done = bloc.stream
+        .firstWhere((s) => !s.isLoadingDetails, orElse: () => bloc.state);
+    bloc.add(SalesEvent.detailsRequested(widget.saleId));
+    await done;
   }
 
-  String _money(num value) => '${value.toStringAsFixed(2)} د.ل';
+  String _money(num value) => '${value.toStringAsFixed(3)} د.ل';
 
   String _date(DateTime value) {
     return DateFormat('yyyy/MM/dd - hh:mm a').format(value);
@@ -81,6 +56,7 @@ class _SaleDetailsPageState extends State<SaleDetailsPage> {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<SalesBloc>();
     final colors = Theme.of(context).colorScheme;
 
     return Scaffold(
@@ -88,6 +64,11 @@ class _SaleDetailsPageState extends State<SaleDetailsPage> {
         title: const Text('تفاصيل الفاتورة'),
         centerTitle: true,
         actions: [
+          if (_sale != null)
+            IconButton(
+                icon: const Icon(Icons.percent),
+                tooltip: 'ضرائب الفاتورة',
+                onPressed: () => context.push('/sale-taxes/${widget.saleId}')),
           if (_sale != null)
             IconButton(
               tooltip: 'طباعة الفاتورة',
@@ -216,7 +197,7 @@ class _SaleDetailsPageState extends State<SaleDetailsPage> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    _date(sale.createdAt),
+                    _date(sale.saleDate),
                     style: TextStyle(color: colors.onPrimaryContainer),
                   ),
                 ),

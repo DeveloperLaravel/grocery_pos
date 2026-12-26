@@ -1,4 +1,3 @@
-
 import 'package:drift/drift.dart';
 
 import '../../../../../core/database/app_database.dart';
@@ -31,8 +30,7 @@ extension CustomerTransactionDbMapper on CustomerTransactionDb {
   }
 }
 
-extension CustomerTransactionModelMapper
-    on CustomerTransactionModel {
+extension CustomerTransactionModelMapper on CustomerTransactionModel {
   CustomerTransaction toEntity() {
     return CustomerTransaction(
       id: id,
@@ -58,8 +56,7 @@ extension CustomerTransactionModelMapper
   }
 }
 
-extension CustomerTransactionEntityMapper
-    on CustomerTransaction {
+extension CustomerTransactionEntityMapper on CustomerTransaction {
   CustomerTransactionsCompanion toCompanion() {
     return CustomerTransactionsCompanion.insert(
       transactionNumber: transactionNumber,
@@ -83,8 +80,7 @@ extension CustomerTransactionEntityMapper
   }
 }
 
-extension CustomerTransactionEntityToModel
-    on CustomerTransaction {
+extension CustomerTransactionEntityToModel on CustomerTransaction {
   CustomerTransactionModel toModel() {
     return CustomerTransactionModel(
       id: id,
@@ -109,5 +105,3 @@ extension CustomerTransactionEntityToModel
     );
   }
 }
-
-

@@ -1,4 +1,3 @@
-
 import '../../domain/entities/stock_adjustment.dart';
 import '../../domain/entities/stock_adjustment_item.dart';
 

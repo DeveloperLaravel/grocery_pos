@@ -1,4 +1,3 @@
-
 import 'dart:async';
 
 import 'package:fpdart/fpdart.dart';
@@ -10,8 +9,7 @@ import '../database/journal_entry_local_datasource.dart';
 import '../mappers/journal_entry_mapper.dart';
 
 @LazySingleton(as: JournalEntryRepository)
-class JournalEntryRepositoryImpl
-    implements JournalEntryRepository {
+class JournalEntryRepositoryImpl implements JournalEntryRepository {
   final JournalEntryLocalDataSource _local;
 
   JournalEntryRepositoryImpl(this._local);
@@ -19,23 +17,15 @@ class JournalEntryRepositoryImpl
   @override
   TaskEither<String, int> insertEntry(JournalEntry entry) {
     return TaskEither.tryCatch(
-      () => _local.insertEntry(
-        JournalEntryMapper.toCompanion(entry),
-      ),
+      () => _local.insertEntry(JournalEntryMapper.toCompanion(entry)),
       (error, stackTrace) => error.toString(),
     );
   }
 
   @override
-  TaskEither<String, bool> updateEntry(
-    int id,
-    JournalEntry entry,
-  ) {
+  TaskEither<String, bool> updateEntry(int id, JournalEntry entry) {
     return TaskEither.tryCatch(
-      () => _local.updateEntry(
-        id,
-        JournalEntryMapper.toCompanion(entry),
-      ),
+      () => _local.updateEntry(id, JournalEntryMapper.toCompanion(entry)),
       (error, stackTrace) => error.toString(),
     );
   }
@@ -50,13 +40,10 @@ class JournalEntryRepositoryImpl
 
   @override
   TaskEither<String, List<JournalEntry>> getAllEntries() {
-    return TaskEither.tryCatch(
-      () async {
-        final result = await _local.getAllEntries();
-        return result.map(JournalEntryMapper.fromDb).toList();
-      },
-      (error, stackTrace) => error.toString(),
-    );
+    return TaskEither.tryCatch(() async {
+      final result = await _local.getAllEntries();
+      return result.map(JournalEntryMapper.fromDb).toList();
+    }, (error, stackTrace) => error.toString());
   }
 
   @override
@@ -64,11 +51,7 @@ class JournalEntryRepositoryImpl
     return _local.watchAllEntries().transform(
       StreamTransformer.fromHandlers(
         handleData: (data, sink) {
-          sink.add(
-            Either.right(
-              data.map(JournalEntryMapper.fromDb).toList(),
-            ),
-          );
+          sink.add(Either.right(data.map(JournalEntryMapper.fromDb).toList()));
         },
         handleError: (error, stackTrace, sink) {
           sink.add(Either.left(error.toString()));
@@ -79,43 +62,26 @@ class JournalEntryRepositoryImpl
 
   @override
   TaskEither<String, JournalEntry?> getEntryById(int id) {
-    return TaskEither.tryCatch(
-      () async {
-        final result = await _local.getEntryById(id);
-        return result == null
-            ? null
-            : JournalEntryMapper.fromDb(result);
-      },
-      (error, stackTrace) => error.toString(),
-    );
+    return TaskEither.tryCatch(() async {
+      final result = await _local.getEntryById(id);
+      return result == null ? null : JournalEntryMapper.fromDb(result);
+    }, (error, stackTrace) => error.toString());
   }
 
   @override
-  TaskEither<String, JournalEntry?> getEntryByNumber(
-    String number,
-  ) {
-    return TaskEither.tryCatch(
-      () async {
-        final result = await _local.getEntryByNumber(number);
-        return result == null
-            ? null
-            : JournalEntryMapper.fromDb(result);
-      },
-      (error, stackTrace) => error.toString(),
-    );
+  TaskEither<String, JournalEntry?> getEntryByNumber(String number) {
+    return TaskEither.tryCatch(() async {
+      final result = await _local.getEntryByNumber(number);
+      return result == null ? null : JournalEntryMapper.fromDb(result);
+    }, (error, stackTrace) => error.toString());
   }
 
   @override
-  TaskEither<String, List<JournalEntry>> getEntriesByStatus(
-    String status,
-  ) {
-    return TaskEither.tryCatch(
-      () async {
-        final result = await _local.getEntriesByStatus(status);
-        return result.map(JournalEntryMapper.fromDb).toList();
-      },
-      (error, stackTrace) => error.toString(),
-    );
+  TaskEither<String, List<JournalEntry>> getEntriesByStatus(String status) {
+    return TaskEither.tryCatch(() async {
+      final result = await _local.getEntriesByStatus(status);
+      return result.map(JournalEntryMapper.fromDb).toList();
+    }, (error, stackTrace) => error.toString());
   }
 
   @override
@@ -123,12 +89,19 @@ class JournalEntryRepositoryImpl
     DateTime from,
     DateTime to,
   ) {
-    return TaskEither.tryCatch(
-      () async {
-        final result = await _local.getEntriesByDateRange(from, to);
-        return result.map(JournalEntryMapper.fromDb).toList();
-      },
-      (error, stackTrace) => error.toString(),
-    );
+    return TaskEither.tryCatch(() async {
+      final result = await _local.getEntriesByDateRange(from, to);
+      return result.map(JournalEntryMapper.fromDb).toList();
+    }, (error, stackTrace) => error.toString());
   }
+
+  @override
+  TaskEither<String, int> changePosting(
+    int id, {
+    required bool reverse,
+    required String reason,
+  }) => TaskEither.tryCatch(
+    () => _local.changePosting(id, reverse: reverse, reason: reason),
+    (_, _) => 'تعذرت العملية. راجع حالة القيد والحسابات وتوازن الطرفين.',
+  );
 }

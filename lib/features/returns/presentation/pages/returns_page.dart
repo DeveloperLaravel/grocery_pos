@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter/material.dart' as flutter;
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -38,14 +37,26 @@ class ReturnsPage extends StatelessWidget {
     return MultiBlocProvider(
       providers: [
         BlocProvider(
-          create: (_) => getIt<ReturnsBloc>()
-            ..add(const ReturnsEvent.loadAll()),
+          create: (_) =>
+              getIt<ReturnsBloc>()..add(const ReturnsEvent.loadAll()),
         ),
         BlocProvider(
           create: (_) => getIt<ReturnItemsBloc>(),
         ),
       ],
-      child: const _ReturnsView(),
+      child: BlocListener<ReturnsBloc, ReturnsState>(
+        listenWhen: (a, b) =>
+            a.errorMessage != b.errorMessage ||
+            a.successMessage != b.successMessage,
+        listener: (context, state) {
+          final message = state.errorMessage ?? state.successMessage;
+          if (message != null) {
+            ScaffoldMessenger.of(context)
+                .showSnackBar(SnackBar(content: Text(message)));
+          }
+        },
+        child: const _ReturnsView(),
+      ),
     );
   }
 }
@@ -62,8 +73,7 @@ class _ReturnsView extends StatefulWidget {
 }
 
 class _ReturnsViewState extends State<_ReturnsView> {
-  final TextEditingController _searchController =
-      TextEditingController();
+  final TextEditingController _searchController = TextEditingController();
 
   String _selectedStatus = 'all';
 
@@ -128,8 +138,7 @@ class _ReturnsViewState extends State<_ReturnsView> {
                       );
                     }
 
-                    if (state.errorMessage != null &&
-                        state.returns.isEmpty) {
+                    if (state.errorMessage != null && state.returns.isEmpty) {
                       return _buildError(state.errorMessage!);
                     }
 
@@ -142,16 +151,16 @@ class _ReturnsViewState extends State<_ReturnsView> {
                     return RefreshIndicator(
                       color: ReturnsPage.primary,
                       onRefresh: () async {
-                        _reload();
-
-                        // انتظار تحديث الحالة عبر BlocBuilder
-                        await Future<void>.delayed(
-                          const Duration(milliseconds: 500),
+                        final bloc = context.read<ReturnsBloc>();
+                        final done = bloc.stream.firstWhere(
+                          (s) => !s.isLoading,
+                          orElse: () => bloc.state,
                         );
+                        bloc.add(const ReturnsEvent.loadAll());
+                        await done;
                       },
                       child: ListView.builder(
-                        physics:
-                            const AlwaysScrollableScrollPhysics(),
+                        physics: const AlwaysScrollableScrollPhysics(),
                         padding: const EdgeInsets.all(16),
                         itemCount: filtered.length,
                         itemBuilder: (context, index) {
@@ -393,9 +402,7 @@ class _ReturnsViewState extends State<_ReturnsView> {
               avatar: Icon(
                 filter.$3,
                 size: 17,
-                color: selected
-                    ? Colors.white
-                    : ReturnsPage.primary,
+                color: selected ? Colors.white : ReturnsPage.primary,
               ),
               label: Text(
                 filter.$2,
@@ -403,9 +410,7 @@ class _ReturnsViewState extends State<_ReturnsView> {
                   fontFamily: ReturnsPage.font,
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
-                  color: selected
-                      ? Colors.white
-                      : ReturnsPage.textColor,
+                  color: selected ? Colors.white : ReturnsPage.textColor,
                 ),
               ),
               selected: selected,
@@ -413,9 +418,7 @@ class _ReturnsViewState extends State<_ReturnsView> {
               backgroundColor: Colors.white,
               showCheckmark: false,
               side: BorderSide(
-                color: selected
-                    ? ReturnsPage.primary
-                    : Colors.grey.shade200,
+                color: selected ? ReturnsPage.primary : Colors.grey.shade200,
               ),
               onSelected: (_) {
                 setState(() {
@@ -552,6 +555,107 @@ class _ReturnsViewState extends State<_ReturnsView> {
   // RETURN DETAILS
   // ==========================================================
 
+  Future<void> _recordPayment(ReturnEntity item) async {
+    var amount = item.remainingRefundAmount.toStringAsFixed(3);
+    var method = 'cash';
+    var key = '';
+    var shift = '';
+    final form = GlobalKey<FormState>();
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (dialog) => StatefulBuilder(
+          builder: (_, refresh) => AlertDialog(
+                title: const Text('تسجيل مبلغ تم ردّه فعلياً'),
+                content: SingleChildScrollView(
+                    child: Form(
+                        key: form,
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Text(
+                                'التسجيل محلي فقط ولا يحوّل أموالاً إلى البطاقة أو البنك.'),
+                            TextFormField(
+                                initialValue: amount,
+                                decoration: const InputDecoration(
+                                    labelText: 'المبلغ بالدينار'),
+                                keyboardType:
+                                    const TextInputType.numberWithOptions(
+                                        decimal: true),
+                                onChanged: (value) => amount = value.trim(),
+                                validator: (_) {
+                                  final value = double.tryParse(amount);
+                                  return value == null ||
+                                          !value.isFinite ||
+                                          value <= 0 ||
+                                          value >
+                                              item.remainingRefundAmount +
+                                                  0.000001 ||
+                                          (value * 1000 -
+                                                      (value * 1000).round())
+                                                  .abs() >
+                                              0.000001
+                                      ? 'راجع المبلغ حتى ثلاث منازل'
+                                      : null;
+                                }),
+                            DropdownButton<String>(
+                                value: method,
+                                isExpanded: true,
+                                items: const [
+                                  DropdownMenuItem(
+                                      value: 'cash', child: Text('نقدي')),
+                                  DropdownMenuItem(
+                                      value: 'card', child: Text('بطاقة')),
+                                  DropdownMenuItem(
+                                      value: 'bank_transfer',
+                                      child: Text('تحويل مصرفي')),
+                                ],
+                                onChanged: (value) =>
+                                    refresh(() => method = value ?? method)),
+                            TextFormField(
+                                decoration: const InputDecoration(
+                                    labelText: 'مرجع عملية الاسترداد الفريد'),
+                                maxLength: 100,
+                                onChanged: (value) => key = value.trim(),
+                                validator: (_) =>
+                                    key.isEmpty ? 'أدخل مرجع العملية' : null),
+                            if (method == 'cash')
+                              TextFormField(
+                                  initialValue: shift,
+                                  keyboardType: TextInputType.number,
+                                  decoration: const InputDecoration(
+                                      labelText: 'معرّف الوردية المفتوحة'),
+                                  onChanged: (value) => shift = value.trim(),
+                                  validator: (_) =>
+                                      (int.tryParse(shift) ?? 0) < 1
+                                          ? 'حدد الوردية'
+                                          : null),
+                          ],
+                        ))),
+                actions: [
+                  TextButton(
+                      onPressed: () => Navigator.pop(dialog, false),
+                      child: const Text('إلغاء')),
+                  FilledButton(
+                      onPressed: () {
+                        if (form.currentState!.validate()) {
+                          Navigator.pop(dialog, true);
+                        }
+                      },
+                      child: const Text('تسجيل الاسترداد')),
+                ],
+              )),
+    );
+    if (!mounted || ok != true) return;
+    context.read<ReturnsBloc>().add(ReturnsEvent.recordRefund(
+          returnId: item.id,
+          amount: double.parse(amount),
+          method: method,
+          operationKey: key,
+          shiftId: method == 'cash' ? int.parse(shift) : null,
+          expectedRefundedMillimes: (item.refundedAmount * 1000).round(),
+        ));
+  }
+
   void _showDetails(ReturnEntity item) {
     final bloc = context.read<ReturnItemsBloc>();
 
@@ -576,6 +680,10 @@ class _ReturnsViewState extends State<_ReturnsView> {
           value: bloc,
           child: _ReturnDetailsSheet(
             returnData: item,
+            onRefund: () {
+              Navigator.pop(sheetContext);
+              _recordPayment(item);
+            },
             onConfirm: () {
               Navigator.pop(sheetContext);
               _confirmReturn(item);
@@ -598,16 +706,92 @@ class _ReturnsViewState extends State<_ReturnsView> {
   // CREATE RETURN
   // ==========================================================
 
-  void _showCreateDialog() {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        behavior: SnackBarBehavior.floating,
-        content: Text(
-          'إنشاء المرتجع يحتاج اختيار فاتورة البيع وأصنافها.',
-          style: TextStyle(fontFamily: ReturnsPage.font),
-        ),
-      ),
-    );
+  Future<void> _showCreateDialog() async {
+    var invoice = '';
+    var number = '';
+    var disposition = 'inspection';
+    final form = GlobalKey<FormState>();
+    final ok = await showDialog<bool>(
+        context: context,
+        builder: (dialog) => StatefulBuilder(
+            builder: (_, refresh) => AlertDialog(
+                  title: const Text('مسودة إرجاع كامل الفاتورة'),
+                  content: SingleChildScrollView(
+                      child: Form(
+                          key: form,
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              TextFormField(
+                                  decoration: const InputDecoration(
+                                      labelText: 'رقم فاتورة البيع'),
+                                  onChanged: (v) => invoice = v.trim(),
+                                  validator: (_) =>
+                                      invoice.isEmpty ? 'مطلوب' : null),
+                              TextFormField(
+                                  decoration: const InputDecoration(
+                                      labelText: 'رقم المرتجع الجديد'),
+                                  maxLength: 50,
+                                  onChanged: (v) => number = v.trim(),
+                                  validator: (_) =>
+                                      number.isEmpty ? 'مطلوب' : null),
+                              DropdownButton<String>(
+                                  value: disposition,
+                                  isExpanded: true,
+                                  items: const [
+                                    DropdownMenuItem(
+                                        value: 'inspection',
+                                        child: Text('للفحص دون زيادة المتاح')),
+                                    DropdownMenuItem(
+                                        value: 'restock',
+                                        child: Text('إرجاع كل البنود للمخزن')),
+                                  ],
+                                  onChanged: (v) => refresh(
+                                      () => disposition = v ?? disposition)),
+                              const Text(
+                                  'راجع البنود قبل التأكيد. إنشاء المسودة لا يغيّر المخزون.'),
+                            ],
+                          ))),
+                  actions: [
+                    TextButton(
+                        onPressed: () => Navigator.pop(dialog, false),
+                        child: const Text('إلغاء')),
+                    FilledButton(
+                        onPressed: () {
+                          if (form.currentState!.validate()) {
+                            Navigator.pop(dialog, true);
+                          }
+                        },
+                        child: const Text('حفظ المسودة')),
+                  ],
+                )));
+    if (mounted && ok == true) {
+      context
+          .read<ReturnsBloc>()
+          .add(ReturnsEvent.draftInvoice(invoice, number, disposition));
+    }
+  }
+
+  Future<int?> _operatorId() async {
+    int? id;
+    return showDialog<int>(
+        context: context,
+        builder: (dialog) => AlertDialog(
+              title: const Text('معرّف الموظف المنفّذ'),
+              content: TextField(
+                  keyboardType: TextInputType.number,
+                  onChanged: (text) => id = int.tryParse(text.trim())),
+              actions: [
+                TextButton(
+                    onPressed: () => Navigator.pop(dialog),
+                    child: const Text('إلغاء')),
+                FilledButton(
+                    onPressed: () {
+                      if ((id ?? 0) > 0) Navigator.pop(dialog, id);
+                    },
+                    child: const Text('تأكيد')),
+              ],
+            ));
   }
 
   // ==========================================================
@@ -624,10 +808,12 @@ class _ReturnsViewState extends State<_ReturnsView> {
 
     if (!confirmed || !mounted) return;
 
+    final operatorId = await _operatorId();
+    if (!mounted || operatorId == null) return;
     context.read<ReturnsBloc>().add(
           ReturnsEvent.confirm(
             returnId: item.id,
-            confirmedBy: 0,
+            confirmedBy: operatorId,
           ),
         );
   }
@@ -646,10 +832,12 @@ class _ReturnsViewState extends State<_ReturnsView> {
 
     if (!confirmed || !mounted) return;
 
+    final operatorId = await _operatorId();
+    if (!mounted || operatorId == null) return;
     context.read<ReturnsBloc>().add(
           ReturnsEvent.cancel(
             returnId: item.id,
-            cancelledBy: 0,
+            cancelledBy: operatorId,
           ),
         );
   }
@@ -1024,12 +1212,14 @@ class _StatusBadge extends StatelessWidget {
 class _ReturnDetailsSheet extends StatelessWidget {
   final ReturnEntity returnData;
 
+  final VoidCallback onRefund;
   final VoidCallback onConfirm;
   final VoidCallback onCancel;
   final VoidCallback onDelete;
 
   const _ReturnDetailsSheet({
     required this.returnData,
+    required this.onRefund,
     required this.onConfirm,
     required this.onCancel,
     required this.onDelete,
@@ -1133,8 +1323,7 @@ class _ReturnDetailsSheet extends StatelessWidget {
                       );
                     }
 
-                    if (state.errorMessage != null &&
-                        state.items.isEmpty) {
+                    if (state.errorMessage != null && state.items.isEmpty) {
                       return Center(
                         child: Padding(
                           padding: const EdgeInsets.all(20),
@@ -1263,30 +1452,15 @@ class _ReturnDetailsSheet extends StatelessWidget {
     }
 
     if (status == 'confirmed') {
+      final due = returnData.remainingRefundAmount;
       return Padding(
         padding: const EdgeInsets.all(16),
-        child: SizedBox(
-          width: double.infinity,
-          height: 48,
-          child: OutlinedButton.icon(
-            onPressed: onCancel,
-            icon: const Icon(Icons.cancel_outlined),
-            label: const Text(
-              'إلغاء المرتجع',
-              style: TextStyle(
-                fontFamily: ReturnsPage.font,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            style: OutlinedButton.styleFrom(
-              foregroundColor: Colors.red,
-              side: const BorderSide(color: Colors.red),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-            ),
-          ),
-        ),
+        child: due > 0 && returnData.refundStatus != 'not_applicable'
+            ? FilledButton(
+                onPressed: onRefund,
+                child: Text(
+                    'تسجيل استرداد • المتبقي ${due.toStringAsFixed(3)} د.ل'))
+            : const Text('لا يوجد مبلغ متبقٍ للاسترداد'),
       );
     }
 
@@ -1410,13 +1584,9 @@ class _ReturnItemTile extends StatelessWidget {
               ),
             ],
           ),
-
           const SizedBox(height: 13),
-
           const Divider(height: 1),
-
           const SizedBox(height: 12),
-
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -1438,9 +1608,7 @@ class _ReturnItemTile extends StatelessWidget {
               ),
             ],
           ),
-
           const SizedBox(height: 9),
-
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [

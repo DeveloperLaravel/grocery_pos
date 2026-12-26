@@ -1,4 +1,3 @@
-
 import '../models/sale_tax_model.dart';
 
 abstract class SaleTaxLocalDataSource {

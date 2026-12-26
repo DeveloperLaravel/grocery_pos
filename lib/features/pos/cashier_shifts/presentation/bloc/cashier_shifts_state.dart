@@ -1,4 +1,3 @@
-
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import '../../domain/entities/cashier_shift.dart';
@@ -19,8 +18,7 @@ abstract class CashierShiftsState with _$CashierShiftsState {
     CashierShift? openShift,
 
     // Current filter
-    @Default(CashierShiftFilter())
-    CashierShiftFilter filter,
+    @Default(CashierShiftFilter()) CashierShiftFilter filter,
 
     // Loading states
     @Default(false) bool isLoading,

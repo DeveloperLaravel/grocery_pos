@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -16,8 +15,7 @@ class SupplierFormDialog extends StatefulWidget {
   });
 
   @override
-  State<SupplierFormDialog> createState() =>
-      _SupplierFormDialogState();
+  State<SupplierFormDialog> createState() => _SupplierFormDialogState();
 }
 
 class _SupplierFormDialogState extends State<SupplierFormDialog> {
@@ -69,7 +67,8 @@ class _SupplierFormDialogState extends State<SupplierFormDialog> {
     _createController('creditLimit', s?.creditLimit.toString() ?? '0');
     _createController('openingBalance', s?.openingBalance.toString() ?? '0');
     _createController('currentBalance', s?.currentBalance.toString() ?? '0');
-    _createController('paymentTermsDays', s?.paymentTermsDays.toString() ?? '0');
+    _createController(
+        'paymentTermsDays', s?.paymentTermsDays.toString() ?? '0');
     _createController('bankName', s?.bankName);
     _createController('bankBranch', s?.bankBranch);
     _createController('bankAccountName', s?.bankAccountName);
@@ -110,11 +109,9 @@ class _SupplierFormDialogState extends State<SupplierFormDialog> {
     return null;
   }
 
-  double _double(String key) =>
-      double.tryParse(_c(key).text.trim()) ?? 0;
+  double _double(String key) => double.tryParse(_c(key).text.trim()) ?? 0;
 
-  int _int(String key) =>
-      int.tryParse(_c(key).text.trim()) ?? 0;
+  int _int(String key) => int.tryParse(_c(key).text.trim()) ?? 0;
 
   String? _optional(String key) {
     final value = _c(key).text.trim();
@@ -179,9 +176,7 @@ class _SupplierFormDialogState extends State<SupplierFormDialog> {
     final bloc = context.read<SupplierBloc>();
 
     bloc.add(SupplierEvent(
-      type: isEditing
-          ? SupplierEventType.update
-          : SupplierEventType.insert,
+      type: isEditing ? SupplierEventType.update : SupplierEventType.insert,
       id: old?.id,
       supplier: supplier,
     ));
@@ -465,8 +460,7 @@ class _SupplierFormDialogState extends State<SupplierFormDialog> {
             builder: (context, constraints) {
               final columns = constraints.maxWidth > 550 ? 2 : 1;
               final width =
-                  (constraints.maxWidth - (columns - 1) * 12) /
-                      columns;
+                  (constraints.maxWidth - (columns - 1) * 12) / columns;
 
               return Wrap(
                 spacing: 12,
@@ -526,9 +520,7 @@ class _SupplierFormDialogState extends State<SupplierFormDialog> {
     ValueChanged<String> onChanged,
   ) {
     return DropdownButtonFormField<String>(
-      initialValue: options.containsKey(value)
-          ? value
-          : options.keys.first,
+      initialValue: options.containsKey(value) ? value : options.keys.first,
       decoration: InputDecoration(
         labelText: label,
         isDense: true,

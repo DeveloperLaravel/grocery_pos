@@ -1,4 +1,3 @@
-
 abstract class ReportsLocalDataSource {
   Future<Map<String, dynamic>> getSalesReport({
     required DateTime startDate,

@@ -1,4 +1,3 @@
-
 import 'dart:async';
 
 import 'package:fpdart/fpdart.dart';
@@ -28,11 +27,14 @@ class CouponRepositoryImpl implements CouponRepository {
 
   @override
   Stream<Either<String, List<Coupon>>> watchAll() {
-    return _local.watchAll().map(
-      (items) => Right<String, List<Coupon>>(
-        items.map(CouponMapper.toEntity).toList(),
-      ),
-    ).transform(
+    return _local
+        .watchAll()
+        .map(
+          (items) => Right<String, List<Coupon>>(
+            items.map(CouponMapper.toEntity).toList(),
+          ),
+        )
+        .transform(
       StreamTransformer.fromHandlers(
         handleError: (error, stack, sink) {
           sink.add(Left(error.toString()));

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../app_settings_controller.dart';
 
-
 class ThemeModeSelector extends StatelessWidget {
   final AppSettingsController controller;
 
@@ -61,16 +60,12 @@ class ThemeModeSelector extends StatelessWidget {
                     ),
                   ],
                 ),
-
                 const SizedBox(height: 8),
-
                 const Text(
                   'اختر المظهر المناسب لاستخدام التطبيق.',
                   style: TextStyle(fontSize: 13),
                 ),
-
                 const SizedBox(height: 16),
-
                 ...ThemeMode.values.map((mode) {
                   final selected = controller.themeMode == mode;
 
@@ -83,9 +78,7 @@ class ThemeModeSelector extends StatelessWidget {
                         padding: const EdgeInsetsDirectional.all(14),
                         decoration: BoxDecoration(
                           color: selected
-                              ? Theme.of(context)
-                                  .colorScheme
-                                  .primaryContainer
+                              ? Theme.of(context).colorScheme.primaryContainer
                               : Theme.of(context).colorScheme.surface,
                           borderRadius: BorderRadius.circular(12),
                           border: Border.all(

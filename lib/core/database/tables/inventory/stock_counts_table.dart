@@ -1,4 +1,3 @@
-
 import 'package:drift/drift.dart';
 
 import 'stores_table.dart';
@@ -9,9 +8,7 @@ class StockCounts extends Table {
   IntColumn get id => integer().autoIncrement()();
 
   // Count Number: CNT-000001
-  TextColumn get countNumber => text()
-      .withLength(min: 1, max: 50)
-      .unique()();
+  TextColumn get countNumber => text().withLength(min: 1, max: 50).unique()();
 
   // Store Relationship
   IntColumn get storeId => integer().references(
@@ -22,13 +19,11 @@ class StockCounts extends Table {
 
   // draft / in_progress / completed /
   // approved / applied / cancelled
-  TextColumn get status => text()
-      .withDefault(const Constant('draft'))
-      .withLength(min: 3, max: 30)();
+  TextColumn get status =>
+      text().withDefault(const Constant('draft')).withLength(min: 3, max: 30)();
 
   // Count Dates
-  DateTimeColumn get countDate =>
-      dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get countDate => dateTime().withDefault(currentDateAndTime)();
 
   DateTimeColumn get startedAt => dateTime().nullable()();
 
@@ -39,11 +34,9 @@ class StockCounts extends Table {
   DateTimeColumn get appliedAt => dateTime().nullable()();
 
   // Count Settings
-  BoolColumn get isBlindCount =>
-      boolean().withDefault(const Constant(false))();
+  BoolColumn get isBlindCount => boolean().withDefault(const Constant(false))();
 
-  BoolColumn get freezeStock =>
-      boolean().withDefault(const Constant(false))();
+  BoolColumn get freezeStock => boolean().withDefault(const Constant(false))();
 
   // Notes
   TextColumn get note => text().nullable()();
@@ -58,11 +51,9 @@ class StockCounts extends Table {
   TextColumn get appliedBy => text().nullable()();
 
   // Timestamps
-  DateTimeColumn get createdAt =>
-      dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
 
-  DateTimeColumn get updatedAt =>
-      dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
 
   @override
   List<String> get customConstraints => [

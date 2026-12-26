@@ -1,10 +1,10 @@
+import '../../../utils/sale_posting.dart';
 import 'package:drift/drift.dart';
 import 'package:injectable/injectable.dart';
 
 import '../../app_database.dart';
 import '../../tables/sales/sale_payments_table.dart';
 import '../../tables/sales/sales_table.dart';
-
 
 part 'sale_payments_dao.g.dart';
 
@@ -26,6 +26,7 @@ class SalePaymentsDao extends DatabaseAccessor<AppDatabase>
   Future<int> insertPayment(
     SalePaymentsCompanion payment,
   ) async {
+    if (!payment.amount.present) throw ArgumentError('مبلغ الدفعة مطلوب');
     _validatePayment(payment);
 
     return transaction(() async {
@@ -36,6 +37,7 @@ class SalePaymentsDao extends DatabaseAccessor<AppDatabase>
         throw StateError('الفاتورة غير موجودة');
       }
 
+      if (sale.status == 'draft') throw StateError('لا يمكن الدفع لمسودة');
       if (sale.status == 'cancelled') {
         throw StateError('لا يمكن الدفع لفاتورة ملغاة');
       }
@@ -44,9 +46,18 @@ class SalePaymentsDao extends DatabaseAccessor<AppDatabase>
         throw StateError('لا يمكن الدفع لفاتورة مسترجعة بالكامل');
       }
 
+      final ref =
+          payment.transactionId.present ? payment.transactionId.value : null;
+      if (ref != null && ref.trim().isNotEmpty) {
+        final prior = await (select(salePayments)
+              ..where((p) => p.transactionId.equals(ref))
+              ..limit(1))
+            .getSingleOrNull();
+        if (prior != null) throw StateError('الدفعة مسجلة مسبقاً');
+      }
       final paymentId = await into(salePayments).insert(payment);
 
-      await _recalculateSalePayment(saleId);
+      await _recalculateSalePayment(saleId, changedPaymentId: paymentId);
 
       return paymentId;
     });
@@ -57,8 +68,7 @@ class SalePaymentsDao extends DatabaseAccessor<AppDatabase>
   // =========================================
 
   Future<SalePaymentDb?> getPaymentById(int paymentId) {
-    return (select(salePayments)
-          ..where((tbl) => tbl.id.equals(paymentId)))
+    return (select(salePayments)..where((tbl) => tbl.id.equals(paymentId)))
         .getSingleOrNull();
   }
 
@@ -125,9 +135,16 @@ class SalePaymentsDao extends DatabaseAccessor<AppDatabase>
       final oldPayment = await getPaymentById(paymentId);
 
       if (oldPayment == null) return false;
+      if (oldPayment.status == 'refunded' ||
+          (payment.status.present &&
+              payment.status.value != oldPayment.status) ||
+          (payment.transactionId.present &&
+              payment.transactionId.value != oldPayment.transactionId)) {
+        throw StateError('تغيير حالة الدفع أو مرجعه غير متاح عبر التعديل');
+      }
+      if (oldPayment.status == 'completed') throw StateError('دفعة معتمدة');
 
-      if (payment.saleId.present &&
-          payment.saleId.value != oldPayment.saleId) {
+      if (payment.saleId.present && payment.saleId.value != oldPayment.saleId) {
         throw ArgumentError(
           'لا يمكن نقل الدفعة إلى فاتورة أخرى',
         );
@@ -171,8 +188,17 @@ class SalePaymentsDao extends DatabaseAccessor<AppDatabase>
     return transaction(() async {
       final payment = await getPaymentById(paymentId);
 
-      if (payment == null) return false;
-
+      if (payment == null || payment.status == status) return false;
+      if (payment.status == 'completed' ||
+          payment.status == 'refunded' ||
+          status == 'refunded') {
+        throw StateError('يتطلب الاسترداد عملية مستقلة');
+      }
+      final parent = await _getSale(payment.saleId);
+      if (parent == null || parent.status != 'completed') {
+        throw StateError('الفاتورة غير متاحة للدفع');
+      }
+      if (millimes(payment.amount) <= 0) throw ArgumentError('دفعة غير صالحة');
       final rows = await (update(salePayments)
             ..where((tbl) => tbl.id.equals(paymentId)))
           .write(
@@ -182,7 +208,8 @@ class SalePaymentsDao extends DatabaseAccessor<AppDatabase>
       );
 
       if (rows > 0) {
-        await _recalculateSalePayment(payment.saleId);
+        await _recalculateSalePayment(payment.saleId,
+            changedPaymentId: paymentId);
       }
 
       return rows > 0;
@@ -201,7 +228,7 @@ class SalePaymentsDao extends DatabaseAccessor<AppDatabase>
 
       // Completed payments should normally be reversed
       // through a refund record, not silently deleted.
-      if (payment.status == 'completed') {
+      if (payment.status == 'completed' || payment.status == 'refunded') {
         throw StateError(
           'لا يمكن حذف دفعة مكتملة. سجل عملية استرداد بدلاً منها.',
         );
@@ -226,16 +253,15 @@ class SalePaymentsDao extends DatabaseAccessor<AppDatabase>
   Future<double> getTotalPaid(int saleId) async {
     final completedPayments = await (select(salePayments)
           ..where(
-            (tbl) =>
-                tbl.saleId.equals(saleId) &
-                tbl.status.equals('completed'),
+            (tbl) => tbl.saleId.equals(saleId) & tbl.status.equals('completed'),
           ))
         .get();
 
-    return completedPayments.fold<double>(
-      0.0,
-      (sum, payment) => sum + payment.amount,
-    );
+    return completedPayments.fold<int>(
+          0,
+          (sum, payment) => sum + millimes(payment.amount),
+        ) /
+        1000;
   }
 
   // =========================================
@@ -251,7 +277,8 @@ class SalePaymentsDao extends DatabaseAccessor<AppDatabase>
 
     final paid = await getTotalPaid(saleId);
 
-    return (sale.total - paid).clamp(0.0, double.infinity);
+    final remaining = await _collectible(sale) - millimes(paid);
+    return remaining > 0 ? remaining / 1000 : 0.0;
   }
 
   // =========================================
@@ -260,12 +287,12 @@ class SalePaymentsDao extends DatabaseAccessor<AppDatabase>
 
   Stream<double> watchTotalPaid(int saleId) {
     return watchPaymentsBySaleId(saleId).map(
-      (payments) => payments
-          .where((payment) => payment.status == 'completed')
-          .fold<double>(
-            0.0,
-            (sum, payment) => sum + payment.amount,
-          ),
+      (payments) =>
+          payments.where((payment) => payment.status == 'completed').fold<int>(
+                0,
+                (sum, payment) => sum + millimes(payment.amount),
+              ) /
+          1000,
     );
   }
 
@@ -273,7 +300,24 @@ class SalePaymentsDao extends DatabaseAccessor<AppDatabase>
   // 12. Recalculate Sale Payment
   // =========================================
 
-  Future<void> _recalculateSalePayment(int saleId) async {
+  Future<int> _collectible(SaleDb sale) async {
+    final db = attachedDatabase;
+    final confirmed = await (db.select(db.returns)
+          ..where(
+              (r) => r.saleId.equals(sale.id) & r.status.equals('confirmed')))
+        .get();
+    return millimes(sale.total) -
+        confirmed.fold<int>(
+            0,
+            (s, r) =>
+                s +
+                millimes(r.totalAmount) -
+                millimes(r.remainingRefundAmount) -
+                millimes(r.refundedAmount));
+  }
+
+  Future<void> _recalculateSalePayment(int saleId,
+      {int? changedPaymentId}) async {
     final sale = await _getSale(saleId);
 
     if (sale == null) {
@@ -282,19 +326,58 @@ class SalePaymentsDao extends DatabaseAccessor<AppDatabase>
 
     final payments = await (select(salePayments)
           ..where(
-            (tbl) =>
-                tbl.saleId.equals(saleId) &
-                tbl.status.equals('completed'),
+            (tbl) => tbl.saleId.equals(saleId) & tbl.status.equals('completed'),
           ))
         .get();
 
-    final paidAmount = payments.fold<double>(
-      0.0,
-      (sum, payment) => sum + payment.amount,
-    );
-
-    final remainingAmount =
-        (sale.total - paidAmount).clamp(0.0, double.infinity);
+    final paid = payments.fold<int>(0, (sum, p) => sum + millimes(p.amount));
+    final total = await _collectible(sale);
+    if (paid > total) throw StateError('الدفعة تتجاوز قيمة الفاتورة');
+    final increase = paid - millimes(sale.paidAmount);
+    if (increase < 0) throw StateError('راجع سجل الدفعات السابقة');
+    // The checkout payment is already included in the sale's posted total.
+    if (increase > 0) {
+      final db = attachedDatabase;
+      final customerId = sale.customerId;
+      final payment =
+          payments.where((p) => p.id == changedPaymentId).firstOrNull;
+      if (customerId == null ||
+          payment == null ||
+          millimes(payment.amount) != increase ||
+          increase > millimes(sale.remainingAmount)) {
+        throw StateError('راجع ذمة العميل ومبلغ التحصيل');
+      }
+      final entry = await db.journalEntriesDao.postTrade(
+          number: 'COLLECT-${payment.id}',
+          source: 'payment',
+          sourceId: payment.id,
+          description: sale.invoiceNumber,
+          date: payment.paidAt,
+          amounts: {
+            TradeAccount.payment(payment.paymentMethod): increase,
+            TradeAccount.customers: -increase
+          });
+      await db.customerTransactionsDao.insertTransaction(
+          CustomerTransactionsCompanion.insert(
+              transactionNumber: 'COLLECT-${payment.id}',
+              customerId: customerId,
+              transactionType: 'customer_payment',
+              transactionDate: payment.paidAt,
+              sourceType: const Value('payment'),
+              sourceId: Value(payment.id),
+              creditAmount: Value(increase),
+              journalEntryId: Value(entry)));
+      final customer = await (db.select(db.customers)
+            ..where((c) => c.id.equals(customerId)))
+          .getSingle();
+      await (db.update(db.customers)..where((c) => c.id.equals(customerId)))
+          .write(CustomersCompanion(
+              currentBalance: Value(
+                  ((customer.currentBalance * 1000).round() - increase) /
+                      1000)));
+    }
+    final paidAmount = paid / 1000;
+    final remainingAmount = (total - paid) / 1000;
 
     final paymentStatus = paidAmount <= 0
         ? 'unpaid'
@@ -302,9 +385,7 @@ class SalePaymentsDao extends DatabaseAccessor<AppDatabase>
             ? 'paid'
             : 'partially_paid';
 
-    final methods = payments
-        .map((payment) => payment.paymentMethod)
-        .toSet();
+    final methods = payments.map((payment) => payment.paymentMethod).toSet();
 
     final paymentMethod = methods.isEmpty
         ? 'credit'
@@ -312,9 +393,7 @@ class SalePaymentsDao extends DatabaseAccessor<AppDatabase>
             ? 'mixed'
             : methods.first;
 
-    await (update(sales)
-          ..where((tbl) => tbl.id.equals(saleId)))
-        .write(
+    await (update(sales)..where((tbl) => tbl.id.equals(saleId))).write(
       SalesCompanion(
         paidAmount: Value(paidAmount),
         remainingAmount: Value(remainingAmount),
@@ -330,8 +409,7 @@ class SalePaymentsDao extends DatabaseAccessor<AppDatabase>
   // =========================================
 
   Future<SaleDb?> _getSale(int saleId) {
-    return (select(sales)
-          ..where((tbl) => tbl.id.equals(saleId)))
+    return (select(sales)..where((tbl) => tbl.id.equals(saleId)))
         .getSingleOrNull();
   }
 
@@ -340,7 +418,7 @@ class SalePaymentsDao extends DatabaseAccessor<AppDatabase>
   // =========================================
 
   void _validatePayment(SalePaymentsCompanion payment) {
-    if (payment.amount.present && payment.amount.value <= 0) {
+    if (payment.amount.present && millimes(payment.amount.value) <= 0) {
       throw ArgumentError('مبلغ الدفعة يجب أن يكون أكبر من صفر');
     }
 

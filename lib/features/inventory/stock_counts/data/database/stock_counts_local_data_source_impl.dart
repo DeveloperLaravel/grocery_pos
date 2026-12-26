@@ -1,4 +1,3 @@
-
 import 'package:drift/drift.dart';
 import 'package:injectable/injectable.dart';
 
@@ -10,8 +9,7 @@ import '../models/stock_count_model.dart';
 import 'stock_counts_local_data_source.dart';
 
 @LazySingleton(as: StockCountsLocalDataSource)
-class StockCountsLocalDataSourceImpl
-    implements StockCountsLocalDataSource {
+class StockCountsLocalDataSourceImpl implements StockCountsLocalDataSource {
   final StockCountsDao _dao;
 
   StockCountsLocalDataSourceImpl(this._dao);
@@ -81,18 +79,14 @@ class StockCountsLocalDataSourceImpl
   Future<StockCountModel?> getCountById(int id) async {
     final result = await _dao.getCountById(id);
 
-    return result == null
-        ? null
-        : StockCountMapper.fromDb(result);
+    return result == null ? null : StockCountMapper.fromDb(result);
   }
 
   @override
   Future<StockCountModel?> getCountByNumber(String number) async {
     final result = await _dao.getCountByNumber(number);
 
-    return result == null
-        ? null
-        : StockCountMapper.fromDb(result);
+    return result == null ? null : StockCountMapper.fromDb(result);
   }
 
   @override
@@ -156,24 +150,22 @@ class StockCountsLocalDataSourceImpl
   @override
   Stream<List<StockCountModel>> watchAllCounts() {
     return _dao.watchAllCounts().map(
-      StockCountMapper.fromDbList,
-    );
+          StockCountMapper.fromDbList,
+        );
   }
 
   @override
   Stream<StockCountModel?> watchCountById(int id) {
     return _dao.watchCountById(id).map(
-      (row) => row == null
-          ? null
-          : StockCountMapper.fromDb(row),
-    );
+          (row) => row == null ? null : StockCountMapper.fromDb(row),
+        );
   }
 
   @override
   Stream<List<StockCountModel>> watchCountsByStore(int storeId) {
     return _dao.watchCountsByStore(storeId).map(
-      StockCountMapper.fromDbList,
-    );
+          StockCountMapper.fromDbList,
+        );
   }
 
   // =====================================================
@@ -258,9 +250,7 @@ class StockCountsLocalDataSourceImpl
   Future<StockCountItemModel?> getCountItemById(int id) async {
     final result = await _dao.getCountItemById(id);
 
-    return result == null
-        ? null
-        : StockCountMapper.itemFromDb(result);
+    return result == null ? null : StockCountMapper.itemFromDb(result);
   }
 
   @override
@@ -275,8 +265,8 @@ class StockCountsLocalDataSourceImpl
   @override
   Stream<List<StockCountItemModel>> watchCountItems(int countId) {
     return _dao.watchCountItems(countId).map(
-      StockCountMapper.itemsFromDbList,
-    );
+          StockCountMapper.itemsFromDbList,
+        );
   }
 
   // =====================================================

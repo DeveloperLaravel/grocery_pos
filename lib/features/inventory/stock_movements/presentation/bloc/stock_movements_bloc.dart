@@ -1,4 +1,3 @@
-
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -105,12 +104,9 @@ class StockMovementsBloc
     final result = [...movements];
 
     result.sort((a, b) {
-      final dateComparison =
-          b.movementDate.compareTo(a.movementDate);
+      final dateComparison = b.movementDate.compareTo(a.movementDate);
 
-      return dateComparison != 0
-          ? dateComparison
-          : b.id.compareTo(a.id);
+      return dateComparison != 0 ? dateComparison : b.id.compareTo(a.id);
     });
 
     return result;
@@ -147,8 +143,7 @@ class StockMovementsBloc
         emit(state.copyWith(
           movements: items,
           isLoading: false,
-          hasMore: event.limit != null &&
-              items.length >= event.limit!,
+          hasMore: event.limit != null && items.length >= event.limit!,
           currentPage: event.offset == null || event.limit == null
               ? 0
               : (event.offset! ~/ event.limit!),
@@ -446,9 +441,8 @@ class StockMovementsBloc
       errorMessage: null,
     ));
 
-    _watchSubscription = _queryUseCases
-        .watchMovementsByProduct(event.productId)
-        .listen(
+    _watchSubscription =
+        _queryUseCases.watchMovementsByProduct(event.productId).listen(
       (result) {
         if (isClosed) return;
 
@@ -488,9 +482,8 @@ class StockMovementsBloc
       errorMessage: null,
     ));
 
-    _watchSubscription = _queryUseCases
-        .watchMovementsByStore(event.storeId)
-        .listen(
+    _watchSubscription =
+        _queryUseCases.watchMovementsByStore(event.storeId).listen(
       (result) {
         if (isClosed) return;
 

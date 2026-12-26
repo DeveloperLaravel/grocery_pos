@@ -1,4 +1,6 @@
-
+import 'package:grocery_pos/app/di/injection.dart';
+import 'package:grocery_pos/features/master_data/products/presentation/pages/products_page.dart';
+import 'package:grocery_pos/features/master_data/products/presentation/bloc/products_bloc.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -9,22 +11,23 @@ import '../bloc/pos_terminals_event.dart';
 import '../bloc/pos_terminals_state.dart';
 import '../widgets/pos_terminal_form_dialog.dart';
 
+part '../widgets/pos_terminal_card.dart';
+
+part '../widgets/pos_terminals_empty_state.dart';
+
+part '../widgets/pos_terminals_header.dart';
+
 class PosTerminalsPage extends StatefulWidget {
   final int? storeId;
 
-  const PosTerminalsPage({
-    super.key,
-    this.storeId,
-  });
+  const PosTerminalsPage({super.key, this.storeId});
 
   @override
-  State<PosTerminalsPage> createState() =>
-      _PosTerminalsPageState();
+  State<PosTerminalsPage> createState() => _PosTerminalsPageState();
 }
 
 class _PosTerminalsPageState extends State<PosTerminalsPage> {
-  final TextEditingController _searchController =
-      TextEditingController();
+  final TextEditingController _searchController = TextEditingController();
 
   bool? _activeFilter;
 
@@ -33,9 +36,7 @@ class _PosTerminalsPageState extends State<PosTerminalsPage> {
     super.initState();
 
     context.read<PosTerminalsBloc>().add(
-      PosTerminalsEvent.watch(
-        storeId: widget.storeId,
-      ),
+      PosTerminalsEvent.watch(storeId: widget.storeId),
     );
   }
 
@@ -45,77 +46,51 @@ class _PosTerminalsPageState extends State<PosTerminalsPage> {
     super.dispose();
   }
 
-  List<PosTerminal> _filterTerminals(
-    List<PosTerminal> terminals,
-  ) {
+  List<PosTerminal> _filterTerminals(List<PosTerminal> terminals) {
     var result = terminals;
 
     if (_activeFilter != null) {
-      result = result
-          .where((e) => e.isActive == _activeFilter)
-          .toList();
+      result = result.where((e) => e.isActive == _activeFilter).toList();
     }
 
-    final query = _searchController.text
-        .trim()
-        .toLowerCase();
+    final query = _searchController.text.trim().toLowerCase();
 
     if (query.isNotEmpty) {
       result = result.where((terminal) {
         return terminal.name.toLowerCase().contains(query) ||
             terminal.terminalCode.toLowerCase().contains(query) ||
-            (terminal.deviceName ?? '')
-                .toLowerCase()
-                .contains(query) ||
-            (terminal.deviceId ?? '')
-                .toLowerCase()
-                .contains(query);
+            (terminal.deviceName ?? '').toLowerCase().contains(query) ||
+            (terminal.deviceId ?? '').toLowerCase().contains(query);
       }).toList();
     }
 
     return result;
   }
 
+  void _openCreateDialog() {
+    _showTerminalForm(storeId: widget.storeId);
+  }
 
-void _openCreateDialog() {
-  _showTerminalForm(
-    storeId: widget.storeId,
-  );
-}
+  void _openEditDialog(PosTerminal terminal) {
+    _showTerminalForm(storeId: terminal.storeId, terminal: terminal);
+  }
 
-void _openEditDialog(PosTerminal terminal) {
-  _showTerminalForm(
-    storeId: terminal.storeId,
-    terminal: terminal,
-  );
-}
+  void _showTerminalForm({int? storeId, PosTerminal? terminal}) {
+    // الحصول على نفس Bloc الموجود في الصفحة
+    final terminalsBloc = context.read<PosTerminalsBloc>();
 
-void _showTerminalForm({
-  int? storeId,
-  PosTerminal? terminal,
-}) {
-  // الحصول على نفس Bloc الموجود في الصفحة
-  final terminalsBloc = context.read<PosTerminalsBloc>();
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) {
+        return BlocProvider.value(
+          value: terminalsBloc,
+          child: PosTerminalFormDialog(storeId: storeId, terminal: terminal),
+        );
+      },
+    );
+  }
 
-  showDialog<void>(
-    context: context,
-    builder: (dialogContext) {
-      return BlocProvider.value(
-        value: terminalsBloc,
-        child: PosTerminalFormDialog(
-          storeId: storeId,
-          terminal: terminal,
-        ),
-      );
-    },
-  );
-}
-
-
- 
-  Future<void> _confirmDelete(
-    PosTerminal terminal,
-  ) async {
+  Future<void> _confirmDelete(PosTerminal terminal) async {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) {
@@ -127,18 +102,14 @@ void _showTerminalForm({
           ),
           actions: [
             TextButton(
-              onPressed: () =>
-                  Navigator.pop(dialogContext, false),
+              onPressed: () => Navigator.pop(dialogContext, false),
               child: const Text('إلغاء'),
             ),
             FilledButton(
               style: FilledButton.styleFrom(
-                backgroundColor: Theme.of(context)
-                    .colorScheme
-                    .error,
+                backgroundColor: Theme.of(context).colorScheme.error,
               ),
-              onPressed: () =>
-                  Navigator.pop(dialogContext, true),
+              onPressed: () => Navigator.pop(dialogContext, true),
               child: const Text('حذف'),
             ),
           ],
@@ -153,15 +124,9 @@ void _showTerminalForm({
     }
   }
 
-  void _setActive(
-    PosTerminal terminal,
-    bool value,
-  ) {
+  void _setActive(PosTerminal terminal, bool value) {
     context.read<PosTerminalsBloc>().add(
-      PosTerminalsEvent.setActive(
-        id: terminal.id,
-        isActive: value,
-      ),
+      PosTerminalsEvent.setActive(id: terminal.id, isActive: value),
     );
   }
 
@@ -193,19 +158,28 @@ void _showTerminalForm({
       appBar: AppBar(
         title: const Text('نقاط البيع'),
         actions: [
+          TextButton.icon(
+            onPressed: () => showDialog<void>(
+              context: context,
+              builder: (_) => Dialog.fullscreen(
+                child: BlocProvider(
+                  create: (_) => getIt<ProductsBloc>(),
+                  child: const ProductsPage(pos: true),
+                ),
+              ),
+            ),
+            icon: const Icon(Icons.inventory_2_outlined),
+            label: const Text('منتجات نقطة البيع'),
+          ),
           IconButton(
             tooltip: 'تحديث',
             onPressed: () {
               context.read<PosTerminalsBloc>().add(
-                PosTerminalsEvent.load(
-                  storeId: widget.storeId,
-                ),
+                PosTerminalsEvent.load(storeId: widget.storeId),
               );
 
               context.read<PosTerminalsBloc>().add(
-                PosTerminalsEvent.watch(
-                  storeId: widget.storeId,
-                ),
+                PosTerminalsEvent.watch(storeId: widget.storeId),
               );
             },
             icon: const Icon(Icons.refresh_rounded),
@@ -219,15 +193,12 @@ void _showTerminalForm({
         icon: const Icon(Icons.add_rounded),
         label: const Text('إضافة نقطة بيع'),
       ),
-      body: BlocConsumer<
-          PosTerminalsBloc,
-          PosTerminalsState>(
+      body: BlocConsumer<PosTerminalsBloc, PosTerminalsState>(
         listenWhen: (previous, current) =>
             previous.successMessage != current.successMessage ||
             previous.errorMessage != current.errorMessage,
         listener: (context, state) {
-          final message =
-              state.successMessage ?? state.errorMessage;
+          final message = state.successMessage ?? state.errorMessage;
 
           if (message == null) return;
 
@@ -247,34 +218,27 @@ void _showTerminalForm({
           );
         },
         builder: (context, state) {
-          final terminals =
-              _filterTerminals(state.terminals);
+          final terminals = _filterTerminals(state.terminals);
 
           final total = state.terminals.length;
-          final active = state.terminals
-              .where((e) => e.isActive)
-              .length;
+          final active = state.terminals.where((e) => e.isActive).length;
           final inactive = total - active;
-          final defaults = state.terminals
-              .where((e) => e.isDefault)
-              .length;
+          final defaults = state.terminals.where((e) => e.isDefault).length;
 
           return LayoutBuilder(
             builder: (context, constraints) {
-              final horizontalPadding =
-                  constraints.maxWidth > 1200 ? 32.0 : 18.0;
+              final horizontalPadding = constraints.maxWidth > 1200
+                  ? 32.0
+                  : 18.0;
 
               return RefreshIndicator(
                 onRefresh: () async {
                   context.read<PosTerminalsBloc>().add(
-                    PosTerminalsEvent.load(
-                      storeId: widget.storeId,
-                    ),
+                    PosTerminalsEvent.load(storeId: widget.storeId),
                   );
                 },
                 child: CustomScrollView(
-                  physics:
-                      const AlwaysScrollableScrollPhysics(),
+                  physics: const AlwaysScrollableScrollPhysics(),
                   slivers: [
                     SliverPadding(
                       padding: EdgeInsets.fromLTRB(
@@ -285,10 +249,8 @@ void _showTerminalForm({
                       ),
                       sliver: SliverList(
                         delegate: SliverChildListDelegate([
-                          _buildHeader(context),
-
+                          _HeaderSection(this)._buildHeader(context),
                           const SizedBox(height: 20),
-
                           _buildStatistics(
                             context,
                             total: total,
@@ -296,17 +258,11 @@ void _showTerminalForm({
                             inactive: inactive,
                             defaults: defaults,
                           ),
-
                           const SizedBox(height: 24),
-
                           _buildSearch(context),
-
                           const SizedBox(height: 14),
-
                           _buildFilters(context),
-
                           const SizedBox(height: 20),
-
                           Row(
                             children: [
                               const Expanded(
@@ -327,22 +283,17 @@ void _showTerminalForm({
                               ),
                             ],
                           ),
-
                           const SizedBox(height: 14),
-
-                          if (state.isLoading &&
-                              state.terminals.isEmpty)
+                          if (state.isLoading && state.terminals.isEmpty)
                             const Padding(
                               padding: EdgeInsets.all(50),
-                              child: Center(
-                                child: CircularProgressIndicator(),
-                              ),
+                              child: Center(child: CircularProgressIndicator()),
                             )
                           else if (state.errorMessage != null &&
                               state.terminals.isEmpty)
                             _buildError(state.errorMessage!)
                           else if (terminals.isEmpty)
-                            _buildEmptyState(context)
+                            _EmptyStateSection(this)._buildEmptyState(context)
                           else
                             _buildTerminalGrid(
                               context,
@@ -362,51 +313,6 @@ void _showTerminalForm({
     );
   }
 
-  Widget _buildHeader(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-
-    return Row(
-      children: [
-        Container(
-          width: 52,
-          height: 52,
-          decoration: BoxDecoration(
-            color: colors.primaryContainer,
-            borderRadius: BorderRadius.circular(16),
-          ),
-          child: Icon(
-            Icons.point_of_sale_rounded,
-            color: colors.primary,
-            size: 27,
-          ),
-        ),
-        const SizedBox(width: 14),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                'إدارة نقاط البيع',
-                style: TextStyle(
-                  fontSize: 19,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                'إدارة أجهزة الكاشير وربطها بالمتاجر',
-                style: TextStyle(
-                  fontSize: 12,
-                  color: colors.onSurfaceVariant,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
   Widget _buildStatistics(
     BuildContext context, {
     required int total,
@@ -419,8 +325,8 @@ void _showTerminalForm({
         final columns = constraints.maxWidth >= 850
             ? 4
             : constraints.maxWidth >= 480
-                ? 2
-                : 2;
+            ? 2
+            : 2;
 
         final items = [
           _StatData(
@@ -441,20 +347,14 @@ void _showTerminalForm({
             Icons.pause_circle_outline_rounded,
             Colors.orange,
           ),
-          _StatData(
-            'الافتراضية',
-            defaults,
-            Icons.star_rounded,
-            Colors.amber,
-          ),
+          _StatData('الافتراضية', defaults, Icons.star_rounded, Colors.amber),
         ];
 
         return GridView.builder(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
           itemCount: items.length,
-          gridDelegate:
-              SliverGridDelegateWithFixedCrossAxisCount(
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: columns,
             mainAxisSpacing: 12,
             crossAxisSpacing: 12,
@@ -475,26 +375,19 @@ void _showTerminalForm({
                         color: item.color.withValues(alpha: 0.12),
                         borderRadius: BorderRadius.circular(13),
                       ),
-                      child: Icon(
-                        item.icon,
-                        color: item.color,
-                      ),
+                      child: Icon(item.icon, color: item.color),
                     ),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Column(
-                        mainAxisAlignment:
-                            MainAxisAlignment.center,
-                        crossAxisAlignment:
-                            CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
                             item.title,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: Theme.of(context)
-                                .textTheme
-                                .bodySmall,
+                            style: Theme.of(context).textTheme.bodySmall,
                           ),
                           const SizedBox(height: 5),
                           Text(
@@ -571,271 +464,24 @@ void _showTerminalForm({
     final columns = width >= 1200
         ? 3
         : width >= 750
-            ? 2
-            : 1;
+        ? 2
+        : 1;
 
     return GridView.builder(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
       itemCount: terminals.length,
-      gridDelegate:
-          SliverGridDelegateWithFixedCrossAxisCount(
+      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: columns,
         mainAxisSpacing: 14,
         crossAxisSpacing: 14,
         mainAxisExtent: 240,
       ),
       itemBuilder: (context, index) {
-        return _buildTerminalCard(
-          context,
-          terminals[index],
-        );
+        return _TerminalCardSection(
+          this,
+        )._buildTerminalCard(context, terminals[index]);
       },
-    );
-  }
-
-  Widget _buildTerminalCard(
-    BuildContext context,
-    PosTerminal terminal,
-  ) {
-    final colors = Theme.of(context).colorScheme;
-
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Container(
-                  width: 45,
-                  height: 45,
-                  decoration: BoxDecoration(
-                    color: colors.primaryContainer,
-                    borderRadius: BorderRadius.circular(13),
-                  ),
-                  child: Icon(
-                    Icons.desktop_windows_rounded,
-                    color: colors.primary,
-                  ),
-                ),
-                const SizedBox(width: 11),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment:
-                        CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        terminal.name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 14,
-                        ),
-                      ),
-                      Text(
-                        terminal.terminalCode,
-                        style: TextStyle(
-                          color: colors.onSurfaceVariant,
-                          fontSize: 12,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                PopupMenuButton<String>(
-                  onSelected: (value) {
-                    switch (value) {
-                      case 'details':
-                        _showDetails(terminal);
-                        break;
-                      case 'edit':
-                        _openEditDialog(terminal);
-                        break;
-                      case 'default':
-                        _setDefault(terminal);
-                        break;
-                      case 'delete':
-                        _confirmDelete(terminal);
-                        break;
-                    }
-                  },
-                  itemBuilder: (_) => [
-                    const PopupMenuItem(
-                      value: 'details',
-                      child: Text('التفاصيل'),
-                    ),
-                    const PopupMenuItem(
-                      value: 'edit',
-                      child: Text('تعديل'),
-                    ),
-                    if (!terminal.isDefault)
-                      const PopupMenuItem(
-                        value: 'default',
-                        child: Text('تعيين افتراضية'),
-                      ),
-                    const PopupMenuItem(
-                      value: 'delete',
-                      child: Text('حذف'),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-
-            const SizedBox(height: 14),
-
-            _infoRow(
-              context,
-              Icons.devices_rounded,
-              terminal.deviceName ?? 'غير محدد',
-            ),
-
-            const SizedBox(height: 7),
-
-            _infoRow(
-              context,
-              Icons.memory_rounded,
-              terminal.operatingSystem ?? 'نظام التشغيل غير محدد',
-            ),
-
-            const Spacer(),
-
-            const Divider(height: 20),
-
-            Row(
-              children: [
-                _statusBadge(
-                  context,
-                  terminal.isActive,
-                ),
-                const SizedBox(width: 6),
-                if (terminal.isDefault)
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 5,
-                    ),
-                    decoration: BoxDecoration(
-                      color: colors.tertiaryContainer,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: const Text(
-                      'افتراضية',
-                      style: TextStyle(fontSize: 10),
-                    ),
-                  ),
-                const Spacer(),
-                Switch(
-                  value: terminal.isActive,
-                  onChanged: (value) =>
-                      _setActive(terminal, value),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _infoRow(
-    BuildContext context,
-    IconData icon,
-    String text,
-  ) {
-    return Row(
-      children: [
-        Icon(
-          icon,
-          size: 16,
-          color: Theme.of(context).colorScheme.onSurfaceVariant,
-        ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: Text(
-            text,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontSize: 12),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _statusBadge(
-    BuildContext context,
-    bool active,
-  ) {
-    final color = active ? Colors.green : Colors.orange;
-
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 9,
-        vertical: 5,
-      ),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Text(
-        active ? 'نشطة' : 'غير نشطة',
-        style: TextStyle(
-          color: color,
-          fontSize: 11,
-          fontWeight: FontWeight.bold,
-        ),
-      ),
-    );
-  }
-
-  Widget _buildEmptyState(BuildContext context) {
-    final searching = _searchController.text.isNotEmpty ||
-        _activeFilter != null;
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 45),
-      child: Center(
-        child: Column(
-          children: [
-            Icon(
-              Icons.point_of_sale_outlined,
-              size: 65,
-              color: Theme.of(context)
-                  .colorScheme
-                  .onSurfaceVariant,
-            ),
-            const SizedBox(height: 14),
-            Text(
-              searching
-                  ? 'لا توجد نتائج مطابقة'
-                  : 'لا توجد نقاط بيع حتى الآن',
-              style: const TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: 16,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              searching
-                  ? 'غيّر كلمات البحث أو الفلتر'
-                  : 'ابدأ بإضافة أول نقطة بيع إلى النظام',
-            ),
-            if (!searching) ...[
-              const SizedBox(height: 18),
-              FilledButton.icon(
-                onPressed: _openCreateDialog,
-                icon: const Icon(Icons.add),
-                label: const Text('إضافة نقطة بيع'),
-              ),
-            ],
-          ],
-        ),
-      ),
     );
   }
 
@@ -856,9 +502,7 @@ void _showTerminalForm({
             OutlinedButton.icon(
               onPressed: () {
                 context.read<PosTerminalsBloc>().add(
-                  PosTerminalsEvent.watch(
-                    storeId: widget.storeId,
-                  ),
+                  PosTerminalsEvent.watch(storeId: widget.storeId),
                 );
               },
               icon: const Icon(Icons.refresh),
@@ -877,10 +521,5 @@ class _StatData {
   final IconData icon;
   final Color color;
 
-  const _StatData(
-    this.title,
-    this.value,
-    this.icon,
-    this.color,
-  );
+  const _StatData(this.title, this.value, this.icon, this.color);
 }

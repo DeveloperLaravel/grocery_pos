@@ -4,19 +4,25 @@ part of 'cash_movements_dao.dart';
 
 // ignore_for_file: type=lint
 mixin _$CashMovementsDaoMixin on DatabaseAccessor<AppDatabase> {
-  $CashMovementsTable get cashMovements => attachedDatabase.cashMovements;
-  $CashierShiftsTable get cashierShifts => attachedDatabase.cashierShifts;
+  $StoresTable get stores => attachedDatabase.stores;
+  $PosTerminalsTable get posTerminals => attachedDatabase.posTerminals;
   $CashRegistersTable get cashRegisters => attachedDatabase.cashRegisters;
+  $CashierShiftsTable get cashierShifts => attachedDatabase.cashierShifts;
+  $CashMovementsTable get cashMovements => attachedDatabase.cashMovements;
   CashMovementsDaoManager get managers => CashMovementsDaoManager(this);
 }
 
 class CashMovementsDaoManager {
   final _$CashMovementsDaoMixin _db;
   CashMovementsDaoManager(this._db);
-  $$CashMovementsTableTableManager get cashMovements =>
-      $$CashMovementsTableTableManager(_db.attachedDatabase, _db.cashMovements);
-  $$CashierShiftsTableTableManager get cashierShifts =>
-      $$CashierShiftsTableTableManager(_db.attachedDatabase, _db.cashierShifts);
+  $$StoresTableTableManager get stores =>
+      $$StoresTableTableManager(_db.attachedDatabase, _db.stores);
+  $$PosTerminalsTableTableManager get posTerminals =>
+      $$PosTerminalsTableTableManager(_db.attachedDatabase, _db.posTerminals);
   $$CashRegistersTableTableManager get cashRegisters =>
       $$CashRegistersTableTableManager(_db.attachedDatabase, _db.cashRegisters);
+  $$CashierShiftsTableTableManager get cashierShifts =>
+      $$CashierShiftsTableTableManager(_db.attachedDatabase, _db.cashierShifts);
+  $$CashMovementsTableTableManager get cashMovements =>
+      $$CashMovementsTableTableManager(_db.attachedDatabase, _db.cashMovements);
 }

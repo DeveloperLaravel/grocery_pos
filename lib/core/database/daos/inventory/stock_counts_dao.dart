@@ -1,4 +1,3 @@
-
 import 'package:drift/drift.dart';
 import 'package:injectable/injectable.dart';
 
@@ -40,9 +39,7 @@ class StockCountsDao extends DatabaseAccessor<AppDatabase>
     int id,
     StockCountsCompanion entry,
   ) {
-    return (update(stockCounts)
-          ..where((t) => t.id.equals(id)))
-        .write(
+    return (update(stockCounts)..where((t) => t.id.equals(id))).write(
       entry.copyWith(
         updatedAt: Value(DateTime.now()),
       ),
@@ -54,9 +51,7 @@ class StockCountsDao extends DatabaseAccessor<AppDatabase>
   // =====================================================
 
   Future<int> deleteCount(int id) {
-    return (delete(stockCounts)
-          ..where((t) => t.id.equals(id)))
-        .go();
+    return (delete(stockCounts)..where((t) => t.id.equals(id))).go();
   }
 
   // =====================================================
@@ -64,8 +59,7 @@ class StockCountsDao extends DatabaseAccessor<AppDatabase>
   // =====================================================
 
   Future<StockCountDb?> getCountById(int id) {
-    return (select(stockCounts)
-          ..where((t) => t.id.equals(id)))
+    return (select(stockCounts)..where((t) => t.id.equals(id)))
         .getSingleOrNull();
   }
 
@@ -130,8 +124,7 @@ class StockCountsDao extends DatabaseAccessor<AppDatabase>
   }
 
   Stream<StockCountDb?> watchCountById(int id) {
-    return (select(stockCounts)
-          ..where((t) => t.id.equals(id)))
+    return (select(stockCounts)..where((t) => t.id.equals(id)))
         .watchSingleOrNull();
   }
 
@@ -181,9 +174,7 @@ class StockCountsDao extends DatabaseAccessor<AppDatabase>
     int id,
     StockCountItemsCompanion entry,
   ) {
-    return (update(stockCountItems)
-          ..where((t) => t.id.equals(id)))
-        .write(
+    return (update(stockCountItems)..where((t) => t.id.equals(id))).write(
       entry.copyWith(
         updatedAt: Value(DateTime.now()),
       ),
@@ -195,14 +186,11 @@ class StockCountsDao extends DatabaseAccessor<AppDatabase>
   // =====================================================
 
   Future<int> deleteCountItem(int id) {
-    return (delete(stockCountItems)
-          ..where((t) => t.id.equals(id)))
-        .go();
+    return (delete(stockCountItems)..where((t) => t.id.equals(id))).go();
   }
 
   Future<int> deleteCountItems(int countId) {
-    return (delete(stockCountItems)
-          ..where((t) => t.countId.equals(countId)))
+    return (delete(stockCountItems)..where((t) => t.countId.equals(countId)))
         .go();
   }
 
@@ -211,8 +199,7 @@ class StockCountsDao extends DatabaseAccessor<AppDatabase>
   // =====================================================
 
   Future<StockCountItemDb?> getCountItemById(int id) {
-    return (select(stockCountItems)
-          ..where((t) => t.id.equals(id)))
+    return (select(stockCountItems)..where((t) => t.id.equals(id)))
         .getSingleOrNull();
   }
 
@@ -222,9 +209,7 @@ class StockCountsDao extends DatabaseAccessor<AppDatabase>
   }) {
     return (select(stockCountItems)
           ..where(
-            (t) =>
-                t.countId.equals(countId) &
-                t.productId.equals(productId),
+            (t) => t.countId.equals(countId) & t.productId.equals(productId),
           ))
         .getSingleOrNull();
   }
@@ -260,8 +245,7 @@ class StockCountsDao extends DatabaseAccessor<AppDatabase>
   }
 
   Stream<StockCountItemDb?> watchCountItemById(int id) {
-    return (select(stockCountItems)
-          ..where((t) => t.id.equals(id)))
+    return (select(stockCountItems)..where((t) => t.id.equals(id)))
         .watchSingleOrNull();
   }
 
@@ -288,7 +272,7 @@ class StockCountsDao extends DatabaseAccessor<AppDatabase>
       ..addColumns([count])
       ..where(
         stockCountItems.countId.equals(countId) &
-        stockCountItems.countedQuantity.isNotNull(),
+            stockCountItems.countedQuantity.isNotNull(),
       );
 
     final result = await query.getSingle();
@@ -303,7 +287,7 @@ class StockCountsDao extends DatabaseAccessor<AppDatabase>
       ..addColumns([count])
       ..where(
         stockCountItems.countId.equals(countId) &
-        stockCountItems.countedQuantity.isNull(),
+            stockCountItems.countedQuantity.isNull(),
       );
 
     final result = await query.getSingle();
@@ -323,11 +307,13 @@ class StockCountsDao extends DatabaseAccessor<AppDatabase>
       final countId = await into(stockCounts).insert(count);
 
       if (items.isNotEmpty) {
-        final countItems = items.map(
-          (item) => item.copyWith(
-            countId: Value(countId),
-          ),
-        ).toList();
+        final countItems = items
+            .map(
+              (item) => item.copyWith(
+                countId: Value(countId),
+              ),
+            )
+            .toList();
 
         await batch((batch) {
           batch.insertAll(stockCountItems, countItems);
@@ -346,11 +332,13 @@ class StockCountsDao extends DatabaseAccessor<AppDatabase>
       await deleteCountItems(countId);
 
       if (items.isNotEmpty) {
-        final countItems = items.map(
-          (item) => item.copyWith(
-            countId: Value(countId),
-          ),
-        ).toList();
+        final countItems = items
+            .map(
+              (item) => item.copyWith(
+                countId: Value(countId),
+              ),
+            )
+            .toList();
 
         await batch((batch) {
           batch.insertAll(stockCountItems, countItems);
@@ -367,9 +355,7 @@ class StockCountsDao extends DatabaseAccessor<AppDatabase>
     required int countId,
     required String status,
   }) {
-    return (update(stockCounts)
-          ..where((t) => t.id.equals(countId)))
-        .write(
+    return (update(stockCounts)..where((t) => t.id.equals(countId))).write(
       StockCountsCompanion(
         status: Value(status),
         updatedAt: Value(DateTime.now()),

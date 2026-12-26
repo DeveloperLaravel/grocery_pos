@@ -1,4 +1,3 @@
-
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -18,8 +17,7 @@ import 'product_units_event.dart';
 import 'product_units_state.dart';
 
 @injectable
-class ProductUnitsBloc
-    extends Bloc<ProductUnitsEvent, ProductUnitsState> {
+class ProductUnitsBloc extends Bloc<ProductUnitsEvent, ProductUnitsState> {
   final GetProductUnits _getProductUnits;
   final WatchProductUnits _watchProductUnits;
   final GetProductUnitById _getProductUnitById;
@@ -246,9 +244,7 @@ class ProductUnitsBloc
         emit(state.copyWith(
           isLoading: false,
           selectedUnit: unit,
-          errorMessage: unit == null
-              ? 'الوحدة غير موجودة'
-              : null,
+          errorMessage: unit == null ? 'الوحدة غير موجودة' : null,
         ));
       },
     );

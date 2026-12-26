@@ -1,4 +1,3 @@
-
 import 'package:fpdart/fpdart.dart';
 import 'package:injectable/injectable.dart';
 
@@ -8,8 +7,7 @@ import '../database/stock_movements_local_datasource.dart';
 import '../mappers/stock_movement_mapper.dart';
 
 @LazySingleton(as: StockMovementsRepository)
-class StockMovementsRepositoryImpl
-    implements StockMovementsRepository {
+class StockMovementsRepositoryImpl implements StockMovementsRepository {
   final StockMovementsLocalDataSource _localDataSource;
 
   StockMovementsRepositoryImpl(this._localDataSource);
@@ -246,8 +244,8 @@ class StockMovementsRepositoryImpl
   }
 
   @override
-  Stream<Either<Exception, List<StockMovement>>>
-      watchMovementsByProduct(int productId) async* {
+  Stream<Either<Exception, List<StockMovement>>> watchMovementsByProduct(
+      int productId) async* {
     try {
       await for (final models
           in _localDataSource.watchMovementsByProduct(productId)) {
@@ -259,8 +257,8 @@ class StockMovementsRepositoryImpl
   }
 
   @override
-  Stream<Either<Exception, List<StockMovement>>>
-      watchMovementsByStore(int storeId) async* {
+  Stream<Either<Exception, List<StockMovement>>> watchMovementsByStore(
+      int storeId) async* {
     try {
       await for (final models
           in _localDataSource.watchMovementsByStore(storeId)) {

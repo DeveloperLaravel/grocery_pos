@@ -1,8 +1,6 @@
-
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import '../../domain/entities/discount_rule.dart';
-
 
 part 'discount_rules_state.freezed.dart';
 

@@ -1,4 +1,3 @@
-
 class AppConfig {
   const AppConfig._();
 
@@ -14,8 +13,7 @@ class AppConfig {
 
   // Printer Configuration
   static const int defaultPrinterPort = 9100;
-  static const Duration printerConnectionTimeout =
-      Duration(seconds: 5);
+  static const Duration printerConnectionTimeout = Duration(seconds: 5);
 
   // Product & Inventory Defaults
   static const double defaultMinStock = 5.0;

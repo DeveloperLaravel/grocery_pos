@@ -1,8 +1,6 @@
-
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import '../../domain/entities/sale_tax.dart';
-
 
 part 'sale_taxes_state.freezed.dart';
 

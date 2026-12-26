@@ -1,4 +1,3 @@
-
 import '../models/pos_terminal_model.dart';
 
 abstract class PosTerminalsLocalDataSource {

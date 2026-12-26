@@ -1,11 +1,9 @@
-
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'top_product_report_entity.freezed.dart';
 
 @freezed
-abstract class TopProductReportEntity
-    with _$TopProductReportEntity {
+abstract class TopProductReportEntity with _$TopProductReportEntity {
   const factory TopProductReportEntity({
     required int productId,
     required String productName,

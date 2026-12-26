@@ -37,12 +37,10 @@ class AppSettingsController extends ChangeNotifier {
       orElse: () => _defaultThemeMode,
     );
 
-    _compactMode =
-        _preferences.getBool(_compactModeKey) ?? _defaultCompactMode;
+    _compactMode = _preferences.getBool(_compactModeKey) ?? _defaultCompactMode;
 
-    _confirmBeforeSale =
-        _preferences.getBool(_confirmBeforeSaleKey) ??
-            _defaultConfirmBeforeSale;
+    _confirmBeforeSale = _preferences.getBool(_confirmBeforeSaleKey) ??
+        _defaultConfirmBeforeSale;
   }
 
   Future<void> _save(Future<bool> Function() action) async {

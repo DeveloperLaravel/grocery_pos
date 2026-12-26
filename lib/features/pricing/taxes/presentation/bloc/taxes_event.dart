@@ -1,4 +1,3 @@
-
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import '../../domain/entities/tax.dart';
@@ -63,8 +62,8 @@ sealed class TaxEvent with _$TaxEvent {
   // STREAM ERROR
   // =====================================================
   const factory TaxEvent.streamUpdated(
-  List<Tax> taxes,
-) = _StreamUpdated;
+    List<Tax> taxes,
+  ) = _StreamUpdated;
 
   const factory TaxEvent.streamFailed(String message) = _StreamFailed;
 }

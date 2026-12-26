@@ -1,4 +1,3 @@
-
 import 'package:fpdart/fpdart.dart';
 import 'package:injectable/injectable.dart';
 
@@ -6,8 +5,6 @@ import '../../../domain/entities/customer_payment_allocation.dart';
 import '../../../domain/repositories/customer_payment_allocation_repository.dart';
 import '../../database/allocations/customer_payment_allocations_local_data_source.dart';
 import '../../mappers/customer_payment_allocation_mapper.dart';
-
-
 
 @LazySingleton(as: CustomerPaymentAllocationRepository)
 class CustomerPaymentAllocationRepositoryImpl
@@ -33,8 +30,8 @@ class CustomerPaymentAllocationRepositoryImpl
   }
 
   @override
-  TaskEither<String, List<CustomerPaymentAllocation>>
-      getAllocationsByPayment(int paymentId) {
+  TaskEither<String, List<CustomerPaymentAllocation>> getAllocationsByPayment(
+      int paymentId) {
     return TaskEither.tryCatch(
       () async {
         final result = await _local.getAllocationsByPayment(paymentId);
@@ -46,8 +43,8 @@ class CustomerPaymentAllocationRepositoryImpl
   }
 
   @override
-  TaskEither<String, List<CustomerPaymentAllocation>>
-      getAllocationsBySale(int saleId) {
+  TaskEither<String, List<CustomerPaymentAllocation>> getAllocationsBySale(
+      int saleId) {
     return TaskEither.tryCatch(
       () async {
         final result = await _local.getAllocationsBySale(saleId);

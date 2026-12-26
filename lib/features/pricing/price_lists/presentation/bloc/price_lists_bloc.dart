@@ -1,4 +1,3 @@
-
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -9,25 +8,25 @@ import '../../domain/usecases/price_lists.dart';
 import 'price_lists_event.dart';
 import 'price_lists_state.dart';
 
-@lazySingleton
+@injectable
 class PriceListsBloc extends Bloc<PriceListsEvent, PriceListsState> {
   // =====================================================
   // USECASES
   // =====================================================
 
-  final GetPriceLists _getPriceLists;
-  final WatchPriceLists _watchPriceLists;
-  final GetActivePriceLists _getActivePriceLists;
-  final GetPriceListById _getPriceListById;
-  final GetPriceListByCode _getPriceListByCode;
-  final GetDefaultPriceList _getDefaultPriceList;
-  final GetPriceListsByCustomer _getPriceListsByCustomer;
-  final SearchPriceLists _searchPriceLists;
-  final CreatePriceList _createPriceList;
-  final UpdatePriceList _updatePriceList;
-  final SetDefaultPriceList _setDefaultPriceList;
-  final SetPriceListActive _setPriceListActive;
-  final DeletePriceList _deletePriceList;
+  final GetPriceLists getPriceLists;
+  final WatchPriceLists watchPriceLists;
+  final GetActivePriceLists getActivePriceLists;
+  final GetPriceListById getPriceListById;
+  final GetPriceListByCode getPriceListByCode;
+  final GetDefaultPriceList getDefaultPriceList;
+  final GetPriceListsByCustomer getPriceListsByCustomer;
+  final SearchPriceLists searchPriceLists;
+  final CreatePriceList createPriceList;
+  final UpdatePriceList updatePriceList;
+  final SetDefaultPriceList setDefaultPriceList;
+  final SetPriceListActive setPriceListActive;
+  final DeletePriceList deletePriceList;
 
   // =====================================================
   // STREAM
@@ -40,33 +39,20 @@ class PriceListsBloc extends Bloc<PriceListsEvent, PriceListsState> {
   // =====================================================
 
   PriceListsBloc({
-    required GetPriceLists getPriceLists,
-    required WatchPriceLists watchPriceLists,
-    required GetActivePriceLists getActivePriceLists,
-    required GetPriceListById getPriceListById,
-    required GetPriceListByCode getPriceListByCode,
-    required GetDefaultPriceList getDefaultPriceList,
-    required GetPriceListsByCustomer getPriceListsByCustomer,
-    required SearchPriceLists searchPriceLists,
-    required CreatePriceList createPriceList,
-    required UpdatePriceList updatePriceList,
-    required SetDefaultPriceList setDefaultPriceList,
-    required SetPriceListActive setPriceListActive,
-    required DeletePriceList deletePriceList,
-  })  : _getPriceLists = getPriceLists,
-        _watchPriceLists = watchPriceLists,
-        _getActivePriceLists = getActivePriceLists,
-        _getPriceListById = getPriceListById,
-        _getPriceListByCode = getPriceListByCode,
-        _getDefaultPriceList = getDefaultPriceList,
-        _getPriceListsByCustomer = getPriceListsByCustomer,
-        _searchPriceLists = searchPriceLists,
-        _createPriceList = createPriceList,
-        _updatePriceList = updatePriceList,
-        _setDefaultPriceList = setDefaultPriceList,
-        _setPriceListActive = setPriceListActive,
-        _deletePriceList = deletePriceList,
-        super(const PriceListsState()) {
+    required this.getPriceLists,
+    required this.watchPriceLists,
+    required this.getActivePriceLists,
+    required this.getPriceListById,
+    required this.getPriceListByCode,
+    required this.getDefaultPriceList,
+    required this.getPriceListsByCustomer,
+    required this.searchPriceLists,
+    required this.createPriceList,
+    required this.updatePriceList,
+    required this.setDefaultPriceList,
+    required this.setPriceListActive,
+    required this.deletePriceList,
+  }) : super(const PriceListsState()) {
     on<PriceListsEvent>(_onEvent);
   }
 
@@ -80,17 +66,21 @@ class PriceListsBloc extends Bloc<PriceListsEvent, PriceListsState> {
   ) async {
     await event.map<Future<void>>(
       streamUpdated: (e) async {
-        emit(state.copyWith(
-          status: PriceListsStatus.loaded,
-          priceLists: e.lists,
-          errorMessage: null,
-        ));
+        emit(
+          state.copyWith(
+            status: PriceListsStatus.loaded,
+            priceLists: e.lists,
+            errorMessage: null,
+          ),
+        );
       },
       streamError: (e) async {
-        emit(state.copyWith(
-          status: PriceListsStatus.failure,
-          errorMessage: e.message,
-        ));
+        emit(
+          state.copyWith(
+            status: PriceListsStatus.failure,
+            errorMessage: e.message,
+          ),
+        );
       },
       load: (_) => _load(emit),
       watch: (_) => _watch(emit),
@@ -114,28 +104,26 @@ class PriceListsBloc extends Bloc<PriceListsEvent, PriceListsState> {
   // =====================================================
 
   Future<void> _load(Emitter<PriceListsState> emit) async {
-    emit(state.copyWith(
-      status: PriceListsStatus.loading,
-      errorMessage: null,
-    ));
+    emit(state.copyWith(status: PriceListsStatus.loading, errorMessage: null));
 
-    final result = await _getPriceLists().run();
+    final result = await getPriceLists().run();
 
     if (isClosed) return;
 
     result.fold(
       (error) {
-        emit(state.copyWith(
-          status: PriceListsStatus.failure,
-          errorMessage: error,
-        ));
+        emit(
+          state.copyWith(status: PriceListsStatus.failure, errorMessage: error),
+        );
       },
       (lists) {
-        emit(state.copyWith(
-          status: PriceListsStatus.loaded,
-          priceLists: lists,
-          errorMessage: null,
-        ));
+        emit(
+          state.copyWith(
+            status: PriceListsStatus.loaded,
+            priceLists: lists,
+            errorMessage: null,
+          ),
+        );
       },
     );
   }
@@ -149,7 +137,7 @@ class PriceListsBloc extends Bloc<PriceListsEvent, PriceListsState> {
 
     if (isClosed) return;
 
-    _subscription = _watchPriceLists().listen(
+    _subscription = watchPriceLists().listen(
       (lists) {
         if (!isClosed) add(PriceListsEvent.streamUpdated(lists: lists));
       },
@@ -165,41 +153,36 @@ class PriceListsBloc extends Bloc<PriceListsEvent, PriceListsState> {
   // SEARCH
   // =====================================================
 
-  Future<void> _search(
-    String query,
-    Emitter<PriceListsState> emit,
-  ) async {
+  Future<void> _search(String query, Emitter<PriceListsState> emit) async {
     if (query.trim().isEmpty) {
-      emit(state.copyWith(
-        searchResults: [],
-        isSearching: false,
-        errorMessage: null,
-      ));
+      emit(
+        state.copyWith(
+          searchResults: [],
+          isSearching: false,
+          errorMessage: null,
+        ),
+      );
       return;
     }
 
-    emit(state.copyWith(
-      isSearching: true,
-      errorMessage: null,
-    ));
+    emit(state.copyWith(isSearching: true, errorMessage: null));
 
-    final result = await _searchPriceLists(query).run();
+    final result = await searchPriceLists(query).run();
 
     if (isClosed) return;
 
     result.fold(
       (error) {
-        emit(state.copyWith(
-          isSearching: false,
-          errorMessage: error,
-        ));
+        emit(state.copyWith(isSearching: false, errorMessage: error));
       },
       (lists) {
-        emit(state.copyWith(
-          searchResults: lists,
-          isSearching: false,
-          errorMessage: null,
-        ));
+        emit(
+          state.copyWith(
+            searchResults: lists,
+            isSearching: false,
+            errorMessage: null,
+          ),
+        );
       },
     );
   }
@@ -208,20 +191,15 @@ class PriceListsBloc extends Bloc<PriceListsEvent, PriceListsState> {
   // GET BY ID
   // =====================================================
 
-  Future<void> _getById(
-    int id,
-    Emitter<PriceListsState> emit,
-  ) async {
-    final result = await _getPriceListById(id).run();
+  Future<void> _getById(int id, Emitter<PriceListsState> emit) async {
+    final result = await getPriceListById(id).run();
 
     if (isClosed) return;
 
     result.fold(
       (error) => emit(state.copyWith(errorMessage: error)),
-      (list) => emit(state.copyWith(
-        selectedPriceList: list,
-        errorMessage: null,
-      )),
+      (list) =>
+          emit(state.copyWith(selectedPriceList: list, errorMessage: null)),
     );
   }
 
@@ -229,20 +207,15 @@ class PriceListsBloc extends Bloc<PriceListsEvent, PriceListsState> {
   // GET BY CODE
   // =====================================================
 
-  Future<void> _getByCode(
-    String code,
-    Emitter<PriceListsState> emit,
-  ) async {
-    final result = await _getPriceListByCode(code).run();
+  Future<void> _getByCode(String code, Emitter<PriceListsState> emit) async {
+    final result = await getPriceListByCode(code).run();
 
     if (isClosed) return;
 
     result.fold(
       (error) => emit(state.copyWith(errorMessage: error)),
-      (list) => emit(state.copyWith(
-        selectedPriceList: list,
-        errorMessage: null,
-      )),
+      (list) =>
+          emit(state.copyWith(selectedPriceList: list, errorMessage: null)),
     );
   }
 
@@ -251,16 +224,14 @@ class PriceListsBloc extends Bloc<PriceListsEvent, PriceListsState> {
   // =====================================================
 
   Future<void> _getDefault(Emitter<PriceListsState> emit) async {
-    final result = await _getDefaultPriceList().run();
+    final result = await getDefaultPriceList().run();
 
     if (isClosed) return;
 
     result.fold(
       (error) => emit(state.copyWith(errorMessage: error)),
-      (list) => emit(state.copyWith(
-        defaultPriceList: list,
-        errorMessage: null,
-      )),
+      (list) =>
+          emit(state.copyWith(defaultPriceList: list, errorMessage: null)),
     );
   }
 
@@ -269,25 +240,23 @@ class PriceListsBloc extends Bloc<PriceListsEvent, PriceListsState> {
   // =====================================================
 
   Future<void> _getActive(Emitter<PriceListsState> emit) async {
-    emit(state.copyWith(
-      status: PriceListsStatus.loading,
-      errorMessage: null,
-    ));
+    emit(state.copyWith(status: PriceListsStatus.loading, errorMessage: null));
 
-    final result = await _getActivePriceLists().run();
+    final result = await getActivePriceLists().run();
 
     if (isClosed) return;
 
     result.fold(
-      (error) => emit(state.copyWith(
-        status: PriceListsStatus.failure,
-        errorMessage: error,
-      )),
-      (lists) => emit(state.copyWith(
-        status: PriceListsStatus.loaded,
-        priceLists: lists,
-        errorMessage: null,
-      )),
+      (error) => emit(
+        state.copyWith(status: PriceListsStatus.failure, errorMessage: error),
+      ),
+      (lists) => emit(
+        state.copyWith(
+          status: PriceListsStatus.loaded,
+          priceLists: lists,
+          errorMessage: null,
+        ),
+      ),
     );
   }
 
@@ -299,25 +268,23 @@ class PriceListsBloc extends Bloc<PriceListsEvent, PriceListsState> {
     int customerId,
     Emitter<PriceListsState> emit,
   ) async {
-    emit(state.copyWith(
-      status: PriceListsStatus.loading,
-      errorMessage: null,
-    ));
+    emit(state.copyWith(status: PriceListsStatus.loading, errorMessage: null));
 
-    final result = await _getPriceListsByCustomer(customerId).run();
+    final result = await getPriceListsByCustomer(customerId).run();
 
     if (isClosed) return;
 
     result.fold(
-      (error) => emit(state.copyWith(
-        status: PriceListsStatus.failure,
-        errorMessage: error,
-      )),
-      (lists) => emit(state.copyWith(
-        status: PriceListsStatus.loaded,
-        priceLists: lists,
-        errorMessage: null,
-      )),
+      (error) => emit(
+        state.copyWith(status: PriceListsStatus.failure, errorMessage: error),
+      ),
+      (lists) => emit(
+        state.copyWith(
+          status: PriceListsStatus.loaded,
+          priceLists: lists,
+          errorMessage: null,
+        ),
+      ),
     );
   }
 
@@ -329,25 +296,26 @@ class PriceListsBloc extends Bloc<PriceListsEvent, PriceListsState> {
     PriceList priceList,
     Emitter<PriceListsState> emit,
   ) async {
-    emit(state.copyWith(
-      isSubmitting: true,
-      errorMessage: null,
-      successMessage: null,
-    ));
+    emit(
+      state.copyWith(
+        isSubmitting: true,
+        errorMessage: null,
+        successMessage: null,
+      ),
+    );
 
-    final result = await _createPriceList(priceList).run();
+    final result = await createPriceList(priceList).run();
 
     if (isClosed) return;
 
     result.fold(
-      (error) => emit(state.copyWith(
-        isSubmitting: false,
-        errorMessage: error,
-      )),
-      (id) => emit(state.copyWith(
-        isSubmitting: false,
-        successMessage: 'تم إنشاء قائمة الأسعار بنجاح',
-      )),
+      (error) => emit(state.copyWith(isSubmitting: false, errorMessage: error)),
+      (id) => emit(
+        state.copyWith(
+          isSubmitting: false,
+          successMessage: 'تم إنشاء قائمة الأسعار بنجاح',
+        ),
+      ),
     );
 
     if (result.isRight()) {
@@ -364,31 +332,29 @@ class PriceListsBloc extends Bloc<PriceListsEvent, PriceListsState> {
     PriceList priceList,
     Emitter<PriceListsState> emit,
   ) async {
-    emit(state.copyWith(
-      isSubmitting: true,
-      errorMessage: null,
-      successMessage: null,
-    ));
+    emit(
+      state.copyWith(
+        isSubmitting: true,
+        errorMessage: null,
+        successMessage: null,
+      ),
+    );
 
-    final result = await _updatePriceList(
-      id: id,
-      priceList: priceList,
-    ).run();
+    final result = await updatePriceList(id: id, priceList: priceList).run();
 
     if (isClosed) return;
 
     result.fold(
-      (error) => emit(state.copyWith(
-        isSubmitting: false,
-        errorMessage: error,
-      )),
+      (error) => emit(state.copyWith(isSubmitting: false, errorMessage: error)),
       (updated) {
-        emit(state.copyWith(
-          isSubmitting: false,
-          successMessage: updated
-              ? 'تم تحديث قائمة الأسعار بنجاح'
-              : 'لم يتم العثور على قائمة الأسعار',
-        ));
+        emit(
+          state.copyWith(
+            isSubmitting: false,
+            successMessage: updated
+                ? 'تم تحديث قائمة الأسعار بنجاح'
+                : 'لم يتم العثور على قائمة الأسعار',
+          ),
+        );
       },
     );
 
@@ -401,26 +367,24 @@ class PriceListsBloc extends Bloc<PriceListsEvent, PriceListsState> {
   // SET DEFAULT
   // =====================================================
 
-  Future<void> _setDefault(
-    int id,
-    Emitter<PriceListsState> emit,
-  ) async {
-    final result = await _setDefaultPriceList(id).run();
+  Future<void> _setDefault(int id, Emitter<PriceListsState> emit) async {
+    final result = await setDefaultPriceList(id).run();
 
     if (isClosed) return;
 
-    result.fold(
-      (error) => emit(state.copyWith(errorMessage: error)),
-      (success) {
-        emit(state.copyWith(
+    result.fold((error) => emit(state.copyWith(errorMessage: error)), (
+      success,
+    ) {
+      emit(
+        state.copyWith(
           successMessage: success
               ? 'تم تعيين قائمة الأسعار الافتراضية'
               : 'تعذر تعيين القائمة الافتراضية',
-        ));
+        ),
+      );
 
-        if (success) add(const PriceListsEvent.load());
-      },
-    );
+      if (success) add(const PriceListsEvent.load());
+    });
   }
 
   // =====================================================
@@ -432,60 +396,56 @@ class PriceListsBloc extends Bloc<PriceListsEvent, PriceListsState> {
     bool active,
     Emitter<PriceListsState> emit,
   ) async {
-    final result = await _setPriceListActive(
-      id: id,
-      active: active,
-    ).run();
+    final result = await setPriceListActive(id: id, active: active).run();
 
     if (isClosed) return;
 
-    result.fold(
-      (error) => emit(state.copyWith(errorMessage: error)),
-      (success) {
-        emit(state.copyWith(
+    result.fold((error) => emit(state.copyWith(errorMessage: error)), (
+      success,
+    ) {
+      emit(
+        state.copyWith(
           successMessage: success
               ? (active ? 'تم تفعيل قائمة الأسعار' : 'تم إيقاف قائمة الأسعار')
               : 'لم يتم العثور على قائمة الأسعار',
-        ));
+        ),
+      );
 
-        if (success) add(const PriceListsEvent.load());
-      },
-    );
+      if (success) add(const PriceListsEvent.load());
+    });
   }
 
   // =====================================================
   // DELETE
   // =====================================================
 
-  Future<void> _delete(
-    int id,
-    Emitter<PriceListsState> emit,
-  ) async {
-    emit(state.copyWith(
-      isSubmitting: true,
-      errorMessage: null,
-      successMessage: null,
-    ));
+  Future<void> _delete(int id, Emitter<PriceListsState> emit) async {
+    emit(
+      state.copyWith(
+        isSubmitting: true,
+        errorMessage: null,
+        successMessage: null,
+      ),
+    );
 
-    final result = await _deletePriceList(id).run();
+    final result = await deletePriceList(id).run();
 
     if (isClosed) return;
 
     result.fold(
-      (error) => emit(state.copyWith(
-        isSubmitting: false,
-        errorMessage: error,
-      )),
+      (error) => emit(state.copyWith(isSubmitting: false, errorMessage: error)),
       (deleted) {
-        emit(state.copyWith(
-          isSubmitting: false,
-          selectedPriceList: state.selectedPriceList?.id == id
-              ? null
-              : state.selectedPriceList,
-          successMessage: deleted
-              ? 'تم حذف قائمة الأسعار بنجاح'
-              : 'قائمة الأسعار غير موجودة',
-        ));
+        emit(
+          state.copyWith(
+            isSubmitting: false,
+            selectedPriceList: state.selectedPriceList?.id == id
+                ? null
+                : state.selectedPriceList,
+            successMessage: deleted
+                ? 'تم حذف قائمة الأسعار بنجاح'
+                : 'قائمة الأسعار غير موجودة',
+          ),
+        );
 
         if (deleted) add(const PriceListsEvent.load());
       },
@@ -497,10 +457,7 @@ class PriceListsBloc extends Bloc<PriceListsEvent, PriceListsState> {
   // =====================================================
 
   void _clearMessages(Emitter<PriceListsState> emit) {
-    emit(state.copyWith(
-      errorMessage: null,
-      successMessage: null,
-    ));
+    emit(state.copyWith(errorMessage: null, successMessage: null));
   }
 
   // =====================================================

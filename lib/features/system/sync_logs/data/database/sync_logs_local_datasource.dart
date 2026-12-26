@@ -1,6 +1,3 @@
-
-
-
 import '../models/sync_log_model.dart';
 
 abstract interface class SyncLogsLocalDataSource {

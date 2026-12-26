@@ -1,4 +1,3 @@
-
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import '../../domain/entities/product_unit.dart';
@@ -17,8 +16,7 @@ sealed class ProductUnitsEvent with _$ProductUnitsEvent {
     required int productId,
   }) = WatchProductUnitsEvent;
 
-  const factory ProductUnitsEvent.stopWatching() =
-      StopWatchingProductUnits;
+  const factory ProductUnitsEvent.stopWatching() = StopWatchingProductUnits;
 
   // Internal stream events
   const factory ProductUnitsEvent.unitsReceived(
@@ -68,6 +66,5 @@ sealed class ProductUnitsEvent with _$ProductUnitsEvent {
   }) = ToggleProductUnitEvent;
 
   // Clear messages
-  const factory ProductUnitsEvent.clearMessages() =
-      ClearProductUnitsMessages;
+  const factory ProductUnitsEvent.clearMessages() = ClearProductUnitsMessages;
 }

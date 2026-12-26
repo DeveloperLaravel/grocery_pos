@@ -1,6 +1,6 @@
 import 'package:injectable/injectable.dart';
 
-import '../../../../../../core/database/daos/pricing/taxes_dao.dart';
+import 'package:grocery_pos/core/database/daos/pricing/taxes_dao.dart';
 
 import '../mappers/tax_mapper.dart';
 import '../models/tax_model.dart';
@@ -21,8 +21,8 @@ class TaxesLocalDataSourceImpl implements TaxesLocalDataSource {
   @override
   Stream<List<TaxModel>> watchAllTaxes() {
     return _dao.watchAllTaxes().map(
-      (rows) => rows.map(TaxMapper.fromDb).toList(),
-    );
+          (rows) => rows.map(TaxMapper.fromDb).toList(),
+        );
   }
 
   @override
@@ -34,8 +34,8 @@ class TaxesLocalDataSourceImpl implements TaxesLocalDataSource {
   @override
   Stream<List<TaxModel>> watchActiveTaxes() {
     return _dao.watchActiveTaxes().map(
-      (rows) => rows.map(TaxMapper.fromDb).toList(),
-    );
+          (rows) => rows.map(TaxMapper.fromDb).toList(),
+        );
   }
 
   @override

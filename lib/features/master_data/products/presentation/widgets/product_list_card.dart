@@ -81,7 +81,8 @@ class ProductListCard extends StatelessWidget {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  Text('المخزون', style: Theme.of(context).textTheme.labelSmall),
+                  Text('المخزون',
+                      style: Theme.of(context).textTheme.labelSmall),
                   Text(
                     '${product.quantity} ${product.baseUnit}',
                     style: Theme.of(context).textTheme.titleSmall?.copyWith(

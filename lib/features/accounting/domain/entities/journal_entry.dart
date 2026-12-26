@@ -1,4 +1,3 @@
-
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'journal_entry.freezed.dart';
@@ -34,9 +33,7 @@ abstract class JournalEntry with _$JournalEntry {
 
   bool get isReversed => status == 'reversed';
 
-  bool get isBalanced =>
-      totalDebit == totalCredit;
+  bool get isBalanced => totalDebit == totalCredit;
 
-  int get difference =>
-      totalDebit - totalCredit;
+  int get difference => totalDebit - totalCredit;
 }

@@ -1,4 +1,3 @@
-
 import 'package:injectable/injectable.dart';
 
 import '../../../../../core/database/daos/system/audit_logs_dao.dart';
@@ -7,8 +6,7 @@ import '../models/audit_log_model.dart';
 import 'audit_logs_local_datasource.dart';
 
 @LazySingleton(as: AuditLogsLocalDataSource)
-class AuditLogsLocalDataSourceImpl
-    implements AuditLogsLocalDataSource {
+class AuditLogsLocalDataSourceImpl implements AuditLogsLocalDataSource {
   final AuditLogsDao dao;
 
   AuditLogsLocalDataSourceImpl(this.dao);
@@ -61,8 +59,8 @@ class AuditLogsLocalDataSourceImpl
     int limit = 100,
   }) {
     return dao.watchAll(limit: limit).map(
-      (items) => items.map((e) => e.toModel()).toList(),
-    );
+          (items) => items.map((e) => e.toModel()).toList(),
+        );
   }
 
   @override

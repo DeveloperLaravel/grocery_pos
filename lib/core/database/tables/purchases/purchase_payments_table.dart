@@ -1,4 +1,3 @@
-
 import 'package:drift/drift.dart';
 
 import 'purchase_orders_table.dart';
@@ -13,8 +12,7 @@ class PurchasePayments extends Table {
         onDelete: KeyAction.restrict,
       )();
 
-  TextColumn get paymentNumber =>
-      text().unique().withLength(min: 1, max: 50)();
+  TextColumn get paymentNumber => text().unique().withLength(min: 1, max: 50)();
 
   // Payment
   RealColumn get amount => real()();
@@ -23,21 +21,17 @@ class PurchasePayments extends Table {
       dateTime().withDefault(currentDateAndTime)();
 
   // cash / bank_transfer / cheque / card
-  TextColumn get paymentMethod =>
-      text().withDefault(const Constant('cash'))();
+  TextColumn get paymentMethod => text().withDefault(const Constant('cash'))();
 
   // Reference
-  TextColumn get referenceNumber =>
-      text().nullable().withLength(max: 100)();
+  TextColumn get referenceNumber => text().nullable().withLength(max: 100)();
 
   TextColumn get notes => text().nullable()();
 
   // Audit
-  DateTimeColumn get createdAt =>
-      dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
 
-  DateTimeColumn get updatedAt =>
-      dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
 
   @override
   List<String> get customConstraints => [

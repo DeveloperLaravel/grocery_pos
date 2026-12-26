@@ -1,4 +1,3 @@
-
 import 'package:fpdart/fpdart.dart';
 
 import '../entities/purchase_receipt.dart';
@@ -14,9 +13,9 @@ abstract class PurchaseReceiptRepository {
 
 // CONFIRM RECEIPT
 
-Future<Either<String, PurchaseReceipt>> confirmPurchaseReceipt(
-  int receiptId,
-);
+  Future<Either<String, PurchaseReceipt>> confirmPurchaseReceipt(
+    int receiptId,
+  );
   // RECEIVE PURCHASE ITEMS
 
   Future<Either<String, Unit>> receivePurchaseItems({

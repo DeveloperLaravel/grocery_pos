@@ -1,8 +1,6 @@
-
 import 'package:fpdart/fpdart.dart';
 
 import '../repositories/payment_method_repository.dart';
-
 
 class SetDefaultPaymentMethod {
   final PaymentMethodsRepository repository;

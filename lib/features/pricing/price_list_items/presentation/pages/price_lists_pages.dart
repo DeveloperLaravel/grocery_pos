@@ -1,3 +1,5 @@
+import '../../../../../app/di/injection.dart';
+import '../bloc/price_list_items_bloc.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -761,9 +763,10 @@ class _PriceListsPageState extends State<PriceListsPage> {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => PriceListItemsPage(
-          priceListId: item.id,
-          priceListName: item.name,
+        builder: (_) => BlocProvider(
+          create: (_) => getIt<PriceListItemsBloc>(),
+          child: PriceListItemsPage(
+              priceListId: item.id, priceListName: item.name),
         ),
       ),
     );

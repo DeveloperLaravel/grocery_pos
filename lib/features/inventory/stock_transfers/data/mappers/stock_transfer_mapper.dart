@@ -1,11 +1,9 @@
-
 import '../../../../../core/database/app_database.dart';
 import '../../domain/entities/stock_transfer.dart';
 import '../../domain/entities/stock_transfer_item.dart';
 
 import '../models/stock_transfer_model.dart';
 import '../models/stock_transfer_item_model.dart';
-
 
 class StockTransferMapper {
   const StockTransferMapper._();

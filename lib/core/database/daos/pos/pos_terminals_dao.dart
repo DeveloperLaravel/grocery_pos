@@ -5,12 +5,10 @@ import '../../app_database.dart';
 import '../../tables/inventory/stores_table.dart';
 import '../../tables/pos/pos_terminals_table.dart';
 
-
 part 'pos_terminals_dao.g.dart';
 
 @DriftAccessor(tables: [PosTerminals, Stores])
 @lazySingleton
-
 class PosTerminalsDao extends DatabaseAccessor<AppDatabase>
     with _$PosTerminalsDaoMixin {
   PosTerminalsDao(super.db);
@@ -98,16 +96,14 @@ class PosTerminalsDao extends DatabaseAccessor<AppDatabase>
   }) {
     return transaction(() async {
       final terminal = await (select(posTerminals)
-            ..where((t) =>
-                t.id.equals(terminalId) & t.storeId.equals(storeId)))
+            ..where((t) => t.id.equals(terminalId) & t.storeId.equals(storeId)))
           .getSingleOrNull();
 
       if (terminal == null) {
         throw StateError('الجهاز غير موجود ضمن هذا المخزن.');
       }
 
-      await (update(posTerminals)
-            ..where((t) => t.storeId.equals(storeId)))
+      await (update(posTerminals)..where((t) => t.storeId.equals(storeId)))
           .write(
         PosTerminalsCompanion(
           isDefault: const Value(false),
@@ -115,8 +111,7 @@ class PosTerminalsDao extends DatabaseAccessor<AppDatabase>
         ),
       );
 
-      return (update(posTerminals)
-            ..where((t) => t.id.equals(terminalId)))
+      return (update(posTerminals)..where((t) => t.id.equals(terminalId)))
           .write(
         PosTerminalsCompanion(
           isDefault: const Value(true),

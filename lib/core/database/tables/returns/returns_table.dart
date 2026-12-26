@@ -15,49 +15,34 @@ class Returns extends Table {
   // 2. Return Information
   // =====================================================
 
-  TextColumn get returnNumber => text()
-      .withLength(
-        min: 1,
-        max: 50,
-      )
-      .unique()();
+  TextColumn get returnNumber => text().withLength(min: 1, max: 50).unique()();
 
-  IntColumn get saleId => integer().references(
-        Sales,
-        #id,
-        onDelete: KeyAction.restrict,
-      )();
+  IntColumn get saleId =>
+      integer().references(Sales, #id, onDelete: KeyAction.restrict)();
 
   IntColumn get customerId => integer().nullable().references(
-        Customers,
-        #id,
-        onDelete: KeyAction.setNull,
-      )();
+    Customers,
+    #id,
+    onDelete: KeyAction.setNull,
+  )();
 
   // =====================================================
   // 3. Return Type
   // =====================================================
 
-  TextColumn get returnType =>
-      text().withDefault(const Constant('partial')).customConstraint(
-            "CHECK (return_type IN ('full', 'partial'))",
-          )();
+  TextColumn get returnType => text().withDefault(const Constant('partial'))();
 
   // =====================================================
   // 4. Return Status
   // =====================================================
 
-  TextColumn get status =>
-      text().withDefault(const Constant('draft')).customConstraint(
-            "CHECK (status IN ('draft', 'confirmed', 'cancelled'))",
-          )();
+  TextColumn get status => text().withDefault(const Constant('draft'))();
 
   // =====================================================
   // 5. Refund Information
   // =====================================================
 
-  TextColumn get refundMethod => text().nullable().customConstraint(
-        '''CHECK (
+  TextColumn get refundMethod => text().nullable().customConstraint('''CHECK (
           refund_method IS NULL OR refund_method IN (
             'cash',
             'card',
@@ -66,13 +51,10 @@ class Returns extends Table {
             'original_payment',
             'other'
           )
-        )''',
-      )();
+        )''')();
 
   TextColumn get refundStatus =>
-      text().withDefault(const Constant('pending')).customConstraint(
-            "CHECK (refund_status IN ('pending', 'partially_refunded', 'refunded', 'not_applicable'))",
-          )();
+      text().withDefault(const Constant('pending'))();
 
   // =====================================================
   // 6. Financial Information
@@ -125,12 +107,15 @@ class Returns extends Table {
 
   @override
   List<String> get customConstraints => [
-        'CHECK (subtotal >= 0)',
-        'CHECK (discount_amount >= 0)',
-        'CHECK (tax_amount >= 0)',
-        'CHECK (total_amount >= 0)',
-        'CHECK (refunded_amount >= 0)',
-        'CHECK (remaining_refund_amount >= 0)',
-        'CHECK (refunded_amount <= total_amount)',
-      ];
+    "CHECK (return_type IN ('full', 'partial'))",
+    "CHECK (status IN ('draft', 'confirmed', 'cancelled'))",
+    "CHECK (refund_status IN ('pending', 'partially_refunded', 'refunded', 'not_applicable'))",
+    'CHECK (subtotal >= 0)',
+    'CHECK (discount_amount >= 0)',
+    'CHECK (tax_amount >= 0)',
+    'CHECK (total_amount >= 0)',
+    'CHECK (refunded_amount >= 0)',
+    'CHECK (remaining_refund_amount >= 0)',
+    'CHECK (refunded_amount <= total_amount)',
+  ];
 }

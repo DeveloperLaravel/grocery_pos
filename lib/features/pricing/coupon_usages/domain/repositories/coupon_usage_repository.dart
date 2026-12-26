@@ -1,4 +1,3 @@
-
 import 'package:fpdart/fpdart.dart';
 
 import '../entities/coupon_usage.dart';

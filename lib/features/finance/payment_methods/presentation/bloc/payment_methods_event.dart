@@ -1,4 +1,3 @@
-
 import 'package:fpdart/fpdart.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
@@ -11,21 +10,18 @@ abstract class PaymentMethodsEvent with _$PaymentMethodsEvent {
   // LOAD
   const factory PaymentMethodsEvent.load() = LoadPaymentMethods;
 
-  const factory PaymentMethodsEvent.loadById(int id) =
-      LoadPaymentMethodById;
+  const factory PaymentMethodsEvent.loadById(int id) = LoadPaymentMethodById;
 
-  const factory PaymentMethodsEvent.loadDefault() =
-      LoadDefaultPaymentMethod;
+  const factory PaymentMethodsEvent.loadDefault() = LoadDefaultPaymentMethod;
 
   // WATCH
-  const factory PaymentMethodsEvent.watchAll() =
-      WatchAllPaymentMethodsEvent;
+  const factory PaymentMethodsEvent.watchAll() = WatchAllPaymentMethodsEvent;
 
   const factory PaymentMethodsEvent.watchActive() =
       WatchActivePaymentMethodsEvent;
-const factory PaymentMethodsEvent.watchResult(
-  Either<String, List<PaymentMethod>> result,
-) = WatchPaymentMethodsResultEvent;
+  const factory PaymentMethodsEvent.watchResult(
+    Either<String, List<PaymentMethod>> result,
+  ) = WatchPaymentMethodsResultEvent;
   // CREATE / UPDATE
   const factory PaymentMethodsEvent.create(
     PaymentMethod method,
@@ -51,8 +47,7 @@ const factory PaymentMethodsEvent.watchResult(
       DeactivatePaymentMethodEvent;
 
   // DELETE
-  const factory PaymentMethodsEvent.delete(int id) =
-      DeletePaymentMethodEvent;
+  const factory PaymentMethodsEvent.delete(int id) = DeletePaymentMethodEvent;
 
   // VALIDATION
   const factory PaymentMethodsEvent.checkCode({
@@ -61,8 +56,7 @@ const factory PaymentMethodsEvent.watchResult(
   }) = CheckPaymentMethodCodeEvent;
 
   // COUNT
-  const factory PaymentMethodsEvent.count() =
-      CountPaymentMethodsEvent;
+  const factory PaymentMethodsEvent.count() = CountPaymentMethodsEvent;
 
   // RESET
   const factory PaymentMethodsEvent.resetMessage() =

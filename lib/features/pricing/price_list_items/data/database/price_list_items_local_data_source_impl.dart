@@ -1,4 +1,3 @@
-
 import 'package:injectable/injectable.dart';
 
 import '../../../../../core/database/app_database.dart';
@@ -27,8 +26,7 @@ class PriceListItemsLocalDataSourceImpl
       _dao.watchByPriceList(id);
 
   @override
-  Future<List<PriceListItemDb>> getByProduct(int id) =>
-      _dao.getByProduct(id);
+  Future<List<PriceListItemDb>> getByProduct(int id) => _dao.getByProduct(id);
 
   @override
   Future<PriceListItemDb?> getById(int id) => _dao.getById(id);
@@ -60,21 +58,18 @@ class PriceListItemsLocalDataSourceImpl
       );
 
   @override
-  Future<int> insert(PriceListItemsCompanion entry) =>
-      _dao.insertPrice(entry);
+  Future<int> insert(PriceListItemsCompanion entry) => _dao.insertPrice(entry);
 
   @override
   Future<bool> update(int id, PriceListItemsCompanion entry) =>
       _dao.updatePrice(id, entry);
 
   @override
-  Future<bool> setActive(int id, bool active) =>
-      _dao.setActive(id, active);
+  Future<bool> setActive(int id, bool active) => _dao.setActive(id, active);
 
   @override
   Future<int> delete(int id) => _dao.deletePrice(id);
 
   @override
-  Future<int> deleteByPriceList(int id) =>
-      _dao.deleteByPriceList(id);
+  Future<int> deleteByPriceList(int id) => _dao.deleteByPriceList(id);
 }

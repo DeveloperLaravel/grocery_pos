@@ -34,9 +34,11 @@ _StockCountModel _$StockCountModelFromJson(Map<String, dynamic> json) =>
       appliedBy: json['appliedBy'] as String?,
       createdAt: DateTime.parse(json['createdAt'] as String),
       updatedAt: DateTime.parse(json['updatedAt'] as String),
-      items: (json['items'] as List<dynamic>?)
-              ?.map((e) =>
-                  StockCountItemModel.fromJson(e as Map<String, dynamic>))
+      items:
+          (json['items'] as List<dynamic>?)
+              ?.map(
+                (e) => StockCountItemModel.fromJson(e as Map<String, dynamic>),
+              )
               .toList() ??
           const [],
     );

@@ -1,4 +1,3 @@
-
 import 'package:fpdart/fpdart.dart';
 import 'package:injectable/injectable.dart';
 
@@ -70,14 +69,11 @@ class SupplierQueryUseCases {
   TaskEither<Failure, Supplier?> getByCode(String code) =>
       _task(() => _repository.getSupplierByCode(code));
 
-  Stream<List<Supplier>> watchAll() =>
-      _repository.watchAllSuppliers();
+  Stream<List<Supplier>> watchAll() => _repository.watchAllSuppliers();
 
-  Stream<List<Supplier>> watchActive() =>
-      _repository.watchActiveSuppliers();
+  Stream<List<Supplier>> watchActive() => _repository.watchActiveSuppliers();
 
-  Stream<Supplier?> watchById(int id) =>
-      _repository.watchSupplierById(id);
+  Stream<Supplier?> watchById(int id) => _repository.watchSupplierById(id);
 }
 
 // =========================================================
@@ -224,8 +220,7 @@ class SupplierStatisticsUseCases {
 
   SupplierStatisticsUseCases(this._repository);
 
-  TaskEither<Failure, int> countAll() =>
-      _task(_repository.countSuppliers);
+  TaskEither<Failure, int> countAll() => _task(_repository.countSuppliers);
 
   TaskEither<Failure, int> countActive() =>
       _task(_repository.countActiveSuppliers);

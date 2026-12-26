@@ -1,12 +1,10 @@
-
 import 'package:injectable/injectable.dart';
 
-import '../../../../../core/database/daos/reports_dao.dart';
+import 'package:grocery_pos/core/database/daos/reports_dao.dart';
 import 'reports_local_datasource.dart';
 
 @LazySingleton(as: ReportsLocalDataSource)
-class ReportsLocalDataSourceImpl
-    implements ReportsLocalDataSource {
+class ReportsLocalDataSourceImpl implements ReportsLocalDataSource {
   final ReportsDao _dao;
 
   ReportsLocalDataSourceImpl(this._dao);

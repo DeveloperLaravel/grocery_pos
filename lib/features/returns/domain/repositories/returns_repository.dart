@@ -1,4 +1,3 @@
-
 import 'package:fpdart/fpdart.dart';
 
 import '../entities/return_entity.dart';
@@ -67,6 +66,10 @@ abstract class ReturnsRepository {
   TaskEither<String, Unit> recordRefund({
     required int returnId,
     required double amount,
+    required String operationKey,
+    required String method,
+    required int? shiftId,
+    required int expectedRefundedMillimes,
   });
 
   // =====================================================
@@ -176,4 +179,6 @@ abstract class ReturnsRepository {
   TaskEither<String, double> getTotalBaseQuantity(int returnId);
 
   TaskEither<String, double> getTotalAmount(int returnId);
+  TaskEither<String, int> draftFromInvoice(
+      String invoice, String number, String disposition);
 }

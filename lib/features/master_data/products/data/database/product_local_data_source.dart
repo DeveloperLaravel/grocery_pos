@@ -1,5 +1,3 @@
-
-
 import '../models/product/product_model.dart';
 
 abstract class ProductsLocalDataSource {
@@ -34,7 +32,4 @@ abstract class ProductsLocalDataSource {
   );
 
   Future<int> deleteProduct(int id);
-
- 
-  
 }

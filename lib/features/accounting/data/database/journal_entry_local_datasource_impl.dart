@@ -1,4 +1,3 @@
-
 import 'package:injectable/injectable.dart';
 
 import '../../../../core/database/app_database.dart';
@@ -6,8 +5,7 @@ import '../../../../core/database/daos/accounting/journal_entries_dao.dart';
 import 'journal_entry_local_datasource.dart';
 
 @LazySingleton(as: JournalEntryLocalDataSource)
-class JournalEntryLocalDataSourceImpl
-    implements JournalEntryLocalDataSource {
+class JournalEntryLocalDataSourceImpl implements JournalEntryLocalDataSource {
   final JournalEntriesDao _dao;
 
   JournalEntryLocalDataSourceImpl(this._dao);
@@ -62,4 +60,9 @@ class JournalEntryLocalDataSourceImpl
   ) {
     return _dao.getEntriesByDateRange(from, to);
   }
+
+  @override
+  Future<int> changePosting(int id,
+          {required bool reverse, required String reason}) =>
+      _dao.changePosting(id, reverse: reverse, reason: reason);
 }

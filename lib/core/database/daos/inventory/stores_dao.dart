@@ -1,10 +1,8 @@
-
 import 'package:drift/drift.dart';
 import 'package:injectable/injectable.dart';
 
 import '../../app_database.dart';
 import '../../tables/inventory/stores_table.dart';
-
 
 part 'stores_dao.g.dart';
 
@@ -12,8 +10,7 @@ part 'stores_dao.g.dart';
   tables: [Stores],
 )
 @lazySingleton
-class StoresDao extends DatabaseAccessor<AppDatabase>
-    with _$StoresDaoMixin {
+class StoresDao extends DatabaseAccessor<AppDatabase> with _$StoresDaoMixin {
   StoresDao(super.db);
 
   // =====================================================
@@ -23,7 +20,8 @@ class StoresDao extends DatabaseAccessor<AppDatabase>
   Future<int> insertStore(StoresCompanion store) {
     return transaction(() async {
       final name = store.name.value.trim();
-      final code = store.storeCode.present ? store.storeCode.value?.trim() : null;
+      final code =
+          store.storeCode.present ? store.storeCode.value?.trim() : null;
       final isActive = store.isActive.present ? store.isActive.value : true;
       final requestedMain = store.isMain.present ? store.isMain.value : false;
 
@@ -157,9 +155,7 @@ class StoresDao extends DatabaseAccessor<AppDatabase>
   Future<StoreDb?> getMainStore() {
     return (select(stores)
           ..where(
-            (t) =>
-                t.isMain.equals(true) &
-                t.isActive.equals(true),
+            (t) => t.isMain.equals(true) & t.isActive.equals(true),
           )
           ..orderBy([
             (t) => OrderingTerm.asc(t.id),
@@ -228,9 +224,8 @@ class StoresDao extends DatabaseAccessor<AppDatabase>
       );
     }
 
-    final count = await query
-        .map((row) => row.read(countExpression) ?? 0)
-        .getSingle();
+    final count =
+        await query.map((row) => row.read(countExpression) ?? 0).getSingle();
 
     return count > 0;
   }
@@ -267,9 +262,8 @@ class StoresDao extends DatabaseAccessor<AppDatabase>
       );
     }
 
-    final count = await query
-        .map((row) => row.read(countExpression) ?? 0)
-        .getSingle();
+    final count =
+        await query.map((row) => row.read(countExpression) ?? 0).getSingle();
 
     return count > 0;
   }
@@ -320,8 +314,8 @@ class StoresDao extends DatabaseAccessor<AppDatabase>
       final store = await getStoreById(id);
       if (store == null) return 0;
 
-      final updated = await (update(stores)..where((t) => t.id.equals(id)))
-          .write(
+      final updated =
+          await (update(stores)..where((t) => t.id.equals(id))).write(
         StoresCompanion(
           isActive: const Value(true),
           updatedAt: Value(DateTime.now()),
@@ -357,9 +351,7 @@ class StoresDao extends DatabaseAccessor<AppDatabase>
     return transaction(() async {
       final target = await (select(stores)
             ..where(
-              (t) =>
-                  t.id.equals(id) &
-                  t.isActive.equals(true),
+              (t) => t.id.equals(id) & t.isActive.equals(true),
             ))
           .getSingleOrNull();
 
@@ -396,12 +388,9 @@ class StoresDao extends DatabaseAccessor<AppDatabase>
   Future<int> countStores() async {
     final countExpression = stores.id.count();
 
-    final query = selectOnly(stores)
-      ..addColumns([countExpression]);
+    final query = selectOnly(stores)..addColumns([countExpression]);
 
-    return query
-        .map((row) => row.read(countExpression) ?? 0)
-        .getSingle();
+    return query.map((row) => row.read(countExpression) ?? 0).getSingle();
   }
 
   Future<int> countActiveStores() async {
@@ -413,8 +402,6 @@ class StoresDao extends DatabaseAccessor<AppDatabase>
         stores.isActive.equals(true),
       );
 
-    return query
-        .map((row) => row.read(countExpression) ?? 0)
-        .getSingle();
+    return query.map((row) => row.read(countExpression) ?? 0).getSingle();
   }
 }

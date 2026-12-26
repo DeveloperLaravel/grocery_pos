@@ -57,8 +57,8 @@ class _BackupView extends StatelessWidget {
                             onPressed: state.loading
                                 ? null
                                 : () => bloc.add(
-                                      const BackupEvent.connectRequested(),
-                                    ),
+                                    const BackupEvent.connectRequested(),
+                                  ),
                             icon: const Icon(Icons.login),
                             label: const Text('ربط Google Drive'),
                           ),
@@ -67,8 +67,8 @@ class _BackupView extends StatelessWidget {
                             onPressed: state.loading
                                 ? null
                                 : () => bloc.add(
-                                      const BackupEvent.createRequested(),
-                                    ),
+                                    const BackupEvent.createRequested(),
+                                  ),
                             icon: const Icon(Icons.cloud_upload),
                             label: const Text('نسخ احتياطي الآن'),
                           ),
@@ -77,8 +77,8 @@ class _BackupView extends StatelessWidget {
                             onPressed: state.loading
                                 ? null
                                 : () => bloc.add(
-                                      const BackupEvent.refreshRequested(),
-                                    ),
+                                    const BackupEvent.refreshRequested(),
+                                  ),
                             icon: const Icon(Icons.refresh),
                             label: const Text('تحديث'),
                           ),
@@ -87,8 +87,8 @@ class _BackupView extends StatelessWidget {
                             onPressed: state.loading
                                 ? null
                                 : () => bloc.add(
-                                      const BackupEvent.disconnectRequested(),
-                                    ),
+                                    const BackupEvent.disconnectRequested(),
+                                  ),
                             icon: const Icon(Icons.logout),
                             label: const Text('فصل'),
                           ),
@@ -109,13 +109,14 @@ class _BackupView extends StatelessWidget {
                     : ListView.separated(
                         padding: const EdgeInsets.all(16),
                         itemCount: state.backups.length,
-                        separatorBuilder: (_, __) => const Divider(),
+                        separatorBuilder: (_, _) => const Divider(),
                         itemBuilder: (context, i) {
                           final b = state.backups[i];
                           final date = b.modifiedTime == null
                               ? ''
-                              : DateFormat('yyyy-MM-dd HH:mm')
-                                  .format(b.modifiedTime!.toLocal());
+                              : DateFormat(
+                                  'yyyy-MM-dd HH:mm',
+                                ).format(b.modifiedTime!.toLocal());
 
                           return ListTile(
                             leading: const Icon(Icons.backup),
@@ -141,9 +142,7 @@ class _BackupView extends StatelessWidget {
                                     'سيتم حذف النسخة نهائياً من Google Drive.',
                                   );
                                   if (ok && context.mounted) {
-                                    bloc.add(
-                                      BackupEvent.deleteRequested(b.id),
-                                    );
+                                    bloc.add(BackupEvent.deleteRequested(b.id));
                                   }
                                 }
                               },

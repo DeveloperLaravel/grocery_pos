@@ -4,7 +4,6 @@ import 'package:injectable/injectable.dart';
 import '../../app_database.dart';
 import '../../tables/purchases/purchase_receipt_items_table.dart';
 
-
 part 'purchase_receipt_items_dao.g.dart';
 
 @DriftAccessor(
@@ -35,8 +34,7 @@ class PurchaseReceiptItemsDao extends DatabaseAccessor<AppDatabase>
   // =========================================================
 
   Future<PurchaseReceiptItemDb?> getReceiptItemById(int id) {
-    return (select(purchaseReceiptItems)
-          ..where((t) => t.id.equals(id)))
+    return (select(purchaseReceiptItems)..where((t) => t.id.equals(id)))
         .getSingleOrNull();
   }
 
@@ -175,9 +173,7 @@ class PurchaseReceiptItemsDao extends DatabaseAccessor<AppDatabase>
   // =========================================================
 
   Future<int> deleteReceiptItem(int id) {
-    return (delete(purchaseReceiptItems)
-          ..where((t) => t.id.equals(id)))
-        .go();
+    return (delete(purchaseReceiptItems)..where((t) => t.id.equals(id))).go();
   }
 
   // =========================================================
@@ -207,9 +203,7 @@ class PurchaseReceiptItemsDao extends DatabaseAccessor<AppDatabase>
         purchaseReceiptItems.purchaseItemId.equals(purchaseItemId),
       );
 
-    return await query
-        .map((row) => row.read(total) ?? 0.0)
-        .getSingle();
+    return await query.map((row) => row.read(total) ?? 0.0).getSingle();
   }
 
   // =========================================================
@@ -227,9 +221,7 @@ class PurchaseReceiptItemsDao extends DatabaseAccessor<AppDatabase>
         purchaseReceiptItems.purchaseItemId.equals(purchaseItemId),
       );
 
-    return await query
-        .map((row) => row.read(total) ?? 0.0)
-        .getSingle();
+    return await query.map((row) => row.read(total) ?? 0.0).getSingle();
   }
 
   // =========================================================
@@ -263,8 +255,24 @@ class PurchaseReceiptItemsDao extends DatabaseAccessor<AppDatabase>
         purchaseReceiptItems.purchaseReceiptId.equals(receiptId),
       );
 
-    return await query
-        .map((row) => row.read(count) ?? 0)
-        .getSingle();
+    return await query.map((row) => row.read(count) ?? 0).getSingle();
+  }
+
+  Future<Map<int, double>> confirmedQuantities(int orderId) async {
+    final receipts = attachedDatabase.purchaseReceipts;
+    final rows = await (select(purchaseReceiptItems).join([
+      innerJoin(receipts,
+          receipts.id.equalsExp(purchaseReceiptItems.purchaseReceiptId)),
+    ])
+          ..where(receipts.purchaseOrderId.equals(orderId) &
+              receipts.status.equals('confirmed')))
+        .get();
+    final totals = <int, double>{};
+    for (final row in rows) {
+      final line = row.readTable(purchaseReceiptItems);
+      final id = line.purchaseItemId;
+      totals[id] = (totals[id] ?? 0.0) + line.quantity - line.rejectedQuantity;
+    }
+    return totals;
   }
 }

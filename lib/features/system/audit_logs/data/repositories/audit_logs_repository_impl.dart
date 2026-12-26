@@ -1,4 +1,3 @@
-
 import 'package:fpdart/fpdart.dart';
 import 'package:injectable/injectable.dart';
 
@@ -61,8 +60,8 @@ class AuditLogsRepositoryImpl implements AuditLogsRepository {
   @override
   Stream<List<AuditLog>> watchAll({int limit = 100}) {
     return local.watchAll(limit: limit).map(
-      (items) => items.map((e) => e.toEntity()).toList(),
-    );
+          (items) => items.map((e) => e.toEntity()).toList(),
+        );
   }
 
   @override

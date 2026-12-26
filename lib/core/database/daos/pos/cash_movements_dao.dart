@@ -2,10 +2,10 @@ import 'package:drift/drift.dart';
 import 'package:injectable/injectable.dart';
 
 import '../../app_database.dart';
+import '../../../utils/sale_posting.dart';
 import '../../tables/pos/cash_movements_table.dart';
 import '../../tables/pos/cash_registers_table.dart';
 import '../../tables/pos/cashier_shifts_table.dart';
-
 
 part 'cash_movements_dao.g.dart';
 
@@ -99,7 +99,7 @@ class CashMovementsDao extends DatabaseAccessor<AppDatabase>
       final shiftId = movement.shiftId.value;
       final registerId = movement.registerId.value;
 
-      if (amount <= 0) {
+      if (millimes(amount) == 0) {
         throw ArgumentError('قيمة الحركة النقدية يجب أن تكون أكبر من صفر.');
       }
       if (!allowedTypes.contains(type)) {
@@ -141,8 +141,19 @@ class CashMovementsDao extends DatabaseAccessor<AppDatabase>
       if (movement == null) {
         throw StateError('الحركة النقدية غير موجودة.');
       }
+      if (movement.referenceId != null &&
+          (movement.referenceType == 'refund' ||
+              movement.referenceType == 'sale')) {
+        throw StateError('يجب تسوية الحركة من المستند المرتبط بها');
+      }
       if (movement.status != 'completed') {
         throw StateError('الحركة ليست في حالة تسمح بالإلغاء.');
+      }
+      final shift = await (select(cashierShifts)
+            ..where((s) => s.id.equals(movement.shiftId)))
+          .getSingle();
+      if (shift.status != 'open' || reason.trim().isEmpty) {
+        throw StateError('يلزم سبب للإلغاء ووردية مفتوحة');
       }
 
       return (update(cashMovements)..where((t) => t.id.equals(movementId)))
@@ -158,24 +169,27 @@ class CashMovementsDao extends DatabaseAccessor<AppDatabase>
     });
   }
 
-  Future<double> getNetCashForShift(int shiftId) async {
+  Future<double> getNetCashForShift(int shiftId) async =>
+      await netMillimes(shiftId) / 1000;
+
+  Future<int> netMillimes(int shiftId) async {
     final movements = await (select(cashMovements)
-          ..where((t) =>
-              t.shiftId.equals(shiftId) & t.status.equals('completed')))
+          ..where(
+              (t) => t.shiftId.equals(shiftId) & t.status.equals('completed')))
         .get();
 
-    var total = 0.0;
+    var total = 0;
     for (final movement in movements) {
       switch (movement.movementType) {
         case 'cash_in':
         case 'sale':
         case 'customer_payment':
-          total += movement.amount;
+          total += millimes(movement.amount);
           break;
         case 'cash_out':
         case 'expense':
         case 'refund':
-          total -= movement.amount;
+          total -= millimes(movement.amount);
           break;
         case 'adjustment':
           break;

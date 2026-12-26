@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -37,9 +36,7 @@ class ErrorView extends StatelessWidget {
                 size: 42,
               ),
             ),
-
             const SizedBox(height: 20),
-
             Text(
               'تعذر تحميل البيانات',
               style: theme.textTheme.titleLarge?.copyWith(
@@ -47,9 +44,7 @@ class ErrorView extends StatelessWidget {
                 color: colors.onSurface,
               ),
             ),
-
             const SizedBox(height: 9),
-
             Text(
               message,
               textAlign: TextAlign.center,
@@ -57,14 +52,12 @@ class ErrorView extends StatelessWidget {
                 color: colors.onSurfaceVariant,
               ),
             ),
-
             const SizedBox(height: 22),
-
             FilledButton.icon(
               onPressed: () {
                 context.read<HomeBloc>().add(
-                  const HomeEvent.refresh(),
-                );
+                      const HomeEvent.refresh(),
+                    );
               },
               icon: const Icon(Icons.refresh_rounded),
               label: const Text('إعادة المحاولة'),

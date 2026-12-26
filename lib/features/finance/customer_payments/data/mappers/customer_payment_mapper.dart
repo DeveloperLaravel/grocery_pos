@@ -1,4 +1,3 @@
-
 import '../../../../../core/database/app_database.dart';
 import '../../domain/entities/customer_payment.dart';
 import '../models/customer_payment_model.dart';

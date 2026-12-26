@@ -1,8 +1,6 @@
-
 import 'package:fpdart/fpdart.dart';
 
 import '../entities/pos_terminal.dart';
-
 
 abstract class PosTerminalsRepository {
   Future<Either<Exception, List<PosTerminal>>> getAllTerminals({

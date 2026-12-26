@@ -1,4 +1,3 @@
-
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import '../../domain/entities/purchase_order.dart';
@@ -8,13 +7,11 @@ part 'purchase_order_event.freezed.dart';
 
 @freezed
 sealed class PurchaseOrderEvent with _$PurchaseOrderEvent {
-
   // =========================
   // Orders CRUD
   // =========================
 
-  const factory PurchaseOrderEvent.loadRequested() =
-      PurchaseOrderLoadRequested;
+  const factory PurchaseOrderEvent.loadRequested() = PurchaseOrderLoadRequested;
 
   const factory PurchaseOrderEvent.watchRequested() =
       PurchaseOrderWatchRequested;

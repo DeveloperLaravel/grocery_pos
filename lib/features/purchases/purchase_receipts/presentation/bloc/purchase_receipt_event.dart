@@ -1,9 +1,7 @@
-
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import '../../domain/entities/purchase_receipt.dart';
 import '../../domain/entities/purchase_receipt_item.dart';
-
 
 part 'purchase_receipt_event.freezed.dart';
 

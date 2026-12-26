@@ -1,4 +1,3 @@
-
 import 'package:injectable/injectable.dart';
 
 import '../../../../../core/database/daos/system/device_registrations_dao.dart';
@@ -53,8 +52,8 @@ class DeviceRegistrationsLocalDataSourceImpl
   @override
   Stream<List<DeviceRegistrationModel>> watchAllDevices() {
     return dao.watchAllDevices().map(
-      (items) => items.map((e) => e.toModel()).toList(),
-    );
+          (items) => items.map((e) => e.toModel()).toList(),
+        );
   }
 
   @override
@@ -70,12 +69,10 @@ class DeviceRegistrationsLocalDataSourceImpl
   }
 
   @override
-  Future<bool> updateLastSeen(String uuid) =>
-      dao.updateLastSeen(uuid);
+  Future<bool> updateLastSeen(String uuid) => dao.updateLastSeen(uuid);
 
   @override
-  Future<bool> updateLastSync(String uuid) =>
-      dao.updateLastSync(uuid);
+  Future<bool> updateLastSync(String uuid) => dao.updateLastSync(uuid);
 
   @override
   Future<bool> updateStatus({
@@ -91,12 +88,10 @@ class DeviceRegistrationsLocalDataSourceImpl
   }
 
   @override
-  Future<bool> setTrusted(int id, bool trusted) =>
-      dao.setTrusted(id, trusted);
+  Future<bool> setTrusted(int id, bool trusted) => dao.setTrusted(id, trusted);
 
   @override
-  Future<int> deleteDevice(int id) =>
-      dao.deleteDevice(id);
+  Future<int> deleteDevice(int id) => dao.deleteDevice(id);
 
   @override
   Future<int> getActiveCount() => dao.getActiveCount();

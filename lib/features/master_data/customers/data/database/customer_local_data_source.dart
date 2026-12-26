@@ -1,4 +1,3 @@
-
 import '../models/customer_model.dart';
 
 abstract class CustomerLocalDataSource {

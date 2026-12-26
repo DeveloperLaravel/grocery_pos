@@ -1,4 +1,3 @@
-
 import 'package:drift/drift.dart';
 
 import '../../../../../core/database/app_database.dart';
@@ -31,8 +30,7 @@ extension SupplierTransactionDbMapper on SupplierTransactionDb {
   }
 }
 
-extension SupplierTransactionModelMapper
-    on SupplierTransactionModel {
+extension SupplierTransactionModelMapper on SupplierTransactionModel {
   SupplierTransaction toEntity() {
     return SupplierTransaction(
       id: id,
@@ -58,8 +56,7 @@ extension SupplierTransactionModelMapper
   }
 }
 
-extension SupplierTransactionEntityMapper
-    on SupplierTransaction {
+extension SupplierTransactionEntityMapper on SupplierTransaction {
   SupplierTransactionsCompanion toCompanion() {
     return SupplierTransactionsCompanion.insert(
       transactionNumber: transactionNumber,
@@ -83,8 +80,7 @@ extension SupplierTransactionEntityMapper
   }
 }
 
-extension SupplierTransactionEntityToModel
-    on SupplierTransaction {
+extension SupplierTransactionEntityToModel on SupplierTransaction {
   SupplierTransactionModel toModel() {
     return SupplierTransactionModel(
       id: id,

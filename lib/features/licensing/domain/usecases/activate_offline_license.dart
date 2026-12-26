@@ -6,5 +6,8 @@ import '../repositories/license_repository.dart';
 class ActivateOfflineLicense {
   final LicenseRepository repository;
   ActivateOfflineLicense(this.repository);
-  Future<LicenseEntity> call(LicenseEntity license) => repository.activateOffline(license: license).run().then((r) => r.getOrElse((e) => throw e));
+  Future<LicenseEntity> call(LicenseEntity license) => repository
+      .activateOffline(license: license)
+      .run()
+      .then((r) => r.getOrElse((e) => throw e));
 }

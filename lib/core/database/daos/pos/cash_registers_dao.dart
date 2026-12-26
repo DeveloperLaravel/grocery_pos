@@ -6,7 +6,6 @@ import '../../tables/inventory/stores_table.dart';
 import '../../tables/pos/cash_registers_table.dart';
 import '../../tables/pos/pos_terminals_table.dart';
 
-
 part 'cash_registers_dao.g.dart';
 
 @DriftAccessor(tables: [CashRegisters, PosTerminals, Stores])
@@ -122,8 +121,7 @@ class CashRegistersDao extends DatabaseAccessor<AppDatabase>
         ),
       );
 
-      return (update(cashRegisters)
-            ..where((t) => t.id.equals(registerId)))
+      return (update(cashRegisters)..where((t) => t.id.equals(registerId)))
           .write(
         CashRegistersCompanion(
           isDefault: const Value(true),

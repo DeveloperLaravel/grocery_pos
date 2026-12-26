@@ -1,4 +1,3 @@
-
 import 'package:drift/drift.dart';
 
 import '../../../../../core/database/app_database.dart';
@@ -44,35 +43,24 @@ class SupplierProductMapper {
     SupplierProduct entity,
   ) {
     return SupplierProductsCompanion(
-      id: entity.id > 0
-          ? Value(entity.id)
-          : const Value.absent(),
-
+      id: entity.id > 0 ? Value(entity.id) : const Value.absent(),
       supplierId: Value(entity.supplierId),
       productId: Value(entity.productId),
       productUnitId: Value(entity.productUnitId),
-
       supplierProductCode: Value(entity.supplierProductCode),
       supplierBarcode: Value(entity.supplierBarcode),
-
       purchasePrice: Value(entity.purchasePrice),
       minimumOrderQuantity: Value(entity.minimumOrderQuantity),
       maximumOrderQuantity: Value(entity.maximumOrderQuantity),
-
       deliveryDays: Value(entity.deliveryDays),
-
       isPreferred: Value(entity.isPreferred),
       isActive: Value(entity.isActive),
-
       lastPurchaseAt: Value(entity.lastPurchaseAt),
       lastPurchasedPrice: Value(entity.lastPurchasedPrice),
-
       notes: Value(entity.notes),
-
       createdAt: entity.createdAt != null
           ? Value(entity.createdAt!)
           : const Value.absent(),
-
       updatedAt: Value(DateTime.now()),
     );
   }

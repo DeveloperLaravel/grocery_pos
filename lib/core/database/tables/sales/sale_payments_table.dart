@@ -1,4 +1,3 @@
-
 import 'package:drift/drift.dart';
 
 import 'sales_table.dart';
@@ -26,11 +25,9 @@ class SalePayments extends Table {
   // =========================================
 
   // cash / card / bank_transfer / other
-  TextColumn get paymentMethod => text()
-      .withLength(min: 1, max: 30)();
+  TextColumn get paymentMethod => text().withLength(min: 1, max: 30)();
 
-  RealColumn get amount =>
-      real().withDefault(const Constant(0.0))();
+  RealColumn get amount => real().withDefault(const Constant(0.0))();
 
   // Reference number for card or bank transfer.
   TextColumn get referenceNumber => text().nullable()();
@@ -42,9 +39,8 @@ class SalePayments extends Table {
   // =========================================
 
   // completed / pending / failed / refunded
-  TextColumn get status => text()
-      .withDefault(const Constant('completed'))
-      .withLength(max: 30)();
+  TextColumn get status =>
+      text().withDefault(const Constant('completed')).withLength(max: 30)();
 
   // =========================================
   // 5. Additional Information
@@ -52,9 +48,7 @@ class SalePayments extends Table {
 
   TextColumn get note => text().nullable()();
 
-  DateTimeColumn get paidAt =>
-      dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get paidAt => dateTime().withDefault(currentDateAndTime)();
 
-  DateTimeColumn get createdAt =>
-      dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
 }

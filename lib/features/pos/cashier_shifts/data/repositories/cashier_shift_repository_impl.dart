@@ -1,4 +1,3 @@
-
 import 'package:injectable/injectable.dart';
 
 import '../../domain/entities/cashier_shift.dart';
@@ -7,8 +6,7 @@ import '../../domain/repositories/cashier_shift_repository.dart';
 import '../database/cashier_shifts_local_data_source.dart';
 
 @LazySingleton(as: CashierShiftsRepository)
-class CashierShiftsRepositoryImpl
-    implements CashierShiftsRepository {
+class CashierShiftsRepositoryImpl implements CashierShiftsRepository {
   final CashierShiftsLocalDataSource localDataSource;
 
   CashierShiftsRepositoryImpl(this.localDataSource);

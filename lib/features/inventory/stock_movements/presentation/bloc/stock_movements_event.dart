@@ -1,4 +1,3 @@
-
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'stock_movements_event.freezed.dart';
@@ -60,8 +59,7 @@ sealed class StockMovementsEvent with _$StockMovementsEvent {
   // Watch
   // =====================================================
 
-  const factory StockMovementsEvent.watchAll() =
-      WatchAllMovementsEvent;
+  const factory StockMovementsEvent.watchAll() = WatchAllMovementsEvent;
 
   const factory StockMovementsEvent.watchByProduct(
     int productId,
@@ -71,8 +69,7 @@ sealed class StockMovementsEvent with _$StockMovementsEvent {
     int storeId,
   ) = WatchMovementsByStoreEvent;
 
-  const factory StockMovementsEvent.stopWatching() =
-      StopWatchingMovementsEvent;
+  const factory StockMovementsEvent.stopWatching() = StopWatchingMovementsEvent;
 
   // =====================================================
   // Record Movement
@@ -160,9 +157,7 @@ sealed class StockMovementsEvent with _$StockMovementsEvent {
   const factory StockMovementsEvent.clearSelection() =
       ClearMovementSelectionEvent;
 
-  const factory StockMovementsEvent.clearError() =
-      ClearMovementErrorEvent;
+  const factory StockMovementsEvent.clearError() = ClearMovementErrorEvent;
 
-  const factory StockMovementsEvent.reset() =
-      ResetStockMovementsEvent;
+  const factory StockMovementsEvent.reset() = ResetStockMovementsEvent;
 }

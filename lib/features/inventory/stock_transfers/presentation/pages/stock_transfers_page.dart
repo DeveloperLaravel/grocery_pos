@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
@@ -28,13 +27,11 @@ class _StockTransfersView extends StatefulWidget {
   const _StockTransfersView();
 
   @override
-  State<_StockTransfersView> createState() =>
-      _StockTransfersViewState();
+  State<_StockTransfersView> createState() => _StockTransfersViewState();
 }
 
 class _StockTransfersViewState extends State<_StockTransfersView> {
-  final TextEditingController _searchController =
-      TextEditingController();
+  final TextEditingController _searchController = TextEditingController();
 
   String _search = '';
   String _status = 'all';
@@ -95,12 +92,11 @@ class _StockTransfersViewState extends State<_StockTransfersView> {
 
   List<StockTransfer> _filter(List<StockTransfer> transfers) {
     return transfers.where((transfer) {
-      final matchesSearch = transfer.transferNumber
-          .toLowerCase()
-          .contains(_search.toLowerCase());
+      final matchesSearch = transfer.transferNumber.toLowerCase().contains(
+        _search.toLowerCase(),
+      );
 
-      final matchesStatus =
-          _status == 'all' || transfer.status == _status;
+      final matchesStatus = _status == 'all' || transfer.status == _status;
 
       return matchesSearch && matchesStatus;
     }).toList();
@@ -115,8 +111,7 @@ class _StockTransfersViewState extends State<_StockTransfersView> {
           previous.errorMessage != current.errorMessage ||
           previous.successMessage != current.successMessage,
       listener: (context, state) {
-        final message =
-            state.errorMessage ?? state.successMessage;
+        final message = state.errorMessage ?? state.successMessage;
 
         if (message != null && message.isNotEmpty) {
           ScaffoldMessenger.of(context)
@@ -131,8 +126,8 @@ class _StockTransfersViewState extends State<_StockTransfersView> {
             );
 
           context.read<StockTransfersBloc>().add(
-                const StockTransfersEvent.clearMessages(),
-              );
+            const StockTransfersEvent.clearMessages(),
+          );
         }
       },
       builder: (context, state) {
@@ -146,11 +141,11 @@ class _StockTransfersViewState extends State<_StockTransfersView> {
                 tooltip: 'تحديث',
                 onPressed: () {
                   context.read<StockTransfersBloc>().add(
-                        const StockTransfersEvent.loadAll(),
-                      );
+                    const StockTransfersEvent.loadAll(),
+                  );
                   context.read<StockTransfersBloc>().add(
-                        const StockTransfersEvent.countAll(),
-                      );
+                    const StockTransfersEvent.countAll(),
+                  );
                 },
                 icon: const Icon(Icons.refresh_rounded),
               ),
@@ -171,13 +166,7 @@ class _StockTransfersViewState extends State<_StockTransfersView> {
                 _buildStatistics(state),
                 _buildSearch(),
                 _buildFilters(),
-                Expanded(
-                  child: _buildTransferList(
-                    context,
-                    state,
-                    transfers,
-                  ),
-                ),
+                Expanded(child: _buildTransferList(context, state, transfers)),
               ],
             ),
           ),
@@ -225,10 +214,7 @@ class _StockTransfersViewState extends State<_StockTransfersView> {
                 child: _statCard(
                   context,
                   'قيد الاستلام',
-                  _countStatus(
-                    state.transfers,
-                    'partially_received',
-                  ),
+                  _countStatus(state.transfers, 'partially_received'),
                   Icons.inventory_rounded,
                   Colors.orange,
                 ),
@@ -250,10 +236,7 @@ class _StockTransfersViewState extends State<_StockTransfersView> {
     );
   }
 
-  String _countStatus(
-    List<StockTransfer> transfers,
-    String status,
-  ) {
+  String _countStatus(List<StockTransfer> transfers, String status) {
     return transfers
         .where((transfer) => transfer.status == status)
         .length
@@ -283,10 +266,9 @@ class _StockTransfersViewState extends State<_StockTransfersView> {
                   child: Text(
                     title,
                     textAlign: TextAlign.end,
-                    style: Theme.of(context)
-                        .textTheme
-                        .bodySmall
-                        ?.copyWith(color: colors.onSurfaceVariant),
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: colors.onSurfaceVariant,
+                    ),
                   ),
                 ),
               ],
@@ -295,9 +277,9 @@ class _StockTransfersViewState extends State<_StockTransfersView> {
             Text(
               value,
               style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: colors.onSurface,
-                  ),
+                fontWeight: FontWeight.bold,
+                color: colors.onSurface,
+              ),
             ),
           ],
         ),
@@ -333,10 +315,7 @@ class _StockTransfersViewState extends State<_StockTransfersView> {
       height: 62,
       child: ListView(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: 12,
-        ),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         children: statuses.map((status) {
           final selected = _status == status;
 
@@ -361,13 +340,10 @@ class _StockTransfersViewState extends State<_StockTransfersView> {
     List<StockTransfer> transfers,
   ) {
     if (state.isLoading && state.transfers.isEmpty) {
-      return const Center(
-        child: CircularProgressIndicator(),
-      );
+      return const Center(child: CircularProgressIndicator());
     }
 
-    if (state.errorMessage != null &&
-        state.transfers.isEmpty) {
+    if (state.errorMessage != null && state.transfers.isEmpty) {
       return _emptyState(
         context,
         'تعذر تحميل التحويلات',
@@ -375,8 +351,8 @@ class _StockTransfersViewState extends State<_StockTransfersView> {
         Icons.error_outline_rounded,
         onRetry: () {
           context.read<StockTransfersBloc>().add(
-                const StockTransfersEvent.watchAll(),
-              );
+            const StockTransfersEvent.watchAll(),
+          );
         },
       );
     }
@@ -397,14 +373,14 @@ class _StockTransfersViewState extends State<_StockTransfersView> {
     return RefreshIndicator(
       onRefresh: () async {
         context.read<StockTransfersBloc>().add(
-              const StockTransfersEvent.loadAll(),
-            );
+          const StockTransfersEvent.loadAll(),
+        );
         await Future.delayed(const Duration(milliseconds: 400));
       },
       child: ListView.separated(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 90),
         itemCount: transfers.length,
-        separatorBuilder: (_, __) => const SizedBox(height: 10),
+        separatorBuilder: (_, _) => const SizedBox(height: 10),
         itemBuilder: (context, index) {
           final transfer = transfers[index];
 
@@ -429,17 +405,13 @@ class _StockTransfersViewState extends State<_StockTransfersView> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              icon,
-              size: 65,
-              color: colors.primary.withValues(alpha: 0.6),
-            ),
+            Icon(icon, size: 65, color: colors.primary.withValues(alpha: 0.6)),
             const SizedBox(height: 16),
             Text(
               title,
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
+              style: Theme.of(
+                context,
+              ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
             Text(
@@ -460,10 +432,7 @@ class _StockTransfersViewState extends State<_StockTransfersView> {
     );
   }
 
-  Widget _transferCard(
-    BuildContext context,
-    StockTransfer transfer,
-  ) {
+  Widget _transferCard(BuildContext context, StockTransfer transfer) {
     final colors = Theme.of(context).colorScheme;
     final statusColor = _statusColor(transfer.status, colors);
 
@@ -502,8 +471,9 @@ class _StockTransfersViewState extends State<_StockTransfersView> {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          DateFormat('yyyy/MM/dd')
-                              .format(transfer.transferDate),
+                          DateFormat(
+                            'yyyy/MM/dd',
+                          ).format(transfer.transferDate),
                           style: TextStyle(
                             color: colors.onSurfaceVariant,
                             fontSize: 12,
@@ -512,10 +482,7 @@ class _StockTransfersViewState extends State<_StockTransfersView> {
                       ],
                     ),
                   ),
-                  _statusBadge(
-                    transfer.status,
-                    statusColor,
-                  ),
+                  _statusBadge(transfer.status, statusColor),
                 ],
               ),
               const Divider(height: 25),
@@ -582,10 +549,7 @@ class _StockTransfersViewState extends State<_StockTransfersView> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          title,
-          style: Theme.of(context).textTheme.bodySmall,
-        ),
+        Text(title, style: Theme.of(context).textTheme.bodySmall),
         const SizedBox(height: 5),
         Row(
           children: [
@@ -604,11 +568,7 @@ class _StockTransfersViewState extends State<_StockTransfersView> {
     );
   }
 
-  Widget _smallInfo(
-    BuildContext context,
-    IconData icon,
-    String label,
-  ) {
+  Widget _smallInfo(BuildContext context, IconData icon, String label) {
     return Row(
       children: [
         Icon(
@@ -624,10 +584,7 @@ class _StockTransfersViewState extends State<_StockTransfersView> {
 
   Widget _statusBadge(String status, Color color) {
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 10,
-        vertical: 6,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(20),
@@ -763,17 +720,17 @@ class _StockTransfersViewState extends State<_StockTransfersView> {
                     final toId = int.parse(toController.text.trim());
 
                     context.read<StockTransfersBloc>().add(
-                          StockTransfersEvent.create(
-                            transferNumber: numberController.text.trim(),
-                            fromStoreId: fromId,
-                            toStoreId: toId,
-                            transferDate: transferDate,
-                            expectedArrivalDate: expectedDate,
-                            note: noteController.text.trim().isEmpty
-                                ? null
-                                : noteController.text.trim(),
-                          ),
-                        );
+                      StockTransfersEvent.create(
+                        transferNumber: numberController.text.trim(),
+                        fromStoreId: fromId,
+                        toStoreId: toId,
+                        transferDate: transferDate,
+                        expectedArrivalDate: expectedDate,
+                        note: noteController.text.trim().isEmpty
+                            ? null
+                            : noteController.text.trim(),
+                      ),
+                    );
 
                     Navigator.pop(dialogContext);
                   },
@@ -797,10 +754,7 @@ class _StockTransfersViewState extends State<_StockTransfersView> {
   // Transfer Details
   // =====================================================
 
-  void _showDetails(
-    BuildContext context,
-    StockTransfer transfer,
-  ) {
+  void _showDetails(BuildContext context, StockTransfer transfer) {
     final bloc = context.read<StockTransfersBloc>();
 
     bloc.add(StockTransfersEvent.loadById(transfer.id));
@@ -814,9 +768,7 @@ class _StockTransfersViewState extends State<_StockTransfersView> {
       builder: (sheetContext) {
         return BlocProvider.value(
           value: bloc,
-          child: _TransferDetailsSheet(
-            transferId: transfer.id,
-          ),
+          child: _TransferDetailsSheet(transferId: transfer.id),
         );
       },
     ).whenComplete(() {
@@ -879,9 +831,7 @@ class _StockTransfersViewState extends State<_StockTransfersView> {
 class _TransferDetailsSheet extends StatelessWidget {
   final int transferId;
 
-  const _TransferDetailsSheet({
-    required this.transferId,
-  });
+  const _TransferDetailsSheet({required this.transferId});
 
   @override
   Widget build(BuildContext context) {
@@ -915,9 +865,7 @@ class _TransferDetailsSheet extends StatelessWidget {
                       width: 40,
                       height: 4,
                       decoration: BoxDecoration(
-                        color: Theme.of(context)
-                            .colorScheme
-                            .outlineVariant,
+                        color: Theme.of(context).colorScheme.outlineVariant,
                         borderRadius: BorderRadius.circular(10),
                       ),
                     ),
@@ -927,9 +875,7 @@ class _TransferDetailsSheet extends StatelessWidget {
                         Expanded(
                           child: Text(
                             'تحويل ${transfer.transferNumber}',
-                            style: Theme.of(context)
-                                .textTheme
-                                .titleLarge
+                            style: Theme.of(context).textTheme.titleLarge
                                 ?.copyWith(fontWeight: FontWeight.bold),
                           ),
                         ),
@@ -945,9 +891,7 @@ class _TransferDetailsSheet extends StatelessWidget {
                 ),
               ),
               const Divider(height: 1),
-              Expanded(
-                child: _itemsList(context, state, transfer),
-              ),
+              Expanded(child: _itemsList(context, state, transfer)),
               _actions(context, transfer, state),
             ],
           ),
@@ -956,10 +900,7 @@ class _TransferDetailsSheet extends StatelessWidget {
     );
   }
 
-  Widget _detailHeader(
-    BuildContext context,
-    StockTransfer transfer,
-  ) {
+  Widget _detailHeader(BuildContext context, StockTransfer transfer) {
     final colors = Theme.of(context).colorScheme;
 
     return Card(
@@ -1054,7 +995,7 @@ class _TransferDetailsSheet extends StatelessWidget {
     return ListView.separated(
       padding: const EdgeInsets.all(16),
       itemCount: state.items.length,
-      separatorBuilder: (_, __) => const SizedBox(height: 8),
+      separatorBuilder: (_, _) => const SizedBox(height: 8),
       itemBuilder: (context, index) {
         final item = state.items[index];
 
@@ -1091,9 +1032,7 @@ class _TransferDetailsSheet extends StatelessWidget {
                     children: [
                       Text(
                         'المنتج #${item.productId}',
-                        style: const TextStyle(
-                          fontWeight: FontWeight.bold,
-                        ),
+                        style: const TextStyle(fontWeight: FontWeight.bold),
                       ),
                       Text(
                         item.unitName,
@@ -1125,7 +1064,8 @@ class _TransferDetailsSheet extends StatelessWidget {
                 _quantityInfo('المتبقي', item.remainingQuantity),
               ],
             ),
-            if (transfer.isDraft || transfer.isShipped ||
+            if (transfer.isDraft ||
+                transfer.isShipped ||
                 transfer.isPartiallyReceived) ...[
               const Divider(height: 20),
               Wrap(
@@ -1144,8 +1084,7 @@ class _TransferDetailsSheet extends StatelessWidget {
                       icon: const Icon(Icons.delete_outline),
                       label: const Text('حذف'),
                     ),
-                  if (transfer.isShipped ||
-                      transfer.isPartiallyReceived)
+                  if (transfer.isShipped || transfer.isPartiallyReceived)
                     FilledButton.tonalIcon(
                       onPressed: () => _receiveItem(context, item),
                       icon: const Icon(Icons.move_to_inbox_rounded),
@@ -1206,11 +1145,7 @@ class _TransferDetailsSheet extends StatelessWidget {
                   children: [
                     _field(product, 'رقم المنتج'),
                     _field(unit, 'اسم الوحدة'),
-                    _field(
-                      quantity,
-                      'الكمية',
-                      keyboard: TextInputType.number,
-                    ),
+                    _field(quantity, 'الكمية', keyboard: TextInputType.number),
                     _field(
                       conversion,
                       'معامل التحويل',
@@ -1250,18 +1185,16 @@ class _TransferDetailsSheet extends StatelessWidget {
                 }
 
                 context.read<StockTransfersBloc>().add(
-                      StockTransfersEvent.addItem(
-                        transferId: id,
-                        productId: int.parse(product.text),
-                        unitName: unit.text.trim(),
-                        enteredQuantity: double.parse(quantity.text),
-                        conversionFactor: double.parse(conversion.text),
-                        unitCost: double.parse(cost.text),
-                        note: note.text.trim().isEmpty
-                            ? null
-                            : note.text.trim(),
-                      ),
-                    );
+                  StockTransfersEvent.addItem(
+                    transferId: id,
+                    productId: int.parse(product.text),
+                    unitName: unit.text.trim(),
+                    enteredQuantity: double.parse(quantity.text),
+                    conversionFactor: double.parse(conversion.text),
+                    unitCost: double.parse(cost.text),
+                    note: note.text.trim().isEmpty ? null : note.text.trim(),
+                  ),
+                );
 
                 Navigator.pop(dialogContext);
               },
@@ -1284,16 +1217,11 @@ class _TransferDetailsSheet extends StatelessWidget {
   // Edit Item
   // =====================================================
 
-  Future<void> _editItem(
-    BuildContext context,
-    StockTransferItem item,
-  ) async {
+  Future<void> _editItem(BuildContext context, StockTransferItem item) async {
     final quantity = TextEditingController(
       text: item.enteredQuantity.toString(),
     );
-    final cost = TextEditingController(
-      text: item.unitCost.toString(),
-    );
+    final cost = TextEditingController(text: item.unitCost.toString());
     final note = TextEditingController(text: item.note ?? '');
 
     await showDialog(
@@ -1307,16 +1235,12 @@ class _TransferDetailsSheet extends StatelessWidget {
               _field(
                 quantity,
                 'الكمية',
-                keyboard: const TextInputType.numberWithOptions(
-                  decimal: true,
-                ),
+                keyboard: const TextInputType.numberWithOptions(decimal: true),
               ),
               _field(
                 cost,
                 'تكلفة الوحدة',
-                keyboard: const TextInputType.numberWithOptions(
-                  decimal: true,
-                ),
+                keyboard: const TextInputType.numberWithOptions(decimal: true),
               ),
               _field(note, 'ملاحظات'),
             ],
@@ -1336,13 +1260,13 @@ class _TransferDetailsSheet extends StatelessWidget {
                 }
 
                 context.read<StockTransfersBloc>().add(
-                      StockTransfersEvent.updateItem(
-                        itemId: item.id,
-                        enteredQuantity: q,
-                        unitCost: c,
-                        note: note.text.trim(),
-                      ),
-                    );
+                  StockTransfersEvent.updateItem(
+                    itemId: item.id,
+                    enteredQuantity: q,
+                    unitCost: c,
+                    note: note.text.trim(),
+                  ),
+                );
 
                 Navigator.pop(dialogContext);
               },
@@ -1362,10 +1286,7 @@ class _TransferDetailsSheet extends StatelessWidget {
   // Remove Item
   // =====================================================
 
-  Future<void> _removeItem(
-    BuildContext context,
-    StockTransferItem item,
-  ) async {
+  Future<void> _removeItem(BuildContext context, StockTransferItem item) async {
     final confirm = await _confirm(
       context,
       'حذف المنتج',
@@ -1374,8 +1295,8 @@ class _TransferDetailsSheet extends StatelessWidget {
 
     if (confirm && context.mounted) {
       context.read<StockTransfersBloc>().add(
-            StockTransfersEvent.removeItem(item.id),
-          );
+        StockTransfersEvent.removeItem(item.id),
+      );
     }
   }
 
@@ -1406,9 +1327,7 @@ class _TransferDetailsSheet extends StatelessWidget {
               _field(
                 controller,
                 'الكمية المستلمة الآن',
-                keyboard: const TextInputType.numberWithOptions(
-                  decimal: true,
-                ),
+                keyboard: const TextInputType.numberWithOptions(decimal: true),
               ),
               _field(note, 'ملاحظات'),
             ],
@@ -1429,14 +1348,12 @@ class _TransferDetailsSheet extends StatelessWidget {
                 }
 
                 context.read<StockTransfersBloc>().add(
-                      StockTransfersEvent.receiveItem(
-                        itemId: item.id,
-                        receivedEnteredQuantity: received,
-                        note: note.text.trim().isEmpty
-                            ? null
-                            : note.text.trim(),
-                      ),
-                    );
+                  StockTransfersEvent.receiveItem(
+                    itemId: item.id,
+                    receivedEnteredQuantity: received,
+                    note: note.text.trim().isEmpty ? null : note.text.trim(),
+                  ),
+                );
 
                 Navigator.pop(dialogContext);
               },
@@ -1467,9 +1384,7 @@ class _TransferDetailsSheet extends StatelessWidget {
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
         border: Border(
-          top: BorderSide(
-            color: Theme.of(context).colorScheme.outlineVariant,
-          ),
+          top: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
         ),
       ),
       child: SafeArea(
@@ -1538,8 +1453,8 @@ class _TransferDetailsSheet extends StatelessWidget {
     )) {
       if (!context.mounted) return;
       context.read<StockTransfersBloc>().add(
-            StockTransfersEvent.approve(transferId: id),
-          );
+        StockTransfersEvent.approve(transferId: id),
+      );
     }
   }
 
@@ -1551,8 +1466,8 @@ class _TransferDetailsSheet extends StatelessWidget {
     )) {
       if (!context.mounted) return;
       context.read<StockTransfersBloc>().add(
-            StockTransfersEvent.ship(transferId: id),
-          );
+        StockTransfersEvent.ship(transferId: id),
+      );
     }
   }
 
@@ -1564,8 +1479,8 @@ class _TransferDetailsSheet extends StatelessWidget {
     )) {
       if (!context.mounted) return;
       context.read<StockTransfersBloc>().add(
-            StockTransfersEvent.deleteDraft(id),
-          );
+        StockTransfersEvent.deleteDraft(id),
+      );
     }
   }
 
@@ -1576,9 +1491,7 @@ class _TransferDetailsSheet extends StatelessWidget {
       'هل تريد إلغاء هذا التحويل؟',
     )) {
       if (!context.mounted) return;
-      context.read<StockTransfersBloc>().add(
-            StockTransfersEvent.cancel(id),
-          );
+      context.read<StockTransfersBloc>().add(StockTransfersEvent.cancel(id));
     }
   }
 

@@ -14,34 +14,17 @@ enum StoresStatus {
 @freezed
 abstract class StoresState with _$StoresState {
   const factory StoresState({
-    @Default(StoresStatus.initial)
-    StoresStatus status,
-
-    @Default([])
-    List<Store> stores,
-
-    @Default([])
-    List<Store> activeStores,
-
+    @Default(StoresStatus.initial) StoresStatus status,
+    @Default([]) List<Store> stores,
+    @Default([]) List<Store> activeStores,
     Store? selectedStore,
-
     Store? mainStore,
-
-    @Default(0)
-    int totalCount,
-
-    @Default(0)
-    int activeCount,
-
+    @Default(0) int totalCount,
+    @Default(0) int activeCount,
     bool? storeNameExists,
-
     bool? storeCodeExists,
-
-    @Default(false)
-    bool isWatching,
-
+    @Default(false) bool isWatching,
     String? errorMessage,
-
     String? successMessage,
   }) = _StoresState;
 

@@ -1,8 +1,6 @@
-
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import '../../domain/entities/sale_tax.dart';
-
 
 part 'sale_taxes_event.freezed.dart';
 
@@ -18,8 +16,7 @@ sealed class SaleTaxesEvent with _$SaleTaxesEvent {
   const factory SaleTaxesEvent.getById(int id) = _GetById;
 
   // Get by Product
-  const factory SaleTaxesEvent.getByProduct(int productId) =
-      _GetByProduct;
+  const factory SaleTaxesEvent.getByProduct(int productId) = _GetByProduct;
 
   // Get Total
   const factory SaleTaxesEvent.getTotal(int saleId) = _GetTotal;
@@ -37,16 +34,15 @@ sealed class SaleTaxesEvent with _$SaleTaxesEvent {
     required int saleId,
     required List<SaleTax> taxes,
   }) = _Replace;
-const factory SaleTaxesEvent.watchUpdated(
-  List<SaleTax> taxes,
-) = _WatchUpdated;
+  const factory SaleTaxesEvent.watchUpdated(
+    List<SaleTax> taxes,
+  ) = _WatchUpdated;
 
-const factory SaleTaxesEvent.watchError(
-  String message,
-) = _WatchError;
+  const factory SaleTaxesEvent.watchError(
+    String message,
+  ) = _WatchError;
   // Delete
-  const factory SaleTaxesEvent.deleteBySale(int saleId) =
-      _DeleteBySale;
+  const factory SaleTaxesEvent.deleteBySale(int saleId) = _DeleteBySale;
 
   // Clear
   const factory SaleTaxesEvent.clear() = _Clear;

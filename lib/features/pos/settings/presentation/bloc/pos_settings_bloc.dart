@@ -1,44 +1,34 @@
-
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
-
-
 
 import '../../domain/entities/pos_settings.dart';
 import '../../domain/usecases/delete_pos_settings.dart';
 import '../../domain/usecases/get_pos_settings.dart';
 import '../../domain/usecases/save_pos_settings.dart';
 import '../../domain/usecases/update_pos_settings.dart';
-import '../../domain/usecases/watch_pos_settings.dart'
-    as watch_pos_settings;
+import '../../domain/usecases/watch_pos_settings.dart' as watch_pos_settings;
 import 'pos_settings_event.dart';
 import 'pos_settings_state.dart';
 
 @injectable
-class PosSettingsBloc
-    extends Bloc<PosSettingsEvent, PosSettingsState> {
-  final GetPosSettings _getPosSettings;
-  final watch_pos_settings.WatchPosSettings _watchPosSettings;
-  final SavePosSettings _savePosSettings;
-  final UpdatePosSettings _updatePosSettings;
-  final DeletePosSettings _deletePosSettings;
+class PosSettingsBloc extends Bloc<PosSettingsEvent, PosSettingsState> {
+  final GetPosSettings getPosSettings;
+  final watch_pos_settings.WatchPosSettings watchPosSettings;
+  final SavePosSettings savePosSettings;
+  final UpdatePosSettings updatePosSettings;
+  final DeletePosSettings deletePosSettings;
 
   StreamSubscription<PosSetting?>? _subscription;
 
   PosSettingsBloc({
-    required GetPosSettings getPosSettings,
-    required watch_pos_settings.WatchPosSettings watchPosSettings,
-    required SavePosSettings savePosSettings,
-    required UpdatePosSettings updatePosSettings,
-    required DeletePosSettings deletePosSettings,
-  })  : _getPosSettings = getPosSettings,
-        _watchPosSettings = watchPosSettings,
-        _savePosSettings = savePosSettings,
-        _updatePosSettings = updatePosSettings,
-        _deletePosSettings = deletePosSettings,
-        super(const PosSettingsState()) {
+    required this.getPosSettings,
+    required this.watchPosSettings,
+    required this.savePosSettings,
+    required this.updatePosSettings,
+    required this.deletePosSettings,
+  }) : super(const PosSettingsState()) {
     // Load
     on<LoadPosSettings>(_onLoad);
 
@@ -85,7 +75,7 @@ class PosSettingsBloc
     );
 
     try {
-      final settings = await _getPosSettings(event.terminalId);
+      final settings = await getPosSettings(event.terminalId);
 
       emit(
         state.copyWith(
@@ -96,12 +86,7 @@ class PosSettingsBloc
         ),
       );
     } catch (e) {
-      emit(
-        state.copyWith(
-          isLoading: false,
-          errorMessage: _errorMessage(e),
-        ),
-      );
+      emit(state.copyWith(isLoading: false, errorMessage: _errorMessage(e)));
     }
   }
 
@@ -127,25 +112,17 @@ class PosSettingsBloc
     );
 
     try {
-      final stream = _watchPosSettings(event.terminalId);
+      final stream = watchPosSettings(event.terminalId);
 
       _subscription = stream.listen(
         (settings) {
           if (!isClosed) {
-            add(
-              PosSettingsEvent.streamUpdated(
-                settings: settings,
-              ),
-            );
+            add(PosSettingsEvent.streamUpdated(settings: settings));
           }
         },
         onError: (Object error, StackTrace stackTrace) {
           if (!isClosed) {
-            add(
-              PosSettingsEvent.watchFailed(
-                message: _errorMessage(error),
-              ),
-            );
+            add(PosSettingsEvent.watchFailed(message: _errorMessage(error)));
           }
         },
       );
@@ -204,19 +181,13 @@ class PosSettingsBloc
     Emitter<PosSettingsState> emit,
   ) async {
     emit(
-      state.copyWith(
-        isSaving: true,
-        errorMessage: null,
-        successMessage: null,
-      ),
+      state.copyWith(isSaving: true, errorMessage: null, successMessage: null),
     );
 
     try {
-      await _savePosSettings(event.settings);
+      await savePosSettings(event.settings);
 
-      final settings = await _getPosSettings(
-        event.settings.terminalId,
-      );
+      final settings = await getPosSettings(event.settings.terminalId);
 
       emit(
         state.copyWith(
@@ -228,12 +199,7 @@ class PosSettingsBloc
         ),
       );
     } catch (e) {
-      emit(
-        state.copyWith(
-          isSaving: false,
-          errorMessage: _errorMessage(e),
-        ),
-      );
+      emit(state.copyWith(isSaving: false, errorMessage: _errorMessage(e)));
     }
   }
 
@@ -254,7 +220,7 @@ class PosSettingsBloc
     );
 
     try {
-      final result = await _updatePosSettings(event.settings);
+      final result = await updatePosSettings(event.settings);
 
       if (result == 0) {
         throw StateError(
@@ -262,9 +228,7 @@ class PosSettingsBloc
         );
       }
 
-      final settings = await _getPosSettings(
-        event.settings.terminalId,
-      );
+      final settings = await getPosSettings(event.settings.terminalId);
 
       emit(
         state.copyWith(
@@ -276,12 +240,7 @@ class PosSettingsBloc
         ),
       );
     } catch (e) {
-      emit(
-        state.copyWith(
-          isUpdating: false,
-          errorMessage: _errorMessage(e),
-        ),
-      );
+      emit(state.copyWith(isUpdating: false, errorMessage: _errorMessage(e)));
     }
   }
 
@@ -302,14 +261,10 @@ class PosSettingsBloc
     );
 
     try {
-      final result = await _deletePosSettings(
-        event.terminalId,
-      );
+      final result = await deletePosSettings(event.terminalId);
 
       if (result == 0) {
-        throw StateError(
-          'لا توجد إعدادات مسجلة لهذا الجهاز.',
-        );
+        throw StateError('لا توجد إعدادات مسجلة لهذا الجهاز.');
       }
 
       emit(
@@ -322,12 +277,7 @@ class PosSettingsBloc
         ),
       );
     } catch (e) {
-      emit(
-        state.copyWith(
-          isDeleting: false,
-          errorMessage: _errorMessage(e),
-        ),
-      );
+      emit(state.copyWith(isDeleting: false, errorMessage: _errorMessage(e)));
     }
   }
 
@@ -342,12 +292,7 @@ class PosSettingsBloc
     await _subscription?.cancel();
     _subscription = null;
 
-    emit(
-      state.copyWith(
-        isWatching: false,
-        isLoading: false,
-      ),
-    );
+    emit(state.copyWith(isWatching: false, isLoading: false));
   }
 
   // ============================================================
@@ -358,12 +303,7 @@ class PosSettingsBloc
     ClearPosSettingsMessages event,
     Emitter<PosSettingsState> emit,
   ) {
-    emit(
-      state.copyWith(
-        errorMessage: null,
-        successMessage: null,
-      ),
-    );
+    emit(state.copyWith(errorMessage: null, successMessage: null));
   }
 
   // ============================================================
@@ -378,10 +318,7 @@ class PosSettingsBloc
     }
 
     if (message.startsWith('Invalid argument(s): ')) {
-      return message.replaceFirst(
-        'Invalid argument(s): ',
-        '',
-      );
+      return message.replaceFirst('Invalid argument(s): ', '');
     }
 
     return message;

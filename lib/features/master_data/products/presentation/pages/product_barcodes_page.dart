@@ -39,22 +39,22 @@ class _ProductBarcodesPageState extends State<ProductBarcodesPage> {
       _subscription = widget.repository
           .watchProductBarcodes(widget.productId)
           .listen(
-        (barcodes) {
-          if (!mounted) return;
-          setState(() {
-            _barcodes = barcodes;
-            _isLoading = false;
-            _errorMessage = null;
-          });
-        },
-        onError: (Object error) {
-          if (!mounted) return;
-          setState(() {
-            _isLoading = false;
-            _errorMessage = error.toString();
-          });
-        },
-      );
+            (barcodes) {
+              if (!mounted) return;
+              setState(() {
+                _barcodes = barcodes;
+                _isLoading = false;
+                _errorMessage = null;
+              });
+            },
+            onError: (Object error) {
+              if (!mounted) return;
+              setState(() {
+                _isLoading = false;
+                _errorMessage = error.toString();
+              });
+            },
+          );
     } catch (error) {
       _isLoading = false;
       _errorMessage = error.toString();
@@ -116,12 +116,9 @@ class _ProductBarcodesPageState extends State<ProductBarcodesPage> {
       updatedAt: now,
     );
 
-    await _runAction(
-      () async {
-        await widget.repository.insertProductBarcode(newBarcode);
-      },
-      successMessage: 'تمت إضافة الباركود',
-    );
+    await _runAction(() async {
+      await widget.repository.insertProductBarcode(newBarcode);
+    }, successMessage: 'تمت إضافة الباركود');
   }
 
   Future<void> _setDefault(ProductBarcode barcode) {
@@ -134,24 +131,16 @@ class _ProductBarcodesPageState extends State<ProductBarcodesPage> {
     );
   }
 
-  Future<void> _toggleActive(
-    ProductBarcode barcode,
-    bool isActive,
-  ) {
-    return _runAction(
-      () async {
-        final updated = await widget.repository.toggleProductBarcode(
-          id: barcode.id,
-          isActive: isActive,
-        );
-        if (!updated) {
-          throw StateError('تعذر تحديث حالة الباركود');
-        }
-      },
-      successMessage: isActive
-          ? 'تم تفعيل الباركود'
-          : 'تم إيقاف الباركود',
-    );
+  Future<void> _toggleActive(ProductBarcode barcode, bool isActive) {
+    return _runAction(() async {
+      final updated = await widget.repository.toggleProductBarcode(
+        id: barcode.id,
+        isActive: isActive,
+      );
+      if (!updated) {
+        throw StateError('تعذر تحديث حالة الباركود');
+      }
+    }, successMessage: isActive ? 'تم تفعيل الباركود' : 'تم إيقاف الباركود');
   }
 
   Future<void> _deleteBarcode(ProductBarcode barcode) async {
@@ -174,16 +163,12 @@ class _ProductBarcodesPageState extends State<ProductBarcodesPage> {
     );
     if (!mounted || confirmed != true) return;
 
-    await _runAction(
-      () async {
-        final deleted =
-            await widget.repository.deleteProductBarcode(barcode.id);
-        if (!deleted) {
-          throw StateError('لم يتم العثور على الباركود لحذفه');
-        }
-      },
-      successMessage: 'تم حذف الباركود',
-    );
+    await _runAction(() async {
+      final deleted = await widget.repository.deleteProductBarcode(barcode.id);
+      if (!deleted) {
+        throw StateError('لم يتم العثور على الباركود لحذفه');
+      }
+    }, successMessage: 'تم حذف الباركود');
   }
 
   Future<void> _runAction(
@@ -233,81 +218,72 @@ class _ProductBarcodesPageState extends State<ProductBarcodesPage> {
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
           : _errorMessage != null
-              ? Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(24),
-                    child: Text(
-                      _errorMessage!,
-                      textAlign: TextAlign.center,
+          ? Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Text(_errorMessage!, textAlign: TextAlign.center),
+              ),
+            )
+          : _barcodes.isEmpty
+          ? const Center(child: Text('لا توجد باركودات لهذا المنتج'))
+          : ListView.separated(
+              padding: const EdgeInsets.all(16),
+              itemCount: _barcodes.length,
+              separatorBuilder: (_, _) => const SizedBox(height: 8),
+              itemBuilder: (context, index) {
+                final barcode = _barcodes[index];
+                return Card(
+                  child: ListTile(
+                    leading: Icon(
+                      Icons.qr_code_2_rounded,
+                      color: barcode.isActive
+                          ? colors.primary
+                          : colors.onSurfaceVariant,
+                    ),
+                    title: Text(
+                      barcode.barcode,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    subtitle: Text(
+                      [
+                        barcode.barcodeType,
+                        if (barcode.isDefault) 'افتراضي',
+                        if (!barcode.isActive) 'متوقف',
+                      ].join(' • '),
+                    ),
+                    trailing: PopupMenuButton<String>(
+                      tooltip: 'إجراءات الباركود',
+                      onSelected: (action) {
+                        switch (action) {
+                          case 'default':
+                            _setDefault(barcode);
+                          case 'toggle':
+                            _toggleActive(barcode, !barcode.isActive);
+                          case 'delete':
+                            _deleteBarcode(barcode);
+                        }
+                      },
+                      itemBuilder: (context) => [
+                        if (!barcode.isDefault)
+                          const PopupMenuItem(
+                            value: 'default',
+                            child: Text('تعيين كافتراضي'),
+                          ),
+                        PopupMenuItem(
+                          value: 'toggle',
+                          child: Text(barcode.isActive ? 'إيقاف' : 'تفعيل'),
+                        ),
+                        const PopupMenuItem(
+                          value: 'delete',
+                          child: Text('حذف'),
+                        ),
+                      ],
                     ),
                   ),
-                )
-              : _barcodes.isEmpty
-                  ? const Center(child: Text('لا توجد باركودات لهذا المنتج'))
-                  : ListView.separated(
-                      padding: const EdgeInsets.all(16),
-                      itemCount: _barcodes.length,
-                      separatorBuilder: (_, __) =>
-                          const SizedBox(height: 8),
-                      itemBuilder: (context, index) {
-                        final barcode = _barcodes[index];
-                        return Card(
-                          child: ListTile(
-                            leading: Icon(
-                              Icons.qr_code_2_rounded,
-                              color: barcode.isActive
-                                  ? colors.primary
-                                  : colors.onSurfaceVariant,
-                            ),
-                            title: Text(
-                              barcode.barcode,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                            subtitle: Text(
-                              [
-                                barcode.barcodeType,
-                                if (barcode.isDefault) 'افتراضي',
-                                if (!barcode.isActive) 'متوقف',
-                              ].join(' • '),
-                            ),
-                            trailing: PopupMenuButton<String>(
-                              tooltip: 'إجراءات الباركود',
-                              onSelected: (action) {
-                                switch (action) {
-                                  case 'default':
-                                    _setDefault(barcode);
-                                  case 'toggle':
-                                    _toggleActive(
-                                      barcode,
-                                      !barcode.isActive,
-                                    );
-                                  case 'delete':
-                                    _deleteBarcode(barcode);
-                                }
-                              },
-                              itemBuilder: (context) => [
-                                if (!barcode.isDefault)
-                                  const PopupMenuItem(
-                                    value: 'default',
-                                    child: Text('تعيين كافتراضي'),
-                                  ),
-                                PopupMenuItem(
-                                  value: 'toggle',
-                                  child: Text(
-                                    barcode.isActive ? 'إيقاف' : 'تفعيل',
-                                  ),
-                                ),
-                                const PopupMenuItem(
-                                  value: 'delete',
-                                  child: Text('حذف'),
-                                ),
-                              ],
-                            ),
-                          ),
-                        );
-                      },
-                    ),
+                );
+              },
+            ),
       floatingActionButton: FloatingActionButton.extended(
         heroTag: 'product-barcodes-add',
         onPressed: _addBarcode,

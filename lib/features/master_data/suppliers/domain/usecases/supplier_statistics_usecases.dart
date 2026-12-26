@@ -1,4 +1,3 @@
-
 import 'package:injectable/injectable.dart';
 
 import '../repositories/supplier_repository.dart';
@@ -9,12 +8,9 @@ class SupplierStatisticsUseCases {
 
   SupplierStatisticsUseCases(this.repository);
 
-  Future<int> countAll() =>
-      repository.countSuppliers();
+  Future<int> countAll() => repository.countSuppliers();
 
-  Future<int> countActive() =>
-      repository.countActiveSuppliers();
+  Future<int> countActive() => repository.countActiveSuppliers();
 
-  Future<double> getTotalBalance() =>
-      repository.getTotalSupplierBalance();
+  Future<double> getTotalBalance() => repository.getTotalSupplierBalance();
 }

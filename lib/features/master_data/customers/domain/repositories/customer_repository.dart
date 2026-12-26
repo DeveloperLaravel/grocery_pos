@@ -1,4 +1,3 @@
-
 import '../entities/customer.dart';
 
 abstract class CustomerRepository {

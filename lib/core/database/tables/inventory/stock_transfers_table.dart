@@ -1,4 +1,3 @@
-
 import 'package:drift/drift.dart';
 
 import 'stores_table.dart';
@@ -9,29 +8,23 @@ class StockTransfers extends Table {
   IntColumn get id => integer().autoIncrement()();
 
   // Transfer Number: TRF-000001
-  TextColumn get transferNumber => text()
-      .withLength(min: 1, max: 50)
-      .unique()();
+  TextColumn get transferNumber =>
+      text().withLength(min: 1, max: 50).unique()();
 
   // Source Store
-  IntColumn get fromStoreId => integer().references(
-        Stores,
-        #id,
-        onDelete: KeyAction.restrict,
-      )();
+  @ReferenceName('outgoingTransfers')
+  IntColumn get fromStoreId =>
+      integer().references(Stores, #id, onDelete: KeyAction.restrict)();
 
   // Destination Store
-  IntColumn get toStoreId => integer().references(
-        Stores,
-        #id,
-        onDelete: KeyAction.restrict,
-      )();
+  @ReferenceName('incomingTransfers')
+  IntColumn get toStoreId =>
+      integer().references(Stores, #id, onDelete: KeyAction.restrict)();
 
   // draft / approved / shipped /
   // partially_received / received / cancelled
-  TextColumn get status => text()
-      .withDefault(const Constant('draft'))
-      .withLength(min: 3, max: 30)();
+  TextColumn get status =>
+      text().withDefault(const Constant('draft')).withLength(min: 3, max: 30)();
 
   // Transfer Information
   DateTimeColumn get transferDate =>
@@ -56,17 +49,14 @@ class StockTransfers extends Table {
   TextColumn get receivedBy => text().nullable()();
 
   // Timestamps
-  DateTimeColumn get createdAt =>
-      dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
 
-  DateTimeColumn get updatedAt =>
-      dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
 
   @override
   List<String> get customConstraints => [
-        'CHECK (from_store_id != to_store_id)',
-
-        '''
+    'CHECK (from_store_id != to_store_id)',
+    '''
         CHECK (
           status IN (
             'draft',
@@ -78,5 +68,5 @@ class StockTransfers extends Table {
           )
         )
         ''',
-      ];
+  ];
 }

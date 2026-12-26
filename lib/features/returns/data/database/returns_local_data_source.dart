@@ -1,4 +1,3 @@
-
 import '../models/return_item_model.dart';
 import '../models/return_model.dart';
 
@@ -50,6 +49,10 @@ abstract class ReturnsLocalDataSource {
   Future<void> recordRefund({
     required int returnId,
     required double amount,
+    required String operationKey,
+    required String method,
+    required int? shiftId,
+    required int expectedRefundedMillimes,
   });
 
   Future<int> getReturnsCount();
@@ -128,4 +131,6 @@ abstract class ReturnsLocalDataSource {
   Future<double> getTotalReturnedQuantity(int returnId);
   Future<double> getTotalBaseQuantity(int returnId);
   Future<double> getTotalAmount(int returnId);
+  Future<int> draftFromInvoice(
+      String invoice, String number, String disposition);
 }

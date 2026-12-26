@@ -6,22 +6,18 @@ import 'local_licenses_table.dart';
 class ActivatedDevices extends Table {
   IntColumn get id => integer().autoIncrement()();
 
-  IntColumn get licenseId =>
-      integer().references(LocalLicenses, #id)();
+  IntColumn get licenseId => integer().references(LocalLicenses, #id)();
 
-  TextColumn get fingerprint =>
-      text().withLength(min: 1, max: 255)();
+  TextColumn get fingerprint => text().withLength(min: 1, max: 255)();
 
   TextColumn get deviceName => text().nullable()();
 
   DateTimeColumn get activatedAt =>
       dateTime().withDefault(currentDateAndTime)();
 
-  DateTimeColumn get lastValidatedAt =>
-      dateTime().nullable()();
+  DateTimeColumn get lastValidatedAt => dateTime().nullable()();
 
-  BoolColumn get isActive =>
-      boolean().withDefault(const Constant(true))();
+  BoolColumn get isActive => boolean().withDefault(const Constant(true))();
 
   @override
   List<Set<Column>> get uniqueKeys => [

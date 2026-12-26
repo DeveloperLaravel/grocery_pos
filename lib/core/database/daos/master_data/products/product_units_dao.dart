@@ -180,21 +180,22 @@ class ProductUnitsDao extends DatabaseAccessor<AppDatabase>
       ),
     );
   }
-Future<bool> toggleProductUnit({
-  required int id,
-  required bool isActive,
-}) async {
-  final rows = await (update(productUnits)
-        ..where((t) => t.id.equals(id)))
-      .write(
-    ProductUnitsCompanion(
-      isActive: Value(isActive),
-      updatedAt: Value(DateTime.now()),
-    ),
-  );
 
-  return rows > 0;
-}
+  Future<bool> toggleProductUnit({
+    required int id,
+    required bool isActive,
+  }) async {
+    final rows =
+        await (update(productUnits)..where((t) => t.id.equals(id))).write(
+      ProductUnitsCompanion(
+        isActive: Value(isActive),
+        updatedAt: Value(DateTime.now()),
+      ),
+    );
+
+    return rows > 0;
+  }
+
   // Set default unit.
   Future<void> setDefaultUnit({
     required int productId,

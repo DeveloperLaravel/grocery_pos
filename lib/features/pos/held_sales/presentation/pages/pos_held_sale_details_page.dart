@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
@@ -18,12 +17,10 @@ class PosHeldSaleDetailsPage extends StatefulWidget {
   });
 
   @override
-  State<PosHeldSaleDetailsPage> createState() =>
-      _PosHeldSaleDetailsPageState();
+  State<PosHeldSaleDetailsPage> createState() => _PosHeldSaleDetailsPageState();
 }
 
-class _PosHeldSaleDetailsPageState
-    extends State<PosHeldSaleDetailsPage> {
+class _PosHeldSaleDetailsPageState extends State<PosHeldSaleDetailsPage> {
   @override
   void initState() {
     super.initState();
@@ -420,8 +417,7 @@ class _PosHeldSaleDetailsPageState
               children: [
                 for (var i = 0; i < items.length; i++) ...[
                   _HeldSaleItemTile(item: items[i]),
-                  if (i != items.length - 1)
-                    const Divider(height: 18),
+                  if (i != items.length - 1) const Divider(height: 18),
                 ],
               ],
             ),

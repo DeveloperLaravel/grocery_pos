@@ -1,4 +1,3 @@
-
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import '../../domain/entities/supplier_product.dart';
@@ -15,12 +14,8 @@ enum SupplierProductsStatus {
 @freezed
 abstract class SupplierProductsState with _$SupplierProductsState {
   const factory SupplierProductsState({
-    @Default(SupplierProductsStatus.initial)
-    SupplierProductsStatus status,
-
-    @Default(<SupplierProduct>[])
-    List<SupplierProduct> products,
-
+    @Default(SupplierProductsStatus.initial) SupplierProductsStatus status,
+    @Default(<SupplierProduct>[]) List<SupplierProduct> products,
     SupplierProduct? selectedProduct,
 
     // Loading states

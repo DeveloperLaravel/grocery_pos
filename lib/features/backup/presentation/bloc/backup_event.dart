@@ -8,6 +8,7 @@ sealed class BackupEvent with _$BackupEvent {
   const factory BackupEvent.disconnectRequested() = BackupDisconnectRequested;
   const factory BackupEvent.refreshRequested() = BackupRefreshRequested;
   const factory BackupEvent.createRequested() = BackupCreateRequested;
-  const factory BackupEvent.restoreRequested(String id) = BackupRestoreRequested;
+  const factory BackupEvent.restoreRequested(String id) =
+      BackupRestoreRequested;
   const factory BackupEvent.deleteRequested(String id) = BackupDeleteRequested;
 }

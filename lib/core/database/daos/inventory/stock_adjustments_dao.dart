@@ -1,4 +1,3 @@
-
 import 'package:drift/drift.dart';
 import 'package:injectable/injectable.dart';
 
@@ -54,9 +53,7 @@ class StockAdjustmentsDao extends DatabaseAccessor<AppDatabase>
     StockAdjustmentsCompanion adjustment,
   ) async {
     final updated = await (update(stockAdjustments)
-          ..where((t) =>
-              t.id.equals(id) &
-              t.status.equals('draft')))
+          ..where((t) => t.id.equals(id) & t.status.equals('draft')))
         .write(
       adjustment.copyWith(
         updatedAt: Value(DateTime.now()),
@@ -72,9 +69,7 @@ class StockAdjustmentsDao extends DatabaseAccessor<AppDatabase>
 
   Future<int> deleteAdjustment(int id) async {
     return (delete(stockAdjustments)
-          ..where((t) =>
-              t.id.equals(id) &
-              t.status.equals('draft')))
+          ..where((t) => t.id.equals(id) & t.status.equals('draft')))
         .go();
   }
 
@@ -85,8 +80,7 @@ class StockAdjustmentsDao extends DatabaseAccessor<AppDatabase>
   Future<StockAdjustmentDb?> getAdjustmentById(
     int id,
   ) {
-    return (select(stockAdjustments)
-          ..where((t) => t.id.equals(id)))
+    return (select(stockAdjustments)..where((t) => t.id.equals(id)))
         .getSingleOrNull();
   }
 
@@ -234,8 +228,7 @@ class StockAdjustmentsDao extends DatabaseAccessor<AppDatabase>
 
       final adjustment = await (select(stockAdjustments)
             ..where((t) =>
-                t.id.equals(existing.adjustmentId) &
-                t.status.equals('draft')))
+                t.id.equals(existing.adjustmentId) & t.status.equals('draft')))
           .getSingleOrNull();
 
       if (adjustment == null) return false;
@@ -266,14 +259,12 @@ class StockAdjustmentsDao extends DatabaseAccessor<AppDatabase>
 
       final adjustment = await (select(stockAdjustments)
             ..where((t) =>
-                t.id.equals(existing.adjustmentId) &
-                t.status.equals('draft')))
+                t.id.equals(existing.adjustmentId) & t.status.equals('draft')))
           .getSingleOrNull();
 
       if (adjustment == null) return 0;
 
-      return (delete(stockAdjustmentItems)
-            ..where((t) => t.id.equals(itemId)))
+      return (delete(stockAdjustmentItems)..where((t) => t.id.equals(itemId)))
           .go();
     });
   }
@@ -288,9 +279,8 @@ class StockAdjustmentsDao extends DatabaseAccessor<AppDatabase>
   }) async {
     await transaction(() async {
       final adjustment = await (select(stockAdjustments)
-            ..where((t) =>
-                t.id.equals(adjustmentId) &
-                t.status.equals('draft')))
+            ..where(
+                (t) => t.id.equals(adjustmentId) & t.status.equals('draft')))
           .getSingleOrNull();
 
       if (adjustment == null) {
@@ -298,8 +288,7 @@ class StockAdjustmentsDao extends DatabaseAccessor<AppDatabase>
       }
 
       await (delete(stockAdjustmentItems)
-            ..where((t) =>
-                t.adjustmentId.equals(adjustmentId)))
+            ..where((t) => t.adjustmentId.equals(adjustmentId)))
           .go();
 
       for (final item in items) {
@@ -323,9 +312,7 @@ class StockAdjustmentsDao extends DatabaseAccessor<AppDatabase>
     final now = DateTime.now();
 
     final result = await (update(stockAdjustments)
-          ..where((t) =>
-              t.id.equals(id) &
-              t.status.equals('draft')))
+          ..where((t) => t.id.equals(id) & t.status.equals('draft')))
         .write(
       StockAdjustmentsCompanion(
         status: const Value('approved'),
@@ -349,9 +336,7 @@ class StockAdjustmentsDao extends DatabaseAccessor<AppDatabase>
     final now = DateTime.now();
 
     final result = await (update(stockAdjustments)
-          ..where((t) =>
-              t.id.equals(id) &
-              t.status.equals('approved')))
+          ..where((t) => t.id.equals(id) & t.status.equals('approved')))
         .write(
       StockAdjustmentsCompanion(
         status: const Value('applied'),
@@ -370,9 +355,8 @@ class StockAdjustmentsDao extends DatabaseAccessor<AppDatabase>
 
   Future<bool> cancelAdjustment(int id) async {
     final result = await (update(stockAdjustments)
-          ..where((t) =>
-              t.id.equals(id) &
-              t.status.isIn(['draft', 'approved'])))
+          ..where(
+              (t) => t.id.equals(id) & t.status.isIn(['draft', 'approved'])))
         .write(
       StockAdjustmentsCompanion(
         status: const Value('cancelled'),

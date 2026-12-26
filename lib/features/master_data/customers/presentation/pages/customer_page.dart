@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -25,9 +24,7 @@ class _CustomerPageState extends State<CustomerPage> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
 
-      context.read<CustomerBloc>().add(
-            const CustomerEvent.watchCustomers(),
-          );
+      context.read<CustomerBloc>().add(const CustomerEvent.watchCustomers());
     });
   }
 
@@ -39,8 +36,8 @@ class _CustomerPageState extends State<CustomerPage> {
 
   void _onSearchChanged(String value) {
     context.read<CustomerBloc>().add(
-          CustomerEvent.searchCustomers(value.trim()),
-        );
+      CustomerEvent.searchCustomers(value.trim()),
+    );
   }
 
   void _clearSearch() {
@@ -64,8 +61,7 @@ class _CustomerPageState extends State<CustomerPage> {
                       previous.successMessage != current.successMessage ||
                       previous.errorMessage != current.errorMessage,
                   listener: (context, state) {
-                    final message =
-                        state.successMessage ?? state.errorMessage;
+                    final message = state.successMessage ?? state.errorMessage;
 
                     if (message == null || message.isEmpty) return;
 
@@ -83,9 +79,7 @@ class _CustomerPageState extends State<CustomerPage> {
                       children: [
                         _buildSearchField(context),
                         _buildStatistics(context, state.customers),
-                        Expanded(
-                          child: _buildCustomerContent(context, state),
-                        ),
+                        Expanded(child: _buildCustomerContent(context, state)),
                       ],
                     );
                   },
@@ -131,18 +125,12 @@ class _CustomerPageState extends State<CustomerPage> {
               children: [
                 Text(
                   'العملاء',
-                  style: TextStyle(
-                    fontSize: 22,
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
                 ),
                 SizedBox(height: 4),
                 Text(
                   'إدارة بيانات العملاء وحساباتهم',
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: Colors.grey,
-                  ),
+                  style: TextStyle(fontSize: 12, color: Colors.grey),
                 ),
               ],
             ),
@@ -151,8 +139,8 @@ class _CustomerPageState extends State<CustomerPage> {
             tooltip: 'تحديث',
             onPressed: () {
               context.read<CustomerBloc>().add(
-                    const CustomerEvent.loadCustomers(),
-                  );
+                const CustomerEvent.loadCustomers(),
+              );
             },
             icon: const Icon(Icons.refresh),
           ),
@@ -195,10 +183,7 @@ class _CustomerPageState extends State<CustomerPage> {
     );
   }
 
-  Widget _buildStatistics(
-    BuildContext context,
-    List<Customer> customers,
-  ) {
+  Widget _buildStatistics(BuildContext context, List<Customer> customers) {
     final total = customers.length;
     final active = customers.where((customer) => customer.isActive).length;
     final inactive = total - active;
@@ -238,23 +223,16 @@ class _CustomerPageState extends State<CustomerPage> {
     );
   }
 
-  Widget _buildCustomerContent(
-    BuildContext context,
-    CustomerState state,
-  ) {
+  Widget _buildCustomerContent(BuildContext context, CustomerState state) {
     if (state.isLoading && state.customers.isEmpty) {
-      return const Center(
-        child: CircularProgressIndicator(),
-      );
+      return const Center(child: CircularProgressIndicator());
     }
 
     if (state.errorMessage != null && state.customers.isEmpty) {
       return _ErrorView(
         message: state.errorMessage!,
         onRetry: () {
-          context.read<CustomerBloc>().add(
-                const CustomerEvent.loadCustomers(),
-              );
+          context.read<CustomerBloc>().add(const CustomerEvent.loadCustomers());
         },
       );
     }
@@ -269,28 +247,20 @@ class _CustomerPageState extends State<CustomerPage> {
 
     return RefreshIndicator(
       onRefresh: () async {
-        context.read<CustomerBloc>().add(
-              const CustomerEvent.loadCustomers(),
-            );
+        context.read<CustomerBloc>().add(const CustomerEvent.loadCustomers());
       },
       child: ListView.separated(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 100),
         itemCount: state.customers.length,
-        separatorBuilder: (_, __) => const SizedBox(height: 10),
+        separatorBuilder: (_, _) => const SizedBox(height: 10),
         itemBuilder: (context, index) {
           final customer = state.customers[index];
 
           return _CustomerCard(
             customer: customer,
             onTap: () => _openCustomerDetails(context, customer),
-            onToggleStatus: () => _toggleCustomerStatus(
-              context,
-              customer,
-            ),
-            onDelete: () => _confirmDelete(
-              context,
-              customer,
-            ),
+            onToggleStatus: () => _toggleCustomerStatus(context, customer),
+            onDelete: () => _confirmDelete(context, customer),
           );
         },
       ),
@@ -300,57 +270,40 @@ class _CustomerPageState extends State<CustomerPage> {
   void _openAddCustomer(BuildContext context) {
     // اربط هذه الدالة بصفحة إضافة العميل عند إنشائها.
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('اربط هنا صفحة إضافة عميل جديدة'),
-      ),
+      const SnackBar(content: Text('اربط هنا صفحة إضافة عميل جديدة')),
     );
   }
 
-  void _openCustomerDetails(
-    BuildContext context,
-    Customer customer,
-  ) {
+  void _openCustomerDetails(BuildContext context, Customer customer) {
     // اربط هذه الدالة بصفحة تفاصيل العميل.
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('العميل: ${customer.name}'),
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text('العميل: ${customer.name}')));
+  }
+
+  void _toggleCustomerStatus(BuildContext context, Customer customer) {
+    context.read<CustomerBloc>().add(
+      CustomerEvent.toggleCustomerStatus(
+        id: customer.id,
+        isActive: !customer.isActive,
       ),
     );
   }
 
-  void _toggleCustomerStatus(
-    BuildContext context,
-    Customer customer,
-  ) {
-    context.read<CustomerBloc>().add(
-          CustomerEvent.toggleCustomerStatus(
-            id: customer.id,
-            isActive: !customer.isActive,
-          ),
-        );
-  }
-
-  Future<void> _confirmDelete(
-    BuildContext context,
-    Customer customer,
-  ) async {
+  Future<void> _confirmDelete(BuildContext context, Customer customer) async {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) {
         return AlertDialog(
           title: const Text('حذف العميل'),
-          content: Text(
-            'هل أنت متأكد من حذف العميل "${customer.name}"؟',
-          ),
+          content: Text('هل أنت متأكد من حذف العميل "${customer.name}"؟'),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext, false),
               child: const Text('إلغاء'),
             ),
             FilledButton(
-              style: FilledButton.styleFrom(
-                backgroundColor: Colors.red,
-              ),
+              style: FilledButton.styleFrom(backgroundColor: Colors.red),
               onPressed: () => Navigator.pop(dialogContext, true),
               child: const Text('حذف'),
             ),
@@ -361,8 +314,8 @@ class _CustomerPageState extends State<CustomerPage> {
 
     if (confirmed == true && context.mounted) {
       context.read<CustomerBloc>().add(
-            CustomerEvent.deleteCustomer(customer.id),
-          );
+        CustomerEvent.deleteCustomer(customer.id),
+      );
     }
   }
 }
@@ -398,20 +351,14 @@ class _StatisticsCard extends StatelessWidget {
           const SizedBox(height: 10),
           Text(
             value,
-            style: const TextStyle(
-              fontSize: 21,
-              fontWeight: FontWeight.bold,
-            ),
+            style: const TextStyle(fontSize: 21, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 4),
           Text(
             title,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              fontSize: 11,
-              color: Colors.grey,
-            ),
+            style: const TextStyle(fontSize: 11, color: Colors.grey),
           ),
         ],
       ),
@@ -478,10 +425,7 @@ class _CustomerCard extends StatelessWidget {
                     const SizedBox(height: 6),
                     Text(
                       customer.customerCode ?? 'بدون كود',
-                      style: const TextStyle(
-                        color: Colors.grey,
-                        fontSize: 12,
-                      ),
+                      style: const TextStyle(color: Colors.grey, fontSize: 12),
                     ),
                     const SizedBox(height: 5),
                     Row(
@@ -546,16 +490,9 @@ class _CustomerCard extends StatelessWidget {
                     value: 'delete',
                     child: Row(
                       children: [
-                        Icon(
-                          Icons.delete_outline,
-                          color: Colors.red,
-                          size: 19,
-                        ),
+                        Icon(Icons.delete_outline, color: Colors.red, size: 19),
                         SizedBox(width: 8),
-                        Text(
-                          'حذف العميل',
-                          style: TextStyle(color: Colors.red),
-                        ),
+                        Text('حذف العميل', style: TextStyle(color: Colors.red)),
                       ],
                     ),
                   ),
@@ -607,10 +544,7 @@ class _StatusBadge extends StatelessWidget {
     final color = isActive ? Colors.green : Colors.orange;
 
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 8,
-        vertical: 4,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.10),
         borderRadius: BorderRadius.circular(20),
@@ -647,21 +581,14 @@ class _EmptyCustomersView extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(
-              hasSearch
-                  ? Icons.search_off
-                  : Icons.people_outline,
+              hasSearch ? Icons.search_off : Icons.people_outline,
               size: 68,
               color: Colors.grey.withValues(alpha: 0.5),
             ),
             const SizedBox(height: 16),
             Text(
-              hasSearch
-                  ? 'لا توجد نتائج مطابقة'
-                  : 'لا يوجد عملاء حتى الآن',
-              style: const TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-              ),
+              hasSearch ? 'لا توجد نتائج مطابقة' : 'لا يوجد عملاء حتى الآن',
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
             Text(
@@ -669,10 +596,7 @@ class _EmptyCustomersView extends StatelessWidget {
                   ? 'جرّب البحث باستخدام اسم أو رقم مختلف'
                   : 'ابدأ بإضافة أول عميل إلى النظام',
               textAlign: TextAlign.center,
-              style: const TextStyle(
-                color: Colors.grey,
-                fontSize: 13,
-              ),
+              style: const TextStyle(color: Colors.grey, fontSize: 13),
             ),
             const SizedBox(height: 20),
             if (hasSearch)
@@ -698,10 +622,7 @@ class _ErrorView extends StatelessWidget {
   final String message;
   final VoidCallback onRetry;
 
-  const _ErrorView({
-    required this.message,
-    required this.onRetry,
-  });
+  const _ErrorView({required this.message, required this.onRetry});
 
   @override
   Widget build(BuildContext context) {
@@ -711,18 +632,11 @@ class _ErrorView extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(
-              Icons.error_outline,
-              color: Colors.red,
-              size: 55,
-            ),
+            const Icon(Icons.error_outline, color: Colors.red, size: 55),
             const SizedBox(height: 12),
             const Text(
               'حدث خطأ أثناء تحميل العملاء',
-              style: TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: 16,
-              ),
+              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
             ),
             const SizedBox(height: 8),
             Text(

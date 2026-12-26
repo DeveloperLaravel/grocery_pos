@@ -1,8 +1,6 @@
-
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import '../../domain/entities/pos_terminal.dart';
-
 
 part 'pos_terminals_event.freezed.dart';
 

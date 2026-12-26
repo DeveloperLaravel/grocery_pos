@@ -12,11 +12,7 @@ class AppNavigation {
 
   static String _id(int value, String field) {
     if (value <= 0) {
-      throw ArgumentError.value(
-        value,
-        field,
-        'يجب أن يكون المعرف أكبر من صفر',
-      );
+      throw ArgumentError.value(value, field, 'يجب أن يكون المعرف أكبر من صفر');
     }
 
     return value.toString();
@@ -27,9 +23,7 @@ class AppNavigation {
     required int registerId,
   }) {
     if (shiftId <= 0 || registerId <= 0) {
-      throw ArgumentError(
-        'معرف الوردية والصندوق يجب أن يكونا أكبر من صفر',
-      );
+      throw ArgumentError('معرف الوردية والصندوق يجب أن يكونا أكبر من صفر');
     }
   }
 
@@ -94,39 +88,24 @@ class AppNavigation {
     context.pushNamed(AppRoutes.productAdd);
   }
 
-  static void productDetails(
-    BuildContext context,
-    int id,
-  ) {
+  static void productDetails(BuildContext context, int id) {
     context.pushNamed(
       AppRoutes.productDetails,
-      pathParameters: {
-        'id': _id(id, 'productId'),
-      },
+      pathParameters: {'id': _id(id, 'productId')},
     );
   }
 
-  static void productEdit(
-    BuildContext context,
-    int id,
-  ) {
+  static void productEdit(BuildContext context, int id) {
     context.pushNamed(
       AppRoutes.productEdit,
-      pathParameters: {
-        'id': _id(id, 'productId'),
-      },
+      pathParameters: {'id': _id(id, 'productId')},
     );
   }
 
-  static void productImages(
-    BuildContext context,
-    int productId,
-  ) {
+  static void productImages(BuildContext context, int productId) {
     context.pushNamed(
       AppRoutes.productImages,
-      pathParameters: {
-        'id': _id(productId, 'productId'),
-      },
+      pathParameters: {'id': _id(productId, 'productId')},
     );
   }
 
@@ -137,9 +116,7 @@ class AppNavigation {
   }) {
     return context.pushNamed(
       AppRoutes.productUnits,
-      pathParameters: {
-        'id': _id(productId, 'productId'),
-      },
+      pathParameters: {'id': _id(productId, 'productId')},
       extra: productName,
     );
   }
@@ -151,9 +128,7 @@ class AppNavigation {
   }) {
     context.pushNamed(
       AppRoutes.productBarcodes,
-      pathParameters: {
-        'id': _id(productId, 'productId'),
-      },
+      pathParameters: {'id': _id(productId, 'productId')},
       extra: productName,
     );
   }
@@ -177,9 +152,7 @@ class AppNavigation {
   }) {
     context.pushNamed(
       AppRoutes.productStocks,
-      pathParameters: {
-        'storeId': _id(storeId, 'storeId'),
-      },
+      pathParameters: {'storeId': _id(storeId, 'storeId')},
       extra: storeName,
     );
   }
@@ -212,27 +185,17 @@ class AppNavigation {
   // Sales
   // =====================================================
 
-  static void saleDetails(
-    BuildContext context,
-    int id,
-  ) {
+  static void saleDetails(BuildContext context, int id) {
     context.pushNamed(
       AppRoutes.saleDetails,
-      pathParameters: {
-        'id': _id(id, 'saleId'),
-      },
+      pathParameters: {'id': _id(id, 'saleId')},
     );
   }
 
-  static void salePrint(
-    BuildContext context,
-    int id,
-  ) {
+  static void salePrint(BuildContext context, int id) {
     context.pushNamed(
       AppRoutes.salePrint,
-      pathParameters: {
-        'id': _id(id, 'saleId'),
-      },
+      pathParameters: {'id': _id(id, 'saleId')},
     );
   }
 
@@ -247,9 +210,7 @@ class AppNavigation {
   }) {
     return context.pushNamed<Object?>(
       AppRoutes.posTerminalDetails,
-      pathParameters: {
-        'id': _id(terminalId, 'terminalId'),
-      },
+      pathParameters: {'id': _id(terminalId, 'terminalId')},
       extra: terminal,
     );
   }
@@ -272,24 +233,16 @@ class AppNavigation {
     int? registerId,
   }) {
     if ((shiftId == null) != (registerId == null)) {
-      throw ArgumentError(
-        'يجب تمرير معرف الوردية والصندوق معاً',
-      );
+      throw ArgumentError('يجب تمرير معرف الوردية والصندوق معاً');
     }
 
     if (shiftId != null && registerId != null) {
-      _validateCashContext(
-        shiftId: shiftId,
-        registerId: registerId,
-      );
+      _validateCashContext(shiftId: shiftId, registerId: registerId);
     }
 
     context.pushNamed(
       AppRoutes.cashMovements,
-      extra: {
-        if (shiftId != null) 'shiftId': shiftId,
-        if (registerId != null) 'registerId': registerId,
-      },
+      extra: {'shiftId': ?shiftId, 'registerId': ?registerId},
     );
   }
 
@@ -298,29 +251,18 @@ class AppNavigation {
     required int shiftId,
     required int registerId,
   }) {
-    _validateCashContext(
-      shiftId: shiftId,
-      registerId: registerId,
-    );
+    _validateCashContext(shiftId: shiftId, registerId: registerId);
 
     context.pushNamed(
       AppRoutes.addCashMovement,
-      extra: {
-        'shiftId': shiftId,
-        'registerId': registerId,
-      },
+      extra: {'shiftId': shiftId, 'registerId': registerId},
     );
   }
 
-  static void cashMovementDetails(
-    BuildContext context,
-    int movementId,
-  ) {
+  static void cashMovementDetails(BuildContext context, int movementId) {
     context.pushNamed(
       AppRoutes.cashMovementDetails,
-      pathParameters: {
-        'id': _id(movementId, 'movementId'),
-      },
+      pathParameters: {'id': _id(movementId, 'movementId')},
     );
   }
 
@@ -402,27 +344,17 @@ class AppNavigation {
   // Suppliers
   // =====================================================
 
-  static void supplierProducts(
-    BuildContext context,
-    int supplierId,
-  ) {
+  static void supplierProducts(BuildContext context, int supplierId) {
     context.pushNamed(
       AppRoutes.supplierProducts,
-      pathParameters: {
-        'supplierId': _id(supplierId, 'supplierId'),
-      },
+      pathParameters: {'supplierId': _id(supplierId, 'supplierId')},
     );
   }
 
-  static void supplierProductAdd(
-    BuildContext context,
-    int supplierId,
-  ) {
+  static void supplierProductAdd(BuildContext context, int supplierId) {
     context.pushNamed(
       AppRoutes.supplierProductAdd,
-      pathParameters: {
-        'supplierId': _id(supplierId, 'supplierId'),
-      },
+      pathParameters: {'supplierId': _id(supplierId, 'supplierId')},
     );
   }
 
@@ -449,9 +381,7 @@ class AppNavigation {
   }) {
     context.pushNamed(
       AppRoutes.supplierProductEdit,
-      pathParameters: {
-        'supplierId': _id(supplierId, 'supplierId'),
-      },
+      pathParameters: {'supplierId': _id(supplierId, 'supplierId')},
       extra: product,
     );
   }
@@ -467,34 +397,22 @@ class AppNavigation {
   }) {
     context.pushNamed(
       AppRoutes.purchaseOrderDetails,
-      pathParameters: {
-        'orderId': _id(orderId, 'orderId'),
-      },
+      pathParameters: {'orderId': _id(orderId, 'orderId')},
       extra: order,
     );
   }
 
-  static void purchaseReceipts(
-    BuildContext context,
-    int orderId,
-  ) {
+  static void purchaseReceipts(BuildContext context, int orderId) {
     context.pushNamed(
       AppRoutes.purchaseReceipts,
-      pathParameters: {
-        'orderId': _id(orderId, 'orderId'),
-      },
+      pathParameters: {'orderId': _id(orderId, 'orderId')},
     );
   }
 
-  static void purchasePayments(
-    BuildContext context,
-    int orderId,
-  ) {
+  static void purchasePayments(BuildContext context, int orderId) {
     context.pushNamed(
       AppRoutes.purchasePayments,
-      pathParameters: {
-        'orderId': _id(orderId, 'orderId'),
-      },
+      pathParameters: {'orderId': _id(orderId, 'orderId')},
     );
   }
 
@@ -506,15 +424,10 @@ class AppNavigation {
     context.pushNamed(AppRoutes.expenseCategoryAdd);
   }
 
-  static void expenseCategoryDetails(
-    BuildContext context,
-    int categoryId,
-  ) {
+  static void expenseCategoryDetails(BuildContext context, int categoryId) {
     context.pushNamed(
       AppRoutes.expenseCategoryDetails,
-      pathParameters: {
-        'categoryId': _id(categoryId, 'categoryId'),
-      },
+      pathParameters: {'categoryId': _id(categoryId, 'categoryId')},
     );
   }
 
@@ -525,9 +438,7 @@ class AppNavigation {
   }) {
     context.pushNamed(
       AppRoutes.expenseCategoryEdit,
-      pathParameters: {
-        'categoryId': _id(categoryId, 'categoryId'),
-      },
+      pathParameters: {'categoryId': _id(categoryId, 'categoryId')},
       extra: category,
     );
   }

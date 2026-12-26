@@ -21,8 +21,7 @@ class ExpenseCategoriesPage extends StatelessWidget {
       textDirection: TextDirection.rtl,
       child: Scaffold(
         backgroundColor: background,
-        body: BlocConsumer<ExpenseCategoriesBloc,
-            ExpenseCategoriesState>(
+        body: BlocConsumer<ExpenseCategoriesBloc, ExpenseCategoriesState>(
           listener: (context, state) {
             if (state.errorMessage != null) {
               _showMessage(
@@ -52,10 +51,8 @@ class ExpenseCategoriesPage extends StatelessWidget {
               child: Column(
                 children: [
                   _buildHeader(context),
-
                   Expanded(
-                    child: state.isLoading &&
-                            state.categories.isEmpty
+                    child: state.isLoading && state.categories.isEmpty
                         ? const Center(
                             child: CircularProgressIndicator(
                               color: primary,
@@ -86,7 +83,6 @@ class ExpenseCategoriesPage extends StatelessWidget {
                                     ]),
                                   ),
                                 ),
-
                                 if (state.categories.isEmpty)
                                   SliverFillRemaining(
                                     hasScrollBody: false,
@@ -107,8 +103,7 @@ class ExpenseCategoriesPage extends StatelessWidget {
                                             state.categories[index];
 
                                         return Padding(
-                                          padding:
-                                              const EdgeInsets.only(
+                                          padding: const EdgeInsets.only(
                                             bottom: 12,
                                           ),
                                           child: _CategoryCard(
@@ -151,7 +146,7 @@ class ExpenseCategoriesPage extends StatelessWidget {
           },
         ),
         floatingActionButton: FloatingActionButton.extended(
-            heroTag: 'expense-categories-add',
+          heroTag: 'expense-categories-add',
           backgroundColor: primary,
           foregroundColor: Colors.white,
           elevation: 3,
@@ -236,8 +231,7 @@ class ExpenseCategoriesPage extends StatelessWidget {
 
   Widget _buildStatistics(ExpenseCategoriesState state) {
     final total = state.categories.length;
-    final active =
-        state.categories.where((e) => e.isActive).length;
+    final active = state.categories.where((e) => e.isActive).length;
     final inactive = total - active;
 
     return Row(
@@ -525,9 +519,8 @@ class _CategoryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final activeColor = category.isActive
-        ? const Color(0xFF21966E)
-        : Colors.grey;
+    final activeColor =
+        category.isActive ? const Color(0xFF21966E) : Colors.grey;
 
     return Material(
       color: Colors.white,
@@ -549,8 +542,7 @@ class _CategoryCard extends StatelessWidget {
                 width: 48,
                 height: 48,
                 decoration: BoxDecoration(
-                  color: _parseColor(category.color)
-                      .withValues(alpha: 0.12),
+                  color: _parseColor(category.color).withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(13),
                 ),
                 child: Icon(

@@ -4,7 +4,6 @@ import 'package:injectable/injectable.dart';
 import '../../app_database.dart';
 import '../../tables/purchases/supplier_products_table.dart';
 
-
 part 'supplier_products_dao.g.dart';
 
 @DriftAccessor(tables: [SupplierProducts])
@@ -29,8 +28,7 @@ class SupplierProductsDao extends DatabaseAccessor<AppDatabase>
 
   // Get By ID
   Future<SupplierProductDb?> getById(int id) {
-    return (select(supplierProducts)
-          ..where((t) => t.id.equals(id)))
+    return (select(supplierProducts)..where((t) => t.id.equals(id)))
         .getSingleOrNull();
   }
 
@@ -54,9 +52,7 @@ class SupplierProductsDao extends DatabaseAccessor<AppDatabase>
   ) {
     return (select(supplierProducts)
           ..where(
-            (t) =>
-                t.supplierId.equals(supplierId) &
-                t.isActive.equals(true),
+            (t) => t.supplierId.equals(supplierId) & t.isActive.equals(true),
           )
           ..orderBy([
             (t) => OrderingTerm.asc(t.id),
@@ -91,8 +87,7 @@ class SupplierProductsDao extends DatabaseAccessor<AppDatabase>
 
   // Get Active Products
   Future<List<SupplierProductDb>> getActiveProducts() {
-    return (select(supplierProducts)
-          ..where((t) => t.isActive.equals(true)))
+    return (select(supplierProducts)..where((t) => t.isActive.equals(true)))
         .get();
   }
 
@@ -103,8 +98,7 @@ class SupplierProductsDao extends DatabaseAccessor<AppDatabase>
     return (select(supplierProducts)
           ..where(
             (t) =>
-                t.supplierProductCode.contains(code) &
-                t.isActive.equals(true),
+                t.supplierProductCode.contains(code) & t.isActive.equals(true),
           ))
         .get();
   }
@@ -115,9 +109,7 @@ class SupplierProductsDao extends DatabaseAccessor<AppDatabase>
     required double price,
     required DateTime purchasedAt,
   }) {
-    return (update(supplierProducts)
-          ..where((t) => t.id.equals(id)))
-        .write(
+    return (update(supplierProducts)..where((t) => t.id.equals(id))).write(
       SupplierProductsCompanion(
         lastPurchaseAt: Value(purchasedAt),
         lastPurchasedPrice: Value(price),
@@ -128,9 +120,7 @@ class SupplierProductsDao extends DatabaseAccessor<AppDatabase>
 
   // Archive
   Future<int> archive(int id) {
-    return (update(supplierProducts)
-          ..where((t) => t.id.equals(id)))
-        .write(
+    return (update(supplierProducts)..where((t) => t.id.equals(id))).write(
       SupplierProductsCompanion(
         isActive: const Value(false),
         updatedAt: Value(DateTime.now()),
@@ -140,8 +130,6 @@ class SupplierProductsDao extends DatabaseAccessor<AppDatabase>
 
   // Delete
   Future<int> deleteSupplierProduct(int id) {
-    return (delete(supplierProducts)
-          ..where((t) => t.id.equals(id)))
-        .go();
+    return (delete(supplierProducts)..where((t) => t.id.equals(id))).go();
   }
 }

@@ -1,4 +1,3 @@
-
 import 'package:injectable/injectable.dart';
 
 import '../../domain/entities/discount_rule.dart';
@@ -7,8 +6,7 @@ import '../database/discount_rule_local_data_source.dart';
 import '../models/discount_rule_model.dart';
 
 @LazySingleton(as: DiscountRuleRepository)
-class DiscountRuleRepositoryImpl
-    implements DiscountRuleRepository {
+class DiscountRuleRepositoryImpl implements DiscountRuleRepository {
   final DiscountRuleLocalDataSource _localDataSource;
 
   DiscountRuleRepositoryImpl(this._localDataSource);
@@ -22,8 +20,8 @@ class DiscountRuleRepositoryImpl
   @override
   Stream<List<DiscountRule>> watchAll() {
     return _localDataSource.watchAll().map(
-      (rows) => rows.map((e) => e.toEntity()).toList(),
-    );
+          (rows) => rows.map((e) => e.toEntity()).toList(),
+        );
   }
 
   @override
@@ -47,8 +45,8 @@ class DiscountRuleRepositoryImpl
   @override
   Stream<List<DiscountRule>> watchActiveRules() {
     return _localDataSource.watchActiveRules().map(
-      (rows) => rows.map((e) => e.toEntity()).toList(),
-    );
+          (rows) => rows.map((e) => e.toEntity()).toList(),
+        );
   }
 
   @override

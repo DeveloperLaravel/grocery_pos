@@ -8,7 +8,9 @@ abstract interface class LicenseLocalDataSource {
   Future<bool> update(LicenseModel license);
   Future<List<DeviceActivationModel>> getDevices(int licenseId);
   Future<DeviceActivationModel?> findDevice(int licenseId, String fingerprint);
-  Future<int> saveDevice({required int licenseId, required String fingerprint,
-    String? deviceName});
+  Future<int> saveDevice(
+      {required int licenseId,
+      required String fingerprint,
+      String? deviceName});
   Future<bool> deactivateDevice(int id);
 }

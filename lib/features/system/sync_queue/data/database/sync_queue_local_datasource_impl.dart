@@ -1,4 +1,3 @@
-
 import '../models/sync_queue_model.dart';
 
 abstract interface class SyncQueueLocalDataSource {

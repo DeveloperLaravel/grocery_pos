@@ -1,4 +1,3 @@
-
 import '../../domain/entities/cash_movement.dart';
 
 class CashMovementModel extends CashMovement {

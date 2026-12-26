@@ -1,4 +1,3 @@
-
 import 'package:fpdart/fpdart.dart';
 import 'package:injectable/injectable.dart';
 
@@ -59,8 +58,8 @@ class SyncLogsRepositoryImpl implements SyncLogsRepository {
   @override
   Stream<List<SyncLog>> watchAll({int limit = 100}) {
     return local.watchAll(limit: limit).map(
-      (items) => items.map((e) => e.toEntity()).toList(),
-    );
+          (items) => items.map((e) => e.toEntity()).toList(),
+        );
   }
 
   @override
@@ -108,8 +107,8 @@ class SyncLogsRepositoryImpl implements SyncLogsRepository {
   @override
   Stream<List<SyncLog>> watchFailed({int limit = 50}) {
     return local.watchFailed(limit: limit).map(
-      (items) => items.map((e) => e.toEntity()).toList(),
-    );
+          (items) => items.map((e) => e.toEntity()).toList(),
+        );
   }
 
   @override

@@ -12,10 +12,7 @@ import '../brand/brand_state.dart';
 class BrandPage extends StatelessWidget {
   final ImageStorageService imageStorageService;
 
-  const BrandPage({
-    super.key,
-    required this.imageStorageService,
-  });
+  const BrandPage({super.key, required this.imageStorageService});
 
   @override
   Widget build(BuildContext context) {
@@ -52,9 +49,7 @@ class _BrandViewState extends State<_BrandView> {
   }
 
   void _search(String value) {
-    context.read<BrandBloc>().add(
-          BrandEvent.searchChanged(value),
-        );
+    context.read<BrandBloc>().add(BrandEvent.searchChanged(value));
   }
 
   Future<void> _openForm({Brand? brand}) async {
@@ -97,9 +92,7 @@ class _BrandViewState extends State<_BrandView> {
               child: const Text('إلغاء'),
             ),
             FilledButton(
-              style: FilledButton.styleFrom(
-                backgroundColor: Colors.red,
-              ),
+              style: FilledButton.styleFrom(backgroundColor: Colors.red),
               onPressed: () => Navigator.pop(dialogContext, true),
               child: const Text('حذف'),
             ),
@@ -109,9 +102,7 @@ class _BrandViewState extends State<_BrandView> {
     );
 
     if (confirmed == true && mounted) {
-      context.read<BrandBloc>().add(
-            BrandEvent.deleteRequested(brand.id),
-          );
+      context.read<BrandBloc>().add(BrandEvent.deleteRequested(brand.id));
     }
   }
 
@@ -133,14 +124,13 @@ class _BrandViewState extends State<_BrandView> {
           ..showSnackBar(
             SnackBar(
               content: Text(message),
-              backgroundColor:
-                  state.errorMessage != null ? colors.error : colors.primary,
+              backgroundColor: state.errorMessage != null
+                  ? colors.error
+                  : colors.primary,
             ),
           );
 
-        context.read<BrandBloc>().add(
-              const BrandEvent.clearMessages(),
-            );
+        context.read<BrandBloc>().add(const BrandEvent.clearMessages());
       },
       child: Scaffold(
         appBar: AppBar(
@@ -149,9 +139,7 @@ class _BrandViewState extends State<_BrandView> {
             IconButton(
               tooltip: 'تحديث',
               onPressed: () {
-                context.read<BrandBloc>().add(
-                      const BrandEvent.loadRequested(),
-                    );
+                context.read<BrandBloc>().add(const BrandEvent.loadRequested());
               },
               icon: const Icon(Icons.refresh_rounded),
             ),
@@ -162,9 +150,7 @@ class _BrandViewState extends State<_BrandView> {
           child: Column(
             children: [
               _buildHeader(context),
-              Expanded(
-                child: _buildContent(context),
-              ),
+              Expanded(child: _buildContent(context)),
             ],
           ),
         ),
@@ -188,8 +174,9 @@ class _BrandViewState extends State<_BrandView> {
           BlocBuilder<BrandBloc, BrandState>(
             builder: (context, state) {
               final total = state.brands.length;
-              final active =
-                  state.brands.where((brand) => brand.isActive).length;
+              final active = state.brands
+                  .where((brand) => brand.isActive)
+                  .length;
               final inactive = total - active;
 
               return Row(
@@ -258,18 +245,14 @@ class _BrandViewState extends State<_BrandView> {
     return BlocBuilder<BrandBloc, BrandState>(
       builder: (context, state) {
         if (state.isLoading && state.brands.isEmpty) {
-          return const Center(
-            child: CircularProgressIndicator(),
-          );
+          return const Center(child: CircularProgressIndicator());
         }
 
         if (state.errorMessage != null && state.brands.isEmpty) {
           return _ErrorView(
             message: state.errorMessage!,
             onRetry: () {
-              context.read<BrandBloc>().add(
-                    const BrandEvent.loadRequested(),
-                  );
+              context.read<BrandBloc>().add(const BrandEvent.loadRequested());
             },
           );
         }
@@ -285,9 +268,7 @@ class _BrandViewState extends State<_BrandView> {
 
         return RefreshIndicator(
           onRefresh: () async {
-            context.read<BrandBloc>().add(
-                  const BrandEvent.loadRequested(),
-                );
+            context.read<BrandBloc>().add(const BrandEvent.loadRequested());
           },
           child: LayoutBuilder(
             builder: (context, constraints) {
@@ -296,21 +277,16 @@ class _BrandViewState extends State<_BrandView> {
               final columns = width >= 1200
                   ? 4
                   : width >= 800
-                      ? 3
-                      : width >= 550
-                          ? 2
-                          : 1;
+                  ? 3
+                  : width >= 550
+                  ? 2
+                  : 1;
 
               if (columns == 1) {
                 return ListView.separated(
-                  padding: const EdgeInsets.fromLTRB(
-                    20,
-                    4,
-                    20,
-                    100,
-                  ),
+                  padding: const EdgeInsets.fromLTRB(20, 4, 20, 100),
                   itemCount: brands.length,
-                  separatorBuilder: (_, __) => const SizedBox(height: 12),
+                  separatorBuilder: (_, _) => const SizedBox(height: 12),
                   itemBuilder: (context, index) {
                     return _BrandCard(
                       brand: brands[index],
@@ -322,12 +298,7 @@ class _BrandViewState extends State<_BrandView> {
               }
 
               return GridView.builder(
-                padding: const EdgeInsets.fromLTRB(
-                  20,
-                  4,
-                  20,
-                  100,
-                ),
+                padding: const EdgeInsets.fromLTRB(20, 4, 20, 100),
                 gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: columns,
                   crossAxisSpacing: 14,
@@ -386,15 +357,15 @@ class _StatCard extends StatelessWidget {
           const SizedBox(height: 10),
           Text(
             value,
-            style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
+            style: Theme.of(
+              context,
+            ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
           ),
           Text(
             title,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: colors.onSurfaceVariant,
-                ),
+            style: Theme.of(
+              context,
+            ).textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
           ),
         ],
       ),
@@ -489,9 +460,9 @@ class _BrandCard extends StatelessWidget {
               brand.name,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
+              style: Theme.of(
+                context,
+              ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 5),
             Expanded(
@@ -501,9 +472,9 @@ class _BrandCard extends StatelessWidget {
                     : 'لا يوجد وصف',
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: colors.onSurfaceVariant,
-                    ),
+                style: Theme.of(
+                  context,
+                ).textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
               ),
             ),
             Divider(color: colors.outlineVariant),
@@ -525,10 +496,7 @@ class _BrandCard extends StatelessWidget {
                   onPressed: onEdit,
                   visualDensity: VisualDensity.compact,
                   tooltip: 'تعديل',
-                  icon: const Icon(
-                    Icons.edit_outlined,
-                    size: 19,
-                  ),
+                  icon: const Icon(Icons.edit_outlined, size: 19),
                 ),
               ],
             ),
@@ -553,10 +521,7 @@ class _StatusBadge extends StatelessWidget {
     final color = isActive ? Colors.green : Colors.orange;
 
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 10,
-        vertical: 5,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.10),
         borderRadius: BorderRadius.circular(20),
@@ -589,14 +554,14 @@ class _BrandImage extends StatelessWidget {
       return Image.asset(
         path,
         fit: BoxFit.cover,
-        errorBuilder: (_, __, ___) => fallback,
+        errorBuilder: (_, _, _) => fallback,
       );
     }
 
     return Image.file(
       File(path),
       fit: BoxFit.cover,
-      errorBuilder: (_, __, ___) => fallback,
+      errorBuilder: (_, _, _) => fallback,
     );
   }
 }
@@ -659,10 +624,7 @@ class _EmptyView extends StatelessWidget {
   final bool searching;
   final VoidCallback onAdd;
 
-  const _EmptyView({
-    required this.searching,
-    required this.onAdd,
-  });
+  const _EmptyView({required this.searching, required this.onAdd});
 
   @override
   Widget build(BuildContext context) {
@@ -684,18 +646,16 @@ class _EmptyView extends StatelessWidget {
             const SizedBox(height: 16),
             Text(
               searching ? 'لا توجد نتائج' : 'لا توجد علامات تجارية',
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
+              style: Theme.of(
+                context,
+              ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
             Text(
               searching
                   ? 'جرّب البحث باسم آخر'
                   : 'ابدأ بإضافة أول علامة تجارية',
-              style: TextStyle(
-                color: colors.onSurfaceVariant,
-              ),
+              style: TextStyle(color: colors.onSurfaceVariant),
             ),
             if (!searching) ...[
               const SizedBox(height: 20),
@@ -720,10 +680,7 @@ class _ErrorView extends StatelessWidget {
   final String message;
   final VoidCallback onRetry;
 
-  const _ErrorView({
-    required this.message,
-    required this.onRetry,
-  });
+  const _ErrorView({required this.message, required this.onRetry});
 
   @override
   Widget build(BuildContext context) {
@@ -781,8 +738,9 @@ class _BrandFormDialogState extends State<BrandFormDialog> {
     super.initState();
     final brand = widget.brand;
     _nameController = TextEditingController(text: brand?.name ?? '');
-    _descriptionController =
-        TextEditingController(text: brand?.description ?? '');
+    _descriptionController = TextEditingController(
+      text: brand?.description ?? '',
+    );
     _imagePathController = TextEditingController(text: brand?.imagePath ?? '');
     _isActive = brand?.isActive ?? true;
   }
@@ -833,9 +791,7 @@ class _BrandFormDialogState extends State<BrandFormDialog> {
     final colors = Theme.of(context).colorScheme;
 
     return AlertDialog(
-      title: Text(
-        _isEditing ? 'تعديل العلامة التجارية' : 'إضافة علامة تجارية',
-      ),
+      title: Text(_isEditing ? 'تعديل العلامة التجارية' : 'إضافة علامة تجارية'),
       content: SizedBox(
         width: 440,
         child: SingleChildScrollView(

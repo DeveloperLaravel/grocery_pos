@@ -1,4 +1,3 @@
-
 import '../models/stock_movement_model.dart';
 
 abstract class StockMovementsLocalDataSource {

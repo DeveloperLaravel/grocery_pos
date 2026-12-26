@@ -1,9 +1,7 @@
-
 import 'package:fpdart/fpdart.dart';
 import 'package:injectable/injectable.dart';
 
 import '../repositories/sale_tax_repository.dart';
-
 
 @lazySingleton
 class GetTotalSaleTax {

@@ -4,7 +4,6 @@ import 'package:injectable/injectable.dart';
 import '../../app_database.dart';
 import '../../tables/system/sync_logs_table.dart';
 
-
 part 'sync_logs_dao.g.dart';
 
 @DriftAccessor(tables: [SyncLogs])
@@ -102,8 +101,7 @@ class SyncLogsDao extends DatabaseAccessor<AppDatabase>
     return (select(syncLogs)
           ..where(
             (t) =>
-                t.entityType.equals(entityType) &
-                t.entityId.equals(entityId),
+                t.entityType.equals(entityType) & t.entityId.equals(entityId),
           )
           ..orderBy([
             (t) => OrderingTerm.desc(t.createdAt),
@@ -183,8 +181,7 @@ class SyncLogsDao extends DatabaseAccessor<AppDatabase>
     final query = selectOnly(syncLogs)
       ..addColumns([average])
       ..where(
-        syncLogs.status.equals('success') &
-            syncLogs.durationMs.isNotNull(),
+        syncLogs.status.equals('success') & syncLogs.durationMs.isNotNull(),
       );
 
     return query.map((row) => row.read(average)).getSingle();
@@ -205,8 +202,6 @@ class SyncLogsDao extends DatabaseAccessor<AppDatabase>
   // =====================================================
 
   Future<int> deleteLog(int id) {
-    return (delete(syncLogs)
-          ..where((t) => t.id.equals(id)))
-        .go();
+    return (delete(syncLogs)..where((t) => t.id.equals(id))).go();
   }
 }

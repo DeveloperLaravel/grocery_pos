@@ -1,4 +1,3 @@
-
 import 'package:fpdart/fpdart.dart';
 import 'package:injectable/injectable.dart';
 
@@ -49,8 +48,8 @@ class SupplierTransactionRepositoryImpl
   @override
   Stream<List<SupplierTransaction>> watchAll() {
     return _local.watchAllTransactions().map(
-      (rows) => rows.map((e) => e.toEntity()).toList(),
-    );
+          (rows) => rows.map((e) => e.toEntity()).toList(),
+        );
   }
 
   @override
@@ -79,8 +78,8 @@ class SupplierTransactionRepositoryImpl
   @override
   Stream<List<SupplierTransaction>> watchBySupplier(int supplierId) {
     return _local.watchBySupplier(supplierId).map(
-      (rows) => rows.map((e) => e.toEntity()).toList(),
-    );
+          (rows) => rows.map((e) => e.toEntity()).toList(),
+        );
   }
 
   @override

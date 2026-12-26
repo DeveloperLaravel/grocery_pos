@@ -1,6 +1,4 @@
-
 import 'package:drift/drift.dart';
-
 
 import '../../../../../core/database/app_database.dart';
 import '../../domain/entities/customer.dart';
@@ -18,22 +16,18 @@ class CustomerMapper {
       id: db.id,
       customerCode: db.customerCode,
       customerType: db.customerType,
-
       name: db.name,
       companyName: db.companyName,
       contactPerson: db.contactPerson,
       imagePath: db.imagePath,
-
       phone: db.phone,
       secondaryPhone: db.secondaryPhone,
       whatsapp: db.whatsapp,
       email: db.email,
       website: db.website,
-
       nationalId: db.nationalId,
       taxNumber: db.taxNumber,
       commercialRegister: db.commercialRegister,
-
       address: db.address,
       country: db.country,
       city: db.city,
@@ -43,10 +37,8 @@ class CustomerMapper {
       postalCode: db.postalCode,
       billingAddress: db.billingAddress,
       shippingAddress: db.shippingAddress,
-
       customerCategory: db.customerCategory,
       priceLevel: db.priceLevel,
-
       allowCredit: db.allowCredit,
       creditLimit: db.creditLimit,
       openingBalance: db.openingBalance,
@@ -54,15 +46,11 @@ class CustomerMapper {
       paymentTermsDays: db.paymentTermsDays,
       defaultDiscount: db.defaultDiscount,
       preferredPaymentMethod: db.preferredPaymentMethod,
-
       loyaltyPoints: db.loyaltyPoints,
-
       lastSaleAt: db.lastSaleAt,
       lastPaymentAt: db.lastPaymentAt,
       isActive: db.isActive,
-
       notes: db.notes,
-
       createdAt: db.createdAt,
       updatedAt: db.updatedAt,
     );
@@ -77,22 +65,18 @@ class CustomerMapper {
       id: model.id,
       customerCode: model.customerCode,
       customerType: model.customerType,
-
       name: model.name,
       companyName: model.companyName,
       contactPerson: model.contactPerson,
       imagePath: model.imagePath,
-
       phone: model.phone,
       secondaryPhone: model.secondaryPhone,
       whatsapp: model.whatsapp,
       email: model.email,
       website: model.website,
-
       nationalId: model.nationalId,
       taxNumber: model.taxNumber,
       commercialRegister: model.commercialRegister,
-
       address: model.address,
       country: model.country,
       city: model.city,
@@ -102,10 +86,8 @@ class CustomerMapper {
       postalCode: model.postalCode,
       billingAddress: model.billingAddress,
       shippingAddress: model.shippingAddress,
-
       customerCategory: model.customerCategory,
       priceLevel: model.priceLevel,
-
       allowCredit: model.allowCredit,
       creditLimit: model.creditLimit,
       openingBalance: model.openingBalance,
@@ -113,15 +95,11 @@ class CustomerMapper {
       paymentTermsDays: model.paymentTermsDays,
       defaultDiscount: model.defaultDiscount,
       preferredPaymentMethod: model.preferredPaymentMethod,
-
       loyaltyPoints: model.loyaltyPoints,
-
       lastSaleAt: model.lastSaleAt,
       lastPaymentAt: model.lastPaymentAt,
       isActive: model.isActive,
-
       notes: model.notes,
-
       createdAt: model.createdAt,
       updatedAt: model.updatedAt,
     );
@@ -136,22 +114,18 @@ class CustomerMapper {
       id: entity.id,
       customerCode: entity.customerCode,
       customerType: entity.customerType,
-
       name: entity.name,
       companyName: entity.companyName,
       contactPerson: entity.contactPerson,
       imagePath: entity.imagePath,
-
       phone: entity.phone,
       secondaryPhone: entity.secondaryPhone,
       whatsapp: entity.whatsapp,
       email: entity.email,
       website: entity.website,
-
       nationalId: entity.nationalId,
       taxNumber: entity.taxNumber,
       commercialRegister: entity.commercialRegister,
-
       address: entity.address,
       country: entity.country,
       city: entity.city,
@@ -161,10 +135,8 @@ class CustomerMapper {
       postalCode: entity.postalCode,
       billingAddress: entity.billingAddress,
       shippingAddress: entity.shippingAddress,
-
       customerCategory: entity.customerCategory,
       priceLevel: entity.priceLevel,
-
       allowCredit: entity.allowCredit,
       creditLimit: entity.creditLimit,
       openingBalance: entity.openingBalance,
@@ -172,15 +144,11 @@ class CustomerMapper {
       paymentTermsDays: entity.paymentTermsDays,
       defaultDiscount: entity.defaultDiscount,
       preferredPaymentMethod: entity.preferredPaymentMethod,
-
       loyaltyPoints: entity.loyaltyPoints,
-
       lastSaleAt: entity.lastSaleAt,
       lastPaymentAt: entity.lastPaymentAt,
       isActive: entity.isActive,
-
       notes: entity.notes,
-
       createdAt: entity.createdAt,
       updatedAt: entity.updatedAt,
     );
@@ -196,25 +164,20 @@ class CustomerMapper {
   }) {
     return CustomersCompanion(
       id: includeId ? Value(model.id) : const Value.absent(),
-
       customerCode: Value(model.customerCode),
       customerType: Value(model.customerType),
-
       name: Value(model.name),
       companyName: Value(model.companyName),
       contactPerson: Value(model.contactPerson),
       imagePath: Value(model.imagePath),
-
       phone: Value(model.phone),
       secondaryPhone: Value(model.secondaryPhone),
       whatsapp: Value(model.whatsapp),
       email: Value(model.email),
       website: Value(model.website),
-
       nationalId: Value(model.nationalId),
       taxNumber: Value(model.taxNumber),
       commercialRegister: Value(model.commercialRegister),
-
       address: Value(model.address),
       country: Value(model.country),
       city: Value(model.city),
@@ -224,10 +187,8 @@ class CustomerMapper {
       postalCode: Value(model.postalCode),
       billingAddress: Value(model.billingAddress),
       shippingAddress: Value(model.shippingAddress),
-
       customerCategory: Value(model.customerCategory),
       priceLevel: Value(model.priceLevel),
-
       allowCredit: Value(model.allowCredit),
       creditLimit: Value(model.creditLimit),
       openingBalance: Value(model.openingBalance),
@@ -235,15 +196,11 @@ class CustomerMapper {
       paymentTermsDays: Value(model.paymentTermsDays),
       defaultDiscount: Value(model.defaultDiscount),
       preferredPaymentMethod: Value(model.preferredPaymentMethod),
-
       loyaltyPoints: Value(model.loyaltyPoints),
-
       lastSaleAt: Value(model.lastSaleAt),
       lastPaymentAt: Value(model.lastPaymentAt),
       isActive: Value(model.isActive),
-
       notes: Value(model.notes),
-
       createdAt: Value(model.createdAt),
       updatedAt: Value(DateTime.now()),
     );

@@ -1,13 +1,12 @@
 import 'package:drift/drift.dart';
 import 'package:injectable/injectable.dart';
 
-import '../../../../../../core/database/app_database.dart';
+import 'package:grocery_pos/core/database/app_database.dart';
 import '../../../tables/master_data/parties/customers_table.dart';
 
 part 'customers_dao.g.dart';
 
 @DriftAccessor(tables: [Customers])
-
 @lazySingleton
 class CustomersDao extends DatabaseAccessor<AppDatabase>
     with _$CustomersDaoMixin {
@@ -91,9 +90,7 @@ class CustomersDao extends DatabaseAccessor<AppDatabase>
   // =====================================================
 
   Future<CustomerDb?> getCustomerById(int id) {
-    return (select(customers)
-          ..where((t) => t.id.equals(id)))
-        .getSingleOrNull();
+    return (select(customers)..where((t) => t.id.equals(id))).getSingleOrNull();
   }
 
   // =====================================================
@@ -101,8 +98,7 @@ class CustomersDao extends DatabaseAccessor<AppDatabase>
   // =====================================================
 
   Stream<CustomerDb?> watchCustomerById(int id) {
-    return (select(customers)
-          ..where((t) => t.id.equals(id)))
+    return (select(customers)..where((t) => t.id.equals(id)))
         .watchSingleOrNull();
   }
 
@@ -111,8 +107,7 @@ class CustomersDao extends DatabaseAccessor<AppDatabase>
   // =====================================================
 
   Future<CustomerDb?> getCustomerByCode(String code) {
-    return (select(customers)
-          ..where((t) => t.customerCode.equals(code)))
+    return (select(customers)..where((t) => t.customerCode.equals(code)))
         .getSingleOrNull();
   }
 
@@ -229,9 +224,7 @@ class CustomersDao extends DatabaseAccessor<AppDatabase>
   Future<List<CustomerDb>> getCreditCustomers() {
     return (select(customers)
           ..where(
-            (t) =>
-                t.allowCredit.equals(true) &
-                t.isActive.equals(true),
+            (t) => t.allowCredit.equals(true) & t.isActive.equals(true),
           ))
         .get();
   }
@@ -372,8 +365,7 @@ class CustomersDao extends DatabaseAccessor<AppDatabase>
   Future<int> countCustomers() async {
     final countExpression = customers.id.count();
 
-    final query = selectOnly(customers)
-      ..addColumns([countExpression]);
+    final query = selectOnly(customers)..addColumns([countExpression]);
 
     final result = await query.getSingle();
 
@@ -403,8 +395,7 @@ class CustomersDao extends DatabaseAccessor<AppDatabase>
   Future<double> getTotalCustomerBalance() async {
     final sumExpression = customers.currentBalance.sum();
 
-    final query = selectOnly(customers)
-      ..addColumns([sumExpression]);
+    final query = selectOnly(customers)..addColumns([sumExpression]);
 
     final result = await query.getSingle();
 
@@ -419,8 +410,7 @@ class CustomersDao extends DatabaseAccessor<AppDatabase>
     String code, {
     int? excludeId,
   }) async {
-    final query = select(customers)
-      ..where((t) => t.customerCode.equals(code));
+    final query = select(customers)..where((t) => t.customerCode.equals(code));
 
     if (excludeId != null) {
       query.where((t) => t.id.isNotValue(excludeId));

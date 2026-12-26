@@ -1,7 +1,5 @@
-
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:grocery_pos/features/returns/domain/entities/return_item_entity.dart';
-
 
 part 'return_items_event.freezed.dart';
 

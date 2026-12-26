@@ -1,4 +1,3 @@
-
 import '../entities/cashier_shift.dart';
 import '../entities/cashier_shift_filter.dart';
 

@@ -1,6 +1,5 @@
 import 'package:drift/drift.dart';
 
-
 import '../../../../../core/database/app_database.dart';
 import '../../domain/entities/product_tax.dart';
 import '../models/product_tax_model.dart';

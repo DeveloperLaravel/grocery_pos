@@ -1,4 +1,3 @@
-
 import 'package:equatable/equatable.dart';
 
 class StockTransferItem extends Equatable {
@@ -42,11 +41,9 @@ class StockTransferItem extends Equatable {
     required this.updatedAt,
   });
 
-  double get remainingQuantity =>
-      shippedQuantity - receivedQuantity;
+  double get remainingQuantity => shippedQuantity - receivedQuantity;
 
-  bool get isFullyReceived =>
-      receivedQuantity >= shippedQuantity;
+  bool get isFullyReceived => receivedQuantity >= shippedQuantity;
 
   @override
   List<Object?> get props => [

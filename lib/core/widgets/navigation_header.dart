@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 class NavigationHeader extends StatelessWidget {
@@ -17,10 +16,8 @@ class NavigationHeader extends StatelessWidget {
               width: 52,
               height: 52,
               fit: BoxFit.cover,
-              errorBuilder: (_, __, ___) => const Icon(
-                Icons.store_rounded,
-                size: 42,
-              ),
+              errorBuilder: (_, _, _) =>
+                  const Icon(Icons.store_rounded, size: 42),
             ),
           ),
           const SizedBox(width: 12),
@@ -32,16 +29,10 @@ class NavigationHeader extends StatelessWidget {
                   'شركة كوّاد البراق',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 15,
-                  ),
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
                 ),
                 SizedBox(height: 4),
-                Text(
-                  'نظام إدارة المتجر كامل',
-                  style: TextStyle(fontSize: 11),
-                ),
+                Text('نظام إدارة المتجر كامل', style: TextStyle(fontSize: 11)),
               ],
             ),
           ),

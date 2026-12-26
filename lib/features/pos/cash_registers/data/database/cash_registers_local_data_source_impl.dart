@@ -1,4 +1,3 @@
-
 import 'package:injectable/injectable.dart';
 
 import '../../../../../core/database/daos/pos/cash_registers_dao.dart';
@@ -7,8 +6,7 @@ import '../models/cash_register_model.dart';
 import 'cash_registers_local_data_source.dart';
 
 @LazySingleton(as: CashRegistersLocalDataSource)
-class CashRegistersLocalDataSourceImpl
-    implements CashRegistersLocalDataSource {
+class CashRegistersLocalDataSourceImpl implements CashRegistersLocalDataSource {
   final CashRegistersDao _dao;
 
   CashRegistersLocalDataSourceImpl(this._dao);

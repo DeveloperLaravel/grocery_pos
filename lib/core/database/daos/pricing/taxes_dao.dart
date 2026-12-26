@@ -4,14 +4,11 @@ import 'package:injectable/injectable.dart';
 import '../../app_database.dart';
 import '../../tables/pricing/taxes_table.dart';
 
-
-
 part 'taxes_dao.g.dart';
 
 @DriftAccessor(tables: [Taxes])
 @lazySingleton
-class TaxesDao extends DatabaseAccessor<AppDatabase>
-    with _$TaxesDaoMixin {
+class TaxesDao extends DatabaseAccessor<AppDatabase> with _$TaxesDaoMixin {
   TaxesDao(super.db);
 
   // Get all taxes
@@ -43,31 +40,23 @@ class TaxesDao extends DatabaseAccessor<AppDatabase>
   }
 
   Stream<List<TaxDb>> watchActiveTaxes() {
-    return (select(taxes)
-          ..where((t) => t.isActive.equals(true)))
-        .watch();
+    return (select(taxes)..where((t) => t.isActive.equals(true))).watch();
   }
 
   // Get by ID
   Future<TaxDb?> getTaxById(int id) {
-    return (select(taxes)
-          ..where((t) => t.id.equals(id)))
-        .getSingleOrNull();
+    return (select(taxes)..where((t) => t.id.equals(id))).getSingleOrNull();
   }
 
   // Get by code
   Future<TaxDb?> getTaxByCode(String code) {
-    return (select(taxes)
-          ..where((t) => t.code.equals(code)))
-        .getSingleOrNull();
+    return (select(taxes)..where((t) => t.code.equals(code))).getSingleOrNull();
   }
 
   // Get default tax
   Future<TaxDb?> getDefaultTax() {
     return (select(taxes)
-          ..where((t) =>
-              t.isDefault.equals(true) &
-              t.isActive.equals(true))
+          ..where((t) => t.isDefault.equals(true) & t.isActive.equals(true))
           ..limit(1))
         .getSingleOrNull();
   }
@@ -77,9 +66,7 @@ class TaxesDao extends DatabaseAccessor<AppDatabase>
     final value = '%${query.trim()}%';
 
     return (select(taxes)
-          ..where((t) =>
-              t.name.like(value) |
-              t.code.like(value))
+          ..where((t) => t.name.like(value) | t.code.like(value))
           ..orderBy([
             (t) => OrderingTerm.asc(t.name),
           ]))
@@ -108,9 +95,8 @@ class TaxesDao extends DatabaseAccessor<AppDatabase>
         await _clearDefaultTax();
       }
 
-      final affected = await (update(taxes)
-            ..where((t) => t.id.equals(id)))
-          .write(
+      final affected =
+          await (update(taxes)..where((t) => t.id.equals(id))).write(
         entry.copyWith(
           updatedAt: Value(DateTime.now()),
         ),
@@ -122,9 +108,7 @@ class TaxesDao extends DatabaseAccessor<AppDatabase>
 
   // Activate / Deactivate
   Future<bool> setTaxActive(int id, bool active) async {
-    final affected = await (update(taxes)
-          ..where((t) => t.id.equals(id)))
-        .write(
+    final affected = await (update(taxes)..where((t) => t.id.equals(id))).write(
       TaxesCompanion(
         isActive: Value(active),
         updatedAt: Value(DateTime.now()),
@@ -137,16 +121,12 @@ class TaxesDao extends DatabaseAccessor<AppDatabase>
   // Delete
   // Only allowed when no product or sale references exist.
   Future<int> deleteTax(int id) {
-    return (delete(taxes)
-          ..where((t) => t.id.equals(id)))
-        .go();
+    return (delete(taxes)..where((t) => t.id.equals(id))).go();
   }
 
   // Clear default tax
   Future<void> _clearDefaultTax() async {
-    await (update(taxes)
-          ..where((t) => t.isDefault.equals(true)))
-        .write(
+    await (update(taxes)..where((t) => t.isDefault.equals(true))).write(
       TaxesCompanion(
         isDefault: const Value(false),
         updatedAt: Value(DateTime.now()),
@@ -159,8 +139,7 @@ class TaxesDao extends DatabaseAccessor<AppDatabase>
       throw ArgumentError('Tax rate cannot be negative.');
     }
 
-    if (entry.name.present &&
-        entry.name.value.trim().isEmpty) {
+    if (entry.name.present && entry.name.value.trim().isEmpty) {
       throw ArgumentError('Tax name is required.');
     }
 

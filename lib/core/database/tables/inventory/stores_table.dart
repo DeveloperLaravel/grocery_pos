@@ -1,4 +1,3 @@
-
 import 'package:drift/drift.dart';
 
 @DataClassName('StoreDb')
@@ -7,10 +6,7 @@ class Stores extends Table {
   IntColumn get id => integer().autoIncrement()();
 
   // Store Information
-  TextColumn get storeCode => text()
-      .nullable()
-      .unique()
-      .withLength(max: 30)();
+  TextColumn get storeCode => text().nullable().unique().withLength(max: 30)();
 
   TextColumn get name => text().withLength(
         min: 2,
@@ -37,11 +33,9 @@ class Stores extends Table {
   TextColumn get notes => text().nullable()();
 
   // Timestamps
-  DateTimeColumn get createdAt =>
-      dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
 
-  DateTimeColumn get updatedAt =>
-      dateTime().nullable()();
+  DateTimeColumn get updatedAt => dateTime().nullable()();
 
   @override
   List<Set<Column>> get uniqueKeys => [

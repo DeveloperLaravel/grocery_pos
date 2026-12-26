@@ -1,10 +1,8 @@
-
 import 'package:fpdart/fpdart.dart';
 import 'package:injectable/injectable.dart';
 
 import '../entities/sale_tax.dart';
 import '../repositories/sale_tax_repository.dart';
-
 
 @lazySingleton
 class ReplaceSaleTaxes {

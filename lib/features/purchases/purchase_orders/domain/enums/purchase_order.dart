@@ -1,4 +1,3 @@
-
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import '../entities/purchase_order.dart';
@@ -23,40 +22,27 @@ enum PurchasePaymentStatus {
 abstract class PurchaseOrder with _$PurchaseOrder {
   const factory PurchaseOrder({
     required int id,
-
     required int supplierId,
-
     required String invoiceNumber,
     String? supplierInvoiceNumber,
-
     required DateTime purchaseDate,
     DateTime? expectedDeliveryDate,
     DateTime? completedAt,
-
     required double subtotal,
     required double discount,
     required double tax,
     required double shippingCost,
     required double additionalCost,
     required double total,
-
     required double paidAmount,
     required double remainingAmount,
-
-    @Default(PurchaseOrderStatus.draft)
-    PurchaseOrderStatus status,
-
-    @Default(PurchasePaymentStatus.unpaid)
-    PurchasePaymentStatus paymentStatus,
-
+    @Default(PurchaseOrderStatus.draft) PurchaseOrderStatus status,
+    @Default(PurchasePaymentStatus.unpaid) PurchasePaymentStatus paymentStatus,
     String? notes,
     String? internalNotes,
-
     required DateTime createdAt,
     required DateTime updatedAt,
-
-    @Default([])
-    List<PurchaseItem> items,
+    @Default([]) List<PurchaseItem> items,
   }) = _PurchaseOrder;
 
   const PurchaseOrder._();
@@ -66,18 +52,13 @@ abstract class PurchaseOrder with _$PurchaseOrder {
   double get calculatedTotal =>
       subtotal - discount + tax + shippingCost + additionalCost;
 
-  bool get isDraft =>
-      status == PurchaseOrderStatus.draft;
+  bool get isDraft => status == PurchaseOrderStatus.draft;
 
-  bool get isCancelled =>
-      status == PurchaseOrderStatus.cancelled;
+  bool get isCancelled => status == PurchaseOrderStatus.cancelled;
 
-  bool get canEdit =>
-      status == PurchaseOrderStatus.draft;
+  bool get canEdit => status == PurchaseOrderStatus.draft;
 
-  bool get isPaid =>
-      paymentStatus == PurchasePaymentStatus.paid;
+  bool get isPaid => paymentStatus == PurchasePaymentStatus.paid;
 
-  bool get hasRemainingAmount =>
-      remainingAmount > 0;
+  bool get hasRemainingAmount => remainingAmount > 0;
 }

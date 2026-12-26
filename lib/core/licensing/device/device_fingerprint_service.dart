@@ -1,5 +1,5 @@
 import 'package:injectable/injectable.dart';
-import 'package:uuid/uuid.dart';
+import 'package:pos_license/pos_license.dart';
 
 import '../storage/license_secure_storage.dart';
 
@@ -11,17 +11,13 @@ class DeviceFingerprintService {
 
   static const String _key = 'device_fingerprint';
 
-  Future<String> getFingerprint() async {
-    final existing = await storage.read(_key);
+  Future<String>? _pending;
 
-    if (existing != null && existing.isNotEmpty) {
-      return existing;
-    }
+  Future<String> getFingerprint() =>
+      _pending ??= _readOrCreate().whenComplete(() => _pending = null);
 
-    final fingerprint = const Uuid().v4();
-
-    await storage.write(_key, fingerprint);
-
-    return fingerprint;
-  }
+  Future<String> _readOrCreate() => InstallationId.resolve(
+    () => storage.read(_key),
+    (id) => storage.write(_key, id),
+  );
 }

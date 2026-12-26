@@ -1,4 +1,3 @@
-
 import 'package:fpdart/fpdart.dart';
 import 'package:injectable/injectable.dart';
 
@@ -20,17 +19,18 @@ class RegisterDevice {
     String? deviceModel,
     String? registeredBy,
     bool isTrusted = false,
-  }) => repository.registerDevice(
-    deviceUuid: deviceUuid,
-    deviceName: deviceName,
-    deviceType: deviceType,
-    operatingSystem: operatingSystem,
-    osVersion: osVersion,
-    appVersion: appVersion,
-    deviceModel: deviceModel,
-    registeredBy: registeredBy,
-    isTrusted: isTrusted,
-  );
+  }) =>
+      repository.registerDevice(
+        deviceUuid: deviceUuid,
+        deviceName: deviceName,
+        deviceType: deviceType,
+        operatingSystem: operatingSystem,
+        osVersion: osVersion,
+        appVersion: appVersion,
+        deviceModel: deviceModel,
+        registeredBy: registeredBy,
+        isTrusted: isTrusted,
+      );
 }
 
 @lazySingleton
@@ -56,8 +56,7 @@ class WatchDevices {
   final DeviceRegistrationsRepository repository;
   WatchDevices(this.repository);
 
-  Stream<List<DeviceRegistration>> call() =>
-      repository.watchAllDevices();
+  Stream<List<DeviceRegistration>> call() => repository.watchAllDevices();
 }
 
 @lazySingleton
@@ -105,11 +104,12 @@ class UpdateDeviceStatus {
     required int id,
     required String status,
     required bool isActive,
-  }) => repository.updateStatus(
-    id: id,
-    status: status,
-    isActive: isActive,
-  );
+  }) =>
+      repository.updateStatus(
+        id: id,
+        status: status,
+        isActive: isActive,
+      );
 }
 
 @lazySingleton
@@ -120,7 +120,8 @@ class SetDeviceTrusted {
   TaskEither<Exception, bool> call({
     required int id,
     required bool trusted,
-  }) => repository.setTrusted(id, trusted);
+  }) =>
+      repository.setTrusted(id, trusted);
 }
 
 @lazySingleton
@@ -128,8 +129,7 @@ class DeleteDevice {
   final DeviceRegistrationsRepository repository;
   DeleteDevice(this.repository);
 
-  TaskEither<Exception, int> call(int id) =>
-      repository.deleteDevice(id);
+  TaskEither<Exception, int> call(int id) => repository.deleteDevice(id);
 }
 
 @lazySingleton
@@ -137,6 +137,5 @@ class GetActiveDeviceCount {
   final DeviceRegistrationsRepository repository;
   GetActiveDeviceCount(this.repository);
 
-  TaskEither<Exception, int> call() =>
-      repository.getActiveCount();
+  TaskEither<Exception, int> call() => repository.getActiveCount();
 }

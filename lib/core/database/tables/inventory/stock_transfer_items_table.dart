@@ -1,4 +1,3 @@
-
 import 'package:drift/drift.dart';
 
 import 'stock_transfers_table.dart';
@@ -25,9 +24,7 @@ class StockTransferItems extends Table {
       )();
 
   // Selected Unit
-  IntColumn get productUnitId => integer()
-      .nullable()
-      .references(
+  IntColumn get productUnitId => integer().nullable().references(
         ProductUnits,
         #id,
         onDelete: KeyAction.setNull,
@@ -43,36 +40,29 @@ class StockTransferItems extends Table {
   RealColumn get enteredQuantity => real()();
 
   // Conversion to Base Unit
-  RealColumn get conversionFactor =>
-      real().withDefault(const Constant(1))();
+  RealColumn get conversionFactor => real().withDefault(const Constant(1))();
 
   // Quantity in Base Unit
   RealColumn get baseQuantity => real()();
 
   // Quantity Actually Shipped (Base Unit)
-  RealColumn get shippedQuantity =>
-      real().withDefault(const Constant(0))();
+  RealColumn get shippedQuantity => real().withDefault(const Constant(0))();
 
   // Quantity Actually Received (Base Unit)
-  RealColumn get receivedQuantity =>
-      real().withDefault(const Constant(0))();
+  RealColumn get receivedQuantity => real().withDefault(const Constant(0))();
 
   // Cost Snapshot
-  RealColumn get unitCost =>
-      real().withDefault(const Constant(0))();
+  RealColumn get unitCost => real().withDefault(const Constant(0))();
 
-  RealColumn get totalCost =>
-      real().withDefault(const Constant(0))();
+  RealColumn get totalCost => real().withDefault(const Constant(0))();
 
   // Additional Information
   TextColumn get note => text().nullable()();
 
   // Timestamps
-  DateTimeColumn get createdAt =>
-      dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
 
-  DateTimeColumn get updatedAt =>
-      dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
 
   @override
   List<Set<Column>> get uniqueKeys => [

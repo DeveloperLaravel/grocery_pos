@@ -23,17 +23,13 @@ class PosHeldSales extends Table {
         onDelete: KeyAction.restrict,
       )();
 
-  IntColumn get shiftId => integer()
-      .nullable()
-      .references(
+  IntColumn get shiftId => integer().nullable().references(
         CashierShifts,
         #id,
         onDelete: KeyAction.setNull,
       )();
 
-  IntColumn get customerId => integer()
-      .nullable()
-      .references(
+  IntColumn get customerId => integer().nullable().references(
         Customers,
         #id,
         onDelete: KeyAction.setNull,
@@ -43,26 +39,18 @@ class PosHeldSales extends Table {
   IntColumn get cashierId => integer()();
 
   // Held Sale Information
-  TextColumn get heldNumber => text()
-      .withLength(min: 1, max: 40)
-      .unique()();
+  TextColumn get heldNumber => text().withLength(min: 1, max: 40).unique()();
 
-  TextColumn get title => text()
-      .nullable()
-      .withLength(max: 150)();
+  TextColumn get title => text().nullable().withLength(max: 150)();
 
   // Financial Information
-  RealColumn get subtotal =>
-      real().withDefault(const Constant(0))();
+  RealColumn get subtotal => real().withDefault(const Constant(0))();
 
-  RealColumn get discountAmount =>
-      real().withDefault(const Constant(0))();
+  RealColumn get discountAmount => real().withDefault(const Constant(0))();
 
-  RealColumn get taxAmount =>
-      real().withDefault(const Constant(0))();
+  RealColumn get taxAmount => real().withDefault(const Constant(0))();
 
-  RealColumn get total =>
-      real().withDefault(const Constant(0))();
+  RealColumn get total => real().withDefault(const Constant(0))();
 
   // Customer Information Snapshot
   TextColumn get customerName => text().nullable()();
@@ -70,14 +58,12 @@ class PosHeldSales extends Table {
   TextColumn get customerPhone => text().nullable()();
 
   // Status
-  TextColumn get status => text()
-      .withDefault(const Constant('held'))();
+  TextColumn get status => text().withDefault(const Constant('held'))();
 
   // held / resumed / cancelled
 
   // Dates
-  DateTimeColumn get heldAt =>
-      dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get heldAt => dateTime().withDefault(currentDateAndTime)();
 
   DateTimeColumn get resumedAt => dateTime().nullable()();
 
@@ -93,8 +79,7 @@ class PosHeldSales extends Table {
 
   IntColumn get updatedBy => integer().nullable()();
 
-  DateTimeColumn get createdAt =>
-      dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
 
   DateTimeColumn get updatedAt => dateTime().nullable()();
 }

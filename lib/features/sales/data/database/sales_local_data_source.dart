@@ -1,4 +1,4 @@
-
+import 'package:grocery_pos/core/utils/sale_posting.dart';
 
 import '../../../../core/database/app_database.dart';
 
@@ -8,6 +8,8 @@ abstract class SalesLocalDataSource {
   Future<int> createSaleWithItems({
     required SalesCompanion sale,
     required List<SaleItemsCompanion> items,
+    int? shiftId,
+    List<PostingLine> journal = const [],
   });
 
   Future<bool> updateSale(int saleId, SalesCompanion sale);
@@ -21,7 +23,7 @@ abstract class SalesLocalDataSource {
     int? offset,
   });
 
-  Stream<List<SaleDb>> watchAllSales();
+  Stream<List<SaleDb>> watchAllSales({int? limit});
 
   Future<List<SaleDb>> getSalesByCustomer(int customerId);
 

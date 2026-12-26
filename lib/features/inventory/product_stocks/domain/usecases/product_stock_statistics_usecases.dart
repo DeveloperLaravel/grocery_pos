@@ -1,9 +1,7 @@
-
 import 'package:fpdart/fpdart.dart';
 import 'package:injectable/injectable.dart';
 
 import '../repositories/product_stocks_repository_impl.dart';
-
 
 @lazySingleton
 class ProductStockStatisticsUseCases {

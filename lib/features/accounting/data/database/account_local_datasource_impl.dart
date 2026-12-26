@@ -1,4 +1,3 @@
-
 import 'package:injectable/injectable.dart';
 
 import '../../../../core/database/app_database.dart';
@@ -6,8 +5,7 @@ import '../../../../core/database/daos/accounting/accounts_dao.dart';
 import 'account_local_datasource.dart';
 
 @LazySingleton(as: AccountLocalDataSource)
-class AccountLocalDataSourceImpl
-    implements AccountLocalDataSource {
+class AccountLocalDataSourceImpl implements AccountLocalDataSource {
   final AccountsDao _dao;
 
   AccountLocalDataSourceImpl(this._dao);

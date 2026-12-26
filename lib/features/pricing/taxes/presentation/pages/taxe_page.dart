@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -16,8 +15,7 @@ class TaxesPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => getIt<TaxesBloc>()
-        ..add(const TaxEvent.watchAll()),
+      create: (_) => getIt<TaxesBloc>()..add(const TaxEvent.watchAll()),
       child: const _TaxesView(),
     );
   }
@@ -31,8 +29,7 @@ class _TaxesView extends StatefulWidget {
 }
 
 class _TaxesViewState extends State<_TaxesView> {
-  final TextEditingController _searchController =
-      TextEditingController();
+  final TextEditingController _searchController = TextEditingController();
 
   String _filter = 'all';
 
@@ -86,8 +83,8 @@ class _TaxesViewState extends State<_TaxesView> {
     if (!mounted || tax == null) return;
 
     context.read<TaxesBloc>().add(
-      TaxEvent.create(tax),
-    );
+          TaxEvent.create(tax),
+        );
   }
 
   // =====================================================
@@ -104,11 +101,11 @@ class _TaxesViewState extends State<_TaxesView> {
     if (!mounted || updatedTax == null) return;
 
     context.read<TaxesBloc>().add(
-      TaxEvent.update(
-        id: tax.id,
-        tax: updatedTax,
-      ),
-    );
+          TaxEvent.update(
+            id: tax.id,
+            tax: updatedTax,
+          ),
+        );
   }
 
   // =====================================================
@@ -150,8 +147,8 @@ class _TaxesViewState extends State<_TaxesView> {
     if (!mounted || confirmed != true) return;
 
     context.read<TaxesBloc>().add(
-      TaxEvent.delete(tax.id),
-    );
+          TaxEvent.delete(tax.id),
+        );
   }
 
   // =====================================================
@@ -160,11 +157,11 @@ class _TaxesViewState extends State<_TaxesView> {
 
   void _toggleActive(Tax tax, bool value) {
     context.read<TaxesBloc>().add(
-      TaxEvent.setActive(
-        id: tax.id,
-        active: value,
-      ),
-    );
+          TaxEvent.setActive(
+            id: tax.id,
+            active: value,
+          ),
+        );
   }
 
   // =====================================================
@@ -203,8 +200,8 @@ class _TaxesViewState extends State<_TaxesView> {
               tooltip: 'تحديث',
               onPressed: () {
                 context.read<TaxesBloc>().add(
-                  const TaxEvent.loadAll(),
-                );
+                      const TaxEvent.loadAll(),
+                    );
               },
               icon: const Icon(Icons.refresh_rounded),
             ),
@@ -220,10 +217,8 @@ class _TaxesViewState extends State<_TaxesView> {
           listenWhen: (previous, current) =>
               previous.successMessage != current.successMessage ||
               previous.errorMessage != current.errorMessage,
-
           listener: (context, state) {
-            final message = state.successMessage ??
-                state.errorMessage;
+            final message = state.successMessage ?? state.errorMessage;
 
             if (message == null || message.isEmpty) return;
 
@@ -239,10 +234,9 @@ class _TaxesViewState extends State<_TaxesView> {
               );
 
             context.read<TaxesBloc>().add(
-              const TaxEvent.clearMessages(),
-            );
+                  const TaxEvent.clearMessages(),
+                );
           },
-
           builder: (context, state) {
             final taxes = _filteredTaxes(state.taxes);
 
@@ -252,17 +246,15 @@ class _TaxesViewState extends State<_TaxesView> {
                   const LinearProgressIndicator(
                     minHeight: 2,
                   ),
-
                 Expanded(
                   child: RefreshIndicator(
                     onRefresh: () async {
                       context.read<TaxesBloc>().add(
-                        const TaxEvent.loadAll(),
-                      );
+                            const TaxEvent.loadAll(),
+                          );
                     },
                     child: CustomScrollView(
-                      physics:
-                          const AlwaysScrollableScrollPhysics(),
+                      physics: const AlwaysScrollableScrollPhysics(),
                       slivers: [
                         // HEADER
                         SliverToBoxAdapter(
@@ -286,8 +278,7 @@ class _TaxesViewState extends State<_TaxesView> {
                         ),
 
                         // CONTENT
-                        if (state.taxes.isEmpty &&
-                            state.isLoading)
+                        if (state.taxes.isEmpty && state.isLoading)
                           const SliverFillRemaining(
                             hasScrollBody: false,
                             child: Center(
@@ -315,8 +306,7 @@ class _TaxesViewState extends State<_TaxesView> {
                             ),
                             sliver: SliverLayoutBuilder(
                               builder: (context, constraints) {
-                                final width =
-                                    constraints.crossAxisExtent;
+                                final width = constraints.crossAxisExtent;
 
                                 final columns = width >= 1100
                                     ? 3
@@ -326,12 +316,10 @@ class _TaxesViewState extends State<_TaxesView> {
 
                                 if (columns == 1) {
                                   return SliverList(
-                                    delegate:
-                                        SliverChildBuilderDelegate(
+                                    delegate: SliverChildBuilderDelegate(
                                       (context, index) {
                                         return Padding(
-                                          padding:
-                                              const EdgeInsets.only(
+                                          padding: const EdgeInsets.only(
                                             bottom: 12,
                                           ),
                                           child: _TaxCard(
@@ -340,8 +328,7 @@ class _TaxesViewState extends State<_TaxesView> {
                                                 _editTax(taxes[index]),
                                             onDelete: () =>
                                                 _deleteTax(taxes[index]),
-                                            onToggle: (value) =>
-                                                _toggleActive(
+                                            onToggle: (value) => _toggleActive(
                                               taxes[index],
                                               value,
                                             ),
@@ -354,17 +341,14 @@ class _TaxesViewState extends State<_TaxesView> {
                                 }
 
                                 return SliverGrid(
-                                  delegate:
-                                      SliverChildBuilderDelegate(
+                                  delegate: SliverChildBuilderDelegate(
                                     (context, index) {
                                       return _TaxCard(
                                         tax: taxes[index],
-                                        onEdit: () =>
-                                            _editTax(taxes[index]),
+                                        onEdit: () => _editTax(taxes[index]),
                                         onDelete: () =>
                                             _deleteTax(taxes[index]),
-                                        onToggle: (value) =>
-                                            _toggleActive(
+                                        onToggle: (value) => _toggleActive(
                                           taxes[index],
                                           value,
                                         ),
@@ -463,8 +447,7 @@ class _TaxesViewState extends State<_TaxesView> {
                     const SizedBox(width: 12),
                     const Expanded(
                       child: Column(
-                        crossAxisAlignment:
-                            CrossAxisAlignment.start,
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
                             'الضرائب والرسوم',
@@ -603,9 +586,7 @@ class _TaxesViewState extends State<_TaxesView> {
                     fontWeight: FontWeight.w700,
                     color: selected
                         ? Colors.white
-                        : Theme.of(context)
-                            .colorScheme
-                            .onSurface,
+                        : Theme.of(context).colorScheme.onSurface,
                   ),
                 ),
                 selectedColor: AppColors.primary,
@@ -622,8 +603,7 @@ class _TaxesViewState extends State<_TaxesView> {
   // =====================================================
 
   Widget _buildEmpty(BuildContext context) {
-    final searching = _searchController.text.isNotEmpty ||
-        _filter != 'all';
+    final searching = _searchController.text.isNotEmpty || _filter != 'all';
 
     return Center(
       child: Padding(
@@ -634,25 +614,21 @@ class _TaxesViewState extends State<_TaxesView> {
             Container(
               padding: const EdgeInsets.all(24),
               decoration: BoxDecoration(
-                color: Theme.of(context)
-                    .colorScheme
-                    .primaryContainer,
+                color: Theme.of(context).colorScheme.primaryContainer,
                 shape: BoxShape.circle,
               ),
               child: Icon(
-                searching
-                    ? Icons.search_off_rounded
-                    : Icons.percent_rounded,
+                searching ? Icons.search_off_rounded : Icons.percent_rounded,
                 size: 46,
                 color: Theme.of(context).colorScheme.primary,
               ),
             ),
             const SizedBox(height: 16),
             Text(
-              searching
-                  ? 'لا توجد نتائج'
-                  : 'لا توجد ضرائب حتى الآن',
-              style: Theme.of(context).textTheme.titleMedium
+              searching ? 'لا توجد نتائج' : 'لا توجد ضرائب حتى الآن',
+              style: Theme.of(context)
+                  .textTheme
+                  .titleMedium
                   ?.copyWith(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
@@ -662,9 +638,7 @@ class _TaxesViewState extends State<_TaxesView> {
                   : 'أضف أول ضريبة لتطبيقها على المبيعات',
               textAlign: TextAlign.center,
               style: TextStyle(
-                color: Theme.of(context)
-                    .colorScheme
-                    .onSurfaceVariant,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
             ),
             const SizedBox(height: 18),
@@ -711,8 +685,8 @@ class _TaxesViewState extends State<_TaxesView> {
             FilledButton.icon(
               onPressed: () {
                 context.read<TaxesBloc>().add(
-                  const TaxEvent.watchAll(),
-                );
+                      const TaxEvent.watchAll(),
+                    );
               },
               icon: const Icon(Icons.refresh),
               label: const Text('إعادة المحاولة'),
@@ -841,22 +815,18 @@ class _TaxCard extends StatelessWidget {
                 const SizedBox(width: 10),
                 Expanded(
                   child: Column(
-                    crossAxisAlignment:
-                        CrossAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         tax.name,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context)
-                            .textTheme
-                            .titleMedium
-                            ?.copyWith(
-                              fontWeight: FontWeight.w800,
-                            ),
+                        style:
+                            Theme.of(context).textTheme.titleMedium?.copyWith(
+                                  fontWeight: FontWeight.w800,
+                                ),
                       ),
-                      if (tax.code != null &&
-                          tax.code!.isNotEmpty)
+                      if (tax.code != null && tax.code!.isNotEmpty)
                         Text(
                           tax.code!,
                           style: TextStyle(
@@ -870,9 +840,7 @@ class _TaxCard extends StatelessWidget {
                 _StatusBadge(active: tax.isActive),
               ],
             ),
-
             const SizedBox(height: 14),
-
             Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
@@ -892,9 +860,7 @@ class _TaxCard extends StatelessWidget {
                   ),
               ],
             ),
-
             const SizedBox(height: 12),
-
             Wrap(
               spacing: 6,
               runSpacing: 6,
@@ -917,13 +883,10 @@ class _TaxCard extends StatelessWidget {
                   ),
               ],
             ),
-
             const Spacer(),
-
             Divider(
               color: scheme.outlineVariant.withValues(alpha: 0.6),
             ),
-
             Row(
               children: [
                 const Text(
@@ -1134,10 +1097,9 @@ class _TaxFormDialogState extends State<_TaxFormDialog> {
       isCompound: _isCompound,
       isDefault: _isDefault,
       isActive: _isActive,
-      description:
-          _descriptionController.text.trim().isEmpty
-              ? null
-              : _descriptionController.text.trim(),
+      description: _descriptionController.text.trim().isEmpty
+          ? null
+          : _descriptionController.text.trim(),
       createdAt: oldTax?.createdAt ?? now,
       updatedAt: _isEditing ? now : null,
     );
@@ -1176,9 +1138,7 @@ class _TaxFormDialogState extends State<_TaxFormDialog> {
             const SizedBox(width: 10),
             Expanded(
               child: Text(
-                _isEditing
-                    ? 'تعديل الضريبة'
-                    : 'إضافة ضريبة جديدة',
+                _isEditing ? 'تعديل الضريبة' : 'إضافة ضريبة جديدة',
                 style: const TextStyle(
                   fontWeight: FontWeight.w800,
                   fontFamily: 'Cairo',
@@ -1203,8 +1163,7 @@ class _TaxFormDialogState extends State<_TaxFormDialog> {
                     hint: 'مثال: ضريبة القيمة المضافة',
                     icon: Icons.label_outline_rounded,
                     validator: (value) {
-                      if (value == null ||
-                          value.trim().isEmpty) {
+                      if (value == null || value.trim().isEmpty) {
                         return 'يرجى إدخال اسم الضريبة';
                       }
                       if (value.trim().length > 100) {
@@ -1267,13 +1226,11 @@ class _TaxFormDialogState extends State<_TaxFormDialog> {
                         : 'قيمة الضريبة (د.ل)',
                     hint: '0.00',
                     icon: Icons.percent_rounded,
-                    keyboardType:
-                        const TextInputType.numberWithOptions(
+                    keyboardType: const TextInputType.numberWithOptions(
                       decimal: true,
                     ),
                     validator: (value) {
-                      if (value == null ||
-                          value.trim().isEmpty) {
+                      if (value == null || value.trim().isEmpty) {
                         return 'يرجى إدخال قيمة الضريبة';
                       }
 
@@ -1281,14 +1238,11 @@ class _TaxFormDialogState extends State<_TaxFormDialog> {
                         value.trim(),
                       );
 
-                      if (rate == null ||
-                          !rate.isFinite ||
-                          rate < 0) {
+                      if (rate == null || !rate.isFinite || rate < 0) {
                         return 'أدخل قيمة رقمية صحيحة';
                       }
 
-                      if (_taxType == TaxType.percentage &&
-                          rate > 100) {
+                      if (_taxType == TaxType.percentage && rate > 100) {
                         return 'النسبة يجب ألا تتجاوز 100%';
                       }
 
@@ -1312,8 +1266,7 @@ class _TaxFormDialogState extends State<_TaxFormDialog> {
 
                   _optionTile(
                     title: 'الضريبة شاملة',
-                    subtitle:
-                        'السعر المدخل يتضمن قيمة الضريبة',
+                    subtitle: 'السعر المدخل يتضمن قيمة الضريبة',
                     value: _isInclusive,
                     onChanged: (value) {
                       setState(() => _isInclusive = value);
@@ -1323,8 +1276,7 @@ class _TaxFormDialogState extends State<_TaxFormDialog> {
 
                   _optionTile(
                     title: 'ضريبة مركبة',
-                    subtitle:
-                        'تُحسب فوق ضرائب سابقة',
+                    subtitle: 'تُحسب فوق ضرائب سابقة',
                     value: _isCompound,
                     onChanged: (value) {
                       setState(() => _isCompound = value);
@@ -1334,8 +1286,7 @@ class _TaxFormDialogState extends State<_TaxFormDialog> {
 
                   _optionTile(
                     title: 'ضريبة افتراضية',
-                    subtitle:
-                        'تُستخدم كضريبة افتراضية للمبيعات',
+                    subtitle: 'تُستخدم كضريبة افتراضية للمبيعات',
                     value: _isDefault,
                     onChanged: (value) {
                       setState(() => _isDefault = value);
@@ -1345,8 +1296,7 @@ class _TaxFormDialogState extends State<_TaxFormDialog> {
 
                   _optionTile(
                     title: 'تفعيل الضريبة',
-                    subtitle:
-                        'السماح باستخدام الضريبة في المبيعات',
+                    subtitle: 'السماح باستخدام الضريبة في المبيعات',
                     value: _isActive,
                     onChanged: (value) {
                       setState(() => _isActive = value);

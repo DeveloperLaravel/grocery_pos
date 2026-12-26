@@ -1,6 +1,4 @@
-
 import 'package:injectable/injectable.dart';
-
 
 import '../../../../../../core/database/daos/finance/customer_payments/customer_payments_dao.dart';
 import '../../mappers/customer_payment_mapper.dart';

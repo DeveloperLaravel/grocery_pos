@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -123,9 +122,7 @@ class CashMovementDetailsPage extends StatelessWidget {
                   fontSize: 30,
                   fontWeight: FontWeight.bold,
                   color: amountColor,
-                  decoration: cancelled
-                      ? TextDecoration.lineThrough
-                      : null,
+                  decoration: cancelled ? TextDecoration.lineThrough : null,
                 ),
               ),
               const SizedBox(height: 12),
@@ -141,13 +138,9 @@ class CashMovementDetailsPage extends StatelessWidget {
             ],
           ),
         ),
-
         const SizedBox(height: 22),
-
         _sectionTitle(context, 'معلومات الحركة'),
-
         const SizedBox(height: 10),
-
         _detailsCard(context, [
           _DetailRow(
             label: 'رقم الحركة',
@@ -185,13 +178,9 @@ class CashMovementDetailsPage extends StatelessWidget {
             icon: Icons.calendar_month_outlined,
           ),
         ]),
-
         const SizedBox(height: 20),
-
         _sectionTitle(context, 'معلومات الصندوق والوردية'),
-
         const SizedBox(height: 10),
-
         _detailsCard(context, [
           _DetailRow(
             label: 'رقم الوردية',
@@ -219,7 +208,6 @@ class CashMovementDetailsPage extends StatelessWidget {
             icon: Icons.history_rounded,
           ),
         ]),
-
         if (cancelled) ...[
           const SizedBox(height: 20),
           _sectionTitle(context, 'معلومات الإلغاء'),
@@ -244,7 +232,6 @@ class CashMovementDetailsPage extends StatelessWidget {
             ),
           ]),
         ],
-
         if (!cancelled) ...[
           const SizedBox(height: 24),
           SizedBox(
@@ -272,7 +259,6 @@ class CashMovementDetailsPage extends StatelessWidget {
             ),
           ),
         ],
-
         const SizedBox(height: 35),
       ],
     );
@@ -413,8 +399,7 @@ class CashMovementDetailsPage extends StatelessWidget {
                 ],
               ),
             ),
-            if (i != rows.length - 1)
-              const Divider(height: 1),
+            if (i != rows.length - 1) const Divider(height: 1),
           ],
         ],
       ),

@@ -1,4 +1,3 @@
-
 import 'package:injectable/injectable.dart';
 
 import '../../../../../core/database/daos/finance/expenses_dao.dart';
@@ -40,9 +39,7 @@ class ExpensesLocalDataSourceImpl implements ExpensesLocalDataSource {
   Future<ExpenseModel?> getExpenseById(int id) async {
     final result = await _dao.getExpenseById(id);
 
-    return result == null
-        ? null
-        : ExpenseMapper.fromDb(result);
+    return result == null ? null : ExpenseMapper.fromDb(result);
   }
 
   @override
@@ -99,8 +96,8 @@ class ExpensesLocalDataSourceImpl implements ExpensesLocalDataSource {
   @override
   Stream<List<ExpenseModel>> watchAllExpenses() {
     return _dao.watchAllExpenses().map(
-      (items) => items.map(ExpenseMapper.fromDb).toList(),
-    );
+          (items) => items.map(ExpenseMapper.fromDb).toList(),
+        );
   }
 
   @override
@@ -108,8 +105,8 @@ class ExpensesLocalDataSourceImpl implements ExpensesLocalDataSource {
     int categoryId,
   ) {
     return _dao.watchExpensesByCategory(categoryId).map(
-      (items) => items.map(ExpenseMapper.fromDb).toList(),
-    );
+          (items) => items.map(ExpenseMapper.fromDb).toList(),
+        );
   }
 
   @override
@@ -117,12 +114,14 @@ class ExpensesLocalDataSourceImpl implements ExpensesLocalDataSource {
     required DateTime startDate,
     required DateTime endDate,
   }) {
-    return _dao.watchExpensesByDateRange(
-      startDate: startDate,
-      endDate: endDate,
-    ).map(
-      (items) => items.map(ExpenseMapper.fromDb).toList(),
-    );
+    return _dao
+        .watchExpensesByDateRange(
+          startDate: startDate,
+          endDate: endDate,
+        )
+        .map(
+          (items) => items.map(ExpenseMapper.fromDb).toList(),
+        );
   }
 
   // SEARCH

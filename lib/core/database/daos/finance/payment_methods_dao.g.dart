@@ -13,5 +13,7 @@ class PaymentMethodsDaoManager {
   PaymentMethodsDaoManager(this._db);
   $$PaymentMethodsTableTableManager get paymentMethods =>
       $$PaymentMethodsTableTableManager(
-          _db.attachedDatabase, _db.paymentMethods);
+        _db.attachedDatabase,
+        _db.paymentMethods,
+      );
 }

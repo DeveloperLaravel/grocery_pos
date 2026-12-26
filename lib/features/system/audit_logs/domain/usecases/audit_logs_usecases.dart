@@ -1,4 +1,3 @@
-
 import 'package:fpdart/fpdart.dart';
 import 'package:injectable/injectable.dart';
 
@@ -23,20 +22,21 @@ class CreateAuditLog {
     Map<String, dynamic>? newValues,
     Map<String, dynamic>? metadata,
     String? ipAddress,
-  }) => repository.logAction(
-    action: action,
-    entityType: entityType,
-    entityId: entityId,
-    entityName: entityName,
-    userId: userId,
-    userName: userName,
-    deviceUuid: deviceUuid,
-    description: description,
-    oldValues: oldValues,
-    newValues: newValues,
-    metadata: metadata,
-    ipAddress: ipAddress,
-  );
+  }) =>
+      repository.logAction(
+        action: action,
+        entityType: entityType,
+        entityId: entityId,
+        entityName: entityName,
+        userId: userId,
+        userName: userName,
+        deviceUuid: deviceUuid,
+        description: description,
+        oldValues: oldValues,
+        newValues: newValues,
+        metadata: metadata,
+        ipAddress: ipAddress,
+      );
 }
 
 @lazySingleton
@@ -47,7 +47,8 @@ class GetAuditLogs {
   TaskEither<Exception, List<AuditLog>> call({
     int limit = 100,
     int offset = 0,
-  }) => repository.getAll(limit: limit, offset: offset);
+  }) =>
+      repository.getAll(limit: limit, offset: offset);
 }
 
 @lazySingleton
@@ -77,11 +78,12 @@ class GetAuditLogsByEntity {
     required String entityType,
     String? entityId,
     int limit = 100,
-  }) => repository.getByEntity(
-    entityType: entityType,
-    entityId: entityId,
-    limit: limit,
-  );
+  }) =>
+      repository.getByEntity(
+        entityType: entityType,
+        entityId: entityId,
+        limit: limit,
+      );
 }
 
 @lazySingleton
@@ -92,7 +94,8 @@ class GetAuditLogsByUser {
   TaskEither<Exception, List<AuditLog>> call(
     String userId, {
     int limit = 100,
-  }) => repository.getByUser(userId, limit: limit);
+  }) =>
+      repository.getByUser(userId, limit: limit);
 }
 
 @lazySingleton
@@ -113,11 +116,12 @@ class GetAuditLogsByDateRange {
     required DateTime from,
     required DateTime to,
     int limit = 1000,
-  }) => repository.getByDateRange(
-    from: from,
-    to: to,
-    limit: limit,
-  );
+  }) =>
+      repository.getByDateRange(
+        from: from,
+        to: to,
+        limit: limit,
+      );
 }
 
 @lazySingleton

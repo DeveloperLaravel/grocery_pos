@@ -1,7 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:injectable/injectable.dart';
 
-import '../../../../../../core/database/app_database.dart';
+import 'package:grocery_pos/core/database/app_database.dart';
 import '../../../tables/master_data/parties/suppliers_table.dart';
 
 part 'suppliers_dao.g.dart';
@@ -90,9 +90,7 @@ class SuppliersDao extends DatabaseAccessor<AppDatabase>
   // =====================================================
 
   Future<SupplierDb?> getSupplierById(int id) {
-    return (select(suppliers)
-          ..where((t) => t.id.equals(id)))
-        .getSingleOrNull();
+    return (select(suppliers)..where((t) => t.id.equals(id))).getSingleOrNull();
   }
 
   // =====================================================
@@ -100,8 +98,7 @@ class SuppliersDao extends DatabaseAccessor<AppDatabase>
   // =====================================================
 
   Stream<SupplierDb?> watchSupplierById(int id) {
-    return (select(suppliers)
-          ..where((t) => t.id.equals(id)))
+    return (select(suppliers)..where((t) => t.id.equals(id)))
         .watchSingleOrNull();
   }
 
@@ -110,8 +107,7 @@ class SuppliersDao extends DatabaseAccessor<AppDatabase>
   // =====================================================
 
   Future<SupplierDb?> getSupplierByCode(String code) {
-    return (select(suppliers)
-          ..where((t) => t.supplierCode.equals(code)))
+    return (select(suppliers)..where((t) => t.supplierCode.equals(code)))
         .getSingleOrNull();
   }
 
@@ -215,9 +211,7 @@ class SuppliersDao extends DatabaseAccessor<AppDatabase>
   Future<List<SupplierDb>> getPreferredSuppliers() {
     return (select(suppliers)
           ..where(
-            (t) =>
-                t.isPreferred.equals(true) &
-                t.isActive.equals(true),
+            (t) => t.isPreferred.equals(true) & t.isActive.equals(true),
           )
           ..orderBy([
             (t) => OrderingTerm.desc(t.rating),
@@ -245,9 +239,7 @@ class SuppliersDao extends DatabaseAccessor<AppDatabase>
   Future<List<SupplierDb>> getCreditSuppliers() {
     return (select(suppliers)
           ..where(
-            (t) =>
-                t.allowCredit.equals(true) &
-                t.isActive.equals(true),
+            (t) => t.allowCredit.equals(true) & t.isActive.equals(true),
           ))
         .get();
   }
@@ -404,8 +396,7 @@ class SuppliersDao extends DatabaseAccessor<AppDatabase>
   Future<int> countSuppliers() async {
     final countExpression = suppliers.id.count();
 
-    final query = selectOnly(suppliers)
-      ..addColumns([countExpression]);
+    final query = selectOnly(suppliers)..addColumns([countExpression]);
 
     final result = await query.getSingle();
 
@@ -435,8 +426,7 @@ class SuppliersDao extends DatabaseAccessor<AppDatabase>
   Future<double> getTotalSupplierBalance() async {
     final sumExpression = suppliers.currentBalance.sum();
 
-    final query = selectOnly(suppliers)
-      ..addColumns([sumExpression]);
+    final query = selectOnly(suppliers)..addColumns([sumExpression]);
 
     final result = await query.getSingle();
 
@@ -451,8 +441,7 @@ class SuppliersDao extends DatabaseAccessor<AppDatabase>
     String code, {
     int? excludeId,
   }) async {
-    final query = select(suppliers)
-      ..where((t) => t.supplierCode.equals(code));
+    final query = select(suppliers)..where((t) => t.supplierCode.equals(code));
 
     if (excludeId != null) {
       query.where((t) => t.id.isNotValue(excludeId));

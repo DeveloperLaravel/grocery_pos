@@ -1,11 +1,8 @@
 import 'package:drift/drift.dart';
 import 'package:injectable/injectable.dart';
 
-
 import '../../app_database.dart';
 import '../../tables/pricing/discount_rules_table.dart';
-
-
 
 part 'discount_rules_dao.g.dart';
 
@@ -33,14 +30,12 @@ class DiscountRulesDao extends DatabaseAccessor<AppDatabase>
   }
 
   Future<DiscountRuleDb?> getById(int id) {
-    return (select(discountRules)
-          ..where((t) => t.id.equals(id)))
+    return (select(discountRules)..where((t) => t.id.equals(id)))
         .getSingleOrNull();
   }
 
   Future<DiscountRuleDb?> getByCode(String code) {
-    return (select(discountRules)
-          ..where((t) => t.code.equals(code)))
+    return (select(discountRules)..where((t) => t.code.equals(code)))
         .getSingleOrNull();
   }
 
@@ -50,10 +45,8 @@ class DiscountRulesDao extends DatabaseAccessor<AppDatabase>
     return (select(discountRules)
           ..where((t) =>
               t.isActive.equals(true) &
-              (t.startsAt.isNull() |
-                  t.startsAt.isSmallerOrEqualValue(now)) &
-              (t.endsAt.isNull() |
-                  t.endsAt.isBiggerOrEqualValue(now)))
+              (t.startsAt.isNull() | t.startsAt.isSmallerOrEqualValue(now)) &
+              (t.endsAt.isNull() | t.endsAt.isBiggerOrEqualValue(now)))
           ..orderBy([
             (t) => OrderingTerm.desc(t.priority),
           ]))
@@ -66,10 +59,8 @@ class DiscountRulesDao extends DatabaseAccessor<AppDatabase>
     return (select(discountRules)
           ..where((t) =>
               t.isActive.equals(true) &
-              (t.startsAt.isNull() |
-                  t.startsAt.isSmallerOrEqualValue(now)) &
-              (t.endsAt.isNull() |
-                  t.endsAt.isBiggerOrEqualValue(now)))
+              (t.startsAt.isNull() | t.startsAt.isSmallerOrEqualValue(now)) &
+              (t.endsAt.isNull() | t.endsAt.isBiggerOrEqualValue(now)))
           ..orderBy([
             (t) => OrderingTerm.desc(t.priority),
           ]))
@@ -89,9 +80,7 @@ class DiscountRulesDao extends DatabaseAccessor<AppDatabase>
     final value = '%${query.trim()}%';
 
     return (select(discountRules)
-          ..where((t) =>
-              t.name.like(value) |
-              t.code.like(value)))
+          ..where((t) => t.name.like(value) | t.code.like(value)))
         .get();
   }
 
@@ -109,9 +98,8 @@ class DiscountRulesDao extends DatabaseAccessor<AppDatabase>
   ) async {
     _validate(entry);
 
-    final affected = await (update(discountRules)
-          ..where((t) => t.id.equals(id)))
-        .write(
+    final affected =
+        await (update(discountRules)..where((t) => t.id.equals(id))).write(
       entry.copyWith(
         updatedAt: Value(DateTime.now()),
       ),
@@ -121,9 +109,8 @@ class DiscountRulesDao extends DatabaseAccessor<AppDatabase>
   }
 
   Future<bool> setActive(int id, bool active) async {
-    final affected = await (update(discountRules)
-          ..where((t) => t.id.equals(id)))
-        .write(
+    final affected =
+        await (update(discountRules)..where((t) => t.id.equals(id))).write(
       DiscountRulesCompanion(
         isActive: Value(active),
         updatedAt: Value(DateTime.now()),
@@ -134,26 +121,21 @@ class DiscountRulesDao extends DatabaseAccessor<AppDatabase>
   }
 
   Future<int> deleteRule(int id) {
-    return (delete(discountRules)
-          ..where((t) => t.id.equals(id)))
-        .go();
+    return (delete(discountRules)..where((t) => t.id.equals(id))).go();
   }
 
   void _validate(DiscountRulesCompanion entry) {
-    if (entry.discountValue.present &&
-        entry.discountValue.value < 0) {
+    if (entry.discountValue.present && entry.discountValue.value < 0) {
       throw ArgumentError('Discount value cannot be negative.');
     }
 
     if (entry.discountType.present &&
-        !['percentage', 'fixed']
-            .contains(entry.discountType.value)) {
+        !['percentage', 'fixed'].contains(entry.discountType.value)) {
       throw ArgumentError('Invalid discount type.');
     }
 
     if (entry.appliesTo.present &&
-        !['invoice', 'product', 'category']
-            .contains(entry.appliesTo.value)) {
+        !['invoice', 'product', 'category'].contains(entry.appliesTo.value)) {
       throw ArgumentError('Invalid discount target.');
     }
 

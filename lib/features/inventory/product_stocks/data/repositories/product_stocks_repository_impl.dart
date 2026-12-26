@@ -1,4 +1,3 @@
-
 import 'dart:async';
 
 import 'package:fpdart/fpdart.dart';
@@ -11,8 +10,7 @@ import '../database/product_stocks_local_data_source.dart';
 import '../mappers/product_stock_mapper.dart';
 
 @LazySingleton(as: ProductStocksRepository)
-class ProductStocksRepositoryImpl
-    implements ProductStocksRepository {
+class ProductStocksRepositoryImpl implements ProductStocksRepository {
   final ProductStocksLocalDataSource _localDataSource;
 
   ProductStocksRepositoryImpl(this._localDataSource);
@@ -42,9 +40,7 @@ class ProductStocksRepositoryImpl
         handleError: (error, stackTrace, sink) {
           sink.add(
             Left(
-              error is Exception
-                  ? error
-                  : Exception(error.toString()),
+              error is Exception ? error : Exception(error.toString()),
             ),
           );
         },
@@ -126,9 +122,7 @@ class ProductStocksRepositoryImpl
       () async {
         final model = await _localDataSource.getStockById(id);
 
-        return model == null
-            ? null
-            : ProductStockMapper.toEntity(model);
+        return model == null ? null : ProductStockMapper.toEntity(model);
       },
     );
   }
@@ -145,9 +139,7 @@ class ProductStocksRepositoryImpl
           productId: productId,
         );
 
-        return model == null
-            ? null
-            : ProductStockMapper.toEntity(model);
+        return model == null ? null : ProductStockMapper.toEntity(model);
       },
     );
   }
@@ -245,9 +237,8 @@ class ProductStocksRepositoryImpl
             productId: productId,
           )
           .map(
-            (model) => model == null
-                ? null
-                : ProductStockMapper.toEntity(model),
+            (model) =>
+                model == null ? null : ProductStockMapper.toEntity(model),
           ),
     );
   }
@@ -266,9 +257,7 @@ class ProductStocksRepositoryImpl
     int? storeId,
   }) {
     return _handleStream(
-      _localDataSource
-          .watchOutOfStock(storeId: storeId)
-          .map(_toEntities),
+      _localDataSource.watchOutOfStock(storeId: storeId).map(_toEntities),
     );
   }
 

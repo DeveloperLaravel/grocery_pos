@@ -58,34 +58,24 @@ class _CashierShiftsViewState extends State<_CashierShiftsView> {
                 previous.errorMessage != current.errorMessage,
             listener: (context, state) {
               if (state.successMessage != null) {
-                _showMessage(
-                  context,
-                  state.successMessage!,
-                  isError: false,
-                );
+                _showMessage(context, state.successMessage!, isError: false);
 
                 context.read<CashierShiftsBloc>().add(
-                      const CashierShiftsEvent.clearMessage(),
-                    );
+                  const CashierShiftsEvent.clearMessage(),
+                );
               } else if (state.errorMessage != null) {
-                _showMessage(
-                  context,
-                  state.errorMessage!,
-                  isError: true,
-                );
+                _showMessage(context, state.errorMessage!, isError: true);
 
                 context.read<CashierShiftsBloc>().add(
-                      const CashierShiftsEvent.clearMessage(),
-                    );
+                  const CashierShiftsEvent.clearMessage(),
+                );
               }
             },
             builder: (context, state) {
               return RefreshIndicator(
                 onRefresh: () async {
                   _refresh();
-                  await Future<void>.delayed(
-                    const Duration(milliseconds: 400),
-                  );
+                  await Future<void>.delayed(const Duration(milliseconds: 400));
                 },
                 child: CustomScrollView(
                   physics: const AlwaysScrollableScrollPhysics(),
@@ -110,9 +100,7 @@ class _CashierShiftsViewState extends State<_CashierShiftsView> {
                     if (state.isLoading && state.shifts.isEmpty)
                       const SliverFillRemaining(
                         hasScrollBody: false,
-                        child: Center(
-                          child: CircularProgressIndicator(),
-                        ),
+                        child: Center(child: CircularProgressIndicator()),
                       )
                     else if (state.shifts.isEmpty)
                       SliverFillRemaining(
@@ -121,15 +109,10 @@ class _CashierShiftsViewState extends State<_CashierShiftsView> {
                       )
                     else
                       SliverPadding(
-                        padding: const EdgeInsets.fromLTRB(
-                          16,
-                          0,
-                          16,
-                          24,
-                        ),
+                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
                         sliver: SliverList.separated(
                           itemCount: state.shifts.length,
-                          separatorBuilder: (_, __) =>
+                          separatorBuilder: (_, _) =>
                               const SizedBox(height: 12),
                           itemBuilder: (context, index) {
                             return _buildShiftCard(
@@ -169,10 +152,7 @@ class _CashierShiftsViewState extends State<_CashierShiftsView> {
         gradient: LinearGradient(
           begin: Alignment.topRight,
           end: Alignment.bottomLeft,
-          colors: [
-            colors.primary,
-            colors.secondary,
-          ],
+          colors: [colors.primary, colors.secondary],
         ),
         borderRadius: BorderRadius.circular(20),
       ),
@@ -185,25 +165,21 @@ class _CashierShiftsViewState extends State<_CashierShiftsView> {
                 Text(
                   'إدارة ورديات الكاشير',
                   style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                        color: colors.onPrimary,
-                        fontWeight: FontWeight.bold,
-                      ),
+                    color: colors.onPrimary,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
                 const SizedBox(height: 8),
                 Text(
                   'متابعة فتح وإغلاق الورديات والحركات النقدية',
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: colors.onPrimary.withValues(alpha: 0.85),
-                      ),
+                    color: colors.onPrimary.withValues(alpha: 0.85),
+                  ),
                 ),
               ],
             ),
           ),
-          Icon(
-            Icons.point_of_sale,
-            size: 44,
-            color: colors.onPrimary,
-          ),
+          Icon(Icons.point_of_sale, size: 44, color: colors.onPrimary),
         ],
       ),
     );
@@ -213,10 +189,7 @@ class _CashierShiftsViewState extends State<_CashierShiftsView> {
   // Statistics
   // ==========================================
 
-  Widget _buildStatistics(
-    BuildContext context,
-    CashierShiftsState state,
-  ) {
+  Widget _buildStatistics(BuildContext context, CashierShiftsState state) {
     final shifts = state.shifts;
 
     final openCount = shifts.where((e) => e.status == 'open').length;
@@ -271,23 +244,19 @@ class _CashierShiftsViewState extends State<_CashierShiftsView> {
   // Actions
   // ==========================================
 
-  Widget _buildActions(
-    BuildContext context,
-    CashierShiftsState state,
-  ) {
+  Widget _buildActions(BuildContext context, CashierShiftsState state) {
     return Row(
       children: [
         Expanded(
           child: FilledButton.icon(
-            onPressed:
-                state.isOpening ? null : () => _showOpenShiftDialog(context),
+            onPressed: state.isOpening
+                ? null
+                : () => _showOpenShiftDialog(context),
             icon: state.isOpening
                 ? const SizedBox(
                     width: 18,
                     height: 18,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                    ),
+                    child: CircularProgressIndicator(strokeWidth: 2),
                   )
                 : const Icon(Icons.add),
             label: const Text('فتح وردية'),
@@ -349,10 +318,7 @@ class _CashierShiftsViewState extends State<_CashierShiftsView> {
                   value: null,
                   child: Text('جميع الورديات'),
                 ),
-                DropdownMenuItem<String?>(
-                  value: 'open',
-                  child: Text('مفتوحة'),
-                ),
+                DropdownMenuItem<String?>(value: 'open', child: Text('مفتوحة')),
                 DropdownMenuItem<String?>(
                   value: 'closed',
                   child: Text('مغلقة'),
@@ -394,10 +360,7 @@ class _CashierShiftsViewState extends State<_CashierShiftsView> {
   // List Header
   // ==========================================
 
-  Widget _buildListHeader(
-    BuildContext context,
-    CashierShiftsState state,
-  ) {
+  Widget _buildListHeader(BuildContext context, CashierShiftsState state) {
     return Row(
       children: [
         const Icon(Icons.receipt_long),
@@ -405,10 +368,7 @@ class _CashierShiftsViewState extends State<_CashierShiftsView> {
         const Expanded(
           child: Text(
             'قائمة الورديات',
-            style: TextStyle(
-              fontSize: 17,
-              fontWeight: FontWeight.bold,
-            ),
+            style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
           ),
         ),
         Text(
@@ -451,10 +411,7 @@ class _CashierShiftsViewState extends State<_CashierShiftsView> {
               children: [
                 CircleAvatar(
                   backgroundColor: statusColor.withValues(alpha: 0.12),
-                  child: Icon(
-                    Icons.point_of_sale,
-                    color: statusColor,
-                  ),
+                  child: Icon(Icons.point_of_sale, color: statusColor),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -479,10 +436,7 @@ class _CashierShiftsViewState extends State<_CashierShiftsView> {
                     ],
                   ),
                 ),
-                _StatusBadge(
-                  status: shift.status,
-                  color: statusColor,
-                ),
+                _StatusBadge(status: shift.status, color: statusColor),
               ],
             ),
             const SizedBox(height: 16),
@@ -525,8 +479,9 @@ class _CashierShiftsViewState extends State<_CashierShiftsView> {
                 icon: Icons.compare_arrows,
                 label: 'فرق الصندوق',
                 value: _money(shift.cashDifference!),
-                valueColor:
-                    shift.cashDifference! < 0 ? colors.error : colors.primary,
+                valueColor: shift.cashDifference! < 0
+                    ? colors.error
+                    : colors.primary,
               ),
             if (shift.closedAt != null)
               _InfoRow(
@@ -563,10 +518,7 @@ class _CashierShiftsViewState extends State<_CashierShiftsView> {
                     child: FilledButton.icon(
                       onPressed: state.isClosing
                           ? null
-                          : () => _showCloseShiftDialog(
-                                context,
-                                shift,
-                              ),
+                          : () => _showCloseShiftDialog(context, shift),
                       icon: const Icon(Icons.lock),
                       label: const Text('إغلاق الوردية'),
                       style: FilledButton.styleFrom(
@@ -600,10 +552,7 @@ class _CashierShiftsViewState extends State<_CashierShiftsView> {
                     tooltip: 'إلغاء الوردية',
                     onPressed: state.isCancelling
                         ? null
-                        : () => _showCancelShiftDialog(
-                              context,
-                              shift,
-                            ),
+                        : () => _showCancelShiftDialog(context, shift),
                     icon: const Icon(Icons.cancel_outlined),
                   ),
                 ],
@@ -636,18 +585,13 @@ class _CashierShiftsViewState extends State<_CashierShiftsView> {
             const SizedBox(height: 16),
             const Text(
               'لا توجد ورديات حالياً',
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-              ),
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
             Text(
               'يمكنك فتح وردية جديدة للبدء في العمل.',
               textAlign: TextAlign.center,
-              style: TextStyle(
-                color: colors.onSurfaceVariant,
-              ),
+              style: TextStyle(color: colors.onSurfaceVariant),
             ),
             const SizedBox(height: 20),
             FilledButton.icon(
@@ -748,16 +692,16 @@ class _CashierShiftsViewState extends State<_CashierShiftsView> {
                 }
 
                 context.read<CashierShiftsBloc>().add(
-                      CashierShiftsEvent.open(
-                        registerId: registerId,
-                        terminalId: terminalId,
-                        cashierId: cashierId,
-                        shiftNumber: numberController.text.trim(),
-                        openingCash: openingCash,
-                        openedBy: cashierId,
-                        openingNote: _nullable(noteController.text),
-                      ),
-                    );
+                  CashierShiftsEvent.open(
+                    registerId: registerId,
+                    terminalId: terminalId,
+                    cashierId: cashierId,
+                    shiftNumber: numberController.text.trim(),
+                    openingCash: openingCash,
+                    openedBy: cashierId,
+                    openingNote: _nullable(noteController.text),
+                  ),
+                );
 
                 Navigator.pop(dialogContext, true);
               },
@@ -815,9 +759,7 @@ class _CashierShiftsViewState extends State<_CashierShiftsView> {
                       decimal: true,
                     ),
                     inputFormatters: [
-                      FilteringTextInputFormatter.allow(
-                        RegExp(r'^\d*\.?\d*'),
-                      ),
+                      FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*')),
                     ],
                     decoration: const InputDecoration(
                       labelText: 'النقد المعدود فعلياً',
@@ -857,13 +799,13 @@ class _CashierShiftsViewState extends State<_CashierShiftsView> {
                 final countedCash = double.parse(cashController.text);
 
                 context.read<CashierShiftsBloc>().add(
-                      CashierShiftsEvent.close(
-                        shiftId: shift.id,
-                        countedCash: countedCash,
-                        closedBy: shift.cashierId,
-                        closingNote: _nullable(noteController.text),
-                      ),
-                    );
+                  CashierShiftsEvent.close(
+                    shiftId: shift.id,
+                    countedCash: countedCash,
+                    closedBy: shift.cashierId,
+                    closingNote: _nullable(noteController.text),
+                  ),
+                );
 
                 Navigator.pop(dialogContext, true);
               },
@@ -927,11 +869,11 @@ class _CashierShiftsViewState extends State<_CashierShiftsView> {
                 if (!formKey.currentState!.validate()) return;
 
                 context.read<CashierShiftsBloc>().add(
-                      CashierShiftsEvent.cancel(
-                        shiftId: shift.id,
-                        reason: reasonController.text.trim(),
-                      ),
-                    );
+                  CashierShiftsEvent.cancel(
+                    shiftId: shift.id,
+                    reason: reasonController.text.trim(),
+                  ),
+                );
 
                 Navigator.pop(dialogContext, true);
               },
@@ -961,9 +903,7 @@ class _CashierShiftsViewState extends State<_CashierShiftsView> {
       padding: const EdgeInsets.only(bottom: 12),
       child: TextFormField(
         controller: controller,
-        keyboardType: TextInputType.numberWithOptions(
-          decimal: allowDecimal,
-        ),
+        keyboardType: TextInputType.numberWithOptions(decimal: allowDecimal),
         inputFormatters: [
           FilteringTextInputFormatter.allow(
             allowDecimal ? RegExp(r'^\d*\.?\d*') : RegExp(r'^\d+'),
@@ -979,8 +919,9 @@ class _CashierShiftsViewState extends State<_CashierShiftsView> {
             return 'هذا الحقل مطلوب';
           }
 
-          final number =
-              allowDecimal ? double.tryParse(value) : int.tryParse(value);
+          final number = allowDecimal
+              ? double.tryParse(value)
+              : int.tryParse(value);
 
           if (number == null) {
             return 'أدخل قيمة صحيحة';
@@ -1033,24 +974,18 @@ class _CashierShiftsViewState extends State<_CashierShiftsView> {
 
   void _refresh() {
     context.read<CashierShiftsBloc>().add(
-          CashierShiftsEvent.watch(
-            filter: _currentFilter,
-          ),
-        );
+      CashierShiftsEvent.watch(filter: _currentFilter),
+    );
   }
 
   void _applyFilter() {
     context.read<CashierShiftsBloc>().add(
-          CashierShiftsEvent.watch(
-            filter: _currentFilter,
-          ),
-        );
+      CashierShiftsEvent.watch(filter: _currentFilter),
+    );
   }
 
   CashierShiftFilter get _currentFilter {
-    return CashierShiftFilter(
-      status: _selectedStatus,
-    );
+    return CashierShiftFilter(status: _selectedStatus);
   }
 
   Color _statusColor(String status) {
@@ -1132,19 +1067,16 @@ class _StatisticCard extends StatelessWidget {
         side: BorderSide(color: colors.outlineVariant),
       ),
       child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: 10,
-          vertical: 16,
-        ),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 16),
         child: Column(
           children: [
             Icon(icon, color: color, size: 25),
             const SizedBox(height: 10),
             Text(
               value,
-              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
+              style: Theme.of(
+                context,
+              ).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 4),
             Text(
@@ -1167,10 +1099,7 @@ class _StatusBadge extends StatelessWidget {
   final String status;
   final Color color;
 
-  const _StatusBadge({
-    required this.status,
-    required this.color,
-  });
+  const _StatusBadge({required this.status, required this.color});
 
   @override
   Widget build(BuildContext context) {
@@ -1191,10 +1120,7 @@ class _StatusBadge extends StatelessWidget {
     }
 
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 12,
-        vertical: 6,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(20),
@@ -1237,19 +1163,12 @@ class _InfoRow extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(
-            icon,
-            size: 17,
-            color: colors.onSurfaceVariant,
-          ),
+          Icon(icon, size: 17, color: colors.onSurfaceVariant),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
               label,
-              style: TextStyle(
-                color: colors.onSurfaceVariant,
-                fontSize: 13,
-              ),
+              style: TextStyle(color: colors.onSurfaceVariant, fontSize: 13),
             ),
           ),
           const SizedBox(width: 8),
@@ -1278,10 +1197,7 @@ class _SummaryTile extends StatelessWidget {
   final String label;
   final String value;
 
-  const _SummaryTile({
-    required this.label,
-    required this.value,
-  });
+  const _SummaryTile({required this.label, required this.value});
 
   @override
   Widget build(BuildContext context) {
@@ -1296,12 +1212,7 @@ class _SummaryTile extends StatelessWidget {
       child: Row(
         children: [
           Expanded(child: Text(label)),
-          Text(
-            value,
-            style: const TextStyle(
-              fontWeight: FontWeight.bold,
-            ),
-          ),
+          Text(value, style: const TextStyle(fontWeight: FontWeight.bold)),
         ],
       ),
     );

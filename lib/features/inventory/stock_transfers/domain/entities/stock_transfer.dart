@@ -1,4 +1,3 @@
-
 import 'package:equatable/equatable.dart';
 
 import 'stock_transfer_item.dart';
@@ -60,8 +59,7 @@ class StockTransfer extends Equatable {
   double get totalReceivedQuantity =>
       items.fold(0, (sum, item) => sum + item.receivedQuantity);
 
-  double get totalCost =>
-      items.fold(0, (sum, item) => sum + item.totalCost);
+  double get totalCost => items.fold(0, (sum, item) => sum + item.totalCost);
 
   int get itemsCount => items.length;
 
@@ -71,8 +69,7 @@ class StockTransfer extends Equatable {
 
   bool get isShipped => status == 'shipped';
 
-  bool get isPartiallyReceived =>
-      status == 'partially_received';
+  bool get isPartiallyReceived => status == 'partially_received';
 
   bool get isReceived => status == 'received';
 

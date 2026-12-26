@@ -1,14 +1,11 @@
-
 import 'package:injectable/injectable.dart';
 
 import '../../../../../../core/database/app_database.dart';
 import '../../../../../../core/database/daos/master_data/products/product_images_dao.dart';
 import '../database/product_image_local_repository.dart';
 
-
 @LazySingleton(as: ProductImageLocalRepository)
-class ProductImageLocalRepositoryImpl
-    implements ProductImageLocalRepository {
+class ProductImageLocalRepositoryImpl implements ProductImageLocalRepository {
   final ProductImagesDao _dao;
 
   ProductImageLocalRepositoryImpl(this._dao);

@@ -1,4 +1,3 @@
-
 import 'package:fpdart/fpdart.dart';
 
 import 'package:injectable/injectable.dart';

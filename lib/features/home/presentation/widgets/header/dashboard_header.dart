@@ -28,7 +28,7 @@ class DashboardHeader extends StatelessWidget {
                 child: Image.asset(
                   'assets/images/2.png',
                   fit: BoxFit.contain,
-                  errorBuilder: (_, __, ___) => Icon(
+                  errorBuilder: (_, _, _) => Icon(
                     Icons.storefront_rounded,
                     color: colors.primary,
                     size: 27,

@@ -1,4 +1,3 @@
-
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import '../../domain/entities/discount_rule.dart';
@@ -25,8 +24,7 @@ sealed class DiscountRulesEvent with _$DiscountRulesEvent {
   const factory DiscountRulesEvent.watchActive() = _WatchActive;
 
   // Product
-  const factory DiscountRulesEvent.getByProduct(int productId) =
-      _GetByProduct;
+  const factory DiscountRulesEvent.getByProduct(int productId) = _GetByProduct;
 
   // Search
   const factory DiscountRulesEvent.search(String query) = _Search;

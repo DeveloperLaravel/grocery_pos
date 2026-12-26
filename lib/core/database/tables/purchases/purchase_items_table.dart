@@ -1,4 +1,3 @@
-
 import 'package:drift/drift.dart';
 
 import 'purchase_orders_table.dart';
@@ -29,9 +28,7 @@ class PurchaseItems extends Table {
         onDelete: KeyAction.restrict,
       )();
 
-  IntColumn get productUnitId => integer()
-      .nullable()
-      .references(
+  IntColumn get productUnitId => integer().nullable().references(
         ProductUnits,
         #id,
         onDelete: KeyAction.setNull,
@@ -42,12 +39,10 @@ class PurchaseItems extends Table {
   // تحفظ بيانات المنتج كما كانت وقت الشراء
   // =========================================================
 
-  TextColumn get productName =>
-      text().withLength(min: 1, max: 200)();
+  TextColumn get productName => text().withLength(min: 1, max: 200)();
 
-  TextColumn get unitName => text()
-      .withDefault(const Constant('piece'))
-      .withLength(min: 1, max: 50)();
+  TextColumn get unitName =>
+      text().withDefault(const Constant('piece')).withLength(min: 1, max: 50)();
 
   // =========================================================
   // QUANTITY
@@ -56,8 +51,7 @@ class PurchaseItems extends Table {
   RealColumn get quantity => real()();
 
   // معامل التحويل إلى الوحدة الأساسية
-  RealColumn get conversionFactor =>
-      real().withDefault(const Constant(1.0))();
+  RealColumn get conversionFactor => real().withDefault(const Constant(1.0))();
 
   // الكمية بعد التحويل إلى الوحدة الأساسية
   RealColumn get baseQuantity => real()();

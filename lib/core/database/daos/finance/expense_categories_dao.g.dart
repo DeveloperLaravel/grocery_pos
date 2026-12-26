@@ -14,5 +14,7 @@ class ExpenseCategoriesDaoManager {
   ExpenseCategoriesDaoManager(this._db);
   $$ExpenseCategoriesTableTableManager get expenseCategories =>
       $$ExpenseCategoriesTableTableManager(
-          _db.attachedDatabase, _db.expenseCategories);
+        _db.attachedDatabase,
+        _db.expenseCategories,
+      );
 }

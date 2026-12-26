@@ -1,7 +1,5 @@
-
 import 'package:drift/drift.dart';
 import 'package:injectable/injectable.dart';
-
 
 import '../../../../../core/database/app_database.dart';
 import '../../../../../core/database/daos/pos/pos_terminals_dao.dart';
@@ -10,8 +8,7 @@ import '../models/pos_terminal_model.dart';
 import 'pos_terminals_local_data_source.dart';
 
 @LazySingleton(as: PosTerminalsLocalDataSource)
-class PosTerminalsLocalDataSourceImpl
-    implements PosTerminalsLocalDataSource {
+class PosTerminalsLocalDataSourceImpl implements PosTerminalsLocalDataSource {
   final PosTerminalsDao _dao;
 
   PosTerminalsLocalDataSourceImpl(this._dao);
@@ -41,13 +38,14 @@ class PosTerminalsLocalDataSourceImpl
     int? storeId,
     bool activeOnly = false,
   }) {
-    return _dao.watchAllTerminals(
-      storeId: storeId,
-      activeOnly: activeOnly,
-    ).map(
-      (terminals) =>
-          terminals.map(PosTerminalMapper.fromDb).toList(),
-    );
+    return _dao
+        .watchAllTerminals(
+          storeId: storeId,
+          activeOnly: activeOnly,
+        )
+        .map(
+          (terminals) => terminals.map(PosTerminalMapper.fromDb).toList(),
+        );
   }
 
   // =====================================================

@@ -1,4 +1,3 @@
-
 import '../../domain/entities/purchase_receipt.dart';
 import '../../domain/entities/purchase_receipt_item.dart';
 import '../models/purchase_receipt_model.dart';

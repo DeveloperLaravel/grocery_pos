@@ -1,4 +1,3 @@
-
 import '../models/store_model.dart';
 
 abstract class StoresLocalDataSource {

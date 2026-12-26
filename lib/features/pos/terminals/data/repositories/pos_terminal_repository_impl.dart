@@ -1,4 +1,3 @@
-
 import 'package:fpdart/fpdart.dart';
 import 'package:injectable/injectable.dart';
 
@@ -9,8 +8,7 @@ import '../database/pos_terminals_local_data_source.dart';
 import '../mappers/pos_terminal_mapper.dart';
 
 @LazySingleton(as: PosTerminalsRepository)
-class PosTerminalsRepositoryImpl
-    implements PosTerminalsRepository {
+class PosTerminalsRepositoryImpl implements PosTerminalsRepository {
   final PosTerminalsLocalDataSource _localDataSource;
 
   PosTerminalsRepositoryImpl(this._localDataSource);
@@ -30,9 +28,7 @@ class PosTerminalsRepositoryImpl
         activeOnly: activeOnly,
       );
 
-      final terminals = result
-          .map(PosTerminalMapper.toEntity)
-          .toList();
+      final terminals = result.map(PosTerminalMapper.toEntity).toList();
 
       return Right(terminals);
     } catch (e) {
@@ -50,14 +46,11 @@ class PosTerminalsRepositoryImpl
     bool activeOnly = false,
   }) async* {
     try {
-      await for (final result
-          in _localDataSource.watchAllTerminals(
+      await for (final result in _localDataSource.watchAllTerminals(
         storeId: storeId,
         activeOnly: activeOnly,
       )) {
-        final terminals = result
-            .map(PosTerminalMapper.toEntity)
-            .toList();
+        final terminals = result.map(PosTerminalMapper.toEntity).toList();
 
         yield Right(terminals);
       }
@@ -121,8 +114,7 @@ class PosTerminalsRepositoryImpl
     String deviceId,
   ) async {
     try {
-      final result =
-          await _localDataSource.getTerminalByDeviceId(deviceId);
+      final result = await _localDataSource.getTerminalByDeviceId(deviceId);
 
       if (result == null) {
         return const Right(null);

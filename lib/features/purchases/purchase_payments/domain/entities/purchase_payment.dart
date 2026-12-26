@@ -1,4 +1,3 @@
-
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'purchase_payment.freezed.dart';
@@ -11,13 +10,9 @@ abstract class PurchasePayment with _$PurchasePayment {
     required String paymentNumber,
     required double amount,
     required DateTime paymentDate,
-
-    @Default('cash')
-    String paymentMethod,
-
+    @Default('cash') String paymentMethod,
     String? referenceNumber,
     String? notes,
-
     required DateTime createdAt,
     required DateTime updatedAt,
   }) = _PurchasePayment;

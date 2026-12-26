@@ -19,30 +19,30 @@ class StockTransfersBloc
   // Use Cases
   // =====================================================
 
-  final CreateStockTransferUseCase _createTransfer;
-  final AddStockTransferItemUseCase _addItem;
-  final UpdateStockTransferItemUseCase _updateItem;
-  final RemoveStockTransferItemUseCase _removeItem;
-  final DeleteDraftStockTransferUseCase _deleteDraft;
+  final CreateStockTransferUseCase createTransfer;
+  final AddStockTransferItemUseCase addItem;
+  final UpdateStockTransferItemUseCase updateItem;
+  final RemoveStockTransferItemUseCase removeItem;
+  final DeleteDraftStockTransferUseCase deleteDraft;
 
-  final ApproveStockTransferUseCase _approveTransfer;
-  final ShipStockTransferUseCase _shipTransfer;
-  final ReceiveStockTransferItemUseCase _receiveItem;
-  final CancelStockTransferUseCase _cancelTransfer;
+  final ApproveStockTransferUseCase approveTransfer;
+  final ShipStockTransferUseCase shipTransfer;
+  final ReceiveStockTransferItemUseCase receiveItem;
+  final CancelStockTransferUseCase cancelTransfer;
 
-  final GetAllStockTransfersUseCase _getAll;
-  final GetStockTransferByIdUseCase _getById;
-  final GetStockTransferByNumberUseCase _getByNumber;
-  final GetStockTransferItemsUseCase _getItems;
-  final GetStockTransfersByStatusUseCase _getByStatus;
-  final GetStockTransfersByStoreUseCase _getByStore;
+  final GetAllStockTransfersUseCase getAll;
+  final GetStockTransferByIdUseCase getById;
+  final GetStockTransferByNumberUseCase getByNumber;
+  final GetStockTransferItemsUseCase getItems;
+  final GetStockTransfersByStatusUseCase getByStatus;
+  final GetStockTransfersByStoreUseCase getByStore;
 
-  final WatchAllStockTransfersUseCase _watchAll;
-  final WatchStockTransfersByStatusUseCase _watchByStatus;
-  final WatchStockTransferItemsUseCase _watchItems;
+  final WatchAllStockTransfersUseCase watchAll;
+  final WatchStockTransfersByStatusUseCase watchByStatus;
+  final WatchStockTransferItemsUseCase watchItems;
 
-  final CountStockTransfersUseCase _countAll;
-  final CountStockTransfersByStatusUseCase _countByStatus;
+  final CountStockTransfersUseCase countAll;
+  final CountStockTransfersByStatusUseCase countByStatus;
 
   // =====================================================
   // Stream Subscriptions
@@ -56,47 +56,27 @@ class StockTransfersBloc
   // =====================================================
 
   StockTransfersBloc({
-    required CreateStockTransferUseCase createTransfer,
-    required AddStockTransferItemUseCase addItem,
-    required UpdateStockTransferItemUseCase updateItem,
-    required RemoveStockTransferItemUseCase removeItem,
-    required DeleteDraftStockTransferUseCase deleteDraft,
-    required ApproveStockTransferUseCase approveTransfer,
-    required ShipStockTransferUseCase shipTransfer,
-    required ReceiveStockTransferItemUseCase receiveItem,
-    required CancelStockTransferUseCase cancelTransfer,
-    required GetAllStockTransfersUseCase getAll,
-    required GetStockTransferByIdUseCase getById,
-    required GetStockTransferByNumberUseCase getByNumber,
-    required GetStockTransferItemsUseCase getItems,
-    required GetStockTransfersByStatusUseCase getByStatus,
-    required GetStockTransfersByStoreUseCase getByStore,
-    required WatchAllStockTransfersUseCase watchAll,
-    required WatchStockTransfersByStatusUseCase watchByStatus,
-    required WatchStockTransferItemsUseCase watchItems,
-    required CountStockTransfersUseCase countAll,
-    required CountStockTransfersByStatusUseCase countByStatus,
-  })  : _createTransfer = createTransfer,
-        _addItem = addItem,
-        _updateItem = updateItem,
-        _removeItem = removeItem,
-        _deleteDraft = deleteDraft,
-        _approveTransfer = approveTransfer,
-        _shipTransfer = shipTransfer,
-        _receiveItem = receiveItem,
-        _cancelTransfer = cancelTransfer,
-        _getAll = getAll,
-        _getById = getById,
-        _getByNumber = getByNumber,
-        _getItems = getItems,
-        _getByStatus = getByStatus,
-        _getByStore = getByStore,
-        _watchAll = watchAll,
-        _watchByStatus = watchByStatus,
-        _watchItems = watchItems,
-        _countAll = countAll,
-        _countByStatus = countByStatus,
-        super(const StockTransfersState()) {
+    required this.createTransfer,
+    required this.addItem,
+    required this.updateItem,
+    required this.removeItem,
+    required this.deleteDraft,
+    required this.approveTransfer,
+    required this.shipTransfer,
+    required this.receiveItem,
+    required this.cancelTransfer,
+    required this.getAll,
+    required this.getById,
+    required this.getByNumber,
+    required this.getItems,
+    required this.getByStatus,
+    required this.getByStore,
+    required this.watchAll,
+    required this.watchByStatus,
+    required this.watchItems,
+    required this.countAll,
+    required this.countByStatus,
+  }) : super(const StockTransfersState()) {
     on<StockTransfersEvent>(_onEvent);
   }
 
@@ -136,14 +116,14 @@ class StockTransfersBloc
       // =================================================
 
       case CreateTransferEvent(
-          :final transferNumber,
-          :final fromStoreId,
-          :final toStoreId,
-          :final transferDate,
-          :final expectedArrivalDate,
-          :final note,
-          :final createdBy,
-        ):
+        :final transferNumber,
+        :final fromStoreId,
+        :final toStoreId,
+        :final transferDate,
+        :final expectedArrivalDate,
+        :final note,
+        :final createdBy,
+      ):
         await _create(
           transferNumber: transferNumber,
           fromStoreId: fromStoreId,
@@ -156,15 +136,15 @@ class StockTransfersBloc
         );
 
       case AddTransferItemEvent(
-          :final transferId,
-          :final productId,
-          :final productUnitId,
-          :final unitName,
-          :final enteredQuantity,
-          :final conversionFactor,
-          :final unitCost,
-          :final note,
-        ):
+        :final transferId,
+        :final productId,
+        :final productUnitId,
+        :final unitName,
+        :final enteredQuantity,
+        :final conversionFactor,
+        :final unitCost,
+        :final note,
+      ):
         await _addTransferItem(
           transferId: transferId,
           productId: productId,
@@ -178,11 +158,11 @@ class StockTransfersBloc
         );
 
       case UpdateTransferItemEvent(
-          :final itemId,
-          :final enteredQuantity,
-          :final unitCost,
-          :final note,
-        ):
+        :final itemId,
+        :final enteredQuantity,
+        :final unitCost,
+        :final note,
+      ):
         await _updateTransferItem(
           itemId: itemId,
           enteredQuantity: enteredQuantity,
@@ -201,10 +181,7 @@ class StockTransfersBloc
       // Workflow
       // =================================================
 
-      case ApproveTransferEvent(
-          :final transferId,
-          :final approvedBy,
-        ):
+      case ApproveTransferEvent(:final transferId, :final approvedBy):
         await _approve(
           transferId: transferId,
           approvedBy: approvedBy,
@@ -212,10 +189,10 @@ class StockTransfersBloc
         );
 
       case ShipTransferEvent(
-          :final transferId,
-          :final shippedBy,
-          :final shippedAt,
-        ):
+        :final transferId,
+        :final shippedBy,
+        :final shippedAt,
+      ):
         await _ship(
           transferId: transferId,
           shippedBy: shippedBy,
@@ -224,12 +201,12 @@ class StockTransfersBloc
         );
 
       case ReceiveTransferItemEvent(
-          :final itemId,
-          :final receivedEnteredQuantity,
-          :final receivedBy,
-          :final receivedAt,
-          :final note,
-        ):
+        :final itemId,
+        :final receivedEnteredQuantity,
+        :final receivedBy,
+        :final receivedAt,
+        :final note,
+      ):
         await _receive(
           itemId: itemId,
           receivedEnteredQuantity: receivedEnteredQuantity,
@@ -263,24 +240,21 @@ class StockTransfersBloc
       // =================================================
 
       case TransfersUpdatedEvent(:final transfers):
-        emit(state.copyWith(
-          transfers: transfers,
-          isLoading: false,
-          errorMessage: null,
-        ));
+        emit(
+          state.copyWith(
+            transfers: transfers,
+            isLoading: false,
+            errorMessage: null,
+          ),
+        );
 
       case TransferItemsUpdatedEvent(:final items):
-        emit(state.copyWith(
-          items: items,
-          isLoading: false,
-          errorMessage: null,
-        ));
+        emit(
+          state.copyWith(items: items, isLoading: false, errorMessage: null),
+        );
 
       case TransferStreamErrorEvent(:final message):
-        emit(state.copyWith(
-          isLoading: false,
-          errorMessage: message,
-        ));
+        emit(state.copyWith(isLoading: false, errorMessage: message));
 
       // =================================================
       // Statistics
@@ -297,10 +271,7 @@ class StockTransfersBloc
       // =================================================
 
       case ClearTransferMessagesEvent():
-        emit(state.copyWith(
-          errorMessage: null,
-          successMessage: null,
-        ));
+        emit(state.copyWith(errorMessage: null, successMessage: null));
     }
   }
 
@@ -308,44 +279,41 @@ class StockTransfersBloc
   // Queries
   // =====================================================
 
-  Future<void> _loadAll(
-    Emitter<StockTransfersState> emit,
-  ) async {
+  Future<void> _loadAll(Emitter<StockTransfersState> emit) async {
     emit(state.copyWith(isLoading: true, errorMessage: null));
 
-    final result = await _getAll.run();
+    final result = await getAll.run();
 
     result.fold(
-      (error) => emit(state.copyWith(
-        isLoading: false,
-        errorMessage: error.toString(),
-      )),
-      (transfers) => emit(state.copyWith(
-        isLoading: false,
-        transfers: transfers,
-        errorMessage: null,
-      )),
+      (error) => emit(
+        state.copyWith(isLoading: false, errorMessage: error.toString()),
+      ),
+      (transfers) => emit(
+        state.copyWith(
+          isLoading: false,
+          transfers: transfers,
+          errorMessage: null,
+        ),
+      ),
     );
   }
 
-  Future<void> _loadById(
-    int id,
-    Emitter<StockTransfersState> emit,
-  ) async {
+  Future<void> _loadById(int id, Emitter<StockTransfersState> emit) async {
     emit(state.copyWith(isLoading: true, errorMessage: null));
 
-    final result = await _getById.run(id);
+    final result = await getById.run(id);
 
     result.fold(
-      (error) => emit(state.copyWith(
-        isLoading: false,
-        errorMessage: error.toString(),
-      )),
-      (transfer) => emit(state.copyWith(
-        isLoading: false,
-        selectedTransfer: transfer,
-        items: transfer?.items ?? [],
-      )),
+      (error) => emit(
+        state.copyWith(isLoading: false, errorMessage: error.toString()),
+      ),
+      (transfer) => emit(
+        state.copyWith(
+          isLoading: false,
+          selectedTransfer: transfer,
+          items: transfer?.items ?? [],
+        ),
+      ),
     );
   }
 
@@ -355,18 +323,19 @@ class StockTransfersBloc
   ) async {
     emit(state.copyWith(isLoading: true, errorMessage: null));
 
-    final result = await _getByNumber.run(number);
+    final result = await getByNumber.run(number);
 
     result.fold(
-      (error) => emit(state.copyWith(
-        isLoading: false,
-        errorMessage: error.toString(),
-      )),
-      (transfer) => emit(state.copyWith(
-        isLoading: false,
-        selectedTransfer: transfer,
-        items: transfer?.items ?? [],
-      )),
+      (error) => emit(
+        state.copyWith(isLoading: false, errorMessage: error.toString()),
+      ),
+      (transfer) => emit(
+        state.copyWith(
+          isLoading: false,
+          selectedTransfer: transfer,
+          items: transfer?.items ?? [],
+        ),
+      ),
     );
   }
 
@@ -376,17 +345,13 @@ class StockTransfersBloc
   ) async {
     emit(state.copyWith(isLoading: true, errorMessage: null));
 
-    final result = await _getItems.run(transferId);
+    final result = await getItems.run(transferId);
 
     result.fold(
-      (error) => emit(state.copyWith(
-        isLoading: false,
-        errorMessage: error.toString(),
-      )),
-      (items) => emit(state.copyWith(
-        isLoading: false,
-        items: items,
-      )),
+      (error) => emit(
+        state.copyWith(isLoading: false, errorMessage: error.toString()),
+      ),
+      (items) => emit(state.copyWith(isLoading: false, items: items)),
     );
   }
 
@@ -394,23 +359,22 @@ class StockTransfersBloc
     String status,
     Emitter<StockTransfersState> emit,
   ) async {
-    emit(state.copyWith(
-      isLoading: true,
-      selectedStatus: status,
-      errorMessage: null,
-    ));
+    emit(
+      state.copyWith(
+        isLoading: true,
+        selectedStatus: status,
+        errorMessage: null,
+      ),
+    );
 
-    final result = await _getByStatus.run(status);
+    final result = await getByStatus.run(status);
 
     result.fold(
-      (error) => emit(state.copyWith(
-        isLoading: false,
-        errorMessage: error.toString(),
-      )),
-      (transfers) => emit(state.copyWith(
-        isLoading: false,
-        transfers: transfers,
-      )),
+      (error) => emit(
+        state.copyWith(isLoading: false, errorMessage: error.toString()),
+      ),
+      (transfers) =>
+          emit(state.copyWith(isLoading: false, transfers: transfers)),
     );
   }
 
@@ -420,17 +384,14 @@ class StockTransfersBloc
   ) async {
     emit(state.copyWith(isLoading: true, errorMessage: null));
 
-    final result = await _getByStore.run(storeId);
+    final result = await getByStore.run(storeId);
 
     result.fold(
-      (error) => emit(state.copyWith(
-        isLoading: false,
-        errorMessage: error.toString(),
-      )),
-      (transfers) => emit(state.copyWith(
-        isLoading: false,
-        transfers: transfers,
-      )),
+      (error) => emit(
+        state.copyWith(isLoading: false, errorMessage: error.toString()),
+      ),
+      (transfers) =>
+          emit(state.copyWith(isLoading: false, transfers: transfers)),
     );
   }
 
@@ -450,7 +411,7 @@ class StockTransfersBloc
   }) async {
     emit(state.copyWith(isSubmitting: true, errorMessage: null));
 
-    final result = await _createTransfer.run(
+    final result = await createTransfer.run(
       transferNumber: transferNumber,
       fromStoreId: fromStoreId,
       toStoreId: toStoreId,
@@ -461,15 +422,16 @@ class StockTransfersBloc
     );
 
     result.fold(
-      (error) => emit(state.copyWith(
-        isSubmitting: false,
-        errorMessage: error.toString(),
-      )),
+      (error) => emit(
+        state.copyWith(isSubmitting: false, errorMessage: error.toString()),
+      ),
       (id) {
-        emit(state.copyWith(
-          isSubmitting: false,
-          successMessage: 'تم إنشاء التحويل بنجاح',
-        ));
+        emit(
+          state.copyWith(
+            isSubmitting: false,
+            successMessage: 'تم إنشاء التحويل بنجاح',
+          ),
+        );
         add(const StockTransfersEvent.loadAll());
         add(StockTransfersEvent.loadById(id));
       },
@@ -489,7 +451,7 @@ class StockTransfersBloc
   }) async {
     emit(state.copyWith(isSubmitting: true, errorMessage: null));
 
-    final result = await _addItem.run(
+    final result = await addItem.run(
       transferId: transferId,
       productId: productId,
       productUnitId: productUnitId,
@@ -501,15 +463,16 @@ class StockTransfersBloc
     );
 
     result.fold(
-      (error) => emit(state.copyWith(
-        isSubmitting: false,
-        errorMessage: error.toString(),
-      )),
+      (error) => emit(
+        state.copyWith(isSubmitting: false, errorMessage: error.toString()),
+      ),
       (_) {
-        emit(state.copyWith(
-          isSubmitting: false,
-          successMessage: 'تمت إضافة المنتج للتحويل',
-        ));
+        emit(
+          state.copyWith(
+            isSubmitting: false,
+            successMessage: 'تمت إضافة المنتج للتحويل',
+          ),
+        );
         add(StockTransfersEvent.loadItems(transferId));
       },
     );
@@ -524,7 +487,7 @@ class StockTransfersBloc
   }) async {
     emit(state.copyWith(isSubmitting: true, errorMessage: null));
 
-    final result = await _updateItem.run(
+    final result = await updateItem.run(
       itemId: itemId,
       enteredQuantity: enteredQuantity,
       unitCost: unitCost,
@@ -532,20 +495,20 @@ class StockTransfersBloc
     );
 
     result.fold(
-      (error) => emit(state.copyWith(
-        isSubmitting: false,
-        errorMessage: error.toString(),
-      )),
+      (error) => emit(
+        state.copyWith(isSubmitting: false, errorMessage: error.toString()),
+      ),
       (success) {
-        emit(state.copyWith(
-          isSubmitting: false,
-          successMessage:
-              success ? 'تم تحديث المنتج بنجاح' : 'لم يتم تحديث المنتج',
-        ));
+        emit(
+          state.copyWith(
+            isSubmitting: false,
+            successMessage: success
+                ? 'تم تحديث المنتج بنجاح'
+                : 'لم يتم تحديث المنتج',
+          ),
+        );
         if (success && state.selectedTransfer != null) {
-          add(StockTransfersEvent.loadItems(
-            state.selectedTransfer!.id,
-          ));
+          add(StockTransfersEvent.loadItems(state.selectedTransfer!.id));
         }
       },
     );
@@ -557,23 +520,23 @@ class StockTransfersBloc
   ) async {
     emit(state.copyWith(isSubmitting: true, errorMessage: null));
 
-    final result = await _removeItem.run(itemId);
+    final result = await removeItem.run(itemId);
 
     result.fold(
-      (error) => emit(state.copyWith(
-        isSubmitting: false,
-        errorMessage: error.toString(),
-      )),
+      (error) => emit(
+        state.copyWith(isSubmitting: false, errorMessage: error.toString()),
+      ),
       (success) {
-        emit(state.copyWith(
-          isSubmitting: false,
-          successMessage:
-              success ? 'تم حذف المنتج من التحويل' : 'تعذر حذف المنتج',
-        ));
+        emit(
+          state.copyWith(
+            isSubmitting: false,
+            successMessage: success
+                ? 'تم حذف المنتج من التحويل'
+                : 'تعذر حذف المنتج',
+          ),
+        );
         if (success && state.selectedTransfer != null) {
-          add(StockTransfersEvent.loadItems(
-            state.selectedTransfer!.id,
-          ));
+          add(StockTransfersEvent.loadItems(state.selectedTransfer!.id));
         }
       },
     );
@@ -585,21 +548,23 @@ class StockTransfersBloc
   ) async {
     emit(state.copyWith(isSubmitting: true, errorMessage: null));
 
-    final result = await _deleteDraft.run(transferId);
+    final result = await deleteDraft.run(transferId);
 
     result.fold(
-      (error) => emit(state.copyWith(
-        isSubmitting: false,
-        errorMessage: error.toString(),
-      )),
+      (error) => emit(
+        state.copyWith(isSubmitting: false, errorMessage: error.toString()),
+      ),
       (success) {
-        emit(state.copyWith(
-          isSubmitting: false,
-          selectedTransfer: null,
-          items: [],
-          successMessage:
-              success ? 'تم حذف مسودة التحويل' : 'لم يتم حذف التحويل',
-        ));
+        emit(
+          state.copyWith(
+            isSubmitting: false,
+            selectedTransfer: null,
+            items: [],
+            successMessage: success
+                ? 'تم حذف مسودة التحويل'
+                : 'لم يتم حذف التحويل',
+          ),
+        );
         if (success) add(const StockTransfersEvent.loadAll());
       },
     );
@@ -616,17 +581,12 @@ class StockTransfersBloc
   }) async {
     emit(state.copyWith(isSubmitting: true, errorMessage: null));
 
-    final result = await _approveTransfer.run(
+    final result = await approveTransfer.run(
       transferId: transferId,
       approvedBy: approvedBy,
     );
 
-    _handleWorkflowResult(
-      result,
-      emit,
-      'تم اعتماد التحويل بنجاح',
-      transferId,
-    );
+    _handleWorkflowResult(result, emit, 'تم اعتماد التحويل بنجاح', transferId);
   }
 
   Future<void> _ship({
@@ -637,18 +597,13 @@ class StockTransfersBloc
   }) async {
     emit(state.copyWith(isSubmitting: true, errorMessage: null));
 
-    final result = await _shipTransfer.run(
+    final result = await shipTransfer.run(
       transferId: transferId,
       shippedBy: shippedBy,
       shippedAt: shippedAt,
     );
 
-    _handleWorkflowResult(
-      result,
-      emit,
-      'تم إرسال التحويل بنجاح',
-      transferId,
-    );
+    _handleWorkflowResult(result, emit, 'تم إرسال التحويل بنجاح', transferId);
   }
 
   Future<void> _receive({
@@ -661,7 +616,7 @@ class StockTransfersBloc
   }) async {
     emit(state.copyWith(isSubmitting: true, errorMessage: null));
 
-    final result = await _receiveItem.run(
+    final result = await receiveItem.run(
       itemId: itemId,
       receivedEnteredQuantity: receivedEnteredQuantity,
       receivedBy: receivedBy,
@@ -670,23 +625,20 @@ class StockTransfersBloc
     );
 
     result.fold(
-      (error) => emit(state.copyWith(
-        isSubmitting: false,
-        errorMessage: error.toString(),
-      )),
+      (error) => emit(
+        state.copyWith(isSubmitting: false, errorMessage: error.toString()),
+      ),
       (_) {
-        emit(state.copyWith(
-          isSubmitting: false,
-          successMessage: 'تم استلام الكمية بنجاح',
-        ));
+        emit(
+          state.copyWith(
+            isSubmitting: false,
+            successMessage: 'تم استلام الكمية بنجاح',
+          ),
+        );
 
         if (state.selectedTransfer != null) {
-          add(StockTransfersEvent.loadById(
-            state.selectedTransfer!.id,
-          ));
-          add(StockTransfersEvent.loadItems(
-            state.selectedTransfer!.id,
-          ));
+          add(StockTransfersEvent.loadById(state.selectedTransfer!.id));
+          add(StockTransfersEvent.loadItems(state.selectedTransfer!.id));
         }
 
         add(const StockTransfersEvent.loadAll());
@@ -700,14 +652,9 @@ class StockTransfersBloc
   ) async {
     emit(state.copyWith(isSubmitting: true, errorMessage: null));
 
-    final result = await _cancelTransfer.run(transferId);
+    final result = await cancelTransfer.run(transferId);
 
-    _handleWorkflowResult(
-      result,
-      emit,
-      'تم إلغاء التحويل بنجاح',
-      transferId,
-    );
+    _handleWorkflowResult(result, emit, 'تم إلغاء التحويل بنجاح', transferId);
   }
 
   void _handleWorkflowResult(
@@ -717,15 +664,11 @@ class StockTransfersBloc
     int transferId,
   ) {
     result.fold(
-      (error) => emit(state.copyWith(
-        isSubmitting: false,
-        errorMessage: error.toString(),
-      )),
+      (error) => emit(
+        state.copyWith(isSubmitting: false, errorMessage: error.toString()),
+      ),
       (_) {
-        emit(state.copyWith(
-          isSubmitting: false,
-          successMessage: message,
-        ));
+        emit(state.copyWith(isSubmitting: false, successMessage: message));
 
         add(StockTransfersEvent.loadById(transferId));
         add(const StockTransfersEvent.loadAll());
@@ -740,7 +683,7 @@ class StockTransfersBloc
   Future<void> _startWatchAll() async {
     await _cancelTransfersSubscription();
 
-    _transfersSubscription = _watchAll.run().listen(
+    _transfersSubscription = watchAll.run().listen(
       (transfers) {
         if (!isClosed) {
           add(StockTransfersEvent.transfersUpdated(transfers));
@@ -757,35 +700,39 @@ class StockTransfersBloc
   Future<void> _startWatchByStatus(String status) async {
     await _cancelTransfersSubscription();
 
-    _transfersSubscription = _watchByStatus.run(status).listen(
-      (transfers) {
-        if (!isClosed) {
-          add(StockTransfersEvent.transfersUpdated(transfers));
-        }
-      },
-      onError: (Object error) {
-        if (!isClosed) {
-          add(StockTransfersEvent.streamError(error.toString()));
-        }
-      },
-    );
+    _transfersSubscription = watchByStatus
+        .run(status)
+        .listen(
+          (transfers) {
+            if (!isClosed) {
+              add(StockTransfersEvent.transfersUpdated(transfers));
+            }
+          },
+          onError: (Object error) {
+            if (!isClosed) {
+              add(StockTransfersEvent.streamError(error.toString()));
+            }
+          },
+        );
   }
 
   Future<void> _startWatchItems(int transferId) async {
     await _cancelItemsSubscription();
 
-    _itemsSubscription = _watchItems.run(transferId).listen(
-      (items) {
-        if (!isClosed) {
-          add(StockTransfersEvent.itemsUpdated(items));
-        }
-      },
-      onError: (Object error) {
-        if (!isClosed) {
-          add(StockTransfersEvent.streamError(error.toString()));
-        }
-      },
-    );
+    _itemsSubscription = watchItems
+        .run(transferId)
+        .listen(
+          (items) {
+            if (!isClosed) {
+              add(StockTransfersEvent.itemsUpdated(items));
+            }
+          },
+          onError: (Object error) {
+            if (!isClosed) {
+              add(StockTransfersEvent.streamError(error.toString()));
+            }
+          },
+        );
   }
 
   Future<void> _stopWatching() async {
@@ -807,18 +754,12 @@ class StockTransfersBloc
   // Statistics
   // =====================================================
 
-  Future<void> _countTransfers(
-    Emitter<StockTransfersState> emit,
-  ) async {
-    final result = await _countAll.run();
+  Future<void> _countTransfers(Emitter<StockTransfersState> emit) async {
+    final result = await countAll.run();
 
     result.fold(
-      (error) => emit(state.copyWith(
-        errorMessage: error.toString(),
-      )),
-      (count) => emit(state.copyWith(
-        totalCount: count,
-      )),
+      (error) => emit(state.copyWith(errorMessage: error.toString())),
+      (count) => emit(state.copyWith(totalCount: count)),
     );
   }
 
@@ -826,16 +767,12 @@ class StockTransfersBloc
     String status,
     Emitter<StockTransfersState> emit,
   ) async {
-    final result = await _countByStatus.run(status);
+    final result = await countByStatus.run(status);
 
     result.fold(
-      (error) => emit(state.copyWith(
-        errorMessage: error.toString(),
-      )),
-      (count) => emit(state.copyWith(
-        statusCount: count,
-        selectedStatus: status,
-      )),
+      (error) => emit(state.copyWith(errorMessage: error.toString())),
+      (count) =>
+          emit(state.copyWith(statusCount: count, selectedStatus: status)),
     );
   }
 

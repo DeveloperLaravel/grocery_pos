@@ -6,22 +6,13 @@ import '../bloc/product_stocks_bloc.dart';
 import '../bloc/product_stocks_event.dart';
 import '../bloc/product_stocks_state.dart';
 
-enum StockFilter {
-  all,
-  low,
-  out,
-  inactive,
-}
+enum StockFilter { all, low, out, inactive }
 
 class ProductStocksPage extends StatefulWidget {
   final int storeId;
   final String? storeName;
 
-  const ProductStocksPage({
-    super.key,
-    required this.storeId,
-    this.storeName,
-  });
+  const ProductStocksPage({super.key, required this.storeId, this.storeName});
 
   @override
   State<ProductStocksPage> createState() => _ProductStocksPageState();
@@ -42,23 +33,11 @@ class _ProductStocksPageState extends State<ProductStocksPage> {
   void _loadStocks() {
     final bloc = context.read<ProductStocksBloc>();
 
-    bloc.add(
-      ProductStocksEvent.loadByStore(
-        storeId: widget.storeId,
-      ),
-    );
+    bloc.add(ProductStocksEvent.loadByStore(storeId: widget.storeId));
 
-    bloc.add(
-      ProductStocksEvent.loadStatistics(
-        storeId: widget.storeId,
-      ),
-    );
+    bloc.add(ProductStocksEvent.loadStatistics(storeId: widget.storeId));
 
-    bloc.add(
-      ProductStocksEvent.watchByStore(
-        storeId: widget.storeId,
-      ),
-    );
+    bloc.add(ProductStocksEvent.watchByStore(storeId: widget.storeId));
   }
 
   @override
@@ -71,30 +50,21 @@ class _ProductStocksPageState extends State<ProductStocksPage> {
   void _refresh() {
     final bloc = context.read<ProductStocksBloc>();
 
-    bloc.add(
-      ProductStocksEvent.loadByStore(
-        storeId: widget.storeId,
-      ),
-    );
+    bloc.add(ProductStocksEvent.loadByStore(storeId: widget.storeId));
 
-    bloc.add(
-      ProductStocksEvent.loadStatistics(
-        storeId: widget.storeId,
-      ),
-    );
+    bloc.add(ProductStocksEvent.loadStatistics(storeId: widget.storeId));
   }
 
   // =====================================================
   // Filtering
   // =====================================================
 
-  List<ProductStock> _filterStocks(
-    List<ProductStock> stocks,
-  ) {
+  List<ProductStock> _filterStocks(List<ProductStock> stocks) {
     final query = _searchController.text.trim().toLowerCase();
 
     return stocks.where((stock) {
-      final matchesSearch = query.isEmpty ||
+      final matchesSearch =
+          query.isEmpty ||
           stock.productId.toString().contains(query) ||
           stock.id.toString().contains(query);
 
@@ -120,9 +90,7 @@ class _ProductStocksPageState extends State<ProductStocksPage> {
   // Activation
   // =====================================================
 
-  Future<void> _toggleStatus(
-    ProductStock stock,
-  ) async {
+  Future<void> _toggleStatus(ProductStock stock) async {
     final action = stock.isActive ? 'إيقاف' : 'تفعيل';
 
     final confirmed = await showDialog<bool>(
@@ -153,13 +121,9 @@ class _ProductStocksPageState extends State<ProductStocksPage> {
     final bloc = context.read<ProductStocksBloc>();
 
     if (stock.isActive) {
-      bloc.add(
-        ProductStocksEvent.deactivate(id: stock.id),
-      );
+      bloc.add(ProductStocksEvent.deactivate(id: stock.id));
     } else {
-      bloc.add(
-        ProductStocksEvent.activate(id: stock.id),
-      );
+      bloc.add(ProductStocksEvent.activate(id: stock.id));
     }
   }
 
@@ -169,8 +133,8 @@ class _ProductStocksPageState extends State<ProductStocksPage> {
 
   void _showDetails(ProductStock stock) {
     context.read<ProductStocksBloc>().add(
-          ProductStocksEvent.selectStock(stock: stock),
-        );
+      ProductStocksEvent.selectStock(stock: stock),
+    );
 
     showDialog<void>(
       context: context,
@@ -218,11 +182,9 @@ class _ProductStocksPageState extends State<ProductStocksPage> {
       builder: (context, state) {
         final stocks = _filterStocks(state.stocks);
 
-        final totalValue =
-            state.stocks.where((stock) => stock.isActive).fold<double>(
-                  0,
-                  (sum, stock) => sum + stock.stockValue,
-                );
+        final totalValue = state.stocks
+            .where((stock) => stock.isActive)
+            .fold<double>(0, (sum, stock) => sum + stock.stockValue);
 
         return Scaffold(
           body: SafeArea(
@@ -278,7 +240,8 @@ class _ProductStocksPageState extends State<ProductStocksPage> {
                                 total: state.stocks.length,
                                 low: state.stocks
                                     .where(
-                                        (e) => e.isLowStock && !e.isOutOfStock)
+                                      (e) => e.isLowStock && !e.isOutOfStock,
+                                    )
                                     .length,
                                 out: state.stocks
                                     .where((e) => e.isOutOfStock)
@@ -311,8 +274,9 @@ class _ProductStocksPageState extends State<ProductStocksPage> {
                                   ),
                                   Text(
                                     '${stocks.length} منتج',
-                                    style:
-                                        Theme.of(context).textTheme.bodySmall,
+                                    style: Theme.of(
+                                      context,
+                                    ).textTheme.bodySmall,
                                   ),
                                 ],
                               ),
@@ -326,36 +290,34 @@ class _ProductStocksPageState extends State<ProductStocksPage> {
                         if (state.isLoading && state.stocks.isEmpty)
                           const SliverFillRemaining(
                             hasScrollBody: false,
-                            child: Center(
-                              child: CircularProgressIndicator(),
-                            ),
+                            child: Center(child: CircularProgressIndicator()),
                           )
-
                         // Error
                         else if (state.errorMessage != null &&
                             state.stocks.isEmpty)
                           SliverFillRemaining(
                             hasScrollBody: false,
-                            child: _ErrorState(
-                              onRetry: _refresh,
-                            ),
+                            child: _ErrorState(onRetry: _refresh),
                           )
-
                         // Empty
                         else if (stocks.isEmpty)
                           SliverFillRemaining(
                             hasScrollBody: false,
                             child: ProductStocksEmptyState(
-                              searching: _searchController.text.isNotEmpty ||
+                              searching:
+                                  _searchController.text.isNotEmpty ||
                                   _filter != StockFilter.all,
                             ),
                           )
-
                         // Responsive list
                         else
                           SliverPadding(
                             padding: const EdgeInsetsDirectional.fromSTEB(
-                                20, 0, 20, 24),
+                              20,
+                              0,
+                              20,
+                              24,
+                            ),
                             sliver: SliverLayoutBuilder(
                               builder: (context, constraints) {
                                 final width = MediaQuery.sizeOf(context).width;
@@ -372,7 +334,7 @@ class _ProductStocksPageState extends State<ProductStocksPage> {
 
                                 return SliverList.separated(
                                   itemCount: stocks.length,
-                                  separatorBuilder: (_, __) =>
+                                  separatorBuilder: (_, _) =>
                                       const SizedBox(height: 12),
                                   itemBuilder: (context, index) {
                                     final stock = stocks[index];
@@ -424,12 +386,7 @@ class ProductStocksHeader extends StatelessWidget {
     final theme = Theme.of(context);
 
     return Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(
-        20,
-        18,
-        20,
-        12,
-      ),
+      padding: const EdgeInsetsDirectional.fromSTEB(20, 18, 20, 12),
       child: Row(
         children: [
           Container(
@@ -471,9 +428,7 @@ class ProductStocksHeader extends StatelessWidget {
                 ? const SizedBox(
                     width: 19,
                     height: 19,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                    ),
+                    child: CircularProgressIndicator(strokeWidth: 2),
                   )
                 : const Icon(Icons.refresh_rounded),
           ),
@@ -508,8 +463,8 @@ class ProductStocksStatistics extends StatelessWidget {
         final columns = constraints.maxWidth >= 850
             ? 4
             : constraints.maxWidth >= 500
-                ? 2
-                : 2;
+            ? 2
+            : 2;
 
         return GridView.count(
           crossAxisCount: columns,
@@ -575,9 +530,7 @@ class _StatisticsCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: theme.colorScheme.surface,
         borderRadius: BorderRadius.circular(17),
-        border: Border.all(
-          color: theme.colorScheme.outlineVariant,
-        ),
+        border: Border.all(color: theme.colorScheme.outlineVariant),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -610,10 +563,7 @@ class _StatisticsCard extends StatelessWidget {
                 ),
                 if (subtitle != null) ...[
                   const SizedBox(width: 5),
-                  Text(
-                    subtitle!,
-                    style: theme.textTheme.bodySmall,
-                  ),
+                  Text(subtitle!, style: theme.textTheme.bodySmall),
                 ],
               ],
             ),
@@ -786,9 +736,7 @@ class ProductStockCard extends StatelessWidget {
                       ),
                       PopupMenuItem(
                         value: 'toggle',
-                        child: Text(
-                          stock.isActive ? 'تعطيل' : 'تفعيل',
-                        ),
+                        child: Text(stock.isActive ? 'تعطيل' : 'تفعيل'),
                       ),
                     ],
                   ),
@@ -824,8 +772,10 @@ class ProductStockCard extends StatelessWidget {
                 child: LinearProgressIndicator(
                   minHeight: 7,
                   value: stock.maxStock != null && stock.maxStock! > 0
-                      ? (stock.availableQuantity / stock.maxStock!)
-                          .clamp(0.0, 1.0)
+                      ? (stock.availableQuantity / stock.maxStock!).clamp(
+                          0.0,
+                          1.0,
+                        )
                       : null,
                   backgroundColor: theme.colorScheme.surfaceContainerHighest,
                   color: statusColor,
@@ -861,28 +811,21 @@ class _StockMetric extends StatelessWidget {
   final String value;
   final Color? color;
 
-  const _StockMetric({
-    required this.title,
-    required this.value,
-    this.color,
-  });
+  const _StockMetric({required this.title, required this.value, this.color});
 
   @override
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          title,
-          style: Theme.of(context).textTheme.bodySmall,
-        ),
+        Text(title, style: Theme.of(context).textTheme.bodySmall),
         const SizedBox(height: 4),
         Text(
           value,
           style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.bold,
-                color: color,
-              ),
+            fontWeight: FontWeight.bold,
+            color: color,
+          ),
         ),
       ],
     );
@@ -903,9 +846,7 @@ Color _stockColor(ProductStock stock) {
 class _StockStatusBadge extends StatelessWidget {
   final ProductStock stock;
 
-  const _StockStatusBadge({
-    required this.stock,
-  });
+  const _StockStatusBadge({required this.stock});
 
   @override
   Widget build(BuildContext context) {
@@ -914,16 +855,13 @@ class _StockStatusBadge extends StatelessWidget {
     final label = !stock.isActive
         ? 'غير نشط'
         : stock.isOutOfStock
-            ? 'نافد'
-            : stock.isLowStock
-                ? 'منخفض'
-                : 'متوفر';
+        ? 'نافد'
+        : stock.isLowStock
+        ? 'منخفض'
+        : 'متوفر';
 
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 10,
-        vertical: 5,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(20),
@@ -980,9 +918,7 @@ class ProductStockTable extends StatelessWidget {
             return DataRow(
               onSelectChanged: (_) => onTap(stock),
               cells: [
-                DataCell(
-                  Text('منتج #${stock.productId}'),
-                ),
+                DataCell(Text('منتج #${stock.productId}')),
                 DataCell(Text(_number(stock.quantity))),
                 DataCell(Text(_number(stock.reservedQuantity))),
                 DataCell(
@@ -995,12 +931,8 @@ class ProductStockTable extends StatelessWidget {
                   ),
                 ),
                 DataCell(Text(_number(stock.minStock))),
-                DataCell(
-                  Text('${stock.averageCost.toStringAsFixed(2)} د.ل'),
-                ),
-                DataCell(
-                  Text('${stock.stockValue.toStringAsFixed(2)} د.ل'),
-                ),
+                DataCell(Text('${stock.averageCost.toStringAsFixed(2)} د.ل')),
+                DataCell(Text('${stock.stockValue.toStringAsFixed(2)} د.ل')),
                 DataCell(_StockStatusBadge(stock: stock)),
                 DataCell(
                   PopupMenuButton<String>(
@@ -1018,9 +950,7 @@ class ProductStockTable extends StatelessWidget {
                       ),
                       PopupMenuItem(
                         value: 'toggle',
-                        child: Text(
-                          stock.isActive ? 'تعطيل' : 'تفعيل',
-                        ),
+                        child: Text(stock.isActive ? 'تعطيل' : 'تفعيل'),
                       ),
                     ],
                   ),
@@ -1095,14 +1025,8 @@ class ProductStockDetailsDialog extends StatelessWidget {
                 'إجمالي التكلفة',
                 '${stock.totalCost.toStringAsFixed(2)} د.ل',
               ),
-              _DetailRow(
-                'آخر حركة',
-                _formatDate(stock.lastMovementAt),
-              ),
-              _DetailRow(
-                'تاريخ الإنشاء',
-                _formatDate(stock.createdAt),
-              ),
+              _DetailRow('آخر حركة', _formatDate(stock.lastMovementAt)),
+              _DetailRow('تاريخ الإنشاء', _formatDate(stock.createdAt)),
               const SizedBox(height: 20),
               SizedBox(
                 width: double.infinity,
@@ -1113,9 +1037,7 @@ class ProductStockDetailsDialog extends StatelessWidget {
                         ? Icons.pause_circle_outline
                         : Icons.play_circle_outline,
                   ),
-                  label: Text(
-                    stock.isActive ? 'تعطيل الرصيد' : 'تفعيل الرصيد',
-                  ),
+                  label: Text(stock.isActive ? 'تعطيل الرصيد' : 'تفعيل الرصيد'),
                 ),
               ),
             ],
@@ -1139,18 +1061,15 @@ class _DetailRow extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: Text(
-              title,
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
+            child: Text(title, style: Theme.of(context).textTheme.bodySmall),
           ),
           Flexible(
             child: Text(
               value,
               textAlign: TextAlign.end,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
+              style: Theme.of(
+                context,
+              ).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.bold),
             ),
           ),
         ],
@@ -1166,10 +1085,7 @@ class _DetailRow extends StatelessWidget {
 class ProductStocksEmptyState extends StatelessWidget {
   final bool searching;
 
-  const ProductStocksEmptyState({
-    super.key,
-    required this.searching,
-  });
+  const ProductStocksEmptyState({super.key, required this.searching});
 
   @override
   Widget build(BuildContext context) {
@@ -1211,9 +1127,7 @@ class ProductStocksEmptyState extends StatelessWidget {
 class _ErrorState extends StatelessWidget {
   final VoidCallback onRetry;
 
-  const _ErrorState({
-    required this.onRetry,
-  });
+  const _ErrorState({required this.onRetry});
 
   @override
   Widget build(BuildContext context) {
@@ -1221,11 +1135,7 @@ class _ErrorState extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(
-            Icons.cloud_off_rounded,
-            size: 50,
-            color: Colors.red,
-          ),
+          const Icon(Icons.cloud_off_rounded, size: 50, color: Colors.red),
           const SizedBox(height: 12),
           const Text('تعذر تحميل أرصدة المخزون'),
           const SizedBox(height: 12),

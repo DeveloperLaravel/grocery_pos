@@ -1,5 +1,3 @@
-
-
 import '../../../../../core/database/app_database.dart';
 import '../models/coupon_usage_model.dart';
 

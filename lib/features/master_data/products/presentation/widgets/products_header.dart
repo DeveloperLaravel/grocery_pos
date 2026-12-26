@@ -27,12 +27,7 @@ class ProductsHeader extends StatelessWidget {
             ),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(10),
-              child: Image.asset(
-                'assets/images/1.png',
-                width: 45,
-                height: 45,
-                fit: BoxFit.contain,
-              ),
+              child: const Icon(Icons.inventory_2_outlined, size: 40),
             ),
           ),
           const SizedBox(width: 12),

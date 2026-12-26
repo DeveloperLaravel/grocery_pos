@@ -1,10 +1,8 @@
-
 import 'package:drift/drift.dart';
 import 'package:injectable/injectable.dart';
 
 import '../../app_database.dart';
 import '../../tables/purchases/purchase_payments_table.dart';
-
 
 part 'purchase_payments_dao.g.dart';
 
@@ -22,7 +20,11 @@ class PurchasePaymentsDao extends DatabaseAccessor<AppDatabase>
   Future<int> insertPayment(
     PurchasePaymentsCompanion payment,
   ) {
-    return into(purchasePayments).insert(payment);
+    return attachedDatabase.purchaseTransactionsDao
+        .insertPaymentAndRefreshOrder(
+      payment: payment,
+      orderId: payment.purchaseOrderId.value,
+    );
   }
 
   // UPDATE
@@ -30,28 +32,35 @@ class PurchasePaymentsDao extends DatabaseAccessor<AppDatabase>
     int id,
     PurchasePaymentsCompanion payment,
   ) async {
-    final updated = await (update(purchasePayments)
-          ..where((t) => t.id.equals(id)))
-        .write(
-      payment.copyWith(
-        updatedAt: Value(DateTime.now()),
-      ),
-    );
-
-    return updated > 0;
+    return transaction(() async {
+      final old = await getPaymentById(id);
+      if (old == null) return false;
+      if ((payment.purchaseOrderId.present &&
+              payment.purchaseOrderId.value != old.purchaseOrderId) ||
+          (payment.amount.present && payment.amount.value != old.amount) ||
+          (payment.paymentMethod.present &&
+              payment.paymentMethod.value != old.paymentMethod) ||
+          (payment.paymentNumber.present &&
+              payment.paymentNumber.value != old.paymentNumber)) {
+        throw StateError('الدفعة مسجلة. يمكن تعديل الملاحظات والمرجع فقط');
+      }
+      return await (update(purchasePayments)..where((t) => t.id.equals(id)))
+              .write(PurchasePaymentsCompanion(
+                  notes: payment.notes,
+                  referenceNumber: payment.referenceNumber,
+                  updatedAt: Value(DateTime.now()))) ==
+          1;
+    });
   }
 
-  // DELETE
-  Future<int> deletePayment(int id) {
-    return (delete(purchasePayments)
-          ..where((t) => t.id.equals(id)))
-        .go();
+  Future<int> deletePayment(int id) async {
+    if (await getPaymentById(id) == null) return 0;
+    throw StateError('لا يمكن حذف دفعة مرحّلة من سجل المشتريات');
   }
 
   // GET BY ID
   Future<PurchasePaymentDb?> getPaymentById(int id) {
-    return (select(purchasePayments)
-          ..where((t) => t.id.equals(id)))
+    return (select(purchasePayments)..where((t) => t.id.equals(id)))
         .getSingleOrNull();
   }
 

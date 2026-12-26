@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -19,12 +18,10 @@ class CashRegisterFormDialog extends StatefulWidget {
   });
 
   @override
-  State<CashRegisterFormDialog> createState() =>
-      _CashRegisterFormDialogState();
+  State<CashRegisterFormDialog> createState() => _CashRegisterFormDialogState();
 }
 
-class _CashRegisterFormDialogState
-    extends State<CashRegisterFormDialog> {
+class _CashRegisterFormDialogState extends State<CashRegisterFormDialog> {
   final _formKey = GlobalKey<FormState>();
 
   late final TextEditingController _codeController;

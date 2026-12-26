@@ -1,4 +1,3 @@
-
 import 'package:injectable/injectable.dart';
 
 import '../../../../../../core/database/daos/finance/customer_payments/customer_payment_allocations_dao.dart';
@@ -28,24 +27,24 @@ class CustomerPaymentAllocationsLocalDataSourceImpl
   }
 
   @override
-  Future<List<CustomerPaymentAllocationModel>>
-      getAllocationsByPayment(int paymentId) async {
+  Future<List<CustomerPaymentAllocationModel>> getAllocationsByPayment(
+      int paymentId) async {
     final result = await _dao.getAllocationsByPayment(paymentId);
 
     return result.map((e) => e.toModel()).toList();
   }
 
   @override
-  Future<List<CustomerPaymentAllocationModel>>
-      getAllocationsBySale(int saleId) async {
+  Future<List<CustomerPaymentAllocationModel>> getAllocationsBySale(
+      int saleId) async {
     final result = await _dao.getAllocationsBySale(saleId);
 
     return result.map((e) => e.toModel()).toList();
   }
 
   @override
-  Stream<List<CustomerPaymentAllocationModel>>
-      watchAllocationsByPayment(int paymentId) {
+  Stream<List<CustomerPaymentAllocationModel>> watchAllocationsByPayment(
+      int paymentId) {
     return _dao.watchAllocationsByPayment(paymentId).map(
           (items) => items.map((e) => e.toModel()).toList(),
         );

@@ -15,8 +15,8 @@ _StockCountItemModel _$StockCountItemModelFromJson(Map<String, dynamic> json) =>
       unitName: json['unitName'] as String,
       conversionFactor: (json['conversionFactor'] as num?)?.toDouble() ?? 1.0,
       systemQuantity: (json['systemQuantity'] as num).toDouble(),
-      countedEnteredQuantity:
-          (json['countedEnteredQuantity'] as num?)?.toDouble(),
+      countedEnteredQuantity: (json['countedEnteredQuantity'] as num?)
+          ?.toDouble(),
       countedQuantity: (json['countedQuantity'] as num?)?.toDouble(),
       difference: (json['difference'] as num?)?.toDouble(),
       unitCost: (json['unitCost'] as num?)?.toDouble() ?? 0.0,
@@ -30,22 +30,22 @@ _StockCountItemModel _$StockCountItemModelFromJson(Map<String, dynamic> json) =>
     );
 
 Map<String, dynamic> _$StockCountItemModelToJson(
-        _StockCountItemModel instance) =>
-    <String, dynamic>{
-      'id': instance.id,
-      'countId': instance.countId,
-      'productId': instance.productId,
-      'productUnitId': instance.productUnitId,
-      'unitName': instance.unitName,
-      'conversionFactor': instance.conversionFactor,
-      'systemQuantity': instance.systemQuantity,
-      'countedEnteredQuantity': instance.countedEnteredQuantity,
-      'countedQuantity': instance.countedQuantity,
-      'difference': instance.difference,
-      'unitCost': instance.unitCost,
-      'note': instance.note,
-      'countedAt': instance.countedAt?.toIso8601String(),
-      'countedBy': instance.countedBy,
-      'createdAt': instance.createdAt.toIso8601String(),
-      'updatedAt': instance.updatedAt.toIso8601String(),
-    };
+  _StockCountItemModel instance,
+) => <String, dynamic>{
+  'id': instance.id,
+  'countId': instance.countId,
+  'productId': instance.productId,
+  'productUnitId': instance.productUnitId,
+  'unitName': instance.unitName,
+  'conversionFactor': instance.conversionFactor,
+  'systemQuantity': instance.systemQuantity,
+  'countedEnteredQuantity': instance.countedEnteredQuantity,
+  'countedQuantity': instance.countedQuantity,
+  'difference': instance.difference,
+  'unitCost': instance.unitCost,
+  'note': instance.note,
+  'countedAt': instance.countedAt?.toIso8601String(),
+  'countedBy': instance.countedBy,
+  'createdAt': instance.createdAt.toIso8601String(),
+  'updatedAt': instance.updatedAt.toIso8601String(),
+};

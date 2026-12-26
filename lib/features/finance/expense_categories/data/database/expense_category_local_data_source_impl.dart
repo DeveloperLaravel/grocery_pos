@@ -2,7 +2,8 @@ import 'package:drift/drift.dart';
 import 'package:injectable/injectable.dart';
 
 import '../../../../../core/database/app_database.dart';
-import '../../../../../core/database/daos/finance/expense_categories_dao.dart' show ExpenseCategoriesDao;
+import '../../../../../core/database/daos/finance/expense_categories_dao.dart'
+    show ExpenseCategoriesDao;
 import '../mappers/expense_category_mapper.dart';
 import '../models/expense_category_model.dart';
 import 'expense_category_local_data_source.dart';

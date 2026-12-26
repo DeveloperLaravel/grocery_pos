@@ -7,7 +7,6 @@ import '../../tables/master_data/products/products_table.dart';
 import '../../tables/pos/pos_held_sale_items_table.dart';
 import '../../tables/pos/pos_held_sales_table.dart';
 
-
 part 'pos_held_sale_items_dao.g.dart';
 
 @DriftAccessor(

@@ -1,4 +1,3 @@
-
 import 'package:fpdart/fpdart.dart';
 import 'package:injectable/injectable.dart';
 
@@ -39,4 +38,14 @@ class DeleteJournalEntryDraft {
   TaskEither<String, int> call(int id) {
     return _repository.deleteDraft(id);
   }
+}
+
+@injectable
+class ChangeJournalPosting {
+  final JournalEntryRepository repository;
+  ChangeJournalPosting(this.repository);
+
+  TaskEither<String, int> call(int id,
+          {required bool reverse, required String reason}) =>
+      repository.changePosting(id, reverse: reverse, reason: reason.trim());
 }

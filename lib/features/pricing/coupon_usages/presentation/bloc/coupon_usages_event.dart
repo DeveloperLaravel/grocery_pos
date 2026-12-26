@@ -1,4 +1,3 @@
-
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import '../../domain/entities/coupon_usage.dart';
@@ -50,9 +49,9 @@ sealed class CouponUsagesEvent with _$CouponUsagesEvent {
   // Reverse usage
   const factory CouponUsagesEvent.reverse(int usageId) =
       ReverseCouponUsageEvent;
-      const factory CouponUsagesEvent.watchFailed(
-  String message,
-) = WatchFailedCouponUsagesEvent;
+  const factory CouponUsagesEvent.watchFailed(
+    String message,
+  ) = WatchFailedCouponUsagesEvent;
 
   // Clear
   const factory CouponUsagesEvent.clear() = ClearCouponUsagesEvent;

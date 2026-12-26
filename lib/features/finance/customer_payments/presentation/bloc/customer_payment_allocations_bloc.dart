@@ -1,4 +1,3 @@
-
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -13,12 +12,9 @@ import '../../domain/usecases/allocations/watch_allocations_by_payment.dart';
 import 'customer_payment_allocations_event.dart';
 import 'customer_payment_allocations_state.dart';
 
-
 @injectable
 class CustomerPaymentAllocationsBloc extends Bloc<
-    CustomerPaymentAllocationsEvent,
-    CustomerPaymentAllocationsState> {
-
+    CustomerPaymentAllocationsEvent, CustomerPaymentAllocationsState> {
   final AllocateCustomerPayment _allocateCustomerPayment;
 
   final GetAllocationsByPayment _getAllocationsByPayment;
@@ -27,11 +23,9 @@ class CustomerPaymentAllocationsBloc extends Bloc<
 
   final WatchAllocationsByPayment _watchAllocationsByPayment;
 
-  final DeleteCustomerPaymentAllocation
-      _deleteCustomerPaymentAllocation;
+  final DeleteCustomerPaymentAllocation _deleteCustomerPaymentAllocation;
 
-  StreamSubscription<List<CustomerPaymentAllocation>>?
-      _allocationsSubscription;
+  StreamSubscription<List<CustomerPaymentAllocation>>? _allocationsSubscription;
 
   int? _currentPaymentId;
 
@@ -42,7 +36,6 @@ class CustomerPaymentAllocationsBloc extends Bloc<
     this._watchAllocationsByPayment,
     this._deleteCustomerPaymentAllocation,
   ) : super(const CustomerPaymentAllocationsState()) {
-
     on<CustomerPaymentAllocationsEvent>(_onEvent);
   }
 
@@ -55,7 +48,6 @@ class CustomerPaymentAllocationsBloc extends Bloc<
     Emitter<CustomerPaymentAllocationsState> emit,
   ) async {
     switch (event) {
-
       case AllocateCustomerPaymentEvent(
           :final customerPaymentId,
           :final saleId,
@@ -103,8 +95,7 @@ class CustomerPaymentAllocationsBloc extends Bloc<
       selectedPaymentId: paymentId,
     ));
 
-    final result =
-        await _getAllocationsByPayment(paymentId).run();
+    final result = await _getAllocationsByPayment(paymentId).run();
 
     if (isClosed) return;
 
@@ -183,8 +174,7 @@ class CustomerPaymentAllocationsBloc extends Bloc<
       errorMessage: null,
     ));
 
-    final result =
-        await _watchAllocationsByPayment(paymentId).run();
+    final result = await _watchAllocationsByPayment(paymentId).run();
 
     if (isClosed) return;
 
@@ -329,9 +319,8 @@ class CustomerPaymentAllocationsBloc extends Bloc<
     int allocationId,
     Emitter<CustomerPaymentAllocationsState> emit,
   ) async {
-    final existingAllocation = state.allocations
-        .where((item) => item.id == allocationId)
-        .firstOrNull;
+    final existingAllocation =
+        state.allocations.where((item) => item.id == allocationId).firstOrNull;
 
     emit(state.copyWith(
       isSaving: true,
@@ -340,8 +329,7 @@ class CustomerPaymentAllocationsBloc extends Bloc<
       isSuccess: false,
     ));
 
-    final result =
-        await _deleteCustomerPaymentAllocation(allocationId).run();
+    final result = await _deleteCustomerPaymentAllocation(allocationId).run();
 
     if (isClosed) return;
 
@@ -380,8 +368,7 @@ class CustomerPaymentAllocationsBloc extends Bloc<
             },
           );
         } else if (existingAllocation != null &&
-            state.selectedPaymentId ==
-                existingAllocation.customerPaymentId) {
+            state.selectedPaymentId == existingAllocation.customerPaymentId) {
           final refresh = await _getAllocationsByPayment(
             existingAllocation.customerPaymentId,
           ).run();

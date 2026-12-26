@@ -1,4 +1,3 @@
-
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import '../../domain/entities/stock_count.dart';
@@ -13,28 +12,21 @@ abstract class StockCountModel with _$StockCountModel {
     required int id,
     required String countNumber,
     required int storeId,
-
     @Default('draft') String status,
-
     required DateTime countDate,
     DateTime? startedAt,
     DateTime? completedAt,
     DateTime? approvedAt,
     DateTime? appliedAt,
-
     @Default(false) bool isBlindCount,
     @Default(false) bool freezeStock,
-
     String? note,
-
     String? createdBy,
     String? countedBy,
     String? approvedBy,
     String? appliedBy,
-
     required DateTime createdAt,
     required DateTime updatedAt,
-
     @Default([]) List<StockCountItemModel> items,
   }) = _StockCountModel;
 

@@ -1,4 +1,3 @@
-
 import 'package:fpdart/fpdart.dart';
 import 'package:injectable/injectable.dart';
 
@@ -10,8 +9,7 @@ import '../database/stock_transfers_local_data_source.dart';
 import '../mappers/stock_transfer_mapper.dart';
 
 @LazySingleton(as: StockTransfersRepository)
-class StockTransfersRepositoryImpl
-    implements StockTransfersRepository {
+class StockTransfersRepositoryImpl implements StockTransfersRepository {
   final StockTransfersLocalDataSource _localDataSource;
 
   StockTransfersRepositoryImpl(this._localDataSource);
@@ -196,9 +194,7 @@ class StockTransfersRepositoryImpl
     return _run(() async {
       final models = await _localDataSource.getAllTransfers();
 
-      return models
-          .map(StockTransferMapper.toEntity)
-          .toList();
+      return models.map(StockTransferMapper.toEntity).toList();
     });
   }
 
@@ -220,8 +216,7 @@ class StockTransfersRepositoryImpl
     String number,
   ) {
     return _run(() async {
-      final model =
-          await _localDataSource.getTransferByNumber(number);
+      final model = await _localDataSource.getTransferByNumber(number);
 
       if (model == null) return null;
 
@@ -234,12 +229,9 @@ class StockTransfersRepositoryImpl
     int transferId,
   ) {
     return _run(() async {
-      final models =
-          await _localDataSource.getTransferItems(transferId);
+      final models = await _localDataSource.getTransferItems(transferId);
 
-      return models
-          .map(StockTransferMapper.itemToEntity)
-          .toList();
+      return models.map(StockTransferMapper.itemToEntity).toList();
     });
   }
 
@@ -248,12 +240,9 @@ class StockTransfersRepositoryImpl
     String status,
   ) {
     return _run(() async {
-      final models =
-          await _localDataSource.getTransfersByStatus(status);
+      final models = await _localDataSource.getTransfersByStatus(status);
 
-      return models
-          .map(StockTransferMapper.toEntity)
-          .toList();
+      return models.map(StockTransferMapper.toEntity).toList();
     });
   }
 
@@ -262,12 +251,9 @@ class StockTransfersRepositoryImpl
     int storeId,
   ) {
     return _run(() async {
-      final models =
-          await _localDataSource.getTransfersByStore(storeId);
+      final models = await _localDataSource.getTransfersByStore(storeId);
 
-      return models
-          .map(StockTransferMapper.toEntity)
-          .toList();
+      return models.map(StockTransferMapper.toEntity).toList();
     });
   }
 
@@ -278,9 +264,7 @@ class StockTransfersRepositoryImpl
   @override
   Stream<List<StockTransfer>> watchAllTransfers() {
     return _localDataSource.watchAllTransfers().map(
-          (models) => models
-              .map(StockTransferMapper.toEntity)
-              .toList(),
+          (models) => models.map(StockTransferMapper.toEntity).toList(),
         );
   }
 
@@ -289,9 +273,7 @@ class StockTransfersRepositoryImpl
     String status,
   ) {
     return _localDataSource.watchTransfersByStatus(status).map(
-          (models) => models
-              .map(StockTransferMapper.toEntity)
-              .toList(),
+          (models) => models.map(StockTransferMapper.toEntity).toList(),
         );
   }
 
@@ -300,9 +282,7 @@ class StockTransfersRepositoryImpl
     int transferId,
   ) {
     return _localDataSource.watchTransferItems(transferId).map(
-          (models) => models
-              .map(StockTransferMapper.itemToEntity)
-              .toList(),
+          (models) => models.map(StockTransferMapper.itemToEntity).toList(),
         );
   }
 

@@ -1,4 +1,3 @@
-
 import 'package:fpdart/fpdart.dart';
 import 'package:injectable/injectable.dart';
 
@@ -157,18 +156,24 @@ class StoresRepositoryImpl implements StoresRepository {
 
   @override
   Stream<List<Store>> watchAllStores() {
-    return _local.watchAllStores().map(
-      (models) => models.map(StoreMapper.toEntity).toList(),
-    ).handleError((Object error) {
+    return _local
+        .watchAllStores()
+        .map(
+          (models) => models.map(StoreMapper.toEntity).toList(),
+        )
+        .handleError((Object error) {
       throw _toUserException(error);
     });
   }
 
   @override
   Stream<List<Store>> watchActiveStores() {
-    return _local.watchActiveStores().map(
-      (models) => models.map(StoreMapper.toEntity).toList(),
-    ).handleError((Object error) {
+    return _local
+        .watchActiveStores()
+        .map(
+          (models) => models.map(StoreMapper.toEntity).toList(),
+        )
+        .handleError((Object error) {
       throw _toUserException(error);
     });
   }

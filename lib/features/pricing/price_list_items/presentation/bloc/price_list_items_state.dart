@@ -1,4 +1,3 @@
-
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import '../../domain/entities/price_list_item.dart';
@@ -15,26 +14,14 @@ enum PriceListItemsStatus {
 @freezed
 abstract class PriceListItemsState with _$PriceListItemsState {
   const factory PriceListItemsState({
-    @Default(PriceListItemsStatus.initial)
-    PriceListItemsStatus status,
-
-    @Default([])
-    List<PriceListItem> items,
-
+    @Default(PriceListItemsStatus.initial) PriceListItemsStatus status,
+    @Default([]) List<PriceListItem> items,
     PriceListItem? selectedItem,
-
     PriceListItem? applicablePrice,
-
-    @Default(false)
-    bool isSubmitting,
-
-    @Default(false)
-    bool isChecking,
-
+    @Default(false) bool isSubmitting,
+    @Default(false) bool isChecking,
     bool? exists,
-
     String? errorMessage,
-
     String? successMessage,
   }) = _PriceListItemsState;
 

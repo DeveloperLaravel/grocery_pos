@@ -1,4 +1,3 @@
-
 import 'package:fpdart/fpdart.dart';
 import 'package:injectable/injectable.dart';
 
@@ -29,6 +28,7 @@ class WatchPriceListItemsByList {
     return repository.watchByPriceList(priceListId);
   }
 }
+
 @lazySingleton
 class GetPriceListItems {
   final PriceListItemRepository repository;

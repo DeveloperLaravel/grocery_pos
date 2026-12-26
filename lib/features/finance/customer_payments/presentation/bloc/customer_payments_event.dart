@@ -1,4 +1,3 @@
-
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import '../../domain/entities/customer_payment.dart';
@@ -11,8 +10,7 @@ sealed class CustomerPaymentsEvent with _$CustomerPaymentsEvent {
   // LOAD PAYMENTS
   // =====================================================
 
-  const factory CustomerPaymentsEvent.loadAll() =
-      LoadAllCustomerPayments;
+  const factory CustomerPaymentsEvent.loadAll() = LoadAllCustomerPayments;
 
   const factory CustomerPaymentsEvent.loadById({
     required int paymentId,

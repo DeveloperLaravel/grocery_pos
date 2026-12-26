@@ -1,15 +1,13 @@
-
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 
-
-
 import '../../domain/entities/supplier.dart';
 import '../../domain/usecases/supplier_crud_usecases.dart';
 import '../../domain/usecases/supplier_search_usecases.dart';
-import '../../domain/usecases/supplier_usecases.dart' hide SupplierSearchUseCases, SupplierCrudUseCases;
+import '../../domain/usecases/supplier_usecases.dart'
+    hide SupplierSearchUseCases, SupplierCrudUseCases;
 import 'supplier_event.dart';
 import 'supplier_state.dart';
 
@@ -280,35 +278,17 @@ class SupplierBloc extends Bloc<SupplierEvent, SupplierState> {
     ));
 
     final result = switch (query) {
-      SupplierListQuery.all =>
-        _query.getAll(),
-
-      SupplierListQuery.active =>
-        _query.getActive(),
-
-      SupplierListQuery.search =>
-        _search.search(event.value ?? ''),
-
+      SupplierListQuery.all => _query.getAll(),
+      SupplierListQuery.active => _query.getActive(),
+      SupplierListQuery.search => _search.search(event.value ?? ''),
       SupplierListQuery.byCategory =>
         _classification.byCategory(event.value ?? ''),
-
-      SupplierListQuery.byLevel =>
-        _classification.byLevel(event.value ?? ''),
-
-      SupplierListQuery.byType =>
-        _classification.byType(event.value ?? ''),
-
-      SupplierListQuery.preferred =>
-        _classification.preferred(),
-
-      SupplierListQuery.withDebt =>
-        _classification.withDebt(),
-
-      SupplierListQuery.credit =>
-        _classification.credit(),
-
-      SupplierListQuery.paginated =>
-        _search.paginate(
+      SupplierListQuery.byLevel => _classification.byLevel(event.value ?? ''),
+      SupplierListQuery.byType => _classification.byType(event.value ?? ''),
+      SupplierListQuery.preferred => _classification.preferred(),
+      SupplierListQuery.withDebt => _classification.withDebt(),
+      SupplierListQuery.credit => _classification.credit(),
+      SupplierListQuery.paginated => _search.paginate(
           limit: event.limit ?? state.pageSize,
           offset: event.offset ?? 0,
         ),
@@ -365,14 +345,9 @@ class SupplierBloc extends Bloc<SupplierEvent, SupplierState> {
 
     try {
       final stream = switch (watchQuery) {
-        SupplierWatchQuery.all =>
-          _query.watchAll(),
-
-        SupplierWatchQuery.active =>
-          _query.watchActive(),
-
-        SupplierWatchQuery.search =>
-          _search.watchSearch(event.value ?? ''),
+        SupplierWatchQuery.all => _query.watchAll(),
+        SupplierWatchQuery.active => _query.watchActive(),
+        SupplierWatchQuery.search => _search.watchSearch(event.value ?? ''),
       };
 
       _suppliersSubscription = stream.listen(
@@ -427,9 +402,7 @@ class SupplierBloc extends Bloc<SupplierEvent, SupplierState> {
         emit(state.copyWith(
           isLoadingDetails: false,
           selectedSupplier: supplier,
-          errorMessage: supplier == null
-              ? 'المورد غير موجود'
-              : null,
+          errorMessage: supplier == null ? 'المورد غير موجود' : null,
         ));
       },
     );
@@ -461,9 +434,7 @@ class SupplierBloc extends Bloc<SupplierEvent, SupplierState> {
         emit(state.copyWith(
           isLoadingDetails: false,
           selectedSupplier: supplier,
-          errorMessage: supplier == null
-              ? 'المورد غير موجود'
-              : null,
+          errorMessage: supplier == null ? 'المورد غير موجود' : null,
         ));
       },
     );
@@ -565,10 +536,12 @@ class SupplierBloc extends Bloc<SupplierEvent, SupplierState> {
       successMessage: null,
     ));
 
-    final result = await _crud.update(
-      id: id,
-      supplier: supplier,
-    ).run();
+    final result = await _crud
+        .update(
+          id: id,
+          supplier: supplier,
+        )
+        .run();
 
     result.match(
       (failure) {
@@ -580,10 +553,9 @@ class SupplierBloc extends Bloc<SupplierEvent, SupplierState> {
       (rows) {
         emit(state.copyWith(
           isSubmitting: false,
-          selectedSupplier:
-              state.selectedSupplier?.id == id
-                  ? supplier
-                  : state.selectedSupplier,
+          selectedSupplier: state.selectedSupplier?.id == id
+              ? supplier
+              : state.selectedSupplier,
           successMessage: 'تم تحديث بيانات المورد بنجاح',
           errorMessage: null,
         ));
@@ -617,13 +589,10 @@ class SupplierBloc extends Bloc<SupplierEvent, SupplierState> {
       (rows) {
         emit(state.copyWith(
           isDeleting: false,
-          suppliers: state.suppliers
-              .where((supplier) => supplier.id != id)
-              .toList(),
+          suppliers:
+              state.suppliers.where((supplier) => supplier.id != id).toList(),
           selectedSupplier:
-              state.selectedSupplier?.id == id
-                  ? null
-                  : state.selectedSupplier,
+              state.selectedSupplier?.id == id ? null : state.selectedSupplier,
           successMessage: 'تم حذف المورد بنجاح',
           errorMessage: null,
         ));
@@ -686,10 +655,12 @@ class SupplierBloc extends Bloc<SupplierEvent, SupplierState> {
       errorMessage: null,
     ));
 
-    final result = await _financial.updateBalance(
-      id: id,
-      balance: balance,
-    ).run();
+    final result = await _financial
+        .updateBalance(
+          id: id,
+          balance: balance,
+        )
+        .run();
 
     result.match(
       (failure) {
@@ -725,10 +696,12 @@ class SupplierBloc extends Bloc<SupplierEvent, SupplierState> {
       errorMessage: null,
     ));
 
-    final result = await _management.updateRating(
-      id: id,
-      rating: rating,
-    ).run();
+    final result = await _management
+        .updateRating(
+          id: id,
+          rating: rating,
+        )
+        .run();
 
     result.match(
       (failure) {
@@ -760,10 +733,12 @@ class SupplierBloc extends Bloc<SupplierEvent, SupplierState> {
       errorMessage: null,
     ));
 
-    final result = await _management.togglePreferred(
-      id: id,
-      isPreferred: isPreferred,
-    ).run();
+    final result = await _management
+        .togglePreferred(
+          id: id,
+          isPreferred: isPreferred,
+        )
+        .run();
 
     result.match(
       (failure) {
@@ -797,10 +772,12 @@ class SupplierBloc extends Bloc<SupplierEvent, SupplierState> {
       errorMessage: null,
     ));
 
-    final result = await _management.toggleStatus(
-      id: id,
-      isActive: isActive,
-    ).run();
+    final result = await _management
+        .toggleStatus(
+          id: id,
+          isActive: isActive,
+        )
+        .run();
 
     result.match(
       (failure) {
@@ -812,9 +789,7 @@ class SupplierBloc extends Bloc<SupplierEvent, SupplierState> {
       (rows) {
         emit(state.copyWith(
           isUpdatingStatus: false,
-          successMessage: isActive
-              ? 'تم تفعيل المورد'
-              : 'تم إيقاف المورد',
+          successMessage: isActive ? 'تم تفعيل المورد' : 'تم إيقاف المورد',
         ));
 
         add(const SupplierEvent(
@@ -838,10 +813,12 @@ class SupplierBloc extends Bloc<SupplierEvent, SupplierState> {
       errorMessage: null,
     ));
 
-    final result = await _management.updateLastPurchase(
-      id: id,
-      date: date,
-    ).run();
+    final result = await _management
+        .updateLastPurchase(
+          id: id,
+          date: date,
+        )
+        .run();
 
     result.match(
       (failure) {
@@ -873,10 +850,12 @@ class SupplierBloc extends Bloc<SupplierEvent, SupplierState> {
       errorMessage: null,
     ));
 
-    final result = await _management.updateLastPayment(
-      id: id,
-      date: date,
-    ).run();
+    final result = await _management
+        .updateLastPayment(
+          id: id,
+          date: date,
+        )
+        .run();
 
     result.match(
       (failure) {
@@ -936,10 +915,12 @@ class SupplierBloc extends Bloc<SupplierEvent, SupplierState> {
       errorMessage: null,
     ));
 
-    final result = await _validation.codeExists(
-      code,
-      excludeId: excludeId,
-    ).run();
+    final result = await _validation
+        .codeExists(
+          code,
+          excludeId: excludeId,
+        )
+        .run();
 
     result.match(
       (failure) {
@@ -973,10 +954,12 @@ class SupplierBloc extends Bloc<SupplierEvent, SupplierState> {
       errorMessage: null,
     ));
 
-    final result = await _search.paginate(
-      limit: state.pageSize,
-      offset: state.currentOffset,
-    ).run();
+    final result = await _search
+        .paginate(
+          limit: state.pageSize,
+          offset: state.currentOffset,
+        )
+        .run();
 
     result.match(
       (failure) {
@@ -986,9 +969,8 @@ class SupplierBloc extends Bloc<SupplierEvent, SupplierState> {
         ));
       },
       (newSuppliers) {
-        final existingIds = state.suppliers
-            .map((supplier) => supplier.id)
-            .toSet();
+        final existingIds =
+            state.suppliers.map((supplier) => supplier.id).toSet();
 
         final uniqueSuppliers = newSuppliers
             .where((supplier) => !existingIds.contains(supplier.id))

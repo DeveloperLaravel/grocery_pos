@@ -1,4 +1,3 @@
-
 import 'package:drift/drift.dart';
 
 import 'stores_table.dart';
@@ -9,9 +8,8 @@ class StockAdjustments extends Table {
   IntColumn get id => integer().autoIncrement()();
 
   // Adjustment Number: ADJ-000001
-  TextColumn get adjustmentNumber => text()
-      .withLength(min: 1, max: 50)
-      .unique()();
+  TextColumn get adjustmentNumber =>
+      text().withLength(min: 1, max: 50).unique()();
 
   // Store Relationship
   IntColumn get storeId => integer().references(
@@ -27,9 +25,8 @@ class StockAdjustments extends Table {
       )();
 
   // draft / approved / applied / cancelled
-  TextColumn get status => text()
-      .withDefault(const Constant('draft'))
-      .withLength(min: 3, max: 20)();
+  TextColumn get status =>
+      text().withDefault(const Constant('draft')).withLength(min: 3, max: 20)();
 
   // Adjustment Reason
   // damage / loss / found / correction / expired / other
@@ -57,11 +54,9 @@ class StockAdjustments extends Table {
   TextColumn get appliedBy => text().nullable()();
 
   // Timestamps
-  DateTimeColumn get createdAt =>
-      dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
 
-  DateTimeColumn get updatedAt =>
-      dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
 
   @override
   List<String> get customConstraints => [
@@ -73,7 +68,6 @@ class StockAdjustments extends Table {
           )
         )
         ''',
-
         '''
         CHECK (
           status IN (
@@ -84,7 +78,6 @@ class StockAdjustments extends Table {
           )
         )
         ''',
-
         '''
         CHECK (
           reason_type IN (

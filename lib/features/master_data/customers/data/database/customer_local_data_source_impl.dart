@@ -1,4 +1,3 @@
-
 import 'package:injectable/injectable.dart';
 
 import '../../../../../core/database/app_database.dart';
@@ -7,8 +6,7 @@ import '../models/customer_model.dart';
 import 'customer_local_data_source.dart';
 
 @LazySingleton(as: CustomerLocalDataSource)
-class CustomerLocalDataSourceImpl
-    implements CustomerLocalDataSource {
+class CustomerLocalDataSourceImpl implements CustomerLocalDataSource {
   final AppDatabase _database;
 
   const CustomerLocalDataSourceImpl(this._database);
@@ -31,8 +29,8 @@ class CustomerLocalDataSourceImpl
   @override
   Stream<List<CustomerModel>> watchCustomers() {
     return _database.customersDao.watchAllCustomers().map(
-      (customers) => customers.map(CustomerMapper.fromDb).toList(),
-    );
+          (customers) => customers.map(CustomerMapper.fromDb).toList(),
+        );
   }
 
   // =====================================================
@@ -74,15 +72,15 @@ class CustomerLocalDataSourceImpl
   // 6. Update Customer
   // =====================================================
 
-@override
-Future<bool> updateCustomer(CustomerModel customer) async {
-  final result = await _database.customersDao.updateCustomer(
-    id: customer.id,
-    customer: CustomerMapper.toCompanion(customer),
-  );
+  @override
+  Future<bool> updateCustomer(CustomerModel customer) async {
+    final result = await _database.customersDao.updateCustomer(
+      id: customer.id,
+      customer: CustomerMapper.toCompanion(customer),
+    );
 
-  return result > 0;
-}
+    return result > 0;
+  }
   // =====================================================
   // 7. Delete Customer
   // =====================================================
@@ -98,16 +96,16 @@ Future<bool> updateCustomer(CustomerModel customer) async {
   // 8. Toggle Customer Status
   // =====================================================
 
-@override
-Future<bool> toggleCustomerStatus({
-  required int id,
-  required bool isActive,
-}) async {
-  final result = await _database.customersDao.toggleCustomerStatus(
-    id: id,
-    isActive: isActive,
-  );
+  @override
+  Future<bool> toggleCustomerStatus({
+    required int id,
+    required bool isActive,
+  }) async {
+    final result = await _database.customersDao.toggleCustomerStatus(
+      id: id,
+      isActive: isActive,
+    );
 
-  return result > 0;
-}
+    return result > 0;
+  }
 }

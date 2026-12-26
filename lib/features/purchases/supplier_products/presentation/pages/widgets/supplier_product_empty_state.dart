@@ -21,9 +21,7 @@ class SupplierProductEmptyState extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(
-              searching
-                  ? Icons.search_off
-                  : Icons.inventory_2_outlined,
+              searching ? Icons.search_off : Icons.inventory_2_outlined,
               size: 65,
               color: colors.primary,
             ),

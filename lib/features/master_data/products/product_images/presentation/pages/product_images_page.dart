@@ -1,10 +1,10 @@
-import 'dart:io';
+import 'package:grocery_pos/core/services/product_media.dart';
+import 'package:grocery_pos/features/master_data/products/presentation/widgets/product_photo.dart';
+import 'package:desktop_drop/desktop_drop.dart';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:path/path.dart' as p;
-import 'package:path_provider/path_provider.dart';
 
 import '../../data/models/product_image_model.dart';
 import '../../domain/entities/product_image.dart';
@@ -34,9 +34,7 @@ class ProductImagesPage extends StatelessWidget {
 class _ProductImagesView extends StatefulWidget {
   final int productId;
 
-  const _ProductImagesView({
-    required this.productId,
-  });
+  const _ProductImagesView({required this.productId});
 
   @override
   State<_ProductImagesView> createState() => _ProductImagesViewState();
@@ -51,17 +49,13 @@ class _ProductImagesViewState extends State<_ProductImagesView> {
       if (!mounted) return;
 
       context.read<ProductImagesBloc>().add(
-            ProductImagesEvent.watch(
-              productId: widget.productId,
-            ),
-          );
+        ProductImagesEvent.watch(productId: widget.productId),
+      );
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
@@ -76,60 +70,13 @@ class _ProductImagesViewState extends State<_ProductImagesView> {
             const SizedBox(width: 8),
           ],
         ),
-        body: BlocConsumer<ProductImagesBloc, ProductImagesState>(
-          listener: (context, state) {
-            state.maybeWhen(
-              error: (message, images, productId) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(message),
-                    backgroundColor: colors.error,
-                  ),
-                );
-              },
-              orElse: () {},
-            );
-          },
-          builder: (context, state) {
-            return state.when(
-              initial: () => const Center(
-                child: CircularProgressIndicator(),
-              ),
-              loading: (productId) => const Center(
-                child: CircularProgressIndicator(),
-              ),
-              loaded: (
-                productId,
-                images,
-                isWatching,
-                isProcessing,
-              ) {
-                return _buildContent(
-                  context,
-                  images,
-                  isProcessing: isProcessing,
-                );
-              },
-              processing: (
-                productId,
-                images,
-                operation,
-              ) {
-                return _buildContent(
-                  context,
-                  images,
-                  isProcessing: true,
-                );
-              },
-              error: (message, images, productId) {
-                if (images.isNotEmpty) {
-                  return _buildContent(context, images);
-                }
-
-                return _buildError(context, message);
-              },
-            );
-          },
+        body: DropTarget(
+          onDragDone: (details) => _pickImages(
+            details.files
+                .map((f) => PlatformFile(name: f.name, path: f.path, size: 0))
+                .toList(),
+          ),
+          child: _content(),
         ),
         floatingActionButton: FloatingActionButton.extended(
           heroTag: 'product-images-add',
@@ -138,6 +85,42 @@ class _ProductImagesViewState extends State<_ProductImagesView> {
           label: const Text('إضافة صور'),
         ),
       ),
+    );
+  }
+
+  Widget _content() {
+    final colors = Theme.of(context).colorScheme;
+    return BlocConsumer<ProductImagesBloc, ProductImagesState>(
+      listener: (context, state) {
+        state.maybeWhen(
+          error: (message, images, productId) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text(message), backgroundColor: colors.error),
+            );
+          },
+          orElse: () {},
+        );
+      },
+      builder: (context, state) {
+        return state.when(
+          initial: () => const Center(child: CircularProgressIndicator()),
+          loading: (productId) =>
+              const Center(child: CircularProgressIndicator()),
+          loaded: (productId, images, isWatching, isProcessing) {
+            return _buildContent(context, images, isProcessing: isProcessing);
+          },
+          processing: (productId, images, operation) {
+            return _buildContent(context, images, isProcessing: true);
+          },
+          error: (message, images, productId) {
+            if (images.isNotEmpty) {
+              return _buildContent(context, images);
+            }
+
+            return _buildError(context, message);
+          },
+        );
+      },
     );
   }
 
@@ -156,11 +139,7 @@ class _ProductImagesViewState extends State<_ProductImagesView> {
         Expanded(
           child: images.isEmpty
               ? _buildEmpty(context)
-              : _buildGrid(
-                  context,
-                  images,
-                  isProcessing: isProcessing,
-                ),
+              : _buildGrid(context, images, isProcessing: isProcessing),
         ),
         if (isProcessing) const LinearProgressIndicator(minHeight: 3),
       ],
@@ -171,10 +150,7 @@ class _ProductImagesViewState extends State<_ProductImagesView> {
   // SUMMARY
   // =====================================================
 
-  Widget _buildSummary(
-    BuildContext context,
-    List<ProductImage> images,
-  ) {
+  Widget _buildSummary(BuildContext context, List<ProductImage> images) {
     final colors = Theme.of(context).colorScheme;
     final primaryCount = images.where((e) => e.isPrimary).length;
 
@@ -194,11 +170,7 @@ class _ProductImagesViewState extends State<_ProductImagesView> {
             value: images.length.toString(),
           ),
           const Spacer(),
-          Container(
-            width: 1,
-            height: 45,
-            color: colors.outlineVariant,
-          ),
+          Container(width: 1, height: 45, color: colors.outlineVariant),
           const Spacer(),
           _SummaryItem(
             icon: Icons.star_rounded,
@@ -227,18 +199,13 @@ class _ProductImagesViewState extends State<_ProductImagesView> {
         final columns = width >= 1200
             ? 5
             : width >= 850
-                ? 4
-                : width >= 550
-                    ? 3
-                    : 2;
+            ? 4
+            : width >= 550
+            ? 3
+            : 2;
 
         return GridView.builder(
-          padding: const EdgeInsetsDirectional.fromSTEB(
-            16,
-            0,
-            16,
-            90,
-          ),
+          padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 90),
           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: columns,
             crossAxisSpacing: 14,
@@ -292,17 +259,12 @@ class _ProductImagesViewState extends State<_ProductImagesView> {
             const SizedBox(height: 20),
             const Text(
               'لا توجد صور لهذا المنتج',
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-              ),
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
             Text(
               'أضف صور المنتج لتسهيل التعرف عليه',
-              style: TextStyle(
-                color: colors.onSurfaceVariant,
-              ),
+              style: TextStyle(color: colors.onSurfaceVariant),
             ),
             const SizedBox(height: 22),
             FilledButton.icon(
@@ -338,10 +300,7 @@ class _ProductImagesViewState extends State<_ProductImagesView> {
               style: TextStyle(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
-            Text(
-              message,
-              textAlign: TextAlign.center,
-            ),
+            Text(message, textAlign: TextAlign.center),
             const SizedBox(height: 18),
             FilledButton.icon(
               onPressed: _refresh,
@@ -358,32 +317,34 @@ class _ProductImagesViewState extends State<_ProductImagesView> {
   // PICK IMAGES
   // =====================================================
 
-  Future<void> _pickImages() async {
+  Future<void> _pickImages([List<PlatformFile>? dropped]) async {
     try {
-      final result = await FilePicker.pickFiles(
-        type: FileType.image,
-        allowMultiple: true,
-        withData: false,
-        withReadStream: Platform.isAndroid || Platform.isWindows,
-      );
+      final files =
+          dropped ??
+          (await FilePicker.pickFiles(
+            type: FileType.image,
+            allowMultiple: true,
+            withData: false,
+          ))?.files;
 
-      if (!mounted || result == null) return;
+      if (!mounted || files == null) return;
 
       final bloc = context.read<ProductImagesBloc>();
 
       final state = bloc.state;
       final existingImages = state.maybeWhen(
-        loaded: (_, images, __, ___) => images,
-        processing: (_, images, __) => images,
-        error: (_, images, __) => images,
+        loaded: (_, images, _, _) => images,
+        processing: (_, images, _) => images,
+        error: (_, images, _) => images,
         orElse: () => <ProductImage>[],
       );
 
       var sortOrder = existingImages.length;
 
-      for (var index = 0; index < result.files.length; index++) {
-        final file = result.files[index];
-        final path = await _resolveImagePath(file, index);
+      for (var index = 0; index < files.length; index++) {
+        final file = files[index];
+        final path = await ProductMedia.store(file.path!);
+        if (!mounted) return;
 
         final now = DateTime.now();
 
@@ -398,9 +359,7 @@ class _ProductImagesViewState extends State<_ProductImagesView> {
           updatedAt: now,
         );
 
-        bloc.add(
-          ProductImagesEvent.insert(image: image),
-        );
+        bloc.add(ProductImagesEvent.insert(image: image));
       }
     } catch (e) {
       if (!mounted) return;
@@ -409,60 +368,13 @@ class _ProductImagesViewState extends State<_ProductImagesView> {
     }
   }
 
-  Future<String> _resolveImagePath(PlatformFile file, int index) async {
-    final path = file.path;
-    if (path != null && path.isNotEmpty) return path;
-
-    final readStream = file.readStream;
-    if (readStream == null) {
-      throw StateError('تعذر قراءة ملف الصورة: ${file.name}');
-    }
-
-    final documentsDirectory = await getApplicationDocumentsDirectory();
-    final imageDirectory = Directory(
-      p.join(
-        documentsDirectory.path,
-        'product_images',
-        widget.productId.toString(),
-      ),
-    );
-    await imageDirectory.create(recursive: true);
-
-    final extension = p.extension(file.name);
-    final imageFile = File(
-      p.join(
-        imageDirectory.path,
-        '${DateTime.now().microsecondsSinceEpoch}_$index$extension',
-      ),
-    );
-    final sink = imageFile.openWrite();
-
-    try {
-      await sink.addStream(readStream);
-      await sink.flush();
-    } catch (error, stackTrace) {
-      await sink.close();
-      if (await imageFile.exists()) {
-        await imageFile.delete();
-      }
-      Error.throwWithStackTrace(error, stackTrace);
-    }
-
-    await sink.close();
-    return imageFile.path;
-  }
-
-  // =====================================================
-  // SET PRIMARY
-  // =====================================================
-
   void _setPrimary(ProductImage image) {
     context.read<ProductImagesBloc>().add(
-          ProductImagesEvent.setPrimary(
-            productId: widget.productId,
-            imageId: image.id,
-          ),
-        );
+      ProductImagesEvent.setPrimary(
+        productId: widget.productId,
+        imageId: image.id,
+      ),
+    );
   }
 
   // =====================================================
@@ -478,8 +390,8 @@ class _ProductImagesViewState extends State<_ProductImagesView> {
     if (!mounted || result == null) return;
 
     context.read<ProductImagesBloc>().add(
-          ProductImagesEvent.update(image: result),
-        );
+      ProductImagesEvent.update(image: result),
+    );
   }
 
   // =====================================================
@@ -506,9 +418,7 @@ class _ProductImagesViewState extends State<_ProductImagesView> {
               child: const Text('إلغاء'),
             ),
             FilledButton(
-              style: FilledButton.styleFrom(
-                backgroundColor: Colors.red,
-              ),
+              style: FilledButton.styleFrom(backgroundColor: Colors.red),
               onPressed: () => Navigator.pop(dialogContext, true),
               child: const Text('حذف'),
             ),
@@ -520,8 +430,8 @@ class _ProductImagesViewState extends State<_ProductImagesView> {
     if (!mounted || confirmed != true) return;
 
     context.read<ProductImagesBloc>().add(
-          ProductImagesEvent.delete(id: image.id),
-        );
+      ProductImagesEvent.delete(id: image.id),
+    );
   }
 
   // =====================================================
@@ -545,18 +455,7 @@ class _ProductImagesViewState extends State<_ProductImagesView> {
                   maxHeight: 650,
                   maxWidth: 850,
                 ),
-                child: Image.file(
-                  File(image.imagePath),
-                  fit: BoxFit.contain,
-                  errorBuilder: (_, __, ___) {
-                    return const SizedBox(
-                      height: 250,
-                      child: Center(
-                        child: Text('تعذر عرض الصورة'),
-                      ),
-                    );
-                  },
-                ),
+                child: ProductPhoto(image.imagePath, preview: true),
               ),
             ),
             IconButton.filledTonal(
@@ -575,16 +474,11 @@ class _ProductImagesViewState extends State<_ProductImagesView> {
 
   void _refresh() {
     context.read<ProductImagesBloc>().add(
-          ProductImagesEvent.load(
-            productId: widget.productId,
-          ),
-        );
+      ProductImagesEvent.load(productId: widget.productId),
+    );
   }
 
-  void _showMessage(
-    String message, {
-    bool isError = false,
-  }) {
+  void _showMessage(String message, {bool isError = false}) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(message),
@@ -617,21 +511,14 @@ class _SummaryItem extends StatelessWidget {
 
     return Row(
       children: [
-        Icon(
-          icon,
-          size: 28,
-          color: color ?? colors.primary,
-        ),
+        Icon(icon, size: 28, color: color ?? colors.primary),
         const SizedBox(width: 10),
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
               label,
-              style: TextStyle(
-                color: colors.onSurfaceVariant,
-                fontSize: 12,
-              ),
+              style: TextStyle(color: colors.onSurfaceVariant, fontSize: 12),
             ),
             Text(
               value,
@@ -683,20 +570,7 @@ class _ProductImageCard extends StatelessWidget {
               children: [
                 InkWell(
                   onTap: onPreview,
-                  child: Image.file(
-                    File(image.imagePath),
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) {
-                      return Container(
-                        color: colors.surfaceContainerHighest,
-                        child: Icon(
-                          Icons.broken_image_outlined,
-                          size: 45,
-                          color: colors.onSurfaceVariant,
-                        ),
-                      );
-                    },
-                  ),
+                  child: ProductPhoto(image.imagePath, preview: false),
                 ),
                 if (image.isPrimary)
                   Positioned(
@@ -738,10 +612,7 @@ class _ProductImageCard extends StatelessWidget {
                   child: PopupMenuButton<String>(
                     enabled: !disabled,
                     tooltip: 'خيارات الصورة',
-                    icon: const Icon(
-                      Icons.more_vert,
-                      color: Colors.white,
-                    ),
+                    icon: const Icon(Icons.more_vert, color: Colors.white),
                     color: colors.surface,
                     onSelected: (value) {
                       if (value == 'primary') onPrimary();
@@ -787,29 +658,16 @@ class _ProductImageCard extends StatelessWidget {
             ),
           ),
           Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(
-              9,
-              8,
-              9,
-              3,
-            ),
+            padding: const EdgeInsetsDirectional.fromSTEB(9, 8, 9, 3),
             child: Text(
               image.imageName ?? 'صورة المنتج',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.bold,
-              ),
+              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
             ),
           ),
           Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(
-              9,
-              0,
-              9,
-              8,
-            ),
+            padding: const EdgeInsetsDirectional.fromSTEB(9, 0, 9, 8),
             child: Row(
               children: [
                 Icon(
@@ -827,11 +685,7 @@ class _ProductImageCard extends StatelessWidget {
                 ),
                 const Spacer(),
                 if (image.isPrimary)
-                  Icon(
-                    Icons.check_circle,
-                    size: 17,
-                    color: colors.primary,
-                  ),
+                  Icon(Icons.check_circle, size: 17, color: colors.primary),
               ],
             ),
           ),
@@ -848,9 +702,7 @@ class _ProductImageCard extends StatelessWidget {
 class _EditProductImageDialog extends StatefulWidget {
   final ProductImage image;
 
-  const _EditProductImageDialog({
-    required this.image,
-  });
+  const _EditProductImageDialog({required this.image});
 
   @override
   State<_EditProductImageDialog> createState() =>
@@ -858,6 +710,7 @@ class _EditProductImageDialog extends StatefulWidget {
 }
 
 class _EditProductImageDialogState extends State<_EditProductImageDialog> {
+  String? replacement;
   late final TextEditingController _nameController;
   late final TextEditingController _orderController;
 
@@ -865,9 +718,7 @@ class _EditProductImageDialogState extends State<_EditProductImageDialog> {
   void initState() {
     super.initState();
 
-    _nameController = TextEditingController(
-      text: widget.image.imageName ?? '',
-    );
+    _nameController = TextEditingController(text: widget.image.imageName ?? '');
 
     _orderController = TextEditingController(
       text: (widget.image.sortOrder + 1).toString(),
@@ -886,9 +737,7 @@ class _EditProductImageDialogState extends State<_EditProductImageDialog> {
 
     if (order == null || order < 1) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('أدخل ترتيباً صحيحاً يبدأ من 1'),
-        ),
+        const SnackBar(content: Text('أدخل ترتيباً صحيحاً يبدأ من 1')),
       );
       return;
     }
@@ -896,7 +745,7 @@ class _EditProductImageDialogState extends State<_EditProductImageDialog> {
     final updated = ProductImageModel(
       id: widget.image.id,
       productId: widget.image.productId,
-      imagePath: widget.image.imagePath,
+      imagePath: replacement ?? widget.image.imagePath,
       imageName: _nameController.text.trim(),
       isPrimary: widget.image.isPrimary,
       sortOrder: order - 1,
@@ -924,6 +773,28 @@ class _EditProductImageDialogState extends State<_EditProductImageDialog> {
               ),
             ),
             const SizedBox(height: 15),
+            TextButton.icon(
+              icon: const Icon(Icons.image),
+              label: Text(
+                replacement == null ? 'استبدال الصورة' : 'تم اختيار بديل',
+              ),
+              onPressed: () async {
+                try {
+                  final file = await FilePicker.pickFiles(type: FileType.image);
+                  if (file == null) return;
+                  final path = await ProductMedia.store(
+                    file.files.single.path!,
+                  );
+                  if (mounted) setState(() => replacement = path);
+                } catch (e) {
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(
+                      context,
+                    ).showSnackBar(SnackBar(content: Text('$e')));
+                  }
+                }
+              },
+            ),
             TextField(
               controller: _orderController,
               keyboardType: TextInputType.number,

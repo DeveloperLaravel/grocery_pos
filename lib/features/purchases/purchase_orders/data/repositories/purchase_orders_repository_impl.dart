@@ -1,4 +1,3 @@
-
 import 'package:drift/drift.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:injectable/injectable.dart';
@@ -14,8 +13,7 @@ import '../database/purchase_orders_local_datasource.dart';
 import '../mappers/purchase_order_mapper.dart';
 
 @LazySingleton(as: PurchaseOrderRepository)
-class PurchaseOrderRepositoryImpl
-    implements PurchaseOrderRepository {
+class PurchaseOrderRepositoryImpl implements PurchaseOrderRepository {
   final PurchaseOrdersLocalDataSource _localDataSource;
 
   PurchaseOrderRepositoryImpl(this._localDataSource);
@@ -24,76 +22,38 @@ class PurchaseOrderRepositoryImpl
   // COMPANION MAPPERS
   // =====================================================
 
-  PurchaseOrdersCompanion _orderToCompanion(
-    PurchaseOrder order,
-  ) {
+  PurchaseOrdersCompanion _orderToCompanion(PurchaseOrder order) {
     return PurchaseOrdersCompanion(
       supplierId: Value(order.supplierId),
-
       invoiceNumber: Value(order.invoiceNumber),
-      supplierInvoiceNumber:
-          Value(order.supplierInvoiceNumber),
-
+      supplierInvoiceNumber: Value(order.supplierInvoiceNumber),
       purchaseDate: Value(order.purchaseDate),
-      expectedDeliveryDate:
-          Value(order.expectedDeliveryDate),
+      expectedDeliveryDate: Value(order.expectedDeliveryDate),
       completedAt: Value(order.completedAt),
-
       subtotal: Value(order.subtotal),
       discount: Value(order.discount),
       tax: Value(order.tax),
       shippingCost: Value(order.shippingCost),
       additionalCost: Value(order.additionalCost),
       total: Value(order.total),
-
       paidAmount: Value(order.paidAmount),
       remainingAmount: Value(order.remainingAmount),
-
-      status: Value(
-        PurchaseOrderMapper.statusToDb(order.status),
-      ),
-
+      status: Value(PurchaseOrderMapper.statusToDb(order.status)),
       paymentStatus: Value(
-        PurchaseOrderMapper.paymentStatusToDb(
-          order.paymentStatus,
-        ),
+        PurchaseOrderMapper.paymentStatusToDb(order.paymentStatus),
       ),
-
       notes: Value(order.notes),
       internalNotes: Value(order.internalNotes),
-
       updatedAt: Value(DateTime.now()),
     );
   }
 
-  PurchaseItemsCompanion _itemToCompanion(
-    PurchaseItem item,
-  ) {
-    return PurchaseItemsCompanion(
-      purchaseOrderId: Value(item.purchaseOrderId),
-      productId: Value(item.productId),
-      productUnitId: Value(item.productUnitId),
-
-      productName: Value(item.productName),
-      unitName: Value(item.unitName),
-
-      quantity: Value(item.quantity),
-      conversionFactor: Value(item.conversionFactor),
-      baseQuantity: Value(item.baseQuantity),
-
-      unitPrice: Value(item.unitPrice),
-      baseUnitCost: Value(item.baseUnitCost),
-      total: Value(item.total),
-
-      notes: Value(item.notes),
-    );
-  }
-
   String _errorMessage(Object error) {
-    return error.toString().replaceFirst(
-      'Exception: ',
-      '',
-    );
+    if (error is StateError) return error.message;
+    if (error is ArgumentError && error.message is String) {
+      return error.message as String;
+    }
+    return 'تعذر حفظ أو قراءة أمر الشراء. تحقق من البيانات ورقم الفاتورة.';
   }
 
   // =====================================================
@@ -101,26 +61,20 @@ class PurchaseOrderRepositoryImpl
   // =====================================================
 
   @override
-  Future<Either<String, int>> insertOrder(
-    PurchaseOrder order,
-  ) async {
+  Future<Either<String, int>> insertOrder(PurchaseOrder order) async {
     try {
       if (order.items.isEmpty) {
-        return const Left(
-          'يجب إضافة صنف واحد على الأقل لأمر الشراء.',
-        );
+        return const Left('يجب إضافة صنف واحد على الأقل لأمر الشراء.');
       }
 
       if (order.status != PurchaseOrderStatus.draft) {
-        return const Left(
-          'يجب إنشاء أمر الشراء كمسودة أولاً.',
-        );
+        return const Left('يجب إنشاء أمر الشراء كمسودة أولاً.');
       }
 
       final orderId = await _localDataSource.insertOrder(
         order: _orderToCompanion(order),
         items: order.items.map((item) {
-          return _itemToCompanion(
+          return PurchaseOrderMapper.itemToCompanion(
             item.copyWith(purchaseOrderId: 0),
           );
         }).toList(),
@@ -137,14 +91,10 @@ class PurchaseOrderRepositoryImpl
   // =====================================================
 
   @override
-  Future<Either<String, bool>> updateOrder(
-    PurchaseOrder order,
-  ) async {
+  Future<Either<String, bool>> updateOrder(PurchaseOrder order) async {
     try {
       if (!order.canEdit) {
-        return const Left(
-          'لا يمكن تعديل أمر الشراء إلا إذا كان مسودة.',
-        );
+        return const Left('لا يمكن تعديل أمر الشراء إلا إذا كان مسودة.');
       }
 
       final updated = await _localDataSource.updateOrder(
@@ -172,14 +122,10 @@ class PurchaseOrderRepositoryImpl
       }
 
       if (orderResult.status != 'draft') {
-        return const Left(
-          'لا يمكن حذف أمر شراء غير مسودة.',
-        );
+        return const Left('لا يمكن حذف أمر شراء غير مسودة.');
       }
 
-      return Right(
-        (await _localDataSource.deleteOrder(id)) > 0,
-      );
+      return Right((await _localDataSource.deleteOrder(id)) > 0);
     } catch (error) {
       return Left(_errorMessage(error));
     }
@@ -190,16 +136,12 @@ class PurchaseOrderRepositoryImpl
   // =====================================================
 
   @override
-  Future<Either<String, PurchaseOrder?>> getOrderById(
-    int id,
-  ) async {
+  Future<Either<String, PurchaseOrder?>> getOrderById(int id) async {
     try {
       final result = await _localDataSource.getOrderById(id);
 
       return Right(
-        result == null
-            ? null
-            : PurchaseOrderMapper.orderToEntity(result),
+        result == null ? null : PurchaseOrderMapper.orderToEntity(result),
       );
     } catch (error) {
       return Left(_errorMessage(error));
@@ -215,9 +157,7 @@ class PurchaseOrderRepositoryImpl
     try {
       final result = await _localDataSource.getAllOrders();
 
-      return Right(
-        PurchaseOrderMapper.ordersToEntities(result),
-      );
+      return Right(PurchaseOrderMapper.ordersToEntities(result));
     } catch (error) {
       return Left(_errorMessage(error));
     }
@@ -243,21 +183,16 @@ class PurchaseOrderRepositoryImpl
     int supplierId,
   ) async {
     try {
-      final result =
-          await _localDataSource.getOrdersBySupplier(supplierId);
+      final result = await _localDataSource.getOrdersBySupplier(supplierId);
 
-      return Right(
-        PurchaseOrderMapper.ordersToEntities(result),
-      );
+      return Right(PurchaseOrderMapper.ordersToEntities(result));
     } catch (error) {
       return Left(_errorMessage(error));
     }
   }
 
   @override
-  Stream<List<PurchaseOrder>> watchOrdersBySupplier(
-    int supplierId,
-  ) {
+  Stream<List<PurchaseOrder>> watchOrdersBySupplier(int supplierId) {
     return _localDataSource
         .watchOrdersBySupplier(supplierId)
         .map(PurchaseOrderMapper.ordersToEntities);
@@ -276,9 +211,7 @@ class PurchaseOrderRepositoryImpl
         PurchaseOrderMapper.statusToDb(status),
       );
 
-      return Right(
-        PurchaseOrderMapper.ordersToEntities(result),
-      );
+      return Right(PurchaseOrderMapper.ordersToEntities(result));
     } catch (error) {
       return Left(_errorMessage(error));
     }
@@ -289,15 +222,11 @@ class PurchaseOrderRepositoryImpl
   // =====================================================
 
   @override
-  Future<Either<String, List<PurchaseItem>>> getOrderItems(
-    int orderId,
-  ) async {
+  Future<Either<String, List<PurchaseItem>>> getOrderItems(int orderId) async {
     try {
       final result = await _localDataSource.getOrderItems(orderId);
 
-      return Right(
-        PurchaseOrderMapper.itemsToEntities(result),
-      );
+      return Right(PurchaseOrderMapper.itemsToEntities(result));
     } catch (error) {
       return Left(_errorMessage(error));
     }
@@ -309,9 +238,9 @@ class PurchaseOrderRepositoryImpl
 
   @override
   Stream<List<PurchaseItem>> watchOrderItems(int orderId) {
-    return _localDataSource.watchOrderItems(orderId).map(
-      PurchaseOrderMapper.itemsToEntities,
-    );
+    return _localDataSource
+        .watchOrderItems(orderId)
+        .map(PurchaseOrderMapper.itemsToEntities);
   }
 
   // =====================================================
@@ -324,23 +253,19 @@ class PurchaseOrderRepositoryImpl
     PurchaseItem item,
   ) async {
     try {
-      final order = await _localDataSource.getOrderById(
-        item.purchaseOrderId,
-      );
+      final order = await _localDataSource.getOrderById(item.purchaseOrderId);
 
       if (order == null) {
         return const Left('أمر الشراء غير موجود.');
       }
 
       if (order.status != 'draft') {
-        return const Left(
-          'لا يمكن تعديل أصناف أمر شراء غير مسودة.',
-        );
+        return const Left('لا يمكن تعديل أصناف أمر شراء غير مسودة.');
       }
 
       final result = await _localDataSource.updateOrderItem(
         id,
-        _itemToCompanion(item),
+        PurchaseOrderMapper.itemToCompanion(item),
       );
 
       return Right(result);
@@ -356,9 +281,7 @@ class PurchaseOrderRepositoryImpl
   @override
   Future<Either<String, bool>> deleteOrderItem(int id) async {
     try {
-      final item = await _localDataSource.getOrderItems(
-        -1,
-      );
+      final item = await _localDataSource.getOrderItems(-1);
 
       // لا نستخدم نتيجة هذه القائمة لتحديد الصنف.
       // يتم تنفيذ الحذف بعد التحقق من أمر الشراء في DAO
@@ -368,9 +291,7 @@ class PurchaseOrderRepositoryImpl
         return const Left('تعذر تحديد أمر الشراء.');
       }
 
-      return const Left(
-        'استخدم حذف الصنف بعد التحقق من حالة أمر الشراء.',
-      );
+      return const Left('استخدم حذف الصنف بعد التحقق من حالة أمر الشراء.');
     } catch (error) {
       return Left(_errorMessage(error));
     }
@@ -381,9 +302,7 @@ class PurchaseOrderRepositoryImpl
   // =====================================================
 
   @override
-  Future<Either<String, int>> deleteItemsByOrderId(
-    int orderId,
-  ) async {
+  Future<Either<String, int>> deleteItemsByOrderId(int orderId) async {
     try {
       final order = await _localDataSource.getOrderById(orderId);
 
@@ -392,13 +311,10 @@ class PurchaseOrderRepositoryImpl
       }
 
       if (order.status != 'draft') {
-        return const Left(
-          'لا يمكن حذف الأصناف من أمر شراء غير مسودة.',
-        );
+        return const Left('لا يمكن حذف الأصناف من أمر شراء غير مسودة.');
       }
 
-      final deleted =
-          await _localDataSource.deleteItemsByOrderId(orderId);
+      final deleted = await _localDataSource.deleteItemsByOrderId(orderId);
 
       return Right(deleted);
     } catch (error) {
@@ -411,26 +327,18 @@ class PurchaseOrderRepositoryImpl
   // =====================================================
 
   @override
-  Future<Either<String, int>> getPurchaseItemsCount(
-    int orderId,
-  ) async {
+  Future<Either<String, int>> getPurchaseItemsCount(int orderId) async {
     try {
-      return Right(
-        await _localDataSource.getPurchaseItemsCount(orderId),
-      );
+      return Right(await _localDataSource.getPurchaseItemsCount(orderId));
     } catch (error) {
       return Left(_errorMessage(error));
     }
   }
 
   @override
-  Future<Either<String, double>> getPurchaseOrderItemsTotal(
-    int orderId,
-  ) async {
+  Future<Either<String, double>> getPurchaseOrderItemsTotal(int orderId) async {
     try {
-      return Right(
-        await _localDataSource.getPurchaseOrderItemsTotal(orderId),
-      );
+      return Right(await _localDataSource.getPurchaseOrderItemsTotal(orderId));
     } catch (error) {
       return Left(_errorMessage(error));
     }

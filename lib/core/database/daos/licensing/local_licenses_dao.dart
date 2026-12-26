@@ -3,16 +3,20 @@ import 'package:injectable/injectable.dart';
 
 import '../../app_database.dart';
 
+import '../../tables/licensing/local_licenses_table.dart';
+
+part 'local_licenses_dao.g.dart';
+
 typedef LocalLicenseRow = LocalLicenseDb;
 
+@DriftAccessor(tables: [LocalLicenses])
 @lazySingleton
-class LocalLicensesDao {
-  final AppDatabase db;
-
-  LocalLicensesDao(this.db);
+class LocalLicensesDao extends DatabaseAccessor<AppDatabase>
+    with _$LocalLicensesDaoMixin {
+  LocalLicensesDao(super.db);
 
   Future<LocalLicenseRow?> getCurrent() {
-    return (db.select(db.localLicenses)
+    return (attachedDatabase.select(attachedDatabase.localLicenses)
           ..orderBy([
             (table) => OrderingTerm.desc(table.updatedAt),
             (table) => OrderingTerm.desc(table.id),
@@ -32,12 +36,14 @@ class LocalLicensesDao {
     required bool isOffline,
     String? deviceFingerprint,
   }) {
-    return db.into(db.localLicenses).insert(
+    return attachedDatabase.into(attachedDatabase.localLicenses).insert(
           LocalLicensesCompanion.insert(
             licenseKey: licenseKey,
             payload: payload,
             signature: signature,
             status: Value(status),
+            createdAt: Value(DateTime.now().toUtc()),
+            updatedAt: Value(DateTime.now().toUtc()),
             issuedAt: issuedAt.toUtc(),
             expiresAt: expiresAt.toUtc(),
             maxDevices: Value(maxDevices),
@@ -52,7 +58,7 @@ class LocalLicensesDao {
     String status,
   ) async {
     final affectedRows =
-        await (db.update(db.localLicenses)
+        await (attachedDatabase.update(attachedDatabase.localLicenses)
               ..where((table) => table.id.equals(id)))
             .write(
       LocalLicensesCompanion(

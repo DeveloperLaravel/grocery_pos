@@ -1,4 +1,3 @@
-
 import '../entities/sale_tax.dart';
 
 abstract class SaleTaxRepository {

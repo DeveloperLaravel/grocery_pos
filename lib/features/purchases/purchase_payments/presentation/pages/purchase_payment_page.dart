@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -137,7 +136,6 @@ class PurchasePaymentPage extends StatelessWidget {
               ),
             ),
           ),
-
           SliverPadding(
             padding: const EdgeInsetsDirectional.fromSTEB(
               16,
@@ -485,11 +483,9 @@ class _PaymentCard extends StatelessWidget {
                 ),
               ],
             ),
-
             const SizedBox(height: 14),
             Divider(color: colors.outlineVariant),
             const SizedBox(height: 8),
-
             Row(
               children: [
                 Icon(
@@ -519,7 +515,6 @@ class _PaymentCard extends StatelessWidget {
                   ),
               ],
             ),
-
             if (payment.notes?.isNotEmpty == true) ...[
               const SizedBox(height: 10),
               Align(
@@ -533,9 +528,7 @@ class _PaymentCard extends StatelessWidget {
                 ),
               ),
             ],
-
             const SizedBox(height: 12),
-
             Row(
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
@@ -576,8 +569,7 @@ class _PaymentFormDialog extends StatefulWidget {
   });
 
   @override
-  State<_PaymentFormDialog> createState() =>
-      _PaymentFormDialogState();
+  State<_PaymentFormDialog> createState() => _PaymentFormDialogState();
 }
 
 class _PaymentFormDialogState extends State<_PaymentFormDialog> {
@@ -677,9 +669,7 @@ class _PaymentFormDialogState extends State<_PaymentFormDialog> {
                     ),
                   ],
                 ),
-
                 const SizedBox(height: 22),
-
                 TextFormField(
                   controller: _numberController,
                   decoration: const InputDecoration(
@@ -694,9 +684,7 @@ class _PaymentFormDialogState extends State<_PaymentFormDialog> {
                     return null;
                   },
                 ),
-
                 const SizedBox(height: 16),
-
                 TextFormField(
                   controller: _amountController,
                   keyboardType: const TextInputType.numberWithOptions(
@@ -712,18 +700,14 @@ class _PaymentFormDialogState extends State<_PaymentFormDialog> {
                       value?.trim() ?? '',
                     );
 
-                    if (amount == null ||
-                        !amount.isFinite ||
-                        amount <= 0) {
+                    if (amount == null || !amount.isFinite || amount <= 0) {
                       return 'أدخل مبلغاً صحيحاً أكبر من صفر';
                     }
 
                     return null;
                   },
                 ),
-
                 const SizedBox(height: 16),
-
                 DropdownButtonFormField<String>(
                   initialValue: _paymentMethod,
                   decoration: const InputDecoration(
@@ -742,9 +726,7 @@ class _PaymentFormDialogState extends State<_PaymentFormDialog> {
                     }
                   },
                 ),
-
                 const SizedBox(height: 16),
-
                 InkWell(
                   borderRadius: BorderRadius.circular(14),
                   onTap: _selectDate,
@@ -756,9 +738,7 @@ class _PaymentFormDialogState extends State<_PaymentFormDialog> {
                     child: Text(_date(_paymentDate)),
                   ),
                 ),
-
                 const SizedBox(height: 16),
-
                 TextFormField(
                   controller: _referenceController,
                   decoration: const InputDecoration(
@@ -766,9 +746,7 @@ class _PaymentFormDialogState extends State<_PaymentFormDialog> {
                     prefixIcon: Icon(Icons.tag_rounded),
                   ),
                 ),
-
                 const SizedBox(height: 16),
-
                 TextFormField(
                   controller: _notesController,
                   maxLines: 3,
@@ -778,9 +756,7 @@ class _PaymentFormDialogState extends State<_PaymentFormDialog> {
                     prefixIcon: Icon(Icons.notes_rounded),
                   ),
                 ),
-
                 const SizedBox(height: 24),
-
                 Row(
                   children: [
                     Expanded(

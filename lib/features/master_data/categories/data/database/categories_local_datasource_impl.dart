@@ -7,52 +7,47 @@ import 'categories_local_datasource.dart';
 
 @LazySingleton(as: CategoryLocalDataSource)
 class CategoryLocalDataSourceImpl implements CategoryLocalDataSource {
-  final CategoriesDao _dao;
+  final CategoriesDao dao;
 
-  const CategoryLocalDataSourceImpl({
-    required CategoriesDao dao,
-  }) : _dao = dao;
+  const CategoryLocalDataSourceImpl({required this.dao});
 
   @override
   Future<CategoryDb?> getCategoryById(int id) {
-    return _dao.getCategoryById(id);
+    return dao.getCategoryById(id);
   }
 
   @override
   Future<List<CategoryDb>> getAllCategories() {
-    return _dao.getAllCategories();
+    return dao.getAllCategories();
   }
 
   @override
   Stream<List<CategoryDb>> watchAllCategories() {
-    return _dao.watchAllCategories();
+    return dao.watchAllCategories();
   }
 
   @override
   Future<List<CategoryDb>> getRootCategories() {
-    return _dao.getRootCategories();
+    return dao.getRootCategories();
   }
 
   @override
   Future<List<CategoryDb>> getChildCategories(int parentId) {
-    return _dao.getChildCategories(parentId);
+    return dao.getChildCategories(parentId);
   }
 
   @override
   Future<int> insertCategory(CategoriesCompanion entry) {
-    return _dao.insertCategory(entry);
+    return dao.insertCategory(entry);
   }
 
   @override
-  Future<bool> updateCategory(
-    int id,
-    CategoriesCompanion entry,
-  ) {
-    return _dao.updateCategory(id, entry);
+  Future<bool> updateCategory(int id, CategoriesCompanion entry) {
+    return dao.updateCategory(id, entry);
   }
 
   @override
   Future<int> deleteCategory(int id) {
-    return _dao.deleteCategory(id);
+    return dao.deleteCategory(id);
   }
 }

@@ -1,3 +1,4 @@
+import 'licensed_writes.dart';
 import 'package:drift/drift.dart';
 import 'package:grocery_pos/core/database/database_connection.dart';
 import 'package:injectable/injectable.dart';
@@ -145,6 +146,7 @@ import 'tables/purchases/purchase_receipt_items_table.dart';
 import 'tables/purchases/purchase_receipts_table.dart';
 import 'tables/purchases/supplier_products_table.dart';
 import 'tables/returns/returns_table.dart';
+import 'tables/returns/refund_records_table.dart';
 import 'tables/returns/return_items_table.dart';
 import 'tables/inventory/stock_movements_table.dart';
 import 'tables/transactions/customer_transactions_table.dart';
@@ -214,6 +216,7 @@ part 'app_database.g.dart';
     CustomerPaymentAllocations,
     Returns,
     ReturnItems,
+    RefundRecords,
 
     Accounts,
     JournalEntries,
@@ -230,7 +233,7 @@ part 'app_database.g.dart';
 
     ReferenceTestParents,
     ReferenceTestChildren,
-    
+
     LocalLicenses,
     ActivatedDevices,
   ],
@@ -300,23 +303,166 @@ part 'app_database.g.dart';
 )
 @lazySingleton
 class AppDatabase extends _$AppDatabase {
-  AppDatabase() : super(openConnection());
+  AppDatabase() : this._protected(LicensedWrites());
+  AppDatabase._protected(LicensedWrites guard)
+    : super(openConnection().interceptWith(guard)) {
+    guard.authorize = () => authorizeSale();
+  }
+  AppDatabase.forTesting(super.executor);
+  // Bound once after DI initialization to avoid a database/repository cycle.
+  late final Future<bool> Function() authorizeSale;
 
   @override
-  int get schemaVersion => 10;
+  int get schemaVersion => 14;
 
-  Future<void> _ensureLicensingTables() async {
-    await customStatement('''CREATE TABLE IF NOT EXISTS local_licenses (
-      id INTEGER PRIMARY KEY AUTOINCREMENT, license_key TEXT NOT NULL,
-      payload TEXT NOT NULL, signature TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'unknown',
-      issued_at INTEGER NOT NULL, expires_at INTEGER NOT NULL, max_devices INTEGER NOT NULL DEFAULT 1,
-      is_offline INTEGER NOT NULL DEFAULT 0, device_fingerprint TEXT,
-      created_at INTEGER NOT NULL DEFAULT (strftime('%s','now') * 1000),
-      updated_at INTEGER NOT NULL DEFAULT (strftime('%s','now') * 1000))''');
-    await customStatement('''CREATE TABLE IF NOT EXISTS activated_devices (
-      id INTEGER PRIMARY KEY AUTOINCREMENT, license_id INTEGER NOT NULL REFERENCES local_licenses(id),
-      fingerprint TEXT NOT NULL, device_name TEXT, activated_at INTEGER NOT NULL,
-      last_validated_at INTEGER, is_active INTEGER NOT NULL DEFAULT 1)''');
+  // Drift 2.31 with analyzer 10.2 omitted REFERENCES in generated schemas.
+  // Copy with enforcement off so historical orphan rows survive unchanged.
+  Future<void> _restoreConstraints(Migrator migrator) async {
+    await customStatement('PRAGMA foreign_keys = OFF');
+    try {
+      await transaction(() async {
+        final existing = await _tableNames();
+        for (final table in allTables) {
+          final name = table.actualTableName;
+          if (!existing.contains(name)) {
+            await migrator.createTable(table);
+            continue;
+          }
+          final definition = GenerationContext.fromDb(
+            this,
+            supportsVariables: false,
+          );
+          for (final column in table.$columns) {
+            column.writeColumnDefinition(definition);
+          }
+          final expected = RegExp(
+            r'REFERENCES\s',
+          ).allMatches(definition.sql).length;
+          final keys = await customSelect(
+            'PRAGMA foreign_key_list("$name")',
+          ).get();
+          if (table != returns && keys.length >= expected) continue;
+
+          final columns = await _columnNames(name);
+          final target = table.$columns.map((c) => c.$name).toSet();
+          if (columns.difference(target).isNotEmpty ||
+              target.difference(columns).isNotEmpty) {
+            throw StateError(
+              'Cannot safely migrate unexpected columns in $name',
+            );
+          }
+          final sequence = await customSelect(
+            'SELECT seq FROM sqlite_sequence WHERE name = ?',
+            variables: [Variable(name)],
+          ).getSingleOrNull();
+          final objects = await customSelect(
+            "SELECT sql FROM sqlite_master WHERE tbl_name = ? AND type IN ('index', 'trigger') AND sql IS NOT NULL",
+            variables: [Variable(name)],
+          ).get();
+          // Stage rows inside the same transaction. Recreate indexes and
+          // triggers after copying, so historical rows don't fire posting guards.
+          final fields = target.map((c) => '"$c"').join(', ');
+          await customStatement(
+            'CREATE TEMP TABLE pos_v14_rows AS SELECT $fields FROM "$name"',
+          );
+          if (table == returns) {
+            await customStatement("""
+              UPDATE temp.pos_v14_rows
+              SET return_type = coalesce(return_type, 'partial'),
+                  status = coalesce(status, 'draft'),
+                  refund_status = coalesce(refund_status, 'pending')
+            """);
+          }
+          await migrator.drop(table);
+          await migrator.createTable(table);
+          await customStatement(
+            'INSERT INTO "$name" ($fields) SELECT $fields FROM temp.pos_v14_rows',
+          );
+          await customStatement('DROP TABLE temp.pos_v14_rows');
+          for (final object in objects) {
+            await customStatement(object.read<String>('sql'));
+          }
+          if (sequence != null) {
+            await customStatement(
+              'UPDATE sqlite_sequence SET seq = max(seq, ?) WHERE name = ?',
+              [sequence.read<int>('seq'), name],
+            );
+          }
+        }
+      });
+    } finally {
+      await customStatement('PRAGMA foreign_keys = ON');
+    }
+  }
+
+  // Older installs can have columns without the REFERENCES clause.
+  // Protect subsequent writes without rewriting historical rows.
+  Future<void> _installPostingGuards() async {
+    for (final (child, column, parent) in const [
+      ('returns', 'sale_id', 'sales'),
+      ('return_items', 'return_id', 'returns'),
+      ('return_items', 'sale_item_id', 'sale_items'),
+      ('refund_records', 'return_id', 'returns'),
+      ('sale_items', 'sale_id', 'sales'),
+    ]) {
+      final name = '${child}_$column';
+      await customStatement(
+        'CREATE INDEX IF NOT EXISTS idx_$name ON $child($column)',
+      );
+      for (final event in ['INSERT', 'UPDATE OF $column']) {
+        final suffix = event.startsWith('UPDATE') ? 'update' : 'insert';
+        await customStatement('''
+          CREATE TRIGGER IF NOT EXISTS guard_${name}_$suffix
+          BEFORE $event ON $child
+          WHEN NOT EXISTS (SELECT 1 FROM $parent WHERE id = NEW.$column)
+          BEGIN SELECT RAISE(ABORT, 'FOREIGN KEY constraint failed: $name'); END
+        ''');
+      }
+      if (child == 'sale_items' ||
+          (child == 'return_items' && column == 'return_id')) {
+        await customStatement('''
+          CREATE TRIGGER IF NOT EXISTS guard_${name}_cascade
+          AFTER DELETE ON $parent
+          BEGIN DELETE FROM $child WHERE $column = OLD.id; END
+        ''');
+      } else {
+        await customStatement('''
+          CREATE TRIGGER IF NOT EXISTS guard_${name}_delete
+          BEFORE DELETE ON $parent
+          WHEN EXISTS (SELECT 1 FROM $child WHERE $column = OLD.id)
+          BEGIN SELECT RAISE(ABORT, 'FOREIGN KEY constraint failed: $name'); END
+        ''');
+      }
+    }
+    await customStatement('''
+      CREATE TRIGGER IF NOT EXISTS protect_posted_entries
+      BEFORE DELETE ON journal_entries WHEN OLD.status IN ('posted','reversed')
+      BEGIN SELECT RAISE(ABORT, 'Cannot delete a posted journal entry'); END
+    ''');
+  }
+
+  @disposeMethod
+  Future<void> disposeDatabase() => close();
+
+  Future<void> _ensureLicensingTables(Migrator m) async {
+    final names = await _tableNames();
+    if (!names.contains('local_licenses')) await m.createTable(localLicenses);
+    if (!names.contains('activated_devices')) {
+      await m.createTable(activatedDevices);
+    }
+    // v10 used milliseconds for SQL defaults. Drift stores seconds.
+    for (final column in ['created_at', 'updated_at']) {
+      await customStatement(
+        'UPDATE local_licenses SET $column = CAST($column / 1000 AS INTEGER) '
+        'WHERE $column >= 100000000000',
+      );
+    }
+    await customStatement(
+      'CREATE INDEX IF NOT EXISTS idx_license_latest ON local_licenses(updated_at DESC,id DESC)',
+    );
+    await customStatement(
+      'CREATE INDEX IF NOT EXISTS idx_registered_device ON activated_devices(license_id,fingerprint)',
+    );
   }
 
   Future<Set<String>> _tableNames() async {
@@ -396,7 +542,8 @@ class AppDatabase extends _$AppDatabase {
     await _ensureSalesCustomerColumn();
 
     final existingTables = await _tableNames();
-    final returnsAreUpgraded = existingTables.contains('returns') &&
+    final returnsAreUpgraded =
+        existingTables.contains('returns') &&
         (await _columnNames('returns')).containsAll({
           'id',
           'return_number',
@@ -423,7 +570,8 @@ class AppDatabase extends _$AppDatabase {
           'created_at',
           'updated_at',
         });
-    final returnItemsAreUpgraded = existingTables.contains('return_items') &&
+    final returnItemsAreUpgraded =
+        existingTables.contains('return_items') &&
         (await _columnNames('return_items')).containsAll({
           'id',
           'return_id',
@@ -458,14 +606,16 @@ class AppDatabase extends _$AppDatabase {
       return;
     }
 
-    final legacyReturnItemsTable = await _archiveLegacyTableIfNeeded(
+    final legacyReturnItemsTable =
+        await _archiveLegacyTableIfNeeded(
           currentTable: 'return_items',
           archiveTable: 'legacy_return_items',
           targetColumns: {'sale_item_id', 'original_base_quantity'},
           existingTables: existingTables,
         ) ??
         'legacy_return_items';
-    final legacyReturnsTable = await _archiveLegacyTableIfNeeded(
+    final legacyReturnsTable =
+        await _archiveLegacyTableIfNeeded(
           currentTable: 'returns',
           archiveTable: 'legacy_returns',
           targetColumns: {'return_number', 'remaining_refund_amount'},
@@ -505,10 +655,12 @@ class AppDatabase extends _$AppDatabase {
       );
     }
 
-    final saleItemColumnRows =
-        await customSelect('PRAGMA table_info(sale_items)').get();
-    final saleItemColumns =
-        saleItemColumnRows.map((row) => row.read<String>('name')).toSet();
+    final saleItemColumnRows = await customSelect(
+      'PRAGMA table_info(sale_items)',
+    ).get();
+    final saleItemColumns = saleItemColumnRows
+        .map((row) => row.read<String>('name'))
+        .toSet();
     if (!saleItemColumns.contains('quantity')) {
       throw StateError(
         'Cannot migrate legacy return items: '
@@ -524,15 +676,15 @@ class AppDatabase extends _$AppDatabase {
         : 'NULL';
     final unitNameExpression = saleItemColumns.contains('unit_name')
         ? "COALESCE(NULLIF(sale_item.unit_name, ''), "
-            "COALESCE(NULLIF(product.base_unit, ''), 'piece'))"
+              "COALESCE(NULLIF(product.base_unit, ''), 'piece'))"
         : "COALESCE(NULLIF(product.base_unit, ''), 'piece')";
     final conversionFactorExpression =
         saleItemColumns.contains('conversion_factor')
-            ? 'COALESCE(sale_item.conversion_factor, 1.0)'
-            : '1.0';
+        ? 'COALESCE(sale_item.conversion_factor, 1.0)'
+        : '1.0';
     final baseQuantityExpression = saleItemColumns.contains('base_quantity')
         ? 'COALESCE(sale_item.base_quantity, '
-            'sale_item.quantity * $conversionFactorExpression)'
+              'sale_item.quantity * $conversionFactorExpression)'
         : 'sale_item.quantity * $conversionFactorExpression';
 
     final unmappableItems = await customSelect('''
@@ -679,9 +831,7 @@ class AppDatabase extends _$AppDatabase {
     ''');
   }
 
-  Future<void> _createAccountingAndSystemTables(
-    Migrator migrator,
-  ) async {
+  Future<void> _createAccountingAndSystemTables(Migrator migrator) async {
     await migrator.createTable(accounts);
     await migrator.createTable(journalEntries);
     await migrator.createTable(journalEntryLines);
@@ -877,8 +1027,9 @@ class AppDatabase extends _$AppDatabase {
       final rows = await customSelect(entry.value).get();
 
       if (rows.isNotEmpty) {
-        final productIds =
-            rows.map((row) => row.read<int>('product_id')).join(', ');
+        final productIds = rows
+            .map((row) => row.read<int>('product_id'))
+            .join(', ');
 
         throw StateError(
           'Cannot create unique index for ${entry.key}. '
@@ -890,102 +1041,113 @@ class AppDatabase extends _$AppDatabase {
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
-        onCreate: (migrator) async {
-          await migrator.createAll();
-          await _createProductIndexes();
-          await _ensureLicensingTables();
-        },
-        onUpgrade: (migrator, from, to) async {
-          if (from < 10) {
-            // Additive migration only: existing user data is never removed.
-            await _ensureLicensingTables();
-          }
-          if (from < 3) {
-            await _ensureLegacyProductTables(migrator);
+    onCreate: (migrator) async {
+      await migrator.createAll();
+      await _installPostingGuards();
+      await _createProductIndexes();
+      await _ensureLicensingTables(migrator);
+    },
+    onUpgrade: (migrator, from, to) async {
+      if (from < 11) {
+        // Additive migration only: existing user data is never removed.
+        await _ensureLicensingTables(migrator);
+      }
+      if (from < 3) {
+        await _ensureLegacyProductTables(migrator);
 
-            await _checkNoDuplicateProductFlags();
+        await _checkNoDuplicateProductFlags();
 
-            await _createProductIndexes();
-          }
+        await _createProductIndexes();
+      }
 
-          if (from < 4) {
-            final tableRows = await customSelect('''
+      if (from < 4) {
+        final tableRows = await customSelect('''
               SELECT name
               FROM sqlite_master
               WHERE type = 'table'
             ''').get();
-            final existingTables =
-                tableRows.map((row) => row.read<String>('name')).toSet();
+        final existingTables = tableRows
+            .map((row) => row.read<String>('name'))
+            .toSet();
 
-            if (existingTables.contains('stock_movements')) {
-              final currentColumns =
-                  await customSelect('PRAGMA table_info(stock_movements)')
-                      .get();
-              final currentColumnNames =
-                  currentColumns.map((row) => row.read<String>('name')).toSet();
-              const upgradedColumns = {
-                'entered_quantity',
-                'unit_name',
-                'movement_date',
-              };
+        if (existingTables.contains('stock_movements')) {
+          final currentColumns = await customSelect(
+            'PRAGMA table_info(stock_movements)',
+          ).get();
+          final currentColumnNames = currentColumns
+              .map((row) => row.read<String>('name'))
+              .toSet();
+          const upgradedColumns = {
+            'entered_quantity',
+            'unit_name',
+            'movement_date',
+          };
 
-              if (!upgradedColumns.every(currentColumnNames.contains)) {
-                var archiveTableName = 'legacy_stock_movements';
-                var suffix = 1;
-                while (existingTables.contains(archiveTableName)) {
-                  archiveTableName = 'legacy_stock_movements_$suffix';
-                  suffix++;
-                }
-
-                await customStatement(
-                  'ALTER TABLE stock_movements RENAME TO "$archiveTableName"',
-                );
-              }
+          if (!upgradedColumns.every(currentColumnNames.contains)) {
+            var archiveTableName = 'legacy_stock_movements';
+            var suffix = 1;
+            while (existingTables.contains(archiveTableName)) {
+              archiveTableName = 'legacy_stock_movements_$suffix';
+              suffix++;
             }
 
-            await migrator.createTable(stores);
-            await migrator.createTable(productStocks);
-            await migrator.createTable(stockMovements);
-            await migrator.createTable(stockTransfers);
-            await migrator.createTable(stockTransferItems);
-            await migrator.createTable(stockCounts);
-            await migrator.createTable(stockCountItems);
-            await migrator.createTable(stockAdjustments);
-            await migrator.createTable(stockAdjustmentItems);
+            await customStatement(
+              'ALTER TABLE stock_movements RENAME TO "$archiveTableName"',
+            );
           }
+        }
 
-          if (from < 5) {
-            await _migrateLegacyReturns(migrator);
-            await _createAccountingAndSystemTables(migrator);
-          }
+        await migrator.createTable(stores);
+        await migrator.createTable(productStocks);
+        await migrator.createTable(stockMovements);
+        await migrator.createTable(stockTransfers);
+        await migrator.createTable(stockTransferItems);
+        await migrator.createTable(stockCounts);
+        await migrator.createTable(stockCountItems);
+        await migrator.createTable(stockAdjustments);
+        await migrator.createTable(stockAdjustmentItems);
+      }
 
-          if (from < 7) {
-            await _ensureSalesCustomerColumn();
-          }
+      if (from < 5) {
+        await _migrateLegacyReturns(migrator);
+        await _createAccountingAndSystemTables(migrator);
+      }
 
-          // Categories was part of the Drift schema but was never added to
-          // the upgrade path for databases created before it was registered.
-          // Create it for existing installations without disturbing data on
-          // databases where it already exists.
-          if (from < 8) {
-            final existingTables = await _tableNames();
-            if (!existingTables.contains('categories')) {
-              await migrator.createTable(categories);
-            }
-          }
+      if (from < 7) {
+        await _ensureSalesCustomerColumn();
+      }
 
-          // Brands was registered in the Drift schema but was not included in
-          // the upgrade path for databases created before the brands feature.
-          if (from < 9) {
-            final existingTables = await _tableNames();
-            if (!existingTables.contains('brands')) {
-              await migrator.createTable(brands);
-            }
-          }
-        },
-        beforeOpen: (details) async {
-          await _ensureSalesCustomerColumn();
-          await customStatement('PRAGMA foreign_keys = ON');
-        },
-      );
+      // Categories was part of the Drift schema but was never added to
+      // the upgrade path for databases created before it was registered.
+      // Create it for existing installations without disturbing data on
+      // databases where it already exists.
+      if (from < 8) {
+        final existingTables = await _tableNames();
+        if (!existingTables.contains('categories')) {
+          await migrator.createTable(categories);
+        }
+      }
+
+      // Brands was registered in the Drift schema but was not included in
+      // the upgrade path for databases created before the brands feature.
+      if (from < 9) {
+        final existingTables = await _tableNames();
+        if (!existingTables.contains('brands')) {
+          await migrator.createTable(brands);
+        }
+      }
+      if (from < 12 && !(await _tableNames()).contains('refund_records')) {
+        await migrator.createTable(refundRecords);
+      }
+      if (from < 14) {
+        await _ensureSalesCustomerColumn();
+        await _restoreConstraints(migrator);
+        await _installPostingGuards();
+      }
+    },
+    beforeOpen: (details) async {
+      await _ensureSalesCustomerColumn();
+      await customStatement('PRAGMA foreign_keys = ON');
+    },
+  );
 }

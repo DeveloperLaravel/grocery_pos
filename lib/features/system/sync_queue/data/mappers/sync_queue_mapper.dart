@@ -1,4 +1,3 @@
-
 import '../../../../../core/database/app_database.dart';
 import '../../../../../core/database/daos/system/sync_queue_dao.dart';
 import '../../domain/entities/sync_queue.dart';

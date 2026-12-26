@@ -1,4 +1,3 @@
-
 import 'package:fpdart/fpdart.dart';
 
 import 'failure.dart';
@@ -18,8 +17,7 @@ TaskEither<Failure, T> guardTask<T>(
         return onError(error, stackTrace);
       }
 
-      return UnknownFailure(
-      );
+      return UnknownFailure();
     },
   );
 }

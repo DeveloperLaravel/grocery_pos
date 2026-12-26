@@ -1,4 +1,3 @@
-
 import 'package:drift/drift.dart';
 
 import 'stock_counts_table.dart';
@@ -25,9 +24,7 @@ class StockCountItems extends Table {
       )();
 
   // Selected Unit
-  IntColumn get productUnitId => integer()
-      .nullable()
-      .references(
+  IntColumn get productUnitId => integer().nullable().references(
         ProductUnits,
         #id,
         onDelete: KeyAction.setNull,
@@ -40,8 +37,7 @@ class StockCountItems extends Table {
       )();
 
   // Conversion Factor
-  RealColumn get conversionFactor =>
-      real().withDefault(const Constant(1))();
+  RealColumn get conversionFactor => real().withDefault(const Constant(1))();
 
   // System Quantity Snapshot (Base Unit)
   RealColumn get systemQuantity => real()();
@@ -58,8 +54,7 @@ class StockCountItems extends Table {
   RealColumn get difference => real().nullable()();
 
   // Cost Snapshot
-  RealColumn get unitCost =>
-      real().withDefault(const Constant(0))();
+  RealColumn get unitCost => real().withDefault(const Constant(0))();
 
   // Notes
   TextColumn get note => text().nullable()();
@@ -70,11 +65,9 @@ class StockCountItems extends Table {
   TextColumn get countedBy => text().nullable()();
 
   // Timestamps
-  DateTimeColumn get createdAt =>
-      dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
 
-  DateTimeColumn get updatedAt =>
-      dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
 
   @override
   List<Set<Column>> get uniqueKeys => [

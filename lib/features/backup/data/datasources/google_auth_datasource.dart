@@ -14,8 +14,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 @lazySingleton
 class GoogleAuthDataSource {
-  static const driveScope =
-      'https://www.googleapis.com/auth/drive.appdata';
+  static const driveScope = 'https://www.googleapis.com/auth/drive.appdata';
 
   static const windowsClientId =
       '1089929722395-p8v9ts8pqje4jqd3ihv0af2fpl6qqehi.apps.googleusercontent.com';
@@ -76,8 +75,7 @@ class GoogleAuthDataSource {
         _androidAccount = await future;
         if (_androidAccount == null) return false;
 
-        final auth = await _androidAccount!
-            .authorizationClient
+        final auth = await _androidAccount!.authorizationClient
             .authorizationForScopes(scopes);
         return auth != null;
       } catch (_) {
@@ -110,7 +108,8 @@ class GoogleAuthDataSource {
     await _initAndroid();
 
     if (!_signIn.supportsAuthenticate()) {
-      throw StateError('Google Sign-In is not supported on this Android device.');
+      throw StateError(
+          'Google Sign-In is not supported on this Android device.');
     }
 
     final account = await _signIn.authenticate(scopeHint: scopes);
@@ -170,8 +169,7 @@ class GoogleAuthDataSource {
       'prompt': 'consent',
     });
 
-    final opened =
-        await launchUrl(url, mode: LaunchMode.externalApplication);
+    final opened = await launchUrl(url, mode: LaunchMode.externalApplication);
     if (!opened) {
       await server.close(force: true);
       throw StateError('تعذر فتح متصفح Google.');
@@ -286,9 +284,8 @@ class GoogleAuthDataSource {
 
   Map<String, dynamic> _tokenJson(http.Response response) {
     final decoded = jsonDecode(response.body);
-    final data = decoded is Map<String, dynamic>
-        ? decoded
-        : <String, dynamic>{};
+    final data =
+        decoded is Map<String, dynamic> ? decoded : <String, dynamic>{};
 
     if (response.statusCode < 200 || response.statusCode >= 300) {
       throw StateError(

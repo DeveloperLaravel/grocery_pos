@@ -1,4 +1,3 @@
-
 import 'package:fpdart/fpdart.dart';
 import 'package:injectable/injectable.dart';
 
@@ -17,8 +16,7 @@ class SupplierSearchUseCases {
   TaskEither<Failure, List<Supplier>> search(String query) {
     return TaskEither.tryCatch(
       () => _repository.searchSuppliers(query),
-      (error, stackTrace) =>
-          ErrorHandler.handle(error, stackTrace),
+      (error, stackTrace) => ErrorHandler.handle(error, stackTrace),
     );
   }
 
@@ -37,8 +35,7 @@ class SupplierSearchUseCases {
         limit: limit,
         offset: offset,
       ),
-      (error, stackTrace) =>
-          ErrorHandler.handle(error, stackTrace),
+      (error, stackTrace) => ErrorHandler.handle(error, stackTrace),
     );
   }
 }

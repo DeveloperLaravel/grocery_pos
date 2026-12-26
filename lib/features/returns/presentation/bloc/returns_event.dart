@@ -84,6 +84,10 @@ sealed class ReturnsEvent with _$ReturnsEvent {
   const factory ReturnsEvent.recordRefund({
     required int returnId,
     required double amount,
+    required String operationKey,
+    required String method,
+    required int? shiftId,
+    required int expectedRefundedMillimes,
   }) = RecordReturnRefundEvent;
 
   // =====================================================
@@ -112,4 +116,9 @@ sealed class ReturnsEvent with _$ReturnsEvent {
   // =====================================================
 
   const factory ReturnsEvent.clearMessage() = ClearReturnsMessage;
+  const factory ReturnsEvent.draftInvoice(
+    String invoice,
+    String number,
+    String disposition,
+  ) = DraftInvoiceRequested;
 }

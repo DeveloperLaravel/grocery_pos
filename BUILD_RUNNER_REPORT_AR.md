@@ -1,0 +1,358 @@
+# تقرير مراجعة Grocery POS
+
+## نتيجة التنفيذ
+
+| الفحص | النتيجة |
+|---|---|
+| `flutter pub get` | نجح. حُلّت الاعتمادات النهائية أيضاً باستخدام `--offline` |
+| `dart run build_runner build --delete-conflicting-outputs` | اكتمل. أبلغ الإصدار المثبّت أن الخيار أزيل وأنه تجاهله |
+| `dart run build_runner build --force-jit` | نجح التوليد النهائي بلا تحذيرات أو أخطاء وكتب 76 مخرجاً في آخر تشغيل تزايدي |
+| `dart format` | تحقق التنسيق النهائي لـ 57 ملف Dart مصدرياً معدلاً |
+| `flutter analyze` | لا مشكلات، 139 ثانية |
+| `flutter test --concurrency=1 --reporter expanded` | نجح 25 اختباراً وفشل 0 وتخطّى اختباراً واحداً خلال دقيقتين و45 ثانية |
+
+اختبار استيراد ملف ترخيص موقّع مشروط بتوفير ملف عبر `TEST_LICENSE`، ولم يتوفر أثناء التشغيل. نجحت اختبارات صلاحيات المطور ومنع الكتابة غير المرخصة والتحقق من تراجع الساعة. لم تُعدّل مفاتيح الترخيص أو آليات التحقق.
+
+## الإصلاحات
+
+- رُفع الحد الأدنى إلى Dart 3.12 وحدثت متطلبات json_annotation إلى 4.12. حُلّ تعارض drift_dev 2.31 مع analyzer 10.2 باستخدام analyzer 10.1 ضمن نطاق تطوير محدد في pubspec.yaml، مع إبقاء مكتبات SQLite الحالية.
+- بعد إصلاح القيود المكررة وقيود المرتجعات أُعيد إنتاج 100 تحذير متعلق بقراءة references. بعد حلها ظهر تحذيران عن التباس التحويلات بين المخازن، وعولجا بتسمية العلاقات العكسية الواردة والصادرة. لم تتوفر نسخة كاملة من سجل التحذيرات الـ108 لمطابقتها سطراً بسطر.
+- فُحصت تعريفات 63 جدولاً وتحقق اختبار SQLite من وجود 100 مفتاح أجنبي. بقيت قيود UNIQUE على code واحتُفظ بالقيود المركبة. انتقلت شروط CHECK لثلاثة أعمدة في المرتجعات إلى مستوى الجدول كي يولّد Drift قيود NOT NULL وDEFAULT.
+- استُبدلت نسخة UpdateExpense المكررة بتنفيذ ExpenseRepositoryImpl. سُجّل SupplierMapper وWatchPaymentMethods، ووُصل PurchaseItemLocalRepository بالـ DAO والمحوّل المشترك. عولج تكرار معالج WatchUpdatedCouponsEvent في CouponsBloc.
+- اختبر GetIt إنشاء الاعتمادات المسجلة بما فيها المصانع والاعتمادات المؤجلة. وجرى فحص مراجع الأنواع في ملف التسجيل المولّد دون العثور على اعتماد مطلوب غير مسجل.
+- طُبّقت إصلاحات Dart للتوافق مع إصدار اللغة، وعُدّلت حقول حقن مُسمّاة إلى حقول عامة نهائية لتوليد أسماء صحيحة بواسطة Injectable. الملفات المولدة حُدّثت بأدوات المشروع فقط. أظهر git diff --check مسافات زائدة في بعض مخرجات Freezed، واجتازت الملفات المصدرية فحص المسافات.
+
+## ترقية قاعدة البيانات إلى الإصدار 14
+
+تعيد الترقية بناء الجداول التي ينقصها عدد من المفاتيح الأجنبية وجدول المرتجعات داخل معاملة. تحتفظ بالصفوف والفهارس والمشغلات وتسلسل المعرّفات، وتملأ قيم NULL القديمة في أعمدة المرتجعات الثلاثة بقيمها الافتراضية. تبقى السجلات اليتيمة القديمة محفوظة وتُفرض العلاقات على الكتابات الجديدة. عند اختلاف مجموعة الأعمدة عن المخطط المتوقع تتوقف إعادة البناء لحماية البيانات.
+
+نجحت اختبارات الترقية من الإصدارين 11 و13 على قواعد مؤقتة. لم تُجرَ الترقية على قاعدة عميل حقيقية. يُنصح باختبار نسخة احتياطية من قاعدة العميل قبل النشر، خصوصاً عند وجود تخصيصات سابقة في الأعمدة.
+
+## الملفات المعدلة
+
+تشمل القائمة 59 ملفاً مصدرياً وإعدادات واختبارات، و258 ملفاً مولداً. هذا التقرير ملف إضافي.
+
+
+### Source / Tests / Configuration
+
+- `bloc/products_bloc.dart`
+- `lib/app/router/app_navigation.dart`
+- `lib/app/router/app_route.dart`
+- `lib/core/database/app_database.dart`
+- `lib/core/database/tables/finance/expense_categories_table.dart`
+- `lib/core/database/tables/finance/payment_methods_table.dart`
+- `lib/core/database/tables/inventory/stock_transfers_table.dart`
+- `lib/core/database/tables/returns/returns_table.dart`
+- `lib/core/widgets/navigation_header.dart`
+- `lib/features/accounting/data/repositories/journal_entry_repository_impl.dart`
+- `lib/features/backup/data/datasources/local_backup_datasource.dart`
+- `lib/features/backup/presentation/backup_page.dart`
+- `lib/features/finance/expense_categories/presentation/pages/expense_category_details_page.dart`
+- `lib/features/finance/expenses/data/repositories/expense_repository_impl.dart`
+- `lib/features/finance/payment_methods/domain/usecases/watch_payment_methods.dart`
+- `lib/features/home/presentation/widgets/header/dashboard_header.dart`
+- `lib/features/home/presentation/widgets/low_stock_section.dart`
+- `lib/features/inventory/product_stocks/presentation/pages/low_stock_page.dart`
+- `lib/features/inventory/product_stocks/presentation/pages/product_stores_page.dart`
+- `lib/features/inventory/stock_adjustments/presentation/pages/stock_adjustments_page.dart`
+- `lib/features/inventory/stock_counts/presentation/bloc/stock_counts_bloc.dart`
+- `lib/features/inventory/stock_transfers/presentation/bloc/stock_transfers_bloc.dart`
+- `lib/features/inventory/stock_transfers/presentation/pages/stock_transfers_page.dart`
+- `lib/features/inventory/stores/presentation/pages/widgets/stores_list.dart`
+- `lib/features/master_data/barcodes/presentation/bloc/product_barcodes_bloc.dart`
+- `lib/features/master_data/barcodes/presentation/pages/product_barcodes_page.dart`
+- `lib/features/master_data/brands/presentation/pages/brand_page.dart`
+- `lib/features/master_data/categories/data/database/categories_local_datasource_impl.dart`
+- `lib/features/master_data/categories/data/repositories/category_repository_impl.dart`
+- `lib/features/master_data/categories/presentation/bloc/category_bloc.dart`
+- `lib/features/master_data/customers/presentation/pages/customer_page.dart`
+- `lib/features/master_data/products/presentation/bloc/products_bloc.dart`
+- `lib/features/master_data/products/presentation/pages/product_barcodes_page.dart`
+- `lib/features/master_data/products/presentation/widgets/product_image.dart`
+- `lib/features/master_data/products/product_images/presentation/bloc/product_images_bloc.dart`
+- `lib/features/master_data/products/product_images/presentation/pages/product_images_page.dart`
+- `lib/features/master_data/products/product_units/presentation/pages/product_units_pages.dart`
+- `lib/features/master_data/suppliers/data/mappers/supplier_mapper.dart`
+- `lib/features/pos/cash_movements/presentation/pages/cash_movements_page.dart`
+- `lib/features/pos/cashier_shifts/presentation/pages/cashier_shifts_page.dart`
+- `lib/features/pos/held_sales/presentation/pages/pos_held_sales_pages.dart`
+- `lib/features/pos/settings/presentation/bloc/pos_settings_bloc.dart`
+- `lib/features/pricing/coupon_usages/data/repositories/coupon_usage_repository_impl.dart`
+- `lib/features/pricing/coupons/presentation/bloc/coupons_bloc.dart`
+- `lib/features/pricing/price_list_items/presentation/bloc/price_list_items_bloc.dart`
+- `lib/features/pricing/price_list_items/presentation/pages/price_list_items_page.dart`
+- `lib/features/pricing/price_lists/presentation/bloc/price_lists_bloc.dart`
+- `lib/features/purchases/purchase_orders/data/database/purchase_item_local_repository.dart`
+- `lib/features/purchases/purchase_orders/data/mappers/purchase_order_mapper.dart`
+- `lib/features/purchases/purchase_orders/data/repositories/purchase_orders_repository_impl.dart`
+- `lib/features/purchases/purchase_orders/presentation/bloc/purchase_order_bloc.dart`
+- `lib/features/purchases/supplier_products/presentation/pages/supplier_products_page.dart`
+- `lib/features/reports/data/repositories/reports_repository_impl.dart`
+- `lib/features/sales/presentation/pages/sales_page.dart`
+- `lib/features/system/synchronization/data/repositories/system_repository_impl.dart`
+- `pubspec.lock`
+- `pubspec.yaml`
+- `test/database_upgrade_test.dart`
+- `test/injection_test.dart`
+
+
+### Generated
+
+- `lib/app/di/injection.config.dart`
+- `lib/core/database/app_database.g.dart`
+- `lib/core/database/daos/accounting/journal_entries_dao.g.dart`
+- `lib/core/database/daos/accounting/journal_entry_lines_dao.g.dart`
+- `lib/core/database/daos/database_maintenance_dao.g.dart`
+- `lib/core/database/daos/finance/customer_payments/customer_payment_allocations_dao.g.dart`
+- `lib/core/database/daos/finance/customer_payments/customer_payments_dao.g.dart`
+- `lib/core/database/daos/finance/expense_categories_dao.g.dart`
+- `lib/core/database/daos/finance/expenses_dao.g.dart`
+- `lib/core/database/daos/finance/payment_methods_dao.g.dart`
+- `lib/core/database/daos/home_dao.g.dart`
+- `lib/core/database/daos/inventory/product_stocks_dao.g.dart`
+- `lib/core/database/daos/inventory/stock_adjustments_dao.g.dart`
+- `lib/core/database/daos/inventory/stock_counts_dao.g.dart`
+- `lib/core/database/daos/inventory/stock_movements_dao.g.dart`
+- `lib/core/database/daos/inventory/stock_transfers_dao.g.dart`
+- `lib/core/database/daos/licensing/activated_devices_dao.g.dart`
+- `lib/core/database/daos/master_data/products/product_barcodes_dao.g.dart`
+- `lib/core/database/daos/master_data/products/product_images_dao.g.dart`
+- `lib/core/database/daos/master_data/products/product_units_dao.g.dart`
+- `lib/core/database/daos/master_data/products/products_dao.g.dart`
+- `lib/core/database/daos/pos/cash_movements_dao.g.dart`
+- `lib/core/database/daos/pos/cash_registers_dao.g.dart`
+- `lib/core/database/daos/pos/cashier_shifts_dao.g.dart`
+- `lib/core/database/daos/pos/pos_held_sale_items_dao.g.dart`
+- `lib/core/database/daos/pos/pos_held_sales_dao.g.dart`
+- `lib/core/database/daos/pos/pos_settings_dao.g.dart`
+- `lib/core/database/daos/pos/pos_terminals_dao.g.dart`
+- `lib/core/database/daos/pricing/coupon_usages_dao.g.dart`
+- `lib/core/database/daos/pricing/coupons_dao.g.dart`
+- `lib/core/database/daos/pricing/discount_rules_dao.g.dart`
+- `lib/core/database/daos/pricing/price_list_items_dao.g.dart`
+- `lib/core/database/daos/pricing/price_lists_dao.g.dart`
+- `lib/core/database/daos/pricing/product_taxes_dao.g.dart`
+- `lib/core/database/daos/pricing/sale_taxes_dao.g.dart`
+- `lib/core/database/daos/purchases/purchase_items_dao.g.dart`
+- `lib/core/database/daos/purchases/purchase_orders_dao.g.dart`
+- `lib/core/database/daos/purchases/purchase_payments_dao.g.dart`
+- `lib/core/database/daos/purchases/purchase_receipt_items_dao.g.dart`
+- `lib/core/database/daos/purchases/purchase_receipts_dao.g.dart`
+- `lib/core/database/daos/purchases/purchase_transactions_dao.g.dart`
+- `lib/core/database/daos/purchases/supplier_products_dao.g.dart`
+- `lib/core/database/daos/reports_dao.g.dart`
+- `lib/core/database/daos/returns/return_items_dao.g.dart`
+- `lib/core/database/daos/returns/returns_dao.g.dart`
+- `lib/core/database/daos/sales/sale_items_dao.g.dart`
+- `lib/core/database/daos/sales/sale_payments_dao.g.dart`
+- `lib/core/database/daos/sales/sales_dao.g.dart`
+- `lib/core/database/daos/system/device_registrations_dao.g.dart`
+- `lib/core/database/daos/system/number_sequences_dao.g.dart`
+- `lib/core/database/daos/system/sync_logs_dao.g.dart`
+- `lib/core/database/daos/transactions/customer_transactions_dao.g.dart`
+- `lib/core/database/daos/transactions/supplier_transactions_dao.g.dart`
+- `lib/features/accounting/domain/entities/account.freezed.dart`
+- `lib/features/accounting/domain/entities/journal_entry.freezed.dart`
+- `lib/features/accounting/domain/entities/journal_entry_line.freezed.dart`
+- `lib/features/accounting/presentation/bloc/accounts_event.freezed.dart`
+- `lib/features/accounting/presentation/bloc/accounts_state.freezed.dart`
+- `lib/features/accounting/presentation/bloc/journal_entries_event.freezed.dart`
+- `lib/features/accounting/presentation/bloc/journal_entries_state.freezed.dart`
+- `lib/features/accounting/presentation/bloc/journal_entry_lines_event.freezed.dart`
+- `lib/features/accounting/presentation/bloc/journal_entry_lines_state.freezed.dart`
+- `lib/features/backup/presentation/bloc/backup_event.freezed.dart`
+- `lib/features/backup/presentation/bloc/backup_state.freezed.dart`
+- `lib/features/developer/presentation/developer_cubit.freezed.dart`
+- `lib/features/finance/customer_payments/data/models/customer_payment_allocation_model.freezed.dart`
+- `lib/features/finance/customer_payments/data/models/customer_payment_model.freezed.dart`
+- `lib/features/finance/customer_payments/domain/entities/customer_payment.freezed.dart`
+- `lib/features/finance/customer_payments/domain/entities/customer_payment_allocation.freezed.dart`
+- `lib/features/finance/customer_payments/presentation/bloc/customer_payment_allocations_event.freezed.dart`
+- `lib/features/finance/customer_payments/presentation/bloc/customer_payment_allocations_state.freezed.dart`
+- `lib/features/finance/customer_payments/presentation/bloc/customer_payments_event.freezed.dart`
+- `lib/features/finance/customer_payments/presentation/bloc/customer_payments_state.freezed.dart`
+- `lib/features/finance/expense_categories/data/models/expense_category_model.freezed.dart`
+- `lib/features/finance/expense_categories/domain/entities/expense_category.freezed.dart`
+- `lib/features/finance/expense_categories/presentation/bloc/expense_categories_event.freezed.dart`
+- `lib/features/finance/expense_categories/presentation/bloc/expense_categories_state.freezed.dart`
+- `lib/features/finance/expenses/presentation/bloc/expenses_event.freezed.dart`
+- `lib/features/finance/expenses/presentation/bloc/expenses_state.freezed.dart`
+- `lib/features/finance/payment_methods/data/models/payment_method_model.freezed.dart`
+- `lib/features/finance/payment_methods/domain/entities/payment_method.freezed.dart`
+- `lib/features/finance/payment_methods/presentation/bloc/payment_methods_event.freezed.dart`
+- `lib/features/finance/payment_methods/presentation/bloc/payment_methods_state.freezed.dart`
+- `lib/features/home/data/models/home_dashboard_model.freezed.dart`
+- `lib/features/home/domain/entities/home_dashboard.freezed.dart`
+- `lib/features/home/presentation/bloc/home_event.freezed.dart`
+- `lib/features/home/presentation/bloc/home_state.freezed.dart`
+- `lib/features/inventory/product_stocks/data/models/product_stock_model.freezed.dart`
+- `lib/features/inventory/product_stocks/presentation/bloc/product_stocks_event.freezed.dart`
+- `lib/features/inventory/product_stocks/presentation/bloc/product_stocks_state.freezed.dart`
+- `lib/features/inventory/stock_adjustments/domain/entities/stock_adjustment.freezed.dart`
+- `lib/features/inventory/stock_adjustments/domain/entities/stock_adjustment_item.freezed.dart`
+- `lib/features/inventory/stock_adjustments/presentation/bloc/stock_adjustments_event.freezed.dart`
+- `lib/features/inventory/stock_adjustments/presentation/bloc/stock_adjustments_state.freezed.dart`
+- `lib/features/inventory/stock_counts/data/models/stock_count_item_model.freezed.dart`
+- `lib/features/inventory/stock_counts/data/models/stock_count_item_model.g.dart`
+- `lib/features/inventory/stock_counts/data/models/stock_count_model.freezed.dart`
+- `lib/features/inventory/stock_counts/data/models/stock_count_model.g.dart`
+- `lib/features/inventory/stock_counts/domain/entities/stock_count.freezed.dart`
+- `lib/features/inventory/stock_counts/domain/entities/stock_count_item.freezed.dart`
+- `lib/features/inventory/stock_counts/presentation/bloc/stock_counts_event.freezed.dart`
+- `lib/features/inventory/stock_counts/presentation/bloc/stock_counts_state.freezed.dart`
+- `lib/features/inventory/stock_movements/data/models/stock_movement_model.freezed.dart`
+- `lib/features/inventory/stock_movements/presentation/bloc/stock_movements_event.freezed.dart`
+- `lib/features/inventory/stock_movements/presentation/bloc/stock_movements_state.freezed.dart`
+- `lib/features/inventory/stock_transfers/data/models/stock_transfer_item_model.freezed.dart`
+- `lib/features/inventory/stock_transfers/data/models/stock_transfer_model.freezed.dart`
+- `lib/features/inventory/stock_transfers/presentation/bloc/stock_transfers_event.freezed.dart`
+- `lib/features/inventory/stock_transfers/presentation/bloc/stock_transfers_state.freezed.dart`
+- `lib/features/inventory/stores/data/models/store_model.freezed.dart`
+- `lib/features/inventory/stores/domain/entities/store.freezed.dart`
+- `lib/features/inventory/stores/domain/params/create_store_params.freezed.dart`
+- `lib/features/inventory/stores/domain/params/update_store_params.freezed.dart`
+- `lib/features/inventory/stores/presentation/bloc/stores_event.freezed.dart`
+- `lib/features/inventory/stores/presentation/bloc/stores_state.freezed.dart`
+- `lib/features/licensing/presentation/bloc/license_event.freezed.dart`
+- `lib/features/licensing/presentation/bloc/license_state.freezed.dart`
+- `lib/features/master_data/barcodes/data/models/product_barcode_model.freezed.dart`
+- `lib/features/master_data/barcodes/presentation/bloc/product_barcodes_event.freezed.dart`
+- `lib/features/master_data/barcodes/presentation/bloc/product_barcodes_state.freezed.dart`
+- `lib/features/master_data/brands/data/models/brand_model.freezed.dart`
+- `lib/features/master_data/brands/presentation/brand/brand_event.freezed.dart`
+- `lib/features/master_data/brands/presentation/brand/brand_state.freezed.dart`
+- `lib/features/master_data/categories/data/models/category_model.freezed.dart`
+- `lib/features/master_data/categories/presentation/bloc/category_event.freezed.dart`
+- `lib/features/master_data/categories/presentation/bloc/category_state.freezed.dart`
+- `lib/features/master_data/customers/data/models/customer_model.freezed.dart`
+- `lib/features/master_data/customers/presentation/customer/customer_event.freezed.dart`
+- `lib/features/master_data/customers/presentation/customer/customer_state.freezed.dart`
+- `lib/features/master_data/products/data/models/product/product_model.freezed.dart`
+- `lib/features/master_data/products/product_images/data/models/product_image_model.freezed.dart`
+- `lib/features/master_data/products/product_images/presentation/bloc/product_images_event.freezed.dart`
+- `lib/features/master_data/products/product_images/presentation/bloc/product_images_state.freezed.dart`
+- `lib/features/master_data/products/product_units/data/models/product_unit_model.freezed.dart`
+- `lib/features/master_data/products/product_units/presentation/bloc/product_units_event.freezed.dart`
+- `lib/features/master_data/products/product_units/presentation/bloc/product_units_state.freezed.dart`
+- `lib/features/master_data/suppliers/data/models/supplier_model.freezed.dart`
+- `lib/features/master_data/suppliers/domain/entities/supplier.freezed.dart`
+- `lib/features/master_data/suppliers/presentation/bloc/supplier_event.freezed.dart`
+- `lib/features/master_data/suppliers/presentation/bloc/supplier_state.freezed.dart`
+- `lib/features/pos/cash_movements/presentation/bloc/cash_movements_event.freezed.dart`
+- `lib/features/pos/cash_movements/presentation/bloc/cash_movements_state.freezed.dart`
+- `lib/features/pos/cash_registers/data/models/cash_register_model.freezed.dart`
+- `lib/features/pos/cash_registers/domain/entities/cash_register.freezed.dart`
+- `lib/features/pos/cash_registers/presentation/bloc/cash_registers_event.freezed.dart`
+- `lib/features/pos/cash_registers/presentation/bloc/cash_registers_state.freezed.dart`
+- `lib/features/pos/cashier_shifts/domain/entities/cashier_shift.freezed.dart`
+- `lib/features/pos/cashier_shifts/domain/entities/cashier_shift_filter.freezed.dart`
+- `lib/features/pos/cashier_shifts/presentation/bloc/cashier_shifts_event.freezed.dart`
+- `lib/features/pos/cashier_shifts/presentation/bloc/cashier_shifts_state.freezed.dart`
+- `lib/features/pos/held_sales/data/models/pos_held_sale_details_model.freezed.dart`
+- `lib/features/pos/held_sales/data/models/pos_held_sale_item_model.freezed.dart`
+- `lib/features/pos/held_sales/data/models/pos_held_sale_item_model.g.dart`
+- `lib/features/pos/held_sales/data/models/pos_held_sale_model.freezed.dart`
+- `lib/features/pos/held_sales/domain/entities/pos_held_sale.freezed.dart`
+- `lib/features/pos/held_sales/domain/entities/pos_held_sale_details.freezed.dart`
+- `lib/features/pos/held_sales/domain/entities/pos_held_sale_item.freezed.dart`
+- `lib/features/pos/held_sales/presentation/bloc/pos_held_sales_event.freezed.dart`
+- `lib/features/pos/held_sales/presentation/bloc/pos_held_sales_state.freezed.dart`
+- `lib/features/pos/settings/data/models/pos_setting_model.freezed.dart`
+- `lib/features/pos/settings/domain/entities/pos_settings.freezed.dart`
+- `lib/features/pos/settings/presentation/bloc/pos_settings_event.freezed.dart`
+- `lib/features/pos/settings/presentation/bloc/pos_settings_state.freezed.dart`
+- `lib/features/pos/terminals/data/models/pos_terminal_model.freezed.dart`
+- `lib/features/pos/terminals/domain/entities/pos_terminal.freezed.dart`
+- `lib/features/pos/terminals/presentation/bloc/pos_terminals_event.freezed.dart`
+- `lib/features/pos/terminals/presentation/bloc/pos_terminals_state.freezed.dart`
+- `lib/features/pricing/coupon_usages/data/models/coupon_usage_model.freezed.dart`
+- `lib/features/pricing/coupon_usages/domain/entities/coupon_usage.freezed.dart`
+- `lib/features/pricing/coupon_usages/domain/entities/coupon_usage_input.freezed.dart`
+- `lib/features/pricing/coupon_usages/presentation/bloc/coupon_usages_event.freezed.dart`
+- `lib/features/pricing/coupon_usages/presentation/bloc/coupon_usages_state.freezed.dart`
+- `lib/features/pricing/coupons/data/model/coupon_model.freezed.dart`
+- `lib/features/pricing/coupons/domain/entities/coupon.freezed.dart`
+- `lib/features/pricing/coupons/domain/entities/coupon_input.freezed.dart`
+- `lib/features/pricing/coupons/presentation/bloc/coupons_event.freezed.dart`
+- `lib/features/pricing/coupons/presentation/bloc/coupons_state.freezed.dart`
+- `lib/features/pricing/discount_rules/data/models/discount_rule_model.freezed.dart`
+- `lib/features/pricing/discount_rules/domain/entities/discount_rule.freezed.dart`
+- `lib/features/pricing/discount_rules/presentation/bloc/discount_rules_event.freezed.dart`
+- `lib/features/pricing/discount_rules/presentation/bloc/discount_rules_state.freezed.dart`
+- `lib/features/pricing/price_list_items/data/models/price_list_item_model.freezed.dart`
+- `lib/features/pricing/price_list_items/domain/entities/price_list_item.freezed.dart`
+- `lib/features/pricing/price_list_items/presentation/bloc/price_list_items_event.freezed.dart`
+- `lib/features/pricing/price_list_items/presentation/bloc/price_list_items_state.freezed.dart`
+- `lib/features/pricing/price_lists/data/models/price_list_model.freezed.dart`
+- `lib/features/pricing/price_lists/domain/entities/price_list.freezed.dart`
+- `lib/features/pricing/price_lists/presentation/bloc/price_lists_event.freezed.dart`
+- `lib/features/pricing/price_lists/presentation/bloc/price_lists_state.freezed.dart`
+- `lib/features/pricing/product_taxes/data/models/product_tax_model.freezed.dart`
+- `lib/features/pricing/product_taxes/domain/entities/product_tax.freezed.dart`
+- `lib/features/pricing/sale_taxes/data/models/sale_tax_model.freezed.dart`
+- `lib/features/pricing/sale_taxes/domain/entities/sale_tax.freezed.dart`
+- `lib/features/pricing/sale_taxes/presentation/bloc/sale_taxes_event.freezed.dart`
+- `lib/features/pricing/sale_taxes/presentation/bloc/sale_taxes_state.freezed.dart`
+- `lib/features/pricing/taxes/data/models/tax_model.freezed.dart`
+- `lib/features/pricing/taxes/data/models/tax_model.g.dart`
+- `lib/features/pricing/taxes/domain/entities/tax.freezed.dart`
+- `lib/features/pricing/taxes/presentation/bloc/taxes_event.freezed.dart`
+- `lib/features/pricing/taxes/presentation/bloc/taxes_state.freezed.dart`
+- `lib/features/purchases/purchase_orders/data/models/purchase_item_model.freezed.dart`
+- `lib/features/purchases/purchase_orders/data/models/purchase_order_model.freezed.dart`
+- `lib/features/purchases/purchase_orders/domain/entities/purchase_order.freezed.dart`
+- `lib/features/purchases/purchase_orders/domain/enums/purchase_order.freezed.dart`
+- `lib/features/purchases/purchase_orders/presentation/bloc/purchase_order_event.freezed.dart`
+- `lib/features/purchases/purchase_orders/presentation/bloc/purchase_order_state.freezed.dart`
+- `lib/features/purchases/purchase_payments/domain/entities/purchase_payment.freezed.dart`
+- `lib/features/purchases/purchase_payments/presentation/bloc/purchase_payment_event.freezed.dart`
+- `lib/features/purchases/purchase_payments/presentation/bloc/purchase_payment_state.freezed.dart`
+- `lib/features/purchases/purchase_receipts/data/models/purchase_receipt_item_model.freezed.dart`
+- `lib/features/purchases/purchase_receipts/data/models/purchase_receipt_model.freezed.dart`
+- `lib/features/purchases/purchase_receipts/domain/entities/purchase_receipt.freezed.dart`
+- `lib/features/purchases/purchase_receipts/domain/entities/purchase_receipt_item.freezed.dart`
+- `lib/features/purchases/purchase_receipts/presentation/bloc/purchase_receipt_event.freezed.dart`
+- `lib/features/purchases/purchase_receipts/presentation/bloc/purchase_receipt_state.freezed.dart`
+- `lib/features/purchases/supplier_products/data/models/supplier_product_model.freezed.dart`
+- `lib/features/purchases/supplier_products/data/models/supplier_product_model.g.dart`
+- `lib/features/purchases/supplier_products/domain/entities/supplier_product.freezed.dart`
+- `lib/features/purchases/supplier_products/presentation/bloc/supplier_products_event.freezed.dart`
+- `lib/features/purchases/supplier_products/presentation/bloc/supplier_products_state.freezed.dart`
+- `lib/features/reports/data/mappers/top_product_report_model.freezed.dart`
+- `lib/features/reports/data/models/daily_sales_report_model.freezed.dart`
+- `lib/features/reports/data/models/sales_report_model.freezed.dart`
+- `lib/features/reports/data/models/top_product_report_model.freezed.dart`
+- `lib/features/reports/domain/entities/daily_sales_report_entity.freezed.dart`
+- `lib/features/reports/domain/entities/sales_report.freezed.dart`
+- `lib/features/reports/domain/entities/top_product_report_entity.freezed.dart`
+- `lib/features/reports/presentation/bloc/reports_bloc.freezed.dart`
+- `lib/features/returns/data/models/return_item_model.freezed.dart`
+- `lib/features/returns/data/models/return_model.freezed.dart`
+- `lib/features/returns/domain/entities/return_entity.freezed.dart`
+- `lib/features/returns/domain/entities/return_item_entity.freezed.dart`
+- `lib/features/returns/presentation/bloc/return_items_event.freezed.dart`
+- `lib/features/returns/presentation/bloc/return_items_state.freezed.dart`
+- `lib/features/returns/presentation/bloc/returns_event.freezed.dart`
+- `lib/features/returns/presentation/bloc/returns_state.freezed.dart`
+- `lib/features/sales/data/models/sale_item_model.freezed.dart`
+- `lib/features/sales/data/models/sale_model.freezed.dart`
+- `lib/features/sales/data/models/sale_payment_model.freezed.dart`
+- `lib/features/sales/domain/entities/sale.freezed.dart`
+- `lib/features/sales/domain/entities/sale_item.freezed.dart`
+- `lib/features/sales/domain/entities/sale_payment.freezed.dart`
+- `lib/features/sales/presentation/bloc/sales_event.freezed.dart`
+- `lib/features/sales/presentation/bloc/sales_state.freezed.dart`
+- `lib/features/system/audit_logs/data/models/audit_log_model.freezed.dart`
+- `lib/features/system/audit_logs/domain/entities/audit_log.freezed.dart`
+- `lib/features/system/device_registrations/data/models/device_registration_model.freezed.dart`
+- `lib/features/system/device_registrations/domain/entities/device_registration.freezed.dart`
+- `lib/features/system/number_sequences/data/models/number_sequence_model.freezed.dart`
+- `lib/features/system/number_sequences/domain/entities/number_sequence.freezed.dart`
+- `lib/features/system/sync_logs/data/models/sync_log_model.freezed.dart`
+- `lib/features/system/sync_logs/domain/entities/sync_log.freezed.dart`
+- `lib/features/system/sync_queue/data/models/sync_queue_model.freezed.dart`
+- `lib/features/system/sync_queue/domain/entities/sync_queue.freezed.dart`
+- `lib/features/transactions/customer_transactions/data/models/customer_transaction_model.freezed.dart`
+- `lib/features/transactions/customer_transactions/domain/entities/customer_transaction.freezed.dart`
+- `lib/features/transactions/supplier_transactions/data/models/supplier_transaction_model.freezed.dart`
+- `lib/features/transactions/supplier_transactions/domain/entities/supplier_transaction.freezed.dart`

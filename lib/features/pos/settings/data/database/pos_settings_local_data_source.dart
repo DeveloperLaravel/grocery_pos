@@ -1,4 +1,3 @@
-
 import '../../domain/entities/pos_settings.dart';
 
 abstract class PosSettingsLocalDataSource {

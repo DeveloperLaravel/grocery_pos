@@ -1,4 +1,3 @@
-
 import 'package:drift/drift.dart';
 
 import '../accounting/journal_entries_table.dart';
@@ -50,23 +49,17 @@ class CustomerTransactions extends Table {
   // =====================================================
 
   // sale / payment / return / manual
-  TextColumn get sourceType => text()
-      .nullable()
-      .withLength(max: 50)();
+  TextColumn get sourceType => text().nullable().withLength(max: 50)();
 
   IntColumn get sourceId => integer().nullable()();
 
-  TextColumn get referenceNumber => text()
-      .nullable()
-      .withLength(max: 100)();
+  TextColumn get referenceNumber => text().nullable().withLength(max: 100)();
 
   // =====================================================
   // 6. Accounting Relation
   // =====================================================
 
-  IntColumn get journalEntryId => integer()
-      .nullable()
-      .references(
+  IntColumn get journalEntryId => integer().nullable().references(
         JournalEntries,
         #id,
         onDelete: KeyAction.restrict,
@@ -99,8 +92,7 @@ class CustomerTransactions extends Table {
 
   TextColumn get description => text().nullable()();
 
-  DateTimeColumn get transactionDate =>
-      dateTime()();
+  DateTimeColumn get transactionDate => dateTime()();
 
   // =====================================================
   // 9. Reversal
@@ -110,9 +102,7 @@ class CustomerTransactions extends Table {
         const Constant(false),
       )();
 
-  IntColumn get reversedTransactionId => integer()
-      .nullable()
-      .references(
+  IntColumn get reversedTransactionId => integer().nullable().references(
         CustomerTransactions,
         #id,
         onDelete: KeyAction.restrict,
@@ -129,8 +119,7 @@ class CustomerTransactions extends Table {
 
   IntColumn get createdBy => integer().nullable()();
 
-  DateTimeColumn get createdAt =>
-      dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
 
   TextColumn get notes => text().nullable()();
 
@@ -141,7 +130,6 @@ class CustomerTransactions extends Table {
   @override
   List<String> get customConstraints => [
         'UNIQUE(transaction_number)',
-
         '''CHECK (
           transaction_type IN (
             'sale_invoice',
@@ -153,18 +141,12 @@ class CustomerTransactions extends Table {
             'adjustment'
           )
         )''',
-
         "CHECK (status IN ('posted', 'reversed'))",
-
         'CHECK (debit_amount >= 0)',
         'CHECK (credit_amount >= 0)',
-
         'CHECK (NOT (debit_amount > 0 AND credit_amount > 0))',
-
         'CHECK (debit_amount > 0 OR credit_amount > 0)',
-
         'CHECK (reversed_transaction_id IS NULL OR is_reversal = 1)',
-
         'CHECK (reversed_transaction_id IS NULL OR reversed_transaction_id != id)',
       ];
 }

@@ -1,4 +1,3 @@
-
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -26,8 +25,7 @@ import 'pos_held_sales_event.dart';
 import 'pos_held_sales_state.dart';
 
 @injectable
-class PosHeldSalesBloc
-    extends Bloc<PosHeldSalesEvent, PosHeldSalesState> {
+class PosHeldSalesBloc extends Bloc<PosHeldSalesEvent, PosHeldSalesState> {
   final GetHeldSales _getHeldSales;
   final WatchHeldSales _watchHeldSales;
   final GetHeldSaleById _getHeldSaleById;
@@ -41,8 +39,7 @@ class PosHeldSalesBloc
   final UpdateHeldSaleItem _updateHeldSaleItem;
   final DeleteHeldSaleItem _deleteHeldSaleItem;
 
-  StreamSubscription<Either<Failure, List<PosHeldSale>>>?
-      _salesSubscription;
+  StreamSubscription<Either<Failure, List<PosHeldSale>>>? _salesSubscription;
 
   PosHeldSalesBloc(
     this._getHeldSales,
@@ -183,11 +180,13 @@ class PosHeldSalesBloc
       errorMessage: null,
     ));
 
-    _salesSubscription = _watchHeldSales.run(
+    _salesSubscription = _watchHeldSales
+        .run(
       terminalId: event.terminalId,
       registerId: event.registerId,
       cashierId: event.cashierId,
-    ).listen(
+    )
+        .listen(
       (result) {
         if (isClosed) return;
 
@@ -255,9 +254,7 @@ class PosHeldSalesBloc
         emit(state.copyWith(
           isActionLoading: false,
           selectedSale: sale,
-          errorMessage: sale == null
-              ? 'الفاتورة المعلقة غير موجودة.'
-              : null,
+          errorMessage: sale == null ? 'الفاتورة المعلقة غير موجودة.' : null,
         ));
       },
     );
@@ -277,8 +274,7 @@ class PosHeldSalesBloc
       errorMessage: null,
     ));
 
-    final result =
-        await _getHeldSaleDetails.run(event.heldSaleId);
+    final result = await _getHeldSaleDetails.run(event.heldSaleId);
 
     result.match(
       (failure) {
@@ -334,8 +330,7 @@ class PosHeldSalesBloc
 
         await _reloadSales(emit);
 
-        final detailsResult =
-            await _getHeldSaleDetails.run(saleId);
+        final detailsResult = await _getHeldSaleDetails.run(saleId);
 
         if (isClosed) return;
 
@@ -371,8 +366,7 @@ class PosHeldSalesBloc
       successMessage: null,
     ));
 
-    final result =
-        await _resumeHeldSale.run(event.heldSaleId);
+    final result = await _resumeHeldSale.run(event.heldSaleId);
 
     await result.match(
       (failure) async {
@@ -391,8 +385,7 @@ class PosHeldSalesBloc
 
         await _reloadSales(emit);
 
-        final detailsResult =
-            await _getHeldSaleDetails.run(event.heldSaleId);
+        final detailsResult = await _getHeldSaleDetails.run(event.heldSaleId);
 
         if (isClosed) return;
 
@@ -465,8 +458,7 @@ class PosHeldSalesBloc
       successMessage: null,
     ));
 
-    final result =
-        await _deleteHeldSale.run(event.heldSaleId);
+    final result = await _deleteHeldSale.run(event.heldSaleId);
 
     await result.match(
       (failure) async {
@@ -481,9 +473,8 @@ class PosHeldSalesBloc
           selectedSale: null,
           details: null,
           items: const [],
-          successMessage: count > 0
-              ? 'تم حذف الفاتورة نهائياً.'
-              : 'لم يتم حذف الفاتورة.',
+          successMessage:
+              count > 0 ? 'تم حذف الفاتورة نهائياً.' : 'لم يتم حذف الفاتورة.',
         ));
 
         await _reloadSales(emit);
@@ -505,8 +496,7 @@ class PosHeldSalesBloc
       successMessage: null,
     ));
 
-    final result =
-        await _insertHeldSaleItem.run(event.item);
+    final result = await _insertHeldSaleItem.run(event.item);
 
     await result.match(
       (failure) async {
@@ -518,9 +508,8 @@ class PosHeldSalesBloc
       (itemId) async {
         emit(state.copyWith(
           isItemsLoading: false,
-          successMessage: itemId > 0
-              ? 'تم إضافة المنتج بنجاح.'
-              : 'لم تتم إضافة المنتج.',
+          successMessage:
+              itemId > 0 ? 'تم إضافة المنتج بنجاح.' : 'لم تتم إضافة المنتج.',
         ));
 
         await _reloadItems(event.item.heldSaleId, emit);
@@ -542,8 +531,7 @@ class PosHeldSalesBloc
       successMessage: null,
     ));
 
-    final result =
-        await _updateHeldSaleItem.run(event.item);
+    final result = await _updateHeldSaleItem.run(event.item);
 
     await result.match(
       (failure) async {
@@ -555,9 +543,8 @@ class PosHeldSalesBloc
       (updated) async {
         emit(state.copyWith(
           isItemsLoading: false,
-          successMessage: updated
-              ? 'تم تعديل المنتج بنجاح.'
-              : 'لم يتم تعديل المنتج.',
+          successMessage:
+              updated ? 'تم تعديل المنتج بنجاح.' : 'لم يتم تعديل المنتج.',
         ));
 
         await _reloadItems(event.item.heldSaleId, emit);
@@ -573,8 +560,7 @@ class PosHeldSalesBloc
     DeleteHeldSaleItemEvent event,
     Emitter<PosHeldSalesState> emit,
   ) async {
-    final heldSaleId = state.selectedSale?.id ??
-        state.details?.sale.id;
+    final heldSaleId = state.selectedSale?.id ?? state.details?.sale.id;
 
     emit(state.copyWith(
       isItemsLoading: true,
@@ -582,8 +568,7 @@ class PosHeldSalesBloc
       successMessage: null,
     ));
 
-    final result =
-        await _deleteHeldSaleItem.run(event.itemId);
+    final result = await _deleteHeldSaleItem.run(event.itemId);
 
     await result.match(
       (failure) async {
@@ -595,9 +580,8 @@ class PosHeldSalesBloc
       (count) async {
         emit(state.copyWith(
           isItemsLoading: false,
-          successMessage: count > 0
-              ? 'تم حذف المنتج بنجاح.'
-              : 'المنتج غير موجود.',
+          successMessage:
+              count > 0 ? 'تم حذف المنتج بنجاح.' : 'المنتج غير موجود.',
         ));
 
         if (heldSaleId != null) {
@@ -620,8 +604,7 @@ class PosHeldSalesBloc
       errorMessage: null,
     ));
 
-    final result =
-        await _getHeldSaleItems.run(event.heldSaleId);
+    final result = await _getHeldSaleItems.run(event.heldSaleId);
 
     result.match(
       (failure) {

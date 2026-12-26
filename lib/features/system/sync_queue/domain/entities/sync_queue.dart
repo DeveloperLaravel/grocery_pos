@@ -1,10 +1,9 @@
-
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'sync_queue.freezed.dart';
 
 @freezed
-abstract  class SyncQueue with _$SyncQueue {
+abstract class SyncQueue with _$SyncQueue {
   const factory SyncQueue({
     required int id,
     required String entityType,

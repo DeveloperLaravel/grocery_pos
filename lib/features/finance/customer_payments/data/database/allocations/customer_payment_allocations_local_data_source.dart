@@ -1,4 +1,3 @@
-
 import '../../models/customer_payment_allocation_model.dart';
 
 abstract class CustomerPaymentAllocationsLocalDataSource {
@@ -8,14 +7,13 @@ abstract class CustomerPaymentAllocationsLocalDataSource {
     required double amount,
   });
 
-  Future<List<CustomerPaymentAllocationModel>>
-      getAllocationsByPayment(int paymentId);
+  Future<List<CustomerPaymentAllocationModel>> getAllocationsByPayment(
+      int paymentId);
 
-  Future<List<CustomerPaymentAllocationModel>>
-      getAllocationsBySale(int saleId);
+  Future<List<CustomerPaymentAllocationModel>> getAllocationsBySale(int saleId);
 
-  Stream<List<CustomerPaymentAllocationModel>>
-      watchAllocationsByPayment(int paymentId);
+  Stream<List<CustomerPaymentAllocationModel>> watchAllocationsByPayment(
+      int paymentId);
 
   Future<void> deleteAllocation(int allocationId);
 }

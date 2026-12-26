@@ -1,4 +1,3 @@
-
 import 'package:drift/drift.dart';
 
 import '../../../../../core/database/app_database.dart';
@@ -71,10 +70,7 @@ class TaxMapper {
     bool includeId = false,
   }) {
     return TaxesCompanion(
-      id: includeId
-          ? Value(model.id)
-          : const Value.absent(),
-
+      id: includeId ? Value(model.id) : const Value.absent(),
       name: Value(model.name),
       code: Value(model.code),
       taxType: Value(model.taxType),

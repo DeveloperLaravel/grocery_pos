@@ -1,9 +1,10 @@
-
 class AppConstants {
   const AppConstants._();
 
   // Database
-  static const String databaseName = 'grocery_pos';
+  static const String databaseName = bool.fromEnvironment('DEVELOPER_BUILD')
+      ? 'grocery_pos_developer_test'
+      : 'grocery_pos';
 
   // Payment Methods
   static const String cashPayment = 'cash';

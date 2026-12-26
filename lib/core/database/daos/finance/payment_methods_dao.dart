@@ -4,8 +4,6 @@ import 'package:injectable/injectable.dart';
 import '../../app_database.dart';
 import '../../tables/finance/payment_methods_table.dart';
 
-
-
 part 'payment_methods_dao.g.dart';
 
 @DriftAccessor(tables: [PaymentMethods])
@@ -47,8 +45,7 @@ class PaymentMethodsDao extends DatabaseAccessor<AppDatabase>
   // =====================================================
 
   Future<PaymentMethodDb?> getPaymentMethodById(int id) {
-    return (select(paymentMethods)
-          ..where((t) => t.id.equals(id)))
+    return (select(paymentMethods)..where((t) => t.id.equals(id)))
         .getSingleOrNull();
   }
 
@@ -105,9 +102,7 @@ class PaymentMethodsDao extends DatabaseAccessor<AppDatabase>
 
     return (select(paymentMethods)
           ..where(
-            (t) =>
-                t.name.like(keyword) |
-                t.code.like(keyword),
+            (t) => t.name.like(keyword) | t.code.like(keyword),
           )
           ..orderBy([
             (t) => OrderingTerm.asc(t.name),
@@ -122,9 +117,7 @@ class PaymentMethodsDao extends DatabaseAccessor<AppDatabase>
   Future<PaymentMethodDb?> getDefaultPaymentMethod() {
     return (select(paymentMethods)
           ..where(
-            (t) =>
-                t.isDefault.equals(true) &
-                t.isActive.equals(true),
+            (t) => t.isDefault.equals(true) & t.isActive.equals(true),
           )
           ..limit(1))
         .getSingleOrNull();
@@ -140,17 +133,14 @@ class PaymentMethodsDao extends DatabaseAccessor<AppDatabase>
         );
       }
 
-      await (update(paymentMethods)
-            ..where((t) => t.isDefault.equals(true)))
+      await (update(paymentMethods)..where((t) => t.isDefault.equals(true)))
           .write(
         const PaymentMethodsCompanion(
           isDefault: Value(false),
         ),
       );
 
-      await (update(paymentMethods)
-            ..where((t) => t.id.equals(id)))
-          .write(
+      await (update(paymentMethods)..where((t) => t.id.equals(id))).write(
         PaymentMethodsCompanion(
           isDefault: const Value(true),
           updatedAt: Value(DateTime.now()),
@@ -167,8 +157,7 @@ class PaymentMethodsDao extends DatabaseAccessor<AppDatabase>
     String code, {
     int? excludeId,
   }) async {
-    final query = select(paymentMethods)
-      ..where((t) => t.code.equals(code));
+    final query = select(paymentMethods)..where((t) => t.code.equals(code));
 
     if (excludeId != null) {
       query.where((t) => t.id.equals(excludeId).not());
@@ -182,9 +171,7 @@ class PaymentMethodsDao extends DatabaseAccessor<AppDatabase>
   // =====================================================
 
   Future<int> activatePaymentMethod(int id) {
-    return (update(paymentMethods)
-          ..where((t) => t.id.equals(id)))
-        .write(
+    return (update(paymentMethods)..where((t) => t.id.equals(id))).write(
       PaymentMethodsCompanion(
         isActive: const Value(true),
         updatedAt: Value(DateTime.now()),
@@ -203,9 +190,7 @@ class PaymentMethodsDao extends DatabaseAccessor<AppDatabase>
       );
     }
 
-    return (update(paymentMethods)
-          ..where((t) => t.id.equals(id)))
-        .write(
+    return (update(paymentMethods)..where((t) => t.id.equals(id))).write(
       PaymentMethodsCompanion(
         isActive: const Value(false),
         updatedAt: Value(DateTime.now()),
@@ -218,9 +203,7 @@ class PaymentMethodsDao extends DatabaseAccessor<AppDatabase>
   // =====================================================
 
   Future<int> deletePaymentMethod(int id) {
-    return (delete(paymentMethods)
-          ..where((t) => t.id.equals(id)))
-        .go();
+    return (delete(paymentMethods)..where((t) => t.id.equals(id))).go();
   }
 
   // =====================================================
@@ -230,10 +213,8 @@ class PaymentMethodsDao extends DatabaseAccessor<AppDatabase>
   Future<int> countPaymentMethods() async {
     final count = paymentMethods.id.count();
 
-    final query = selectOnly(paymentMethods)
-      ..addColumns([count]);
+    final query = selectOnly(paymentMethods)..addColumns([count]);
 
-    return await query.map((row) => row.read(count) ?? 0)
-        .getSingle();
+    return await query.map((row) => row.read(count) ?? 0).getSingle();
   }
 }

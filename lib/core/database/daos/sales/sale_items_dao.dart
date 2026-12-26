@@ -18,6 +18,14 @@ class SaleItemsDao extends DatabaseAccessor<AppDatabase>
     with _$SaleItemsDaoMixin {
   SaleItemsDao(super.db);
 
+  Future<void> _requireDraft(int saleId) async {
+    final draft = await (select(sales)
+          ..where(
+              (sale) => sale.id.equals(saleId) & sale.status.equals('draft')))
+        .getSingleOrNull();
+    if (draft == null) throw StateError('يمكن تعديل بنود المسودة فقط');
+  }
+
   // =========================================
   // 1. Insert Sale Item
   // =========================================
@@ -27,7 +35,10 @@ class SaleItemsDao extends DatabaseAccessor<AppDatabase>
   ) {
     _validateItem(item);
 
-    return into(saleItems).insert(item);
+    return transaction(() async {
+      await _requireDraft(item.saleId.value);
+      return into(saleItems).insert(item);
+    });
   }
 
   // =========================================
@@ -44,6 +55,9 @@ class SaleItemsDao extends DatabaseAccessor<AppDatabase>
     }
 
     return transaction(() async {
+      for (final id in items.map((item) => item.saleId.value).toSet()) {
+        await _requireDraft(id);
+      }
       final ids = <int>[];
 
       for (final item in items) {
@@ -64,11 +78,23 @@ class SaleItemsDao extends DatabaseAccessor<AppDatabase>
   }) async {
     _validateItem(item);
 
-    final rows = await (update(saleItems)
-          ..where((tbl) => tbl.id.equals(itemId)))
-        .write(item);
-
-    return rows > 0;
+    return transaction(() async {
+      final row = await getSaleItemById(itemId);
+      if (row == null) return false;
+      await _requireDraft(row.saleId);
+      if ((item.saleId.present && item.saleId.value != row.saleId) ||
+          (item.id.present && item.id.value != row.id)) {
+        throw ArgumentError('لا يمكن نقل البند أو تغيير معرّفه');
+      }
+      final quantity =
+          item.quantity.present ? item.quantity.value : row.quantity;
+      final factor = item.conversionFactor.present
+          ? item.conversionFactor.value
+          : row.conversionFactor;
+      final count = await (update(saleItems)..where((t) => t.id.equals(itemId)))
+          .write(item.copyWith(baseQuantity: Value(quantity * factor)));
+      return count == 1;
+    });
   }
 
   // =========================================
@@ -76,8 +102,7 @@ class SaleItemsDao extends DatabaseAccessor<AppDatabase>
   // =========================================
 
   Future<SaleItemDb?> getSaleItemById(int itemId) {
-    return (select(saleItems)
-          ..where((tbl) => tbl.id.equals(itemId)))
+    return (select(saleItems)..where((tbl) => tbl.id.equals(itemId)))
         .getSingleOrNull();
   }
 
@@ -131,11 +156,14 @@ class SaleItemsDao extends DatabaseAccessor<AppDatabase>
   // =========================================
 
   Future<bool> deleteSaleItem(int itemId) async {
-    final rows = await (delete(saleItems)
-          ..where((tbl) => tbl.id.equals(itemId)))
-        .go();
-
-    return rows > 0;
+    return transaction(() async {
+      final row = await getSaleItemById(itemId);
+      if (row == null) return false;
+      await _requireDraft(row.saleId);
+      return await (delete(saleItems)..where((t) => t.id.equals(itemId)))
+              .go() ==
+          1;
+    });
   }
 
   // =========================================
@@ -144,9 +172,10 @@ class SaleItemsDao extends DatabaseAccessor<AppDatabase>
   // Useful for draft invoices only.
 
   Future<int> deleteItemsBySaleId(int saleId) async {
-    return (delete(saleItems)
-          ..where((tbl) => tbl.saleId.equals(saleId)))
-        .go();
+    return transaction(() async {
+      await _requireDraft(saleId);
+      return (delete(saleItems)..where((t) => t.saleId.equals(saleId))).go();
+    });
   }
 
   // =========================================
@@ -196,6 +225,20 @@ class SaleItemsDao extends DatabaseAccessor<AppDatabase>
   // =========================================
 
   void _validateItem(SaleItemsCompanion item) {
+    for (final field in [
+      item.quantity,
+      item.conversionFactor,
+      item.unitPrice,
+      item.costPrice,
+      item.discountAmount,
+      item.taxAmount,
+      item.subtotal,
+      item.total
+    ]) {
+      if (field.present && !field.value.isFinite) {
+        throw ArgumentError('رقم غير صالح');
+      }
+    }
     if (item.quantity.present && item.quantity.value <= 0) {
       throw ArgumentError('الكمية يجب أن تكون أكبر من صفر');
     }
@@ -208,13 +251,11 @@ class SaleItemsDao extends DatabaseAccessor<AppDatabase>
       throw ArgumentError('سعر التكلفة لا يمكن أن يكون سالباً');
     }
 
-    if (item.conversionFactor.present &&
-        item.conversionFactor.value <= 0) {
+    if (item.conversionFactor.present && item.conversionFactor.value <= 0) {
       throw ArgumentError('معامل التحويل يجب أن يكون أكبر من صفر');
     }
 
-    if (item.discountAmount.present &&
-        item.discountAmount.value < 0) {
+    if (item.discountAmount.present && item.discountAmount.value < 0) {
       throw ArgumentError('الخصم لا يمكن أن يكون سالباً');
     }
 

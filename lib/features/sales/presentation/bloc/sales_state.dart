@@ -1,7 +1,7 @@
-
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import '../../domain/entities/sale.dart';
+import '../../domain/entities/sale_item.dart';
 
 part 'sales_state.freezed.dart';
 
@@ -11,23 +11,15 @@ abstract class SalesState with _$SalesState {
 
   const factory SalesState({
     @Default([]) List<Sale> sales,
-
     Sale? selectedSale,
-
+    @Default(<SaleItem>[]) List<SaleItem> selectedItems,
     @Default('') String searchQuery,
-
     @Default(100) int limit,
-
     @Default(false) bool isLoading,
-
     @Default(false) bool isWatching,
-
     @Default(false) bool isLoadingDetails,
-
     @Default(false) bool isCancelling,
-
     String? errorMessage,
-
     String? successMessage,
   }) = _SalesState;
 
@@ -40,10 +32,7 @@ abstract class SalesState with _$SalesState {
     }
 
     return sales.where((sale) {
-      return sale.invoiceNumber
-          .toString()
-          .toLowerCase()
-          .contains(query);
+      return sale.invoiceNumber.toString().toLowerCase().contains(query);
     }).toList();
   }
 
@@ -79,6 +68,7 @@ abstract class SalesState with _$SalesState {
 
   // مسح الفاتورة المحددة
   SalesState clearSelectedSale() {
-    return copyWith(selectedSale: null);
+    return copyWith(
+        selectedSale: null, selectedItems: const [], isLoadingDetails: false);
   }
 }

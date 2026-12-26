@@ -1,4 +1,3 @@
-
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import '../../domain/entities/cash_register.dart';
@@ -13,13 +12,13 @@ sealed class CashRegistersEvent with _$CashRegistersEvent {
     int? terminalId,
     @Default(false) bool activeOnly,
   }) = LoadCashRegisters;
-const factory CashRegistersEvent.registersUpdated({
-  required List<CashRegister> registers,
-}) = RegistersUpdated;
+  const factory CashRegistersEvent.registersUpdated({
+    required List<CashRegister> registers,
+  }) = RegistersUpdated;
 
-const factory CashRegistersEvent.watchFailed({
-  required String message,
-}) = WatchRegistersFailed;
+  const factory CashRegistersEvent.watchFailed({
+    required String message,
+  }) = WatchRegistersFailed;
   // Watch registers
   const factory CashRegistersEvent.watch({
     int? storeId,
@@ -60,6 +59,5 @@ const factory CashRegistersEvent.watchFailed({
   }) = DeleteCashRegister;
 
   // Stop watching
-  const factory CashRegistersEvent.stopWatching() =
-      StopWatchingCashRegisters;
+  const factory CashRegistersEvent.stopWatching() = StopWatchingCashRegisters;
 }

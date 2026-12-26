@@ -39,8 +39,7 @@ class ProductsSearch extends StatelessWidget {
                     )
                   : null,
               filled: true,
-              fillColor:
-                  colors.surfaceContainerHighest.withValues(alpha: 0.45),
+              fillColor: colors.surfaceContainerHighest.withValues(alpha: 0.45),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(16),
                 borderSide: BorderSide.none,

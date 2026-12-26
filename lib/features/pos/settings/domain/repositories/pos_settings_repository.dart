@@ -1,4 +1,3 @@
-
 import '../entities/pos_settings.dart';
 
 abstract class PosSettingsRepository {

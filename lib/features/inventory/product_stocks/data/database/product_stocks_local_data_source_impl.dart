@@ -7,8 +7,7 @@ import '../models/product_stock_model.dart';
 import 'product_stocks_local_data_source.dart';
 
 @LazySingleton(as: ProductStocksLocalDataSource)
-class ProductStocksLocalDataSourceImpl
-    implements ProductStocksLocalDataSource {
+class ProductStocksLocalDataSourceImpl implements ProductStocksLocalDataSource {
   final AppDatabase _database;
 
   ProductStocksLocalDataSourceImpl(this._database);
@@ -140,11 +139,8 @@ class ProductStocksLocalDataSourceImpl
     required int storeId,
     required int productId,
   }) {
-    return _dao
-        .watchProductStock(storeId: storeId, productId: productId)
-        .map(
-          (stock) =>
-              stock == null ? null : ProductStockMapper.fromDb(stock),
+    return _dao.watchProductStock(storeId: storeId, productId: productId).map(
+          (stock) => stock == null ? null : ProductStockMapper.fromDb(stock),
         );
   }
 

@@ -1,4 +1,3 @@
-
 import 'package:fpdart/fpdart.dart';
 import 'package:injectable/injectable.dart';
 
@@ -51,8 +50,8 @@ class SyncQueueRepositoryImpl implements SyncQueueRepository {
   @override
   Stream<List<SyncQueue>> watchAll() {
     return local.watchAll().map(
-      (items) => items.map((e) => e.toEntity()).toList(),
-    );
+          (items) => items.map((e) => e.toEntity()).toList(),
+        );
   }
 
   @override

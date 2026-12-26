@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -249,7 +248,6 @@ class _PosSettingsViewState extends State<_PosSettingsView>
 
         return Scaffold(
           backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-
           appBar: AppBar(
             title: const Text('إعدادات نقطة البيع'),
             actions: [
@@ -273,14 +271,10 @@ class _PosSettingsViewState extends State<_PosSettingsView>
               child: _buildTabs(),
             ),
           ),
-
           body: Column(
             children: [
               _buildHeader(state),
-
-              if (state.isLoading)
-                const LinearProgressIndicator(minHeight: 2),
-
+              if (state.isLoading) const LinearProgressIndicator(minHeight: 2),
               Expanded(
                 child: TabBarView(
                   controller: _tabController,
@@ -296,7 +290,6 @@ class _PosSettingsViewState extends State<_PosSettingsView>
               ),
             ],
           ),
-
           bottomNavigationBar: _buildSaveBar(
             isBusy: isBusy,
             state: state,
@@ -387,9 +380,7 @@ class _PosSettingsViewState extends State<_PosSettingsView>
               size: 26,
             ),
           ),
-
           const SizedBox(width: 12),
-
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -414,7 +405,6 @@ class _PosSettingsViewState extends State<_PosSettingsView>
               ],
             ),
           ),
-
           Container(
             padding: const EdgeInsets.symmetric(
               horizontal: 10,
@@ -466,7 +456,6 @@ class _PosSettingsViewState extends State<_PosSettingsView>
                 );
               },
             ),
-
             _textField(
               controller: _currencySymbolController,
               label: 'علامة العملة',
@@ -480,7 +469,6 @@ class _PosSettingsViewState extends State<_PosSettingsView>
             ),
           ],
         ),
-
         _section(
           title: 'إعدادات تأكيد العمليات',
           subtitle: 'التحكم في سلوك النظام أثناء البيع',
@@ -541,7 +529,6 @@ class _PosSettingsViewState extends State<_PosSettingsView>
             ),
           ],
         ),
-
         _section(
           title: 'خيارات الطباعة',
           subtitle: 'إدارة طباعة الفواتير ومحتوياتها',
@@ -557,7 +544,6 @@ class _PosSettingsViewState extends State<_PosSettingsView>
                 );
               },
             ),
-
             _switchTile(
               title: 'الطباعة بعد الدفع',
               subtitle: 'طباعة الفاتورة مباشرة بعد إتمام الدفع',
@@ -568,7 +554,6 @@ class _PosSettingsViewState extends State<_PosSettingsView>
                 );
               },
             ),
-
             _switchTile(
               title: 'إظهار شعار المتجر',
               subtitle: 'إظهار شعار المتجر في الفاتورة',
@@ -579,7 +564,6 @@ class _PosSettingsViewState extends State<_PosSettingsView>
                 );
               },
             ),
-
             _switchTile(
               title: 'إظهار باركود الفاتورة',
               subtitle: 'طباعة باركود الفاتورة',
@@ -618,7 +602,6 @@ class _PosSettingsViewState extends State<_PosSettingsView>
                 );
               },
             ),
-
             _switchTile(
               title: 'السماح بتعديل السعر',
               subtitle: 'السماح للكاشير بتغيير سعر المنتج',
@@ -629,7 +612,6 @@ class _PosSettingsViewState extends State<_PosSettingsView>
                 );
               },
             ),
-
             _switchTile(
               title: 'اشتراط اختيار العميل',
               subtitle: 'منع إتمام البيع دون تحديد العميل',
@@ -642,7 +624,6 @@ class _PosSettingsViewState extends State<_PosSettingsView>
             ),
           ],
         ),
-
         _section(
           title: 'الخصومات',
           subtitle: 'تحديد صلاحيات الخصم والحد الأقصى',
@@ -658,7 +639,6 @@ class _PosSettingsViewState extends State<_PosSettingsView>
                 );
               },
             ),
-
             _textField(
               controller: _maxDiscountController,
               label: 'أقصى نسبة خصم',
@@ -682,13 +662,11 @@ class _PosSettingsViewState extends State<_PosSettingsView>
                 }
               },
             ),
-
             const _InfoTile(
               message: 'يجب أن تكون نسبة الخصم بين 0 و100.',
             ),
           ],
         ),
-
         _section(
           title: 'الفواتير المعلقة',
           subtitle: 'إدارة عمليات البيع المؤجلة',
@@ -732,7 +710,6 @@ class _PosSettingsViewState extends State<_PosSettingsView>
                 );
               },
             ),
-
             _switchTile(
               title: 'اشتراط عد النقدية عند الإغلاق',
               subtitle: 'إلزام الكاشير بإدخال النقدية الفعلية',
@@ -743,7 +720,6 @@ class _PosSettingsViewState extends State<_PosSettingsView>
                 );
               },
             ),
-
             _switchTile(
               title: 'السماح بورديات متعددة',
               subtitle: 'السماح بأكثر من وردية حسب إعدادات النظام',
@@ -756,14 +732,14 @@ class _PosSettingsViewState extends State<_PosSettingsView>
             ),
           ],
         ),
-
         _section(
           title: 'تنبيهات الورديات',
           subtitle: 'تذكير بإجراءات الوردية',
           icon: Icons.notifications_active_outlined,
           children: const [
             _InfoTile(
-              message: 'تفعيل اشتراط فتح الوردية يساعد على ضبط الحركات النقدية وربطها بالكاشير.',
+              message:
+                  'تفعيل اشتراط فتح الوردية يساعد على ضبط الحركات النقدية وربطها بالكاشير.',
             ),
           ],
         ),
@@ -812,7 +788,6 @@ class _PosSettingsViewState extends State<_PosSettingsView>
             ),
           ],
         ),
-
         _section(
           title: 'خيارات الدفع',
           subtitle: 'التحكم في طرق تحصيل قيمة الفواتير',
@@ -828,7 +803,6 @@ class _PosSettingsViewState extends State<_PosSettingsView>
                 );
               },
             ),
-
             _switchTile(
               title: 'السماح بالبيع الآجل',
               subtitle: 'السماح بتسجيل فواتير غير مدفوعة بالكامل',
@@ -869,7 +843,6 @@ class _PosSettingsViewState extends State<_PosSettingsView>
             ),
           ],
         ),
-
         _section(
           title: 'إعدادات سلة البيع',
           subtitle: 'التحكم في سلوك السلة بعد إتمام البيع',
@@ -900,9 +873,7 @@ class _PosSettingsViewState extends State<_PosSettingsView>
   }) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final maxWidth = constraints.maxWidth > 900
-            ? 850.0
-            : double.infinity;
+        final maxWidth = constraints.maxWidth > 900 ? 850.0 : double.infinity;
 
         return SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
@@ -961,9 +932,7 @@ class _PosSettingsViewState extends State<_PosSettingsView>
                   color: colors.primary,
                 ),
               ),
-
               const SizedBox(width: 12),
-
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -990,15 +959,11 @@ class _PosSettingsViewState extends State<_PosSettingsView>
               ),
             ],
           ),
-
           const SizedBox(height: 14),
-
           Divider(
             color: colors.outlineVariant.withValues(alpha: 0.5),
           ),
-
           const SizedBox(height: 8),
-
           ...children,
         ],
       ),
@@ -1153,15 +1118,11 @@ class _PosSettingsViewState extends State<_PosSettingsView>
                     ),
                   ),
                 ),
-
                 const SizedBox(width: 12),
-
                 Expanded(
                   flex: 2,
                   child: FilledButton.icon(
-                    onPressed: isBusy || state.isLoading
-                        ? null
-                        : _saveSettings,
+                    onPressed: isBusy || state.isLoading ? null : _saveSettings,
                     icon: isBusy
                         ? const SizedBox(
                             width: 18,

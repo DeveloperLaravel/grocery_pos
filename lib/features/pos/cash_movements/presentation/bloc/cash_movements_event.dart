@@ -1,4 +1,3 @@
-
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import '../../domain/entities/cash_movement.dart';
@@ -16,8 +15,7 @@ sealed class CashMovementsEvent with _$CashMovementsEvent {
     @Default(CashMovementFilter()) CashMovementFilter filter,
   }) = WatchCashMovements;
 
-  const factory CashMovementsEvent.stopWatching() =
-      StopWatchingCashMovements;
+  const factory CashMovementsEvent.stopWatching() = StopWatchingCashMovements;
 
   const factory CashMovementsEvent.getById({
     required int id,

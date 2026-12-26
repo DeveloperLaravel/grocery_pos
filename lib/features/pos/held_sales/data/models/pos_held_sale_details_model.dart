@@ -1,4 +1,3 @@
-
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import '../../domain/entities/pos_held_sale_details.dart';
@@ -8,8 +7,7 @@ import 'pos_held_sale_item_model.dart';
 part 'pos_held_sale_details_model.freezed.dart';
 
 @freezed
-abstract class PosHeldSaleDetailsModel
-    with _$PosHeldSaleDetailsModel {
+abstract class PosHeldSaleDetailsModel with _$PosHeldSaleDetailsModel {
   const PosHeldSaleDetailsModel._();
 
   const factory PosHeldSaleDetailsModel({

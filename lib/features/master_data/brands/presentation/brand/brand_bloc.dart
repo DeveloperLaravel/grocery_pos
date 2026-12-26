@@ -1,4 +1,3 @@
-
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -55,8 +54,7 @@ class BrandBloc extends Bloc<BrandEvent, BrandState> {
     BrandLoadRequested event,
     Emitter<BrandState> emit,
   ) async {
-
-          debugPrint('🔵 [BrandBloc] بدء جلب العلامات التجارية');
+    debugPrint('🔵 [BrandBloc] بدء جلب العلامات التجارية');
     emit(state.copyWith(
       isLoading: true,
       errorMessage: null,
@@ -64,9 +62,9 @@ class BrandBloc extends Bloc<BrandEvent, BrandState> {
 
     try {
       final brands = await _getAllBrands();
-         debugPrint(
-      '🟢 [BrandBloc] تم جلب ${brands.length} علامة تجارية',
-    );
+      debugPrint(
+        '🟢 [BrandBloc] تم جلب ${brands.length} علامة تجارية',
+      );
 
       emit(state.copyWith(
         brands: brands,
@@ -76,7 +74,7 @@ class BrandBloc extends Bloc<BrandEvent, BrandState> {
         ),
         isLoading: false,
       ));
-    // ignore: unused_catch_stack
+      // ignore: unused_catch_stack
     } catch (e, stackTrace) {
       debugPrint('🔴 [BrandBloc] خطأ في جلب العلامات التجارية: $e');
       emit(state.copyWith(
@@ -167,9 +165,7 @@ class BrandBloc extends Bloc<BrandEvent, BrandState> {
       emit(state.copyWith(
         selectedBrand: brand,
         isLoading: false,
-        errorMessage: brand == null
-            ? 'العلامة التجارية غير موجودة'
-            : null,
+        errorMessage: brand == null ? 'العلامة التجارية غير موجودة' : null,
       ));
     } catch (e) {
       emit(state.copyWith(
@@ -293,9 +289,8 @@ class BrandBloc extends Bloc<BrandEvent, BrandState> {
           brands,
           state.searchQuery,
         ),
-        selectedBrand: state.selectedBrand?.id == event.id
-            ? null
-            : state.selectedBrand,
+        selectedBrand:
+            state.selectedBrand?.id == event.id ? null : state.selectedBrand,
         isDeleting: false,
         successMessage: 'تم حذف العلامة التجارية بنجاح',
       ));
@@ -337,11 +332,9 @@ class BrandBloc extends Bloc<BrandEvent, BrandState> {
     return brands.where((brand) {
       final name = brand.name.toLowerCase();
 
-      final description =
-          (brand.description ?? '').toLowerCase();
+      final description = (brand.description ?? '').toLowerCase();
 
-      return name.contains(value) ||
-          description.contains(value);
+      return name.contains(value) || description.contains(value);
     }).toList();
   }
 

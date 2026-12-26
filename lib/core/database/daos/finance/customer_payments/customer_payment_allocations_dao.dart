@@ -1,8 +1,6 @@
 import 'package:drift/drift.dart';
 import 'package:injectable/injectable.dart';
 
-
-
 import '../../../app_database.dart';
 import '../../../tables/finance/customer_payments/customer_payment_allocations_table.dart';
 import '../../../tables/finance/customer_payments/customer_payments_table.dart';
@@ -18,8 +16,7 @@ part 'customer_payment_allocations_dao.g.dart';
   ],
 )
 @lazySingleton
-class CustomerPaymentAllocationsDao
-    extends DatabaseAccessor<AppDatabase>
+class CustomerPaymentAllocationsDao extends DatabaseAccessor<AppDatabase>
     with _$CustomerPaymentAllocationsDaoMixin {
   CustomerPaymentAllocationsDao(super.db);
 
@@ -55,8 +52,7 @@ class CustomerPaymentAllocationsDao
 
       // 2. Get sale
 
-      final sale = await (select(sales)
-            ..where((t) => t.id.equals(saleId)))
+      final sale = await (select(sales)..where((t) => t.id.equals(saleId)))
           .getSingleOrNull();
 
       if (sale == null) {
@@ -65,8 +61,7 @@ class CustomerPaymentAllocationsDao
 
       // 3. Check customer ownership
 
-      if (sale.customerId == null ||
-          sale.customerId != payment.customerId) {
+      if (sale.customerId == null || sale.customerId != payment.customerId) {
         throw StateError(
           'Payment customer does not match invoice customer',
         );
@@ -74,8 +69,7 @@ class CustomerPaymentAllocationsDao
 
       // 4. Check invoice status
 
-      if (sale.status == 'cancelled' ||
-          sale.status == 'returned') {
+      if (sale.status == 'cancelled' || sale.status == 'returned') {
         throw StateError(
           'Cannot allocate payment to this invoice',
         );
@@ -99,8 +93,7 @@ class CustomerPaymentAllocationsDao
 
       // 6. Calculate available payment amount
 
-      final allocatedExpression =
-          customerPaymentAllocations.amount.sum();
+      final allocatedExpression = customerPaymentAllocations.amount.sum();
 
       final allocatedQuery = selectOnly(customerPaymentAllocations)
         ..addColumns([allocatedExpression])
@@ -109,14 +102,11 @@ class CustomerPaymentAllocationsDao
               .equals(customerPaymentId),
         );
 
-      final allocatedResult =
-          await allocatedQuery.getSingle();
+      final allocatedResult = await allocatedQuery.getSingle();
 
-      final alreadyAllocated =
-          allocatedResult.read(allocatedExpression) ?? 0.0;
+      final alreadyAllocated = allocatedResult.read(allocatedExpression) ?? 0.0;
 
-      final paymentAvailable =
-          payment.amount - alreadyAllocated;
+      final paymentAvailable = payment.amount - alreadyAllocated;
 
       const epsilon = 0.000001;
 
@@ -138,8 +128,7 @@ class CustomerPaymentAllocationsDao
 
       // 8. Insert allocation
 
-      final allocationId =
-          await into(customerPaymentAllocations).insert(
+      final allocationId = await into(customerPaymentAllocations).insert(
         CustomerPaymentAllocationsCompanion.insert(
           customerPaymentId: customerPaymentId,
           saleId: saleId,
@@ -154,16 +143,13 @@ class CustomerPaymentAllocationsDao
       final newRemaining =
           (sale.remainingAmount - amount).clamp(0.0, sale.total);
 
-      final newPaymentStatus =
-          newRemaining <= epsilon
-              ? 'paid'
-              : newPaid > epsilon
-                  ? 'partially_paid'
-                  : 'unpaid';
+      final newPaymentStatus = newRemaining <= epsilon
+          ? 'paid'
+          : newPaid > epsilon
+              ? 'partially_paid'
+              : 'unpaid';
 
-      await (update(sales)
-            ..where((t) => t.id.equals(saleId)))
-          .write(
+      await (update(sales)..where((t) => t.id.equals(saleId))).write(
         SalesCompanion(
           paidAmount: Value(newPaid),
           remainingAmount: Value(newRemaining),
@@ -179,8 +165,8 @@ class CustomerPaymentAllocationsDao
   // GET ALLOCATIONS BY PAYMENT
   // =====================================================
 
-  Future<List<CustomerPaymentAllocationDb>>
-      getAllocationsByPayment(int paymentId) {
+  Future<List<CustomerPaymentAllocationDb>> getAllocationsByPayment(
+      int paymentId) {
     return (select(customerPaymentAllocations)
           ..where(
             (t) => t.customerPaymentId.equals(paymentId),
@@ -195,8 +181,7 @@ class CustomerPaymentAllocationsDao
   // GET ALLOCATIONS BY SALE
   // =====================================================
 
-  Future<List<CustomerPaymentAllocationDb>>
-      getAllocationsBySale(int saleId) {
+  Future<List<CustomerPaymentAllocationDb>> getAllocationsBySale(int saleId) {
     return (select(customerPaymentAllocations)
           ..where((t) => t.saleId.equals(saleId))
           ..orderBy([
@@ -209,8 +194,8 @@ class CustomerPaymentAllocationsDao
   // WATCH ALLOCATIONS
   // =====================================================
 
-  Stream<List<CustomerPaymentAllocationDb>>
-      watchAllocationsByPayment(int paymentId) {
+  Stream<List<CustomerPaymentAllocationDb>> watchAllocationsByPayment(
+      int paymentId) {
     return (select(customerPaymentAllocations)
           ..where(
             (t) => t.customerPaymentId.equals(paymentId),
@@ -261,27 +246,22 @@ class CustomerPaymentAllocationsDao
       // 4. Reverse invoice balance
 
       final newPaid =
-          (sale.paidAmount - allocation.amount)
-              .clamp(0.0, double.infinity);
+          (sale.paidAmount - allocation.amount).clamp(0.0, double.infinity);
 
       final newRemaining =
-          (sale.remainingAmount + allocation.amount)
-              .clamp(0.0, sale.total);
+          (sale.remainingAmount + allocation.amount).clamp(0.0, sale.total);
 
       const epsilon = 0.000001;
 
-      final newPaymentStatus =
-          newPaid <= epsilon
-              ? 'unpaid'
-              : newRemaining <= epsilon
-                  ? 'paid'
-                  : 'partially_paid';
+      final newPaymentStatus = newPaid <= epsilon
+          ? 'unpaid'
+          : newRemaining <= epsilon
+              ? 'paid'
+              : 'partially_paid';
 
       // 5. Update invoice
 
-      await (update(sales)
-            ..where((t) => t.id.equals(allocation.saleId)))
-          .write(
+      await (update(sales)..where((t) => t.id.equals(allocation.saleId))).write(
         SalesCompanion(
           paidAmount: Value(newPaid),
           remainingAmount: Value(newRemaining),

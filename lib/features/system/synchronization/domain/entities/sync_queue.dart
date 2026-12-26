@@ -1,9 +1,1 @@
-class CartItem {
-  final int productId;
-  final double quantity;
-
-  const CartItem({
-    required this.productId,
-    required this.quantity,
-  });
-}
+export 'package:grocery_pos/features/system/sync_queue/domain/entities/sync_queue.dart';

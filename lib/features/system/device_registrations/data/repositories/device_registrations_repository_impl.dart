@@ -1,4 +1,3 @@
-
 import 'package:fpdart/fpdart.dart';
 import 'package:injectable/injectable.dart';
 
@@ -61,8 +60,8 @@ class DeviceRegistrationsRepositoryImpl
   @override
   Stream<List<DeviceRegistration>> watchAllDevices() {
     return local.watchAllDevices().map(
-      (items) => items.map((e) => e.toEntity()).toList(),
-    );
+          (items) => items.map((e) => e.toEntity()).toList(),
+        );
   }
 
   @override

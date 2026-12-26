@@ -1,3 +1,4 @@
+import 'package:grocery_pos/core/utils/sale_posting.dart';
 
 import 'package:fpdart/fpdart.dart';
 
@@ -13,6 +14,8 @@ abstract class SalesRepository {
   Future<Either<Exception, int>> createSale({
     required Sale sale,
     required List<SaleItem> items,
+    int? shiftId,
+    List<PostingLine> journal = const [],
   });
 
   Future<Either<Exception, bool>> updateSale({
@@ -31,7 +34,7 @@ abstract class SalesRepository {
     int? offset,
   });
 
-  Stream<List<Sale>> watchAllSales();
+  Stream<List<Sale>> watchAllSales({int? limit});
 
   Future<Either<Exception, List<Sale>>> getSalesByCustomer(
     int customerId,

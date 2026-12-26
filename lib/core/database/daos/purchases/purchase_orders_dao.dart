@@ -6,7 +6,6 @@ import 'package:grocery_pos/core/database/tables/purchases/purchase_orders_table
 import '../../app_database.dart';
 import '../../tables/purchases/purchase_items_table.dart';
 
-
 part 'purchase_orders_dao.g.dart';
 
 @DriftAccessor(
@@ -36,19 +35,8 @@ class PurchaseOrdersDao extends DatabaseAccessor<AppDatabase>
     required PurchaseOrdersCompanion order,
     required List<PurchaseItemsCompanion> items,
   }) {
-    return attachedDatabase.transaction(() async {
-      final orderId = await into(purchaseOrders).insert(order);
-
-      for (final item in items) {
-        await into(purchaseItems).insert(
-          item.copyWith(
-            purchaseOrderId: Value(orderId),
-          ),
-        );
-      }
-
-      return orderId;
-    });
+    return attachedDatabase.purchaseTransactionsDao
+        .insertOrderWithItems(order: order, items: items);
   }
 
   // =====================================================
@@ -59,8 +47,17 @@ class PurchaseOrdersDao extends DatabaseAccessor<AppDatabase>
     int id,
     PurchaseOrdersCompanion order,
   ) async {
+    if ((order.paidAmount.present && order.paidAmount.value != 0) ||
+        (order.status.present &&
+            !{'draft', 'confirmed', 'cancelled'}
+                .contains(order.status.value))) {
+      throw StateError('لا يمكن تسجيل دفعة أو استلام بتعديل مباشر');
+    }
     final updated = await (update(purchaseOrders)
-          ..where((t) => t.id.equals(id)))
+          ..where((t) =>
+              t.id.equals(id) &
+              t.status.equals('draft') &
+              t.paidAmount.equals(0.0)))
         .write(
       order.copyWith(
         updatedAt: Value(DateTime.now()),
@@ -76,7 +73,10 @@ class PurchaseOrdersDao extends DatabaseAccessor<AppDatabase>
 
   Future<int> deleteOrder(int id) {
     return (delete(purchaseOrders)
-          ..where((t) => t.id.equals(id)))
+          ..where((t) =>
+              t.id.equals(id) &
+              t.status.equals('draft') &
+              t.paidAmount.equals(0.0)))
         .go();
   }
 
@@ -85,8 +85,7 @@ class PurchaseOrdersDao extends DatabaseAccessor<AppDatabase>
   // =====================================================
 
   Future<PurchaseOrderDb?> getOrderById(int id) {
-    return (select(purchaseOrders)
-          ..where((t) => t.id.equals(id)))
+    return (select(purchaseOrders)..where((t) => t.id.equals(id)))
         .getSingleOrNull();
   }
 
@@ -191,8 +190,7 @@ class PurchaseOrdersDao extends DatabaseAccessor<AppDatabase>
     int id,
     PurchaseItemsCompanion item,
   ) async {
-    final updated = await (update(purchaseItems)
-          ..where((t) => t.id.equals(id)))
+    final updated = await (update(purchaseItems)..where((t) => t.id.equals(id)))
         .write(item);
 
     return updated > 0;
@@ -203,8 +201,22 @@ class PurchaseOrdersDao extends DatabaseAccessor<AppDatabase>
   // =====================================================
 
   Future<int> deleteOrderItem(int id) {
-    return (delete(purchaseItems)
-          ..where((t) => t.id.equals(id)))
-        .go();
+    return (delete(purchaseItems)..where((t) => t.id.equals(id))).go();
+  }
+
+  Future<void> setReceiptStatus(int orderId, String status) async {
+    if (!{'confirmed', 'partially_received', 'received'}.contains(status)) {
+      throw ArgumentError.value(status);
+    }
+    final rows = await (update(purchaseOrders)
+          ..where((t) =>
+              t.id.equals(orderId) &
+              t.status.isIn(['confirmed', 'partially_received'])))
+        .write(PurchaseOrdersCompanion(
+      status: Value(status),
+      updatedAt: Value(DateTime.now()),
+      completedAt: Value(status == 'received' ? DateTime.now() : null),
+    ));
+    if (rows != 1) throw StateError('تغيرت حالة الأمر');
   }
 }

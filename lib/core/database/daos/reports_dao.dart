@@ -1,4 +1,3 @@
-
 import 'package:drift/drift.dart';
 import 'package:injectable/injectable.dart';
 
@@ -19,18 +18,17 @@ part 'reports_dao.g.dart';
   ],
 )
 @lazySingleton
-class ReportsDao extends DatabaseAccessor<AppDatabase>
-    with _$ReportsDaoMixin {
+class ReportsDao extends DatabaseAccessor<AppDatabase> with _$ReportsDaoMixin {
   ReportsDao(super.db);
 
   DateTime _startOfDay(DateTime date) =>
       DateTime(date.year, date.month, date.day);
 
   DateTime _endExclusive(DateTime date) =>
-      _startOfDay(date).add(const Duration(days: 1));
+      DateTime(date.year, date.month, date.day + 1);
 
   void _validateDates(DateTime start, DateTime end) {
-    if (start.isAfter(end)) {
+    if (_startOfDay(start).isAfter(_startOfDay(end))) {
       throw ArgumentError(
         'تاريخ البداية يجب ألا يتجاوز تاريخ النهاية.',
       );
@@ -58,7 +56,7 @@ class ReportsDao extends DatabaseAccessor<AppDatabase>
         COALESCE(SUM(s.subtotal), 0)
           AS gross_sales,
 
-        COALESCE(SUM(s.discount), 0)
+        COALESCE(SUM(s.discount_amount), 0)
           AS discounts,
 
         COALESCE(SUM(s.total), 0)
@@ -68,8 +66,8 @@ class ReportsDao extends DatabaseAccessor<AppDatabase>
           (
             SELECT SUM(r.total_amount)
             FROM returns r
-            WHERE r.created_at >= ?
-              AND r.created_at < ?
+            WHERE COALESCE(r.confirmed_at,r.created_at) >= ?
+              AND COALESCE(r.confirmed_at,r.created_at) < ?
               AND r.status = 'confirmed'
           ), 0
         ) AS returns_total,
@@ -80,15 +78,15 @@ class ReportsDao extends DatabaseAccessor<AppDatabase>
             FROM sale_items si
             INNER JOIN sales ss
               ON ss.id = si.sale_id
-            WHERE ss.created_at >= ?
-              AND ss.created_at < ?
+            WHERE ss.sale_date >= ?
+              AND ss.sale_date < ? AND ss.status IN ('completed','returned','partially_returned')
           ), 0
         ) AS cost_of_goods_sold
 
       FROM sales s
 
-      WHERE s.created_at >= ?
-        AND s.created_at < ?
+      WHERE s.sale_date >= ?
+        AND s.sale_date < ? AND s.status IN ('completed','returned','partially_returned')
       ''',
       variables: [
         Variable<DateTime>(start),
@@ -107,11 +105,9 @@ class ReportsDao extends DatabaseAccessor<AppDatabase>
 
     final row = await query.getSingle();
 
-    double number(String key) =>
-        (row.data[key] as num?)?.toDouble() ?? 0.0;
+    double number(String key) => (row.data[key] as num?)?.toDouble() ?? 0.0;
 
-    int integer(String key) =>
-        (row.data[key] as num?)?.toInt() ?? 0;
+    int integer(String key) => (row.data[key] as num?)?.toInt() ?? 0;
 
     final count = integer('sales_count');
     final grossSales = number('gross_sales');
@@ -135,8 +131,7 @@ class ReportsDao extends DatabaseAccessor<AppDatabase>
       'net_sales': netSales,
       'cost_of_goods_sold': cost,
       'net_profit': netProfit,
-      'average_sale':
-          count == 0 ? 0.0 : salesTotal / count,
+      'average_sale': count == 0 ? 0.0 : salesTotal / count,
     };
   }
 
@@ -183,8 +178,8 @@ class ReportsDao extends DatabaseAccessor<AppDatabase>
       INNER JOIN sales s
         ON s.id = si.sale_id
 
-      WHERE s.created_at >= ?
-        AND s.created_at < ?
+      WHERE s.sale_date >= ?
+        AND s.sale_date < ? AND s.status IN ('completed','returned','partially_returned')
 
       GROUP BY si.product_id, si.product_name
 
@@ -212,21 +207,20 @@ class ReportsDao extends DatabaseAccessor<AppDatabase>
   // Daily Sales
   // =========================================
 
- 
-Future<List<Map<String, dynamic>>> getDailySales({
-  required DateTime startDate,
-  required DateTime endDate,
-}) async {
-  _validateDates(startDate, endDate);
+  Future<List<Map<String, dynamic>>> getDailySales({
+    required DateTime startDate,
+    required DateTime endDate,
+  }) async {
+    _validateDates(startDate, endDate);
 
-  final start = _startOfDay(startDate);
-  final end = _endExclusive(endDate);
+    final start = _startOfDay(startDate);
+    final end = _endExclusive(endDate);
 
-  final query = customSelect(
-    '''
+    final query = customSelect(
+      '''
     SELECT
       date(
-        created_at / 1000,
+        sale_date,
         'unixepoch',
         'localtime'
       ) AS sale_date,
@@ -237,29 +231,26 @@ Future<List<Map<String, dynamic>>> getDailySales({
 
     FROM sales
 
-    WHERE created_at >= ?
-      AND created_at < ?
+    WHERE sale_date >= ?
+      AND sale_date < ? AND status IN ('completed','returned','partially_returned')
 
     GROUP BY date(
-      created_at / 1000,
+      sale_date,
       'unixepoch',
       'localtime'
     )
 
     ORDER BY sale_date ASC
     ''',
-    variables: [
-      Variable<DateTime>(start),
-      Variable<DateTime>(end),
-    ],
-    readsFrom: {sales},
-  );
+      variables: [
+        Variable<DateTime>(start),
+        Variable<DateTime>(end),
+      ],
+      readsFrom: {sales},
+    );
 
-  final rows = await query.get();
+    final rows = await query.get();
 
-  return rows
-      .map((row) => row.data)
-      .toList(growable: false);
-}
-
+    return rows.map((row) => row.data).toList(growable: false);
+  }
 }

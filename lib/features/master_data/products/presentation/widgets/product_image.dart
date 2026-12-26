@@ -24,13 +24,13 @@ class ProductImage extends StatelessWidget {
           return Center(child: fallback);
         }
 
-        final isNetwork = path.startsWith('http://') ||
-            path.startsWith('https://');
+        final isNetwork =
+            path.startsWith('http://') || path.startsWith('https://');
 
         return Image(
           image: isNetwork ? NetworkImage(path) : FileImage(File(path)),
           fit: BoxFit.cover,
-          errorBuilder: (_, __, ___) => Center(child: fallback),
+          errorBuilder: (_, _, _) => Center(child: fallback),
         );
       },
     );

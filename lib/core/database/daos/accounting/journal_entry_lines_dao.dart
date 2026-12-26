@@ -5,14 +5,11 @@ import '../../app_database.dart';
 import '../../tables/accounting/journal_entries_table.dart';
 import '../../tables/accounting/journal_entry_lines_table.dart';
 
-
-
 part 'journal_entry_lines_dao.g.dart';
 
 @DriftAccessor(tables: [JournalEntries, JournalEntryLines])
 @lazySingleton
-class JournalEntryLinesDao
-    extends DatabaseAccessor<AppDatabase>
+class JournalEntryLinesDao extends DatabaseAccessor<AppDatabase>
     with _$JournalEntryLinesDaoMixin {
   JournalEntryLinesDao(super.db);
 
@@ -20,15 +17,21 @@ class JournalEntryLinesDao
   Future<int> insertLine(
     JournalEntryLinesCompanion line,
   ) {
-    return into(journalEntryLines).insert(line);
+    return transaction(() async {
+      await _draft(line.journalEntryId.value);
+      return into(journalEntryLines).insert(line);
+    });
   }
 
   // Insert Multiple Lines
   Future<void> insertLines(
     List<JournalEntryLinesCompanion> lines,
   ) async {
-    await batch((batch) {
-      batch.insertAll(journalEntryLines, lines);
+    await transaction(() async {
+      for (final id in lines.map((line) => line.journalEntryId.value).toSet()) {
+        await _draft(id);
+      }
+      await batch((batch) => batch.insertAll(journalEntryLines, lines));
     });
   }
 
@@ -61,25 +64,19 @@ class JournalEntryLinesDao
   }
 
   // Delete Lines Of Draft
-  Future<int> deleteLinesByEntry(int entryId) async {
-    final entry = await (select(journalEntries)
-          ..where((t) => t.id.equals(entryId)))
+  Future<void> _draft(int id) async {
+    final row = await (select(journalEntries)..where((e) => e.id.equals(id)))
         .getSingleOrNull();
-
-    if (entry == null || entry.status != 'draft') {
-      throw StateError(
-        'لا يمكن حذف تفاصيل قيد غير موجود أو غير مسودة',
-      );
-    }
-
-    return (delete(journalEntryLines)
-          ..where(
-            (t) => t.journalEntryId.equals(entryId),
-          ))
-        .go();
+    if (row?.status != 'draft') throw StateError('تفاصيل القيد المعتمد محمية');
   }
 
-  // Calculate Total Debit
+  Future<int> deleteLinesByEntry(int entryId) => transaction(() async {
+        await _draft(entryId);
+        return (delete(journalEntryLines)
+              ..where((l) => l.journalEntryId.equals(entryId)))
+            .go();
+      });
+
   Future<int> getTotalDebit(int entryId) async {
     final debitTotal = journalEntryLines.debitAmount.sum();
     final query = selectOnly(journalEntryLines)

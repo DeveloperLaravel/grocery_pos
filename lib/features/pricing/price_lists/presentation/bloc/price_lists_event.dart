@@ -1,4 +1,3 @@
-
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import '../../domain/entities/price_list.dart';
@@ -104,14 +103,13 @@ sealed class PriceListsEvent with _$PriceListsEvent {
   // =====================================================
   // CLEAR MESSAGES
   // =====================================================
-const factory PriceListsEvent.streamUpdated({
-  required List<PriceList> lists,
-}) = PriceListsStreamUpdatedEvent;
+  const factory PriceListsEvent.streamUpdated({
+    required List<PriceList> lists,
+  }) = PriceListsStreamUpdatedEvent;
 
-const factory PriceListsEvent.streamError({
-  required String message,
-}) = PriceListsStreamErrorEvent;
-
+  const factory PriceListsEvent.streamError({
+    required String message,
+  }) = PriceListsStreamErrorEvent;
 
   const factory PriceListsEvent.clearMessages() = ClearPriceListsMessagesEvent;
 }

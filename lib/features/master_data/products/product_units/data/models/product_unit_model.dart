@@ -1,4 +1,3 @@
-
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import '../../domain/entities/product_unit.dart';
@@ -6,9 +5,7 @@ import '../../domain/entities/product_unit.dart';
 part 'product_unit_model.freezed.dart';
 
 @freezed
-abstract class ProductUnitModel
-    with _$ProductUnitModel
-    implements ProductUnit {
+abstract class ProductUnitModel with _$ProductUnitModel implements ProductUnit {
   const factory ProductUnitModel({
     required int id,
     required int productId,

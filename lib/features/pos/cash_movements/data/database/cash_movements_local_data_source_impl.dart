@@ -1,4 +1,3 @@
-
 import 'package:drift/drift.dart';
 import 'package:injectable/injectable.dart';
 
@@ -8,8 +7,7 @@ import '../models/cash_movement_model.dart';
 import 'cash_movements_local_data_source.dart';
 
 @LazySingleton(as: CashMovementsLocalDataSource)
-class CashMovementsLocalDataSourceImpl
-    implements CashMovementsLocalDataSource {
+class CashMovementsLocalDataSourceImpl implements CashMovementsLocalDataSource {
   final AppDatabase _database;
 
   CashMovementsLocalDataSourceImpl(this._database);
@@ -46,13 +44,13 @@ class CashMovementsLocalDataSourceImpl
   }) {
     return _database.cashMovementsDao
         .watchMovements(
-          shiftId: shiftId,
-          registerId: registerId,
-          movementType: movementType,
-          status: status,
-          from: from,
-          to: to,
-        )
+      shiftId: shiftId,
+      registerId: registerId,
+      movementType: movementType,
+      status: status,
+      from: from,
+      to: to,
+    )
         .map((movements) {
       return movements.map((e) => e.toModel()).toList();
     });
@@ -60,8 +58,7 @@ class CashMovementsLocalDataSourceImpl
 
   @override
   Future<CashMovementModel?> getMovementById(int id) async {
-    final movement =
-        await _database.cashMovementsDao.getMovementById(id);
+    final movement = await _database.cashMovementsDao.getMovementById(id);
 
     return movement?.toModel();
   }
@@ -93,9 +90,8 @@ class CashMovementsLocalDataSourceImpl
       referenceId: Value(referenceId),
       paymentMethod: Value(paymentMethod),
       createdBy: Value(createdBy),
-      movementDate: movementDate != null
-          ? Value(movementDate)
-          : const Value.absent(),
+      movementDate:
+          movementDate != null ? Value(movementDate) : const Value.absent(),
     );
 
     return _database.cashMovementsDao.insertMovement(companion);

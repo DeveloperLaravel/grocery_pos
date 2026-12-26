@@ -1,4 +1,3 @@
-
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import '../../../../../core/database/app_database.dart';
@@ -7,8 +6,7 @@ import '../../domain/entities/purchase_receipt_item.dart';
 part 'purchase_receipt_item_model.freezed.dart';
 
 @freezed
-abstract class PurchaseReceiptItemModel
-    with _$PurchaseReceiptItemModel {
+abstract class PurchaseReceiptItemModel with _$PurchaseReceiptItemModel {
   const PurchaseReceiptItemModel._();
 
   const factory PurchaseReceiptItemModel({

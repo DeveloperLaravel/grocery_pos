@@ -1,4 +1,3 @@
-
 import 'package:fpdart/fpdart.dart';
 
 import '../entities/customer_payment.dart';
@@ -18,11 +17,11 @@ abstract class CustomerPaymentRepository {
 
   TaskEither<String, CustomerPayment?> getPaymentById(int id);
 
-  TaskEither<String, List<CustomerPayment>>
-      getPaymentsByCustomer(int customerId);
+  TaskEither<String, List<CustomerPayment>> getPaymentsByCustomer(
+      int customerId);
 
-  TaskEither<String, Stream<List<CustomerPayment>>>
-      watchPaymentsByCustomer(int customerId);
+  TaskEither<String, Stream<List<CustomerPayment>>> watchPaymentsByCustomer(
+      int customerId);
 
   TaskEither<String, double> getTotalPayments(int customerId);
 

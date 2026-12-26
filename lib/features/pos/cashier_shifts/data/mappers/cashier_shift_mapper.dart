@@ -1,4 +1,3 @@
-
 import '../../../../../core/database/app_database.dart';
 import '../../domain/entities/cashier_shift.dart';
 
@@ -13,21 +12,17 @@ class CashierShiftMapper {
       cashierId: model.cashierId,
       shiftNumber: model.shiftNumber,
       status: model.status,
-
       openedAt: model.openedAt,
       openingCash: model.openingCash,
       openedBy: model.openedBy,
-
       closedAt: model.closedAt,
       expectedCash: model.expectedCash,
       countedCash: model.countedCash,
       cashDifference: model.cashDifference,
       closedBy: model.closedBy,
-
       openingNote: model.openingNote,
       closingNote: model.closingNote,
       cancellationReason: model.cancellationReason,
-
       createdAt: model.createdAt,
       updatedAt: model.updatedAt,
     );

@@ -25,22 +25,17 @@ class CashierShifts extends Table {
   IntColumn get cashierId => integer()();
 
   // Shift Number
-  TextColumn get shiftNumber => text()
-      .withLength(min: 1, max: 40)
-      .unique()();
+  TextColumn get shiftNumber => text().withLength(min: 1, max: 40).unique()();
 
   // Shift Status
-  TextColumn get status => text()
-      .withDefault(const Constant('open'))();
+  TextColumn get status => text().withDefault(const Constant('open'))();
 
   // open / closed / cancelled
 
   // Opening Information
-  DateTimeColumn get openedAt =>
-      dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get openedAt => dateTime().withDefault(currentDateAndTime)();
 
-  RealColumn get openingCash =>
-      real().withDefault(const Constant(0))();
+  RealColumn get openingCash => real().withDefault(const Constant(0))();
 
   IntColumn get openedBy => integer().nullable()();
 
@@ -63,8 +58,7 @@ class CashierShifts extends Table {
   TextColumn get cancellationReason => text().nullable()();
 
   // Audit
-  DateTimeColumn get createdAt =>
-      dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
 
   DateTimeColumn get updatedAt => dateTime().nullable()();
 }

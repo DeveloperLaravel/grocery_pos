@@ -1,4 +1,3 @@
-
 import 'package:injectable/injectable.dart';
 
 import '../../../../../core/database/daos/pricing/sale_taxes_dao.dart';
@@ -7,8 +6,7 @@ import '../models/sale_tax_model.dart';
 import 'sale_tax_local_data_source.dart';
 
 @LazySingleton(as: SaleTaxLocalDataSource)
-class SaleTaxLocalDataSourceImpl
-    implements SaleTaxLocalDataSource {
+class SaleTaxLocalDataSourceImpl implements SaleTaxLocalDataSource {
   final SaleTaxesDao _dao;
 
   SaleTaxLocalDataSourceImpl(this._dao);
@@ -23,8 +21,8 @@ class SaleTaxLocalDataSourceImpl
   @override
   Stream<List<SaleTaxModel>> watchBySale(int saleId) {
     return _dao.watchBySale(saleId).map(
-      (rows) => rows.map(SaleTaxMapper.fromDb).toList(),
-    );
+          (rows) => rows.map(SaleTaxMapper.fromDb).toList(),
+        );
   }
 
   @override
@@ -56,9 +54,7 @@ class SaleTaxLocalDataSourceImpl
   @override
   Future<void> insertMany(List<SaleTaxModel> taxes) {
     return _dao.insertMany(
-      taxes
-          .map((tax) => SaleTaxMapper.toCompanion(tax.toEntity()))
-          .toList(),
+      taxes.map((tax) => SaleTaxMapper.toCompanion(tax.toEntity())).toList(),
     );
   }
 

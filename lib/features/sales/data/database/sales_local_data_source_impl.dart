@@ -1,3 +1,4 @@
+import 'package:grocery_pos/core/utils/sale_posting.dart';
 
 import 'package:injectable/injectable.dart';
 
@@ -18,10 +19,14 @@ class SalesLocalDataSourceImpl implements SalesLocalDataSource {
   Future<int> createSaleWithItems({
     required SalesCompanion sale,
     required List<SaleItemsCompanion> items,
+    int? shiftId,
+    List<PostingLine> journal = const [],
   }) {
     return _database.salesDao.createSaleWithItems(
       sale: sale,
       items: items,
+      shiftId: shiftId,
+      journal: List.unmodifiable(journal),
     );
   }
 
@@ -52,8 +57,8 @@ class SalesLocalDataSourceImpl implements SalesLocalDataSource {
   }
 
   @override
-  Stream<List<SaleDb>> watchAllSales() {
-    return _database.salesDao.watchAllSales();
+  Stream<List<SaleDb>> watchAllSales({int? limit}) {
+    return _database.salesDao.watchAllSales(limit: limit);
   }
 
   @override

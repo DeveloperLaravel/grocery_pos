@@ -1,4 +1,3 @@
-
 import 'package:fpdart/fpdart.dart';
 import 'package:injectable/injectable.dart';
 
@@ -34,8 +33,8 @@ class PriceListRepositoryImpl implements PriceListRepository {
   @override
   Stream<List<PriceList>> watchAll() {
     return _local.watchAll().map(
-      (rows) => rows.map((e) => e.toModel().toEntity()).toList(),
-    );
+          (rows) => rows.map((e) => e.toModel().toEntity()).toList(),
+        );
   }
 
   @override

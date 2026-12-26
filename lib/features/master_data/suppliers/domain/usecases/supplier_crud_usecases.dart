@@ -1,4 +1,3 @@
-
 import 'package:fpdart/fpdart.dart';
 import 'package:injectable/injectable.dart';
 
@@ -17,8 +16,7 @@ class SupplierCrudUseCases {
   TaskEither<Failure, int> insert(Supplier supplier) {
     return TaskEither.tryCatch(
       () => _repository.insertSupplier(supplier),
-      (error, stackTrace) =>
-          ErrorHandler.handle(error, stackTrace),
+      (error, stackTrace) => ErrorHandler.handle(error, stackTrace),
     );
   }
 
@@ -32,8 +30,7 @@ class SupplierCrudUseCases {
         id: id,
         supplier: supplier,
       ),
-      (error, stackTrace) =>
-          ErrorHandler.handle(error, stackTrace),
+      (error, stackTrace) => ErrorHandler.handle(error, stackTrace),
     );
   }
 
@@ -41,8 +38,7 @@ class SupplierCrudUseCases {
   TaskEither<Failure, int> delete(int id) {
     return TaskEither.tryCatch(
       () => _repository.deleteSupplier(id),
-      (error, stackTrace) =>
-          ErrorHandler.handle(error, stackTrace),
+      (error, stackTrace) => ErrorHandler.handle(error, stackTrace),
     );
   }
 
@@ -50,8 +46,7 @@ class SupplierCrudUseCases {
   TaskEither<Failure, int> archive(int id) {
     return TaskEither.tryCatch(
       () => _repository.archiveSupplier(id),
-      (error, stackTrace) =>
-          ErrorHandler.handle(error, stackTrace),
+      (error, stackTrace) => ErrorHandler.handle(error, stackTrace),
     );
   }
 }

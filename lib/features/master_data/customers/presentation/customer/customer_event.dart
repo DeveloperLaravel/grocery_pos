@@ -1,4 +1,3 @@
-
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import '../../domain/entities/customer.dart';
@@ -17,8 +16,7 @@ sealed class CustomerEvent with _$CustomerEvent {
   const factory CustomerEvent.getCustomerById(int id) = GetCustomerById;
 
   // البحث
-  const factory CustomerEvent.searchCustomers(String query) =
-      SearchCustomers;
+  const factory CustomerEvent.searchCustomers(String query) = SearchCustomers;
 
   // إضافة عميل
   const factory CustomerEvent.insertCustomer(Customer customer) =

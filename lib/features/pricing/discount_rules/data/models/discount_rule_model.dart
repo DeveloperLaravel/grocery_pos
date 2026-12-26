@@ -1,4 +1,3 @@
-
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import '../../domain/entities/discount_rule.dart';
@@ -13,10 +12,8 @@ abstract class DiscountRuleModel with _$DiscountRuleModel {
     required int id,
     required String name,
     String? code,
-    @Default(DiscountType.percentage)
-    DiscountType discountType,
-    @Default(DiscountAppliesTo.invoice)
-    DiscountAppliesTo appliesTo,
+    @Default(DiscountType.percentage) DiscountType discountType,
+    @Default(DiscountAppliesTo.invoice) DiscountAppliesTo appliesTo,
     int? productId,
     required double discountValue,
     @Default(0) double minimumAmount,

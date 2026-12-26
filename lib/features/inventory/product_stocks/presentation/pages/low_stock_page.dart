@@ -29,8 +29,8 @@ class _LowStockPageState extends State<LowStockPage> {
 
   void _refresh() {
     context.read<ProductStocksBloc>().add(
-          const ProductStocksEvent.loadLowStocks(),
-        );
+      const ProductStocksEvent.loadLowStocks(),
+    );
   }
 
   @override
@@ -61,10 +61,7 @@ class _LowStockPageState extends State<LowStockPage> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(
-                      state.errorMessage!,
-                      textAlign: TextAlign.center,
-                    ),
+                    Text(state.errorMessage!, textAlign: TextAlign.center),
                     const SizedBox(height: 12),
                     FilledButton.icon(
                       onPressed: _refresh,
@@ -102,7 +99,7 @@ class _LowStockPageState extends State<LowStockPage> {
             child: ListView.separated(
               padding: const EdgeInsets.all(16),
               itemCount: state.lowStocks.length,
-              separatorBuilder: (_, __) => const SizedBox(height: 8),
+              separatorBuilder: (_, _) => const SizedBox(height: 8),
               itemBuilder: (context, index) {
                 return _LowStockTile(stock: state.lowStocks[index]);
               },
@@ -131,13 +128,15 @@ class _LowStockTile extends StatelessWidget {
           color: isOutOfStock ? colors.error : colors.tertiary,
         ),
         title: Text('المنتج رقم ${stock.productId}'),
-        subtitle: Text('المخزن ${stock.storeId} • حد التنبيه ${stock.minStock}'),
+        subtitle: Text(
+          'المخزن ${stock.storeId} • حد التنبيه ${stock.minStock}',
+        ),
         trailing: Text(
           stock.availableQuantity.toStringAsFixed(2),
           style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                color: isOutOfStock ? colors.error : colors.tertiary,
-                fontWeight: FontWeight.bold,
-              ),
+            color: isOutOfStock ? colors.error : colors.tertiary,
+            fontWeight: FontWeight.bold,
+          ),
         ),
       ),
     );

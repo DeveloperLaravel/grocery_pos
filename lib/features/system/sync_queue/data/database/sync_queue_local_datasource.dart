@@ -1,4 +1,3 @@
-
 import 'package:injectable/injectable.dart';
 
 import '../../../../../core/database/daos/system/sync_queue_dao.dart';
@@ -7,8 +6,7 @@ import '../models/sync_queue_model.dart';
 import 'sync_queue_local_datasource_impl.dart';
 
 @LazySingleton(as: SyncQueueLocalDataSource)
-class SyncQueueLocalDataSourceImpl
-    implements SyncQueueLocalDataSource {
+class SyncQueueLocalDataSourceImpl implements SyncQueueLocalDataSource {
   final SyncQueueDao dao;
 
   SyncQueueLocalDataSourceImpl(this.dao);
@@ -50,8 +48,8 @@ class SyncQueueLocalDataSourceImpl
   @override
   Stream<List<SyncQueueModel>> watchAll() {
     return dao.watchAll().map(
-      (items) => items.map((e) => e.toModel(dao)).toList(),
-    );
+          (items) => items.map((e) => e.toModel(dao)).toList(),
+        );
   }
 
   @override

@@ -1,4 +1,3 @@
-
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -15,32 +14,30 @@ import 'purchase_order_event.dart';
 import 'purchase_order_state.dart';
 
 @injectable
-class PurchaseOrderBloc
-    extends Bloc<PurchaseOrderEvent, PurchaseOrderState> {
-
+class PurchaseOrderBloc extends Bloc<PurchaseOrderEvent, PurchaseOrderState> {
   // CRUD
-  final InsertPurchaseOrder _insertOrder;
-  final UpdatePurchaseOrder _updateOrder;
-  final DeletePurchaseOrder _deleteOrder;
-  final GetPurchaseOrderById _getOrderById;
-  final GetAllPurchaseOrders _getAllOrders;
-  final WatchAllPurchaseOrders _watchAllOrders;
+  final InsertPurchaseOrder insertOrder;
+  final UpdatePurchaseOrder updateOrder;
+  final DeletePurchaseOrder deleteOrder;
+  final GetPurchaseOrderById getOrderById;
+  final GetAllPurchaseOrders getAllOrders;
+  final WatchAllPurchaseOrders watchAllOrders;
 
   // Queries
-  final GetPurchaseOrdersBySupplier _getBySupplier;
-  final WatchPurchaseOrdersBySupplier _watchBySupplier;
-  final GetPurchaseOrdersByStatus _getByStatus;
+  final GetPurchaseOrdersBySupplier getBySupplier;
+  final WatchPurchaseOrdersBySupplier watchBySupplier;
+  final GetPurchaseOrdersByStatus getByStatus;
 
   // Items
-  final GetPurchaseOrderItems _getItems;
-  final WatchPurchaseOrderItems _watchItems;
-  final UpdatePurchaseOrderItem _updateItem;
-  final DeletePurchaseOrderItem _deleteItem;
-  final DeletePurchaseOrderItems _deleteItems;
+  final GetPurchaseOrderItems getItems;
+  final WatchPurchaseOrderItems watchItems;
+  final UpdatePurchaseOrderItem updateItem;
+  final DeletePurchaseOrderItem deleteItem;
+  final DeletePurchaseOrderItems deleteItems;
 
   // Statistics
-  final GetPurchaseOrderItemsCount _getItemsCount;
-  final GetPurchaseOrderItemsTotal _getItemsTotal;
+  final GetPurchaseOrderItemsCount getItemsCount;
+  final GetPurchaseOrderItemsTotal getItemsTotal;
 
   StreamSubscription<List<PurchaseOrder>>? _ordersSubscription;
   StreamSubscription<List<PurchaseItem>>? _itemsSubscription;
@@ -48,40 +45,23 @@ class PurchaseOrderBloc
   int _itemsWatchGeneration = 0;
 
   PurchaseOrderBloc({
-    required InsertPurchaseOrder insertOrder,
-    required UpdatePurchaseOrder updateOrder,
-    required DeletePurchaseOrder deleteOrder,
-    required GetPurchaseOrderById getOrderById,
-    required GetAllPurchaseOrders getAllOrders,
-    required WatchAllPurchaseOrders watchAllOrders,
-    required GetPurchaseOrdersBySupplier getBySupplier,
-    required WatchPurchaseOrdersBySupplier watchBySupplier,
-    required GetPurchaseOrdersByStatus getByStatus,
-    required GetPurchaseOrderItems getItems,
-    required WatchPurchaseOrderItems watchItems,
-    required UpdatePurchaseOrderItem updateItem,
-    required DeletePurchaseOrderItem deleteItem,
-    required DeletePurchaseOrderItems deleteItems,
-    required GetPurchaseOrderItemsCount getItemsCount,
-    required GetPurchaseOrderItemsTotal getItemsTotal,
-  })  : _insertOrder = insertOrder,
-        _updateOrder = updateOrder,
-        _deleteOrder = deleteOrder,
-        _getOrderById = getOrderById,
-        _getAllOrders = getAllOrders,
-        _watchAllOrders = watchAllOrders,
-        _getBySupplier = getBySupplier,
-        _watchBySupplier = watchBySupplier,
-        _getByStatus = getByStatus,
-        _getItems = getItems,
-        _watchItems = watchItems,
-        _updateItem = updateItem,
-        _deleteItem = deleteItem,
-        _deleteItems = deleteItems,
-        _getItemsCount = getItemsCount,
-        _getItemsTotal = getItemsTotal,
-        super(const PurchaseOrderState()) {
-
+    required this.insertOrder,
+    required this.updateOrder,
+    required this.deleteOrder,
+    required this.getOrderById,
+    required this.getAllOrders,
+    required this.watchAllOrders,
+    required this.getBySupplier,
+    required this.watchBySupplier,
+    required this.getByStatus,
+    required this.getItems,
+    required this.watchItems,
+    required this.updateItem,
+    required this.deleteItem,
+    required this.deleteItems,
+    required this.getItemsCount,
+    required this.getItemsTotal,
+  }) : super(const PurchaseOrderState()) {
     on<PurchaseOrderLoadRequested>(_onLoad);
     on<PurchaseOrderWatchRequested>(_onWatch);
     on<PurchaseOrderGetByIdRequested>(_onGetById);
@@ -104,28 +84,34 @@ class PurchaseOrderBloc
     on<PurchaseOrderLoadItemsTotalRequested>(_onLoadItemsTotal);
 
     on<PurchaseOrderOrdersUpdated>((event, emit) {
-      emit(state.copyWith(
-        orders: event.orders,
-        status: PurchaseOrderStatusView.success,
-        errorMessage: null,
-        successMessage: null,
-      ));
+      emit(
+        state.copyWith(
+          orders: event.orders,
+          status: PurchaseOrderStatusView.success,
+          errorMessage: null,
+          successMessage: null,
+        ),
+      );
     });
 
     on<PurchaseOrderItemsUpdated>((event, emit) {
-      emit(state.copyWith(
-        items: event.items,
-        status: PurchaseOrderStatusView.success,
-        errorMessage: null,
-        successMessage: null,
-      ));
+      emit(
+        state.copyWith(
+          items: event.items,
+          status: PurchaseOrderStatusView.success,
+          errorMessage: null,
+          successMessage: null,
+        ),
+      );
     });
 
     on<PurchaseOrderStreamError>((event, emit) {
-      emit(state.copyWith(
-        status: PurchaseOrderStatusView.failure,
-        errorMessage: event.message,
-      ));
+      emit(
+        state.copyWith(
+          status: PurchaseOrderStatusView.failure,
+          errorMessage: event.message,
+        ),
+      );
     });
   }
 
@@ -137,24 +123,30 @@ class PurchaseOrderBloc
     PurchaseOrderLoadRequested event,
     Emitter<PurchaseOrderState> emit,
   ) async {
-    emit(state.copyWith(
-      status: PurchaseOrderStatusView.loading,
-      errorMessage: null,
-      successMessage: null,
-    ));
+    emit(
+      state.copyWith(
+        status: PurchaseOrderStatusView.loading,
+        errorMessage: null,
+        successMessage: null,
+      ),
+    );
 
-    final result = await _getAllOrders();
+    final result = await getAllOrders();
 
     result.fold(
-      (error) => emit(state.copyWith(
-        status: PurchaseOrderStatusView.failure,
-        errorMessage: error,
-      )),
-      (orders) => emit(state.copyWith(
-        status: PurchaseOrderStatusView.success,
-        orders: orders,
-        errorMessage: null,
-      )),
+      (error) => emit(
+        state.copyWith(
+          status: PurchaseOrderStatusView.failure,
+          errorMessage: error,
+        ),
+      ),
+      (orders) => emit(
+        state.copyWith(
+          status: PurchaseOrderStatusView.success,
+          orders: orders,
+          errorMessage: null,
+        ),
+      ),
     );
   }
 
@@ -168,14 +160,16 @@ class PurchaseOrderBloc
   ) async {
     await _cancelOrdersSubscription();
 
-    emit(state.copyWith(
-      status: PurchaseOrderStatusView.loading,
-      errorMessage: null,
-      successMessage: null,
-    ));
+    emit(
+      state.copyWith(
+        status: PurchaseOrderStatusView.loading,
+        errorMessage: null,
+        successMessage: null,
+      ),
+    );
 
     final generation = ++_ordersWatchGeneration;
-    _ordersSubscription = _watchAllOrders().listen(
+    _ordersSubscription = watchAllOrders().listen(
       (orders) {
         if (!isClosed && generation == _ordersWatchGeneration) {
           add(PurchaseOrderEvent.ordersUpdated(orders: orders));
@@ -183,9 +177,7 @@ class PurchaseOrderBloc
       },
       onError: (error) {
         if (!isClosed && generation == _ordersWatchGeneration) {
-          add(PurchaseOrderEvent.streamError(
-            message: error.toString(),
-          ));
+          add(PurchaseOrderEvent.streamError(message: error.toString()));
         }
       },
     );
@@ -199,22 +191,24 @@ class PurchaseOrderBloc
     PurchaseOrderGetByIdRequested event,
     Emitter<PurchaseOrderState> emit,
   ) async {
-    emit(state.copyWith(
-      status: PurchaseOrderStatusView.loading,
-    ));
+    emit(state.copyWith(status: PurchaseOrderStatusView.loading));
 
-    final result = await _getOrderById(event.id);
+    final result = await getOrderById(event.id);
 
     result.fold(
-      (error) => emit(state.copyWith(
-        status: PurchaseOrderStatusView.failure,
-        errorMessage: error,
-      )),
-      (order) => emit(state.copyWith(
-        status: PurchaseOrderStatusView.success,
-        selectedOrder: order,
-        errorMessage: null,
-      )),
+      (error) => emit(
+        state.copyWith(
+          status: PurchaseOrderStatusView.failure,
+          errorMessage: error,
+        ),
+      ),
+      (order) => emit(
+        state.copyWith(
+          status: PurchaseOrderStatusView.success,
+          selectedOrder: order,
+          errorMessage: null,
+        ),
+      ),
     );
   }
 
@@ -226,24 +220,30 @@ class PurchaseOrderBloc
     PurchaseOrderInsertRequested event,
     Emitter<PurchaseOrderState> emit,
   ) async {
-    emit(state.copyWith(
-      status: PurchaseOrderStatusView.loading,
-      errorMessage: null,
-      successMessage: null,
-    ));
+    emit(
+      state.copyWith(
+        status: PurchaseOrderStatusView.loading,
+        errorMessage: null,
+        successMessage: null,
+      ),
+    );
 
-    final result = await _insertOrder(event.order);
+    final result = await insertOrder(event.order);
 
     result.fold(
-      (error) => emit(state.copyWith(
-        status: PurchaseOrderStatusView.failure,
-        errorMessage: error,
-      )),
-      (id) => emit(state.copyWith(
-        status: PurchaseOrderStatusView.success,
-        successMessage: 'تم إنشاء أمر الشراء بنجاح.',
-        errorMessage: null,
-      )),
+      (error) => emit(
+        state.copyWith(
+          status: PurchaseOrderStatusView.failure,
+          errorMessage: error,
+        ),
+      ),
+      (id) => emit(
+        state.copyWith(
+          status: PurchaseOrderStatusView.success,
+          successMessage: 'تم إنشاء أمر الشراء بنجاح.',
+          errorMessage: null,
+        ),
+      ),
     );
   }
 
@@ -255,26 +255,32 @@ class PurchaseOrderBloc
     PurchaseOrderUpdateRequested event,
     Emitter<PurchaseOrderState> emit,
   ) async {
-    emit(state.copyWith(
-      status: PurchaseOrderStatusView.loading,
-      errorMessage: null,
-      successMessage: null,
-    ));
+    emit(
+      state.copyWith(
+        status: PurchaseOrderStatusView.loading,
+        errorMessage: null,
+        successMessage: null,
+      ),
+    );
 
-    final result = await _updateOrder(event.order);
+    final result = await updateOrder(event.order);
 
     result.fold(
-      (error) => emit(state.copyWith(
-        status: PurchaseOrderStatusView.failure,
-        errorMessage: error,
-      )),
-      (updated) => emit(state.copyWith(
-        status: PurchaseOrderStatusView.success,
-        successMessage: updated
-            ? 'تم تعديل أمر الشراء بنجاح.'
-            : 'لم يتم العثور على أمر الشراء.',
-        errorMessage: null,
-      )),
+      (error) => emit(
+        state.copyWith(
+          status: PurchaseOrderStatusView.failure,
+          errorMessage: error,
+        ),
+      ),
+      (updated) => emit(
+        state.copyWith(
+          status: PurchaseOrderStatusView.success,
+          successMessage: updated
+              ? 'تم تعديل أمر الشراء بنجاح.'
+              : 'لم يتم العثور على أمر الشراء.',
+          errorMessage: null,
+        ),
+      ),
     );
   }
 
@@ -286,29 +292,35 @@ class PurchaseOrderBloc
     PurchaseOrderDeleteRequested event,
     Emitter<PurchaseOrderState> emit,
   ) async {
-    emit(state.copyWith(
-      status: PurchaseOrderStatusView.loading,
-      errorMessage: null,
-      successMessage: null,
-    ));
+    emit(
+      state.copyWith(
+        status: PurchaseOrderStatusView.loading,
+        errorMessage: null,
+        successMessage: null,
+      ),
+    );
 
-    final result = await _deleteOrder(event.id);
+    final result = await deleteOrder(event.id);
 
     result.fold(
-      (error) => emit(state.copyWith(
-        status: PurchaseOrderStatusView.failure,
-        errorMessage: error,
-      )),
-      (deleted) => emit(state.copyWith(
-        status: PurchaseOrderStatusView.success,
-        successMessage: deleted
-            ? 'تم حذف أمر الشراء بنجاح.'
-            : 'لم يتم العثور على أمر الشراء.',
-        errorMessage: null,
-        selectedOrder: state.selectedOrder?.id == event.id
-            ? null
-            : state.selectedOrder,
-      )),
+      (error) => emit(
+        state.copyWith(
+          status: PurchaseOrderStatusView.failure,
+          errorMessage: error,
+        ),
+      ),
+      (deleted) => emit(
+        state.copyWith(
+          status: PurchaseOrderStatusView.success,
+          successMessage: deleted
+              ? 'تم حذف أمر الشراء بنجاح.'
+              : 'لم يتم العثور على أمر الشراء.',
+          errorMessage: null,
+          selectedOrder: state.selectedOrder?.id == event.id
+              ? null
+              : state.selectedOrder,
+        ),
+      ),
     );
   }
 
@@ -320,22 +332,24 @@ class PurchaseOrderBloc
     PurchaseOrderGetBySupplierRequested event,
     Emitter<PurchaseOrderState> emit,
   ) async {
-    emit(state.copyWith(
-      status: PurchaseOrderStatusView.loading,
-    ));
+    emit(state.copyWith(status: PurchaseOrderStatusView.loading));
 
-    final result = await _getBySupplier(event.supplierId);
+    final result = await getBySupplier(event.supplierId);
 
     result.fold(
-      (error) => emit(state.copyWith(
-        status: PurchaseOrderStatusView.failure,
-        errorMessage: error,
-      )),
-      (orders) => emit(state.copyWith(
-        status: PurchaseOrderStatusView.success,
-        orders: orders,
-        errorMessage: null,
-      )),
+      (error) => emit(
+        state.copyWith(
+          status: PurchaseOrderStatusView.failure,
+          errorMessage: error,
+        ),
+      ),
+      (orders) => emit(
+        state.copyWith(
+          status: PurchaseOrderStatusView.success,
+          orders: orders,
+          errorMessage: null,
+        ),
+      ),
     );
   }
 
@@ -349,14 +363,16 @@ class PurchaseOrderBloc
   ) async {
     await _cancelOrdersSubscription();
 
-    emit(state.copyWith(
-      status: PurchaseOrderStatusView.loading,
-      errorMessage: null,
-      successMessage: null,
-    ));
+    emit(
+      state.copyWith(
+        status: PurchaseOrderStatusView.loading,
+        errorMessage: null,
+        successMessage: null,
+      ),
+    );
 
     final generation = ++_ordersWatchGeneration;
-    _ordersSubscription = _watchBySupplier(event.supplierId).listen(
+    _ordersSubscription = watchBySupplier(event.supplierId).listen(
       (orders) {
         if (!isClosed && generation == _ordersWatchGeneration) {
           add(PurchaseOrderEvent.ordersUpdated(orders: orders));
@@ -364,9 +380,7 @@ class PurchaseOrderBloc
       },
       onError: (error) {
         if (!isClosed && generation == _ordersWatchGeneration) {
-          add(PurchaseOrderEvent.streamError(
-            message: error.toString(),
-          ));
+          add(PurchaseOrderEvent.streamError(message: error.toString()));
         }
       },
     );
@@ -380,22 +394,24 @@ class PurchaseOrderBloc
     PurchaseOrderGetByStatusRequested event,
     Emitter<PurchaseOrderState> emit,
   ) async {
-    emit(state.copyWith(
-      status: PurchaseOrderStatusView.loading,
-    ));
+    emit(state.copyWith(status: PurchaseOrderStatusView.loading));
 
-    final result = await _getByStatus(event.status);
+    final result = await getByStatus(event.status);
 
     result.fold(
-      (error) => emit(state.copyWith(
-        status: PurchaseOrderStatusView.failure,
-        errorMessage: error,
-      )),
-      (orders) => emit(state.copyWith(
-        status: PurchaseOrderStatusView.success,
-        orders: orders,
-        errorMessage: null,
-      )),
+      (error) => emit(
+        state.copyWith(
+          status: PurchaseOrderStatusView.failure,
+          errorMessage: error,
+        ),
+      ),
+      (orders) => emit(
+        state.copyWith(
+          status: PurchaseOrderStatusView.success,
+          orders: orders,
+          errorMessage: null,
+        ),
+      ),
     );
   }
 
@@ -407,22 +423,24 @@ class PurchaseOrderBloc
     PurchaseOrderLoadItemsRequested event,
     Emitter<PurchaseOrderState> emit,
   ) async {
-    emit(state.copyWith(
-      status: PurchaseOrderStatusView.loading,
-    ));
+    emit(state.copyWith(status: PurchaseOrderStatusView.loading));
 
-    final result = await _getItems(event.orderId);
+    final result = await getItems(event.orderId);
 
     result.fold(
-      (error) => emit(state.copyWith(
-        status: PurchaseOrderStatusView.failure,
-        errorMessage: error,
-      )),
-      (items) => emit(state.copyWith(
-        status: PurchaseOrderStatusView.success,
-        items: items,
-        errorMessage: null,
-      )),
+      (error) => emit(
+        state.copyWith(
+          status: PurchaseOrderStatusView.failure,
+          errorMessage: error,
+        ),
+      ),
+      (items) => emit(
+        state.copyWith(
+          status: PurchaseOrderStatusView.success,
+          items: items,
+          errorMessage: null,
+        ),
+      ),
     );
   }
 
@@ -436,14 +454,16 @@ class PurchaseOrderBloc
   ) async {
     await _cancelItemsSubscription();
 
-    emit(state.copyWith(
-      status: PurchaseOrderStatusView.loading,
-      errorMessage: null,
-      successMessage: null,
-    ));
+    emit(
+      state.copyWith(
+        status: PurchaseOrderStatusView.loading,
+        errorMessage: null,
+        successMessage: null,
+      ),
+    );
 
     final generation = ++_itemsWatchGeneration;
-    _itemsSubscription = _watchItems(event.orderId).listen(
+    _itemsSubscription = watchItems(event.orderId).listen(
       (items) {
         if (!isClosed && generation == _itemsWatchGeneration) {
           add(PurchaseOrderEvent.itemsUpdated(items: items));
@@ -451,9 +471,7 @@ class PurchaseOrderBloc
       },
       onError: (error) {
         if (!isClosed && generation == _itemsWatchGeneration) {
-          add(PurchaseOrderEvent.streamError(
-            message: error.toString(),
-          ));
+          add(PurchaseOrderEvent.streamError(message: error.toString()));
         }
       },
     );
@@ -467,26 +485,25 @@ class PurchaseOrderBloc
     PurchaseOrderUpdateItemRequested event,
     Emitter<PurchaseOrderState> emit,
   ) async {
-    emit(state.copyWith(
-      status: PurchaseOrderStatusView.loading,
-    ));
+    emit(state.copyWith(status: PurchaseOrderStatusView.loading));
 
-    final result = await _updateItem(
-      id: event.id,
-      item: event.item,
-    );
+    final result = await updateItem(id: event.id, item: event.item);
 
     result.fold(
-      (error) => emit(state.copyWith(
-        status: PurchaseOrderStatusView.failure,
-        errorMessage: error,
-      )),
-      (updated) => emit(state.copyWith(
-        status: PurchaseOrderStatusView.success,
-        successMessage: updated
-            ? 'تم تعديل الصنف بنجاح.'
-            : 'لم يتم العثور على الصنف.',
-      )),
+      (error) => emit(
+        state.copyWith(
+          status: PurchaseOrderStatusView.failure,
+          errorMessage: error,
+        ),
+      ),
+      (updated) => emit(
+        state.copyWith(
+          status: PurchaseOrderStatusView.success,
+          successMessage: updated
+              ? 'تم تعديل الصنف بنجاح.'
+              : 'لم يتم العثور على الصنف.',
+        ),
+      ),
     );
   }
 
@@ -498,23 +515,25 @@ class PurchaseOrderBloc
     PurchaseOrderDeleteItemRequested event,
     Emitter<PurchaseOrderState> emit,
   ) async {
-    emit(state.copyWith(
-      status: PurchaseOrderStatusView.loading,
-    ));
+    emit(state.copyWith(status: PurchaseOrderStatusView.loading));
 
-    final result = await _deleteItem(event.id);
+    final result = await deleteItem(event.id);
 
     result.fold(
-      (error) => emit(state.copyWith(
-        status: PurchaseOrderStatusView.failure,
-        errorMessage: error,
-      )),
-      (deleted) => emit(state.copyWith(
-        status: PurchaseOrderStatusView.success,
-        successMessage: deleted
-            ? 'تم حذف الصنف بنجاح.'
-            : 'لم يتم العثور على الصنف.',
-      )),
+      (error) => emit(
+        state.copyWith(
+          status: PurchaseOrderStatusView.failure,
+          errorMessage: error,
+        ),
+      ),
+      (deleted) => emit(
+        state.copyWith(
+          status: PurchaseOrderStatusView.success,
+          successMessage: deleted
+              ? 'تم حذف الصنف بنجاح.'
+              : 'لم يتم العثور على الصنف.',
+        ),
+      ),
     );
   }
 
@@ -526,24 +545,26 @@ class PurchaseOrderBloc
     PurchaseOrderDeleteItemsRequested event,
     Emitter<PurchaseOrderState> emit,
   ) async {
-    emit(state.copyWith(
-      status: PurchaseOrderStatusView.loading,
-    ));
+    emit(state.copyWith(status: PurchaseOrderStatusView.loading));
 
-    final result = await _deleteItems(event.orderId);
+    final result = await deleteItems(event.orderId);
 
     result.fold(
-      (error) => emit(state.copyWith(
-        status: PurchaseOrderStatusView.failure,
-        errorMessage: error,
-      )),
-      (count) => emit(state.copyWith(
-        status: PurchaseOrderStatusView.success,
-        successMessage: 'تم حذف $count صنف بنجاح.',
-        items: const [],
-        itemsCount: 0,
-        itemsTotal: 0,
-      )),
+      (error) => emit(
+        state.copyWith(
+          status: PurchaseOrderStatusView.failure,
+          errorMessage: error,
+        ),
+      ),
+      (count) => emit(
+        state.copyWith(
+          status: PurchaseOrderStatusView.success,
+          successMessage: 'تم حذف $count صنف بنجاح.',
+          items: const [],
+          itemsCount: 0,
+          itemsTotal: 0,
+        ),
+      ),
     );
   }
 
@@ -555,17 +576,16 @@ class PurchaseOrderBloc
     PurchaseOrderLoadItemsCountRequested event,
     Emitter<PurchaseOrderState> emit,
   ) async {
-    final result = await _getItemsCount(event.orderId);
+    final result = await getItemsCount(event.orderId);
 
     result.fold(
-      (error) => emit(state.copyWith(
-        errorMessage: error,
-        status: PurchaseOrderStatusView.failure,
-      )),
-      (count) => emit(state.copyWith(
-        itemsCount: count,
-        errorMessage: null,
-      )),
+      (error) => emit(
+        state.copyWith(
+          errorMessage: error,
+          status: PurchaseOrderStatusView.failure,
+        ),
+      ),
+      (count) => emit(state.copyWith(itemsCount: count, errorMessage: null)),
     );
   }
 
@@ -577,17 +597,16 @@ class PurchaseOrderBloc
     PurchaseOrderLoadItemsTotalRequested event,
     Emitter<PurchaseOrderState> emit,
   ) async {
-    final result = await _getItemsTotal(event.orderId);
+    final result = await getItemsTotal(event.orderId);
 
     result.fold(
-      (error) => emit(state.copyWith(
-        errorMessage: error,
-        status: PurchaseOrderStatusView.failure,
-      )),
-      (total) => emit(state.copyWith(
-        itemsTotal: total,
-        errorMessage: null,
-      )),
+      (error) => emit(
+        state.copyWith(
+          errorMessage: error,
+          status: PurchaseOrderStatusView.failure,
+        ),
+      ),
+      (total) => emit(state.copyWith(itemsTotal: total, errorMessage: null)),
     );
   }
 

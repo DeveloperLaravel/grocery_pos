@@ -1,4 +1,3 @@
-
 import 'package:injectable/injectable.dart';
 
 import '../../../../../core/database/daos/transactions/customer_transactions_dao.dart';
@@ -36,8 +35,8 @@ class CustomerTransactionsLocalDataSourceImpl
   @override
   Stream<List<CustomerTransactionModel>> watchAllTransactions() {
     return _dao.watchAllTransactions().map(
-      (rows) => rows.map((e) => e.toModel()).toList(),
-    );
+          (rows) => rows.map((e) => e.toModel()).toList(),
+        );
   }
 
   @override
@@ -67,8 +66,8 @@ class CustomerTransactionsLocalDataSourceImpl
     int customerId,
   ) {
     return _dao.watchByCustomer(customerId).map(
-      (rows) => rows.map((e) => e.toModel()).toList(),
-    );
+          (rows) => rows.map((e) => e.toModel()).toList(),
+        );
   }
 
   @override

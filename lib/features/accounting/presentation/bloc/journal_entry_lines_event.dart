@@ -1,14 +1,11 @@
-
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import '../../domain/entities/journal_entry_line.dart';
 
-
 part 'journal_entry_lines_event.freezed.dart';
 
 @freezed
-sealed class JournalEntryLinesEvent
-    with _$JournalEntryLinesEvent {
+sealed class JournalEntryLinesEvent with _$JournalEntryLinesEvent {
   const factory JournalEntryLinesEvent.load(int entryId) =
       JournalEntryLinesLoadRequested;
 

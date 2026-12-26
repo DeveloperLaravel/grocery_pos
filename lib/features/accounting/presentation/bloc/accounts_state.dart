@@ -1,8 +1,6 @@
-
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import '../../domain/entities/account.dart';
-
 
 part 'accounts_state.freezed.dart';
 

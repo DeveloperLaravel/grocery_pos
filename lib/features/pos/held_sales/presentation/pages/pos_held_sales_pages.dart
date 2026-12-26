@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
@@ -37,12 +36,12 @@ class _PosHeldSalesPageState extends State<PosHeldSalesPage> {
 
   void _loadSales() {
     context.read<PosHeldSalesBloc>().add(
-          PosHeldSalesEvent.watch(
-            terminalId: widget.terminalId,
-            registerId: widget.registerId,
-            cashierId: widget.cashierId,
-          ),
-        );
+      PosHeldSalesEvent.watch(
+        terminalId: widget.terminalId,
+        registerId: widget.registerId,
+        cashierId: widget.cashierId,
+      ),
+    );
   }
 
   @override
@@ -56,7 +55,8 @@ class _PosHeldSalesPageState extends State<PosHeldSalesPage> {
 
     return sales.where((sale) {
       final matchesStatus = sale.status == _filter;
-      final matchesSearch = query.isEmpty ||
+      final matchesSearch =
+          query.isEmpty ||
           sale.heldNumber.toLowerCase().contains(query) ||
           (sale.customerName ?? '').toLowerCase().contains(query) ||
           (sale.title ?? '').toLowerCase().contains(query);
@@ -67,29 +67,29 @@ class _PosHeldSalesPageState extends State<PosHeldSalesPage> {
 
   Future<void> _refresh() async {
     context.read<PosHeldSalesBloc>().add(
-          PosHeldSalesEvent.load(
-            terminalId: widget.terminalId,
-            registerId: widget.registerId,
-            cashierId: widget.cashierId,
-            status: _filter,
-          ),
-        );
+      PosHeldSalesEvent.load(
+        terminalId: widget.terminalId,
+        registerId: widget.registerId,
+        cashierId: widget.cashierId,
+        status: _filter,
+      ),
+    );
   }
 
   void _changeFilter(String value) {
     setState(() => _filter = value);
 
     context.read<PosHeldSalesBloc>().add(
-          const PosHeldSalesEvent.stopWatching(),
-        );
+      const PosHeldSalesEvent.stopWatching(),
+    );
     context.read<PosHeldSalesBloc>().add(
-          PosHeldSalesEvent.load(
-            terminalId: widget.terminalId,
-            registerId: widget.registerId,
-            cashierId: widget.cashierId,
-            status: value,
-          ),
-        );
+      PosHeldSalesEvent.load(
+        terminalId: widget.terminalId,
+        registerId: widget.registerId,
+        cashierId: widget.cashierId,
+        status: value,
+      ),
+    );
   }
 
   void _openDetails(int id) {
@@ -122,11 +122,10 @@ class _PosHeldSalesPageState extends State<PosHeldSalesPage> {
             previous.errorMessage != current.errorMessage ||
             previous.successMessage != current.successMessage,
         listener: (context, state) {
-          if (state.errorMessage != null &&
-              state.errorMessage!.isNotEmpty) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(state.errorMessage!)),
-            );
+          if (state.errorMessage != null && state.errorMessage!.isNotEmpty) {
+            ScaffoldMessenger.of(
+              context,
+            ).showSnackBar(SnackBar(content: Text(state.errorMessage!)));
           }
 
           if (state.successMessage != null &&
@@ -204,16 +203,16 @@ class _PosHeldSalesPageState extends State<PosHeldSalesPage> {
                 Text(
                   'إدارة الفواتير المعلّقة',
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.bold,
-                        color: colors.onPrimaryContainer,
-                      ),
+                    fontWeight: FontWeight.bold,
+                    color: colors.onPrimaryContainer,
+                  ),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   '$count فاتورة محمّلة',
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: colors.onPrimaryContainer,
-                      ),
+                    color: colors.onPrimaryContainer,
+                  ),
                 ),
               ],
             ),
@@ -258,9 +257,7 @@ class _PosHeldSalesPageState extends State<PosHeldSalesPage> {
         side: BorderSide(
           color: selected ? colors.primary : colors.outlineVariant,
         ),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
     );
   }
@@ -296,13 +293,10 @@ class _PosHeldSalesPageState extends State<PosHeldSalesPage> {
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
       itemCount: sales.length,
-      separatorBuilder: (_, __) => const SizedBox(height: 10),
+      separatorBuilder: (_, _) => const SizedBox(height: 10),
       itemBuilder: (context, index) {
         final sale = sales[index];
-        return _HeldSaleCard(
-          sale: sale,
-          onTap: () => _openDetails(sale.id),
-        );
+        return _HeldSaleCard(sale: sale, onTap: () => _openDetails(sale.id));
       },
     );
   }
@@ -348,10 +342,7 @@ class _HeldSaleCard extends StatelessWidget {
   final PosHeldSale sale;
   final VoidCallback onTap;
 
-  const _HeldSaleCard({
-    required this.sale,
-    required this.onTap,
-  });
+  const _HeldSaleCard({required this.sale, required this.onTap});
 
   String _money(double value) {
     return '${value.toStringAsFixed(2)} د.ل';
@@ -408,9 +399,8 @@ class _HeldSaleCard extends StatelessWidget {
                       children: [
                         Text(
                           sale.heldNumber,
-                          style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                                fontWeight: FontWeight.bold,
-                              ),
+                          style: Theme.of(context).textTheme.titleSmall
+                              ?.copyWith(fontWeight: FontWeight.bold),
                         ),
                         const SizedBox(height: 3),
                         Text(
@@ -419,9 +409,8 @@ class _HeldSaleCard extends StatelessWidget {
                               : sale.customerName ?? 'عميل نقدي',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                color: colors.onSurfaceVariant,
-                              ),
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(color: colors.onSurfaceVariant),
                         ),
                       ],
                     ),
@@ -466,9 +455,9 @@ class _HeldSaleCard extends StatelessWidget {
                   Text(
                     _money(sale.total),
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                          color: colors.primary,
-                          fontWeight: FontWeight.bold,
-                        ),
+                      color: colors.primary,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ],
               ),

@@ -1,4 +1,3 @@
-
 import 'package:fpdart/fpdart.dart';
 import 'package:injectable/injectable.dart';
 
@@ -8,8 +7,7 @@ import '../database/price_list_items_local_data_source.dart';
 import '../mappers/price_list_item_mapper.dart';
 
 @LazySingleton(as: PriceListItemRepository)
-class PriceListItemRepositoryImpl
-    implements PriceListItemRepository {
+class PriceListItemRepositoryImpl implements PriceListItemRepository {
   final PriceListItemsLocalDataSource _local;
 
   PriceListItemRepositoryImpl(this._local);
@@ -35,8 +33,8 @@ class PriceListItemRepositoryImpl
   @override
   Stream<List<PriceListItem>> watchAll() {
     return _local.watchAll().map(
-      (rows) => rows.map((e) => e.toModel().toEntity()).toList(),
-    );
+          (rows) => rows.map((e) => e.toModel().toEntity()).toList(),
+        );
   }
 
   @override
@@ -52,8 +50,8 @@ class PriceListItemRepositoryImpl
   @override
   Stream<List<PriceListItem>> watchByPriceList(int priceListId) {
     return _local.watchByPriceList(priceListId).map(
-      (rows) => rows.map((e) => e.toModel().toEntity()).toList(),
-    );
+          (rows) => rows.map((e) => e.toModel().toEntity()).toList(),
+        );
   }
 
   @override

@@ -4,8 +4,6 @@ import 'package:injectable/injectable.dart';
 import '../../app_database.dart';
 import '../../tables/transactions/customer_transactions_table.dart';
 
-
-
 part 'customer_transactions_dao.g.dart';
 
 @DriftAccessor(
@@ -14,8 +12,7 @@ part 'customer_transactions_dao.g.dart';
   ],
 )
 @lazySingleton
-class CustomerTransactionsDao
-    extends DatabaseAccessor<AppDatabase>
+class CustomerTransactionsDao extends DatabaseAccessor<AppDatabase>
     with _$CustomerTransactionsDaoMixin {
   CustomerTransactionsDao(super.db);
 
@@ -26,16 +23,14 @@ class CustomerTransactionsDao
   Future<int> insertTransaction(
     CustomerTransactionsCompanion transaction,
   ) {
-    return db.transaction(() async {
+    return attachedDatabase.transaction(() async {
       final id = await into(customerTransactions).insert(transaction);
 
       final balance = await _calculateBalance(
         transaction.customerId.value,
       );
 
-      await (update(customerTransactions)
-            ..where((t) => t.id.equals(id)))
-          .write(
+      await (update(customerTransactions)..where((t) => t.id.equals(id))).write(
         CustomerTransactionsCompanion(
           balanceAfter: Value(balance),
         ),
@@ -52,7 +47,7 @@ class CustomerTransactionsDao
   Future<List<int>> insertTransactions(
     List<CustomerTransactionsCompanion> transactions,
   ) {
-    return db.transaction(() async {
+    return attachedDatabase.transaction(() async {
       final ids = <int>[];
 
       for (final transaction in transactions) {
@@ -63,9 +58,7 @@ class CustomerTransactionsDao
         ids.add(id);
       }
 
-      final customerIds = transactions
-          .map((e) => e.customerId.value)
-          .toSet();
+      final customerIds = transactions.map((e) => e.customerId.value).toSet();
 
       for (final customerId in customerIds) {
         await _recalculateCustomerBalances(customerId);
@@ -108,8 +101,7 @@ class CustomerTransactionsDao
   Future<CustomerTransactionDb?> getTransactionById(
     int id,
   ) {
-    return (select(customerTransactions)
-          ..where((t) => t.id.equals(id)))
+    return (select(customerTransactions)..where((t) => t.id.equals(id)))
         .getSingleOrNull();
   }
 
@@ -191,8 +183,7 @@ class CustomerTransactionsDao
     return (select(customerTransactions)
           ..where(
             (t) =>
-                t.sourceType.equals(sourceType) &
-                t.sourceId.equals(sourceId),
+                t.sourceType.equals(sourceType) & t.sourceId.equals(sourceId),
           ))
         .get();
   }
@@ -265,8 +256,8 @@ class CustomerTransactionsDao
   // 14. Get Customer Totals
   // =====================================================
 
-  Future<({int debit, int credit, int balance})>
-      getCustomerTotals(int customerId) async {
+  Future<({int debit, int credit, int balance})> getCustomerTotals(
+      int customerId) async {
     final query = selectOnly(customerTransactions)
       ..addColumns([
         customerTransactions.debitAmount.sum(),
@@ -370,8 +361,7 @@ class CustomerTransactionsDao
         balance += row.debitAmount - row.creditAmount;
       }
 
-      await (update(customerTransactions)
-            ..where((t) => t.id.equals(row.id)))
+      await (update(customerTransactions)..where((t) => t.id.equals(row.id)))
           .write(
         CustomerTransactionsCompanion(
           balanceAfter: Value(balance),
@@ -400,7 +390,7 @@ class CustomerTransactionsDao
     int? createdBy,
     String? notes,
   }) {
-    return db.transaction(() async {
+    return attachedDatabase.transaction(() async {
       final original = await (select(customerTransactions)
             ..where((t) => t.id.equals(transactionId)))
           .getSingleOrNull();
@@ -419,8 +409,7 @@ class CustomerTransactionsDao
 
       final alreadyReversed = await (select(customerTransactions)
             ..where(
-              (t) =>
-                  t.reversedTransactionId.equals(transactionId),
+              (t) => t.reversedTransactionId.equals(transactionId),
             ))
           .getSingleOrNull();
 

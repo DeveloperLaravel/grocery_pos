@@ -1,8 +1,6 @@
-
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import '../../domain/entities/pos_settings.dart';
-
 
 part 'pos_settings_event.freezed.dart';
 
@@ -44,10 +42,8 @@ sealed class PosSettingsEvent with _$PosSettingsEvent {
   }) = DeletePosSettingsRequested;
 
   // Stop watching
-  const factory PosSettingsEvent.stopWatching() =
-      StopWatchingPosSettings;
+  const factory PosSettingsEvent.stopWatching() = StopWatchingPosSettings;
 
   // Clear messages
-  const factory PosSettingsEvent.clearMessages() =
-      ClearPosSettingsMessages;
+  const factory PosSettingsEvent.clearMessages() = ClearPosSettingsMessages;
 }

@@ -59,9 +59,7 @@ class PurchaseItemsDao extends DatabaseAccessor<AppDatabase>
     if (productUnitId != null) {
       final unit = await (select(productUnits)
             ..where(
-              (t) =>
-                  t.id.equals(productUnitId) &
-                  t.productId.equals(productId),
+              (t) => t.id.equals(productUnitId) & t.productId.equals(productId),
             )
             ..limit(1))
           .getSingleOrNull();
@@ -94,8 +92,7 @@ class PurchaseItemsDao extends DatabaseAccessor<AppDatabase>
   // =========================================================
 
   Future<PurchaseItemDb?> getPurchaseItemById(int id) {
-    return (select(purchaseItems)
-          ..where((t) => t.id.equals(id)))
+    return (select(purchaseItems)..where((t) => t.id.equals(id)))
         .getSingleOrNull();
   }
 
@@ -173,8 +170,7 @@ class PurchaseItemsDao extends DatabaseAccessor<AppDatabase>
   Future<int> insertPurchaseItem(
     PurchaseItemsCompanion entry,
   ) async {
-    if (!entry.purchaseOrderId.present ||
-        !entry.productId.present) {
+    if (!entry.purchaseOrderId.present || !entry.productId.present) {
       throw ArgumentError(
         'purchaseOrderId and productId are required.',
       );
@@ -183,9 +179,8 @@ class PurchaseItemsDao extends DatabaseAccessor<AppDatabase>
     await _validateRelations(
       purchaseOrderId: entry.purchaseOrderId.value,
       productId: entry.productId.value,
-      productUnitId: entry.productUnitId.present
-          ? entry.productUnitId.value
-          : null,
+      productUnitId:
+          entry.productUnitId.present ? entry.productUnitId.value : null,
     );
 
     return into(purchaseItems).insert(entry);
@@ -202,8 +197,7 @@ class PurchaseItemsDao extends DatabaseAccessor<AppDatabase>
 
     await transaction(() async {
       for (final entry in entries) {
-        if (!entry.purchaseOrderId.present ||
-            !entry.productId.present) {
+        if (!entry.purchaseOrderId.present || !entry.productId.present) {
           throw ArgumentError(
             'purchaseOrderId and productId are required.',
           );
@@ -212,9 +206,8 @@ class PurchaseItemsDao extends DatabaseAccessor<AppDatabase>
         await _validateRelations(
           purchaseOrderId: entry.purchaseOrderId.value,
           productId: entry.productId.value,
-          productUnitId: entry.productUnitId.present
-              ? entry.productUnitId.value
-              : null,
+          productUnitId:
+              entry.productUnitId.present ? entry.productUnitId.value : null,
         );
       }
 
@@ -244,9 +237,8 @@ class PurchaseItemsDao extends DatabaseAccessor<AppDatabase>
           ? entry.purchaseOrderId.value
           : current.purchaseOrderId;
 
-      final productId = entry.productId.present
-          ? entry.productId.value
-          : current.productId;
+      final productId =
+          entry.productId.present ? entry.productId.value : current.productId;
 
       final productUnitId = entry.productUnitId.present
           ? entry.productUnitId.value
@@ -258,8 +250,7 @@ class PurchaseItemsDao extends DatabaseAccessor<AppDatabase>
         productUnitId: productUnitId,
       );
 
-      final rows = await (update(purchaseItems)
-            ..where((t) => t.id.equals(id)))
+      final rows = await (update(purchaseItems)..where((t) => t.id.equals(id)))
           .write(entry);
 
       return rows > 0;
@@ -271,9 +262,7 @@ class PurchaseItemsDao extends DatabaseAccessor<AppDatabase>
   // =========================================================
 
   Future<int> deletePurchaseItem(int id) {
-    return (delete(purchaseItems)
-          ..where((t) => t.id.equals(id)))
-        .go();
+    return (delete(purchaseItems)..where((t) => t.id.equals(id))).go();
   }
 
   // =========================================================
@@ -295,8 +284,7 @@ class PurchaseItemsDao extends DatabaseAccessor<AppDatabase>
   // =========================================================
 
   Future<int> deleteItemsByProductId(int productId) {
-    return (delete(purchaseItems)
-          ..where((t) => t.productId.equals(productId)))
+    return (delete(purchaseItems)..where((t) => t.productId.equals(productId)))
         .go();
   }
 
@@ -315,9 +303,7 @@ class PurchaseItemsDao extends DatabaseAccessor<AppDatabase>
         purchaseItems.purchaseOrderId.equals(purchaseOrderId),
       );
 
-    return await query
-        .map((row) => row.read(count) ?? 0)
-        .getSingle();
+    return await query.map((row) => row.read(count) ?? 0).getSingle();
   }
 
   // =========================================================
@@ -335,9 +321,7 @@ class PurchaseItemsDao extends DatabaseAccessor<AppDatabase>
         purchaseItems.purchaseOrderId.equals(purchaseOrderId),
       );
 
-    return await query
-        .map((row) => row.read(count) ?? 0)
-        .getSingle();
+    return await query.map((row) => row.read(count) ?? 0).getSingle();
   }
 
   // =========================================================
@@ -355,9 +339,7 @@ class PurchaseItemsDao extends DatabaseAccessor<AppDatabase>
         purchaseItems.purchaseOrderId.equals(purchaseOrderId),
       );
 
-    return await query
-        .map((row) => row.read(total) ?? 0.0)
-        .getSingle();
+    return await query.map((row) => row.read(total) ?? 0.0).getSingle();
   }
 
   // =========================================================
@@ -375,9 +357,7 @@ class PurchaseItemsDao extends DatabaseAccessor<AppDatabase>
         purchaseItems.purchaseOrderId.equals(purchaseOrderId),
       );
 
-    return await query
-        .map((row) => row.read(total) ?? 0.0)
-        .getSingle();
+    return await query.map((row) => row.read(total) ?? 0.0).getSingle();
   }
 
   // =========================================================
@@ -395,9 +375,7 @@ class PurchaseItemsDao extends DatabaseAccessor<AppDatabase>
         purchaseItems.purchaseOrderId.equals(purchaseOrderId),
       );
 
-    return await query
-        .map((row) => row.read(total) ?? 0.0)
-        .getSingle();
+    return await query.map((row) => row.read(total) ?? 0.0).getSingle();
   }
 
   // =========================================================
@@ -415,9 +393,7 @@ class PurchaseItemsDao extends DatabaseAccessor<AppDatabase>
         purchaseItems.productId.equals(productId),
       );
 
-    return await query
-        .map((row) => row.read(count) ?? 0)
-        .getSingle();
+    return await query.map((row) => row.read(count) ?? 0).getSingle();
   }
 
   // =========================================================
@@ -435,9 +411,7 @@ class PurchaseItemsDao extends DatabaseAccessor<AppDatabase>
         purchaseItems.productId.equals(productId),
       );
 
-    return await query
-        .map((row) => row.read(total) ?? 0.0)
-        .getSingle();
+    return await query.map((row) => row.read(total) ?? 0.0).getSingle();
   }
 
   // =========================================================

@@ -1,4 +1,3 @@
-
 import 'package:injectable/injectable.dart';
 
 import '../../domain/entities/customer.dart';
@@ -31,8 +30,8 @@ class CustomersRepositoryImpl implements CustomerRepository {
   @override
   Stream<List<Customer>> watchCustomers() {
     return _localDataSource.watchCustomers().map(
-      (customers) => customers.map(CustomerMapper.toEntity).toList(),
-    );
+          (customers) => customers.map(CustomerMapper.toEntity).toList(),
+        );
   }
 
   // =====================================================

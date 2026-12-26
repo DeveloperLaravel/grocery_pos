@@ -1,7 +1,6 @@
 import 'package:drift/drift.dart';
 import 'package:injectable/injectable.dart';
 
-
 import '../../app_database.dart';
 import '../../tables/purchases/purchase_receipts_table.dart';
 

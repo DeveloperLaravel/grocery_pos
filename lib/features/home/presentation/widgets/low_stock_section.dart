@@ -9,10 +9,7 @@ import '../../domain/entities/home_dashboard.dart';
 class LowStockSection extends StatelessWidget {
   final List<HomeLowStockProduct> products;
 
-  const LowStockSection({
-    super.key,
-    required this.products,
-  });
+  const LowStockSection({super.key, required this.products});
 
   @override
   Widget build(BuildContext context) {
@@ -57,10 +54,7 @@ class LowStockSection extends StatelessWidget {
           child: InkWell(
             onTap: () => AppNavigation.productDetails(context, product.id),
             child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 14,
-                vertical: 12,
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
               child: Row(
                 children: [
                   Container(
@@ -171,13 +165,13 @@ class _ProductImage extends StatelessWidget {
 
     final image =
         imagePath.startsWith('http://') || imagePath.startsWith('https://')
-            ? Image.network(imagePath, fit: BoxFit.cover)
-            : Image.file(File(imagePath), fit: BoxFit.cover);
+        ? Image.network(imagePath, fit: BoxFit.cover)
+        : Image.file(File(imagePath), fit: BoxFit.cover);
 
     return Image(
       image: image.image,
       fit: BoxFit.cover,
-      errorBuilder: (_, __, ___) => Center(child: fallback),
+      errorBuilder: (_, _, _) => Center(child: fallback),
     );
   }
 }

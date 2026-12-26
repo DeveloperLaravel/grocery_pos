@@ -1,4 +1,3 @@
-
 import '../models/audit_log_model.dart';
 
 abstract interface class AuditLogsLocalDataSource {

@@ -1,9 +1,7 @@
-
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
-
 
 import '../../domain/usecases/coupon_usages_crud_usecases.dart';
 import '../../domain/usecases/coupon_usages_query_usecases.dart';
@@ -11,8 +9,7 @@ import 'coupon_usages_event.dart';
 import 'coupon_usages_state.dart';
 
 @lazySingleton
-class CouponUsagesBloc
-    extends Bloc<CouponUsagesEvent, CouponUsagesState> {
+class CouponUsagesBloc extends Bloc<CouponUsagesEvent, CouponUsagesState> {
   // =====================================================
   // QUERY USECASES
   // =====================================================
@@ -57,8 +54,8 @@ class CouponUsagesBloc
     on<ReverseCouponUsageEvent>(_onReverse);
     on<ClearCouponUsagesEvent>(_onClear);
     on<WatchFailedCouponUsagesEvent>((event, emit) {
-  emit(CouponUsagesState.error(message: event.message));
-});
+      emit(CouponUsagesState.error(message: event.message));
+    });
   }
 
   // =====================================================

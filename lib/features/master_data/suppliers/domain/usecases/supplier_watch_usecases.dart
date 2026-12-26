@@ -1,4 +1,3 @@
-
 import 'package:injectable/injectable.dart';
 
 import '../entities/supplier.dart';
@@ -10,14 +9,11 @@ class SupplierWatchUseCases {
 
   SupplierWatchUseCases(this.repository);
 
-  Stream<List<Supplier>> watchAll() =>
-      repository.watchAllSuppliers();
+  Stream<List<Supplier>> watchAll() => repository.watchAllSuppliers();
 
-  Stream<List<Supplier>> watchActive() =>
-      repository.watchActiveSuppliers();
+  Stream<List<Supplier>> watchActive() => repository.watchActiveSuppliers();
 
-  Stream<Supplier?> watchById(int id) =>
-      repository.watchSupplierById(id);
+  Stream<Supplier?> watchById(int id) => repository.watchSupplierById(id);
 
   Stream<List<Supplier>> watchSearch(String query) =>
       repository.watchSearchSuppliers(query);

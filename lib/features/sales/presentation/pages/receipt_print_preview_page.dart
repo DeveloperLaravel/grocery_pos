@@ -1,93 +1,58 @@
+import '../../../../app/di/injection.dart';
+import '../../../../core/printer/pdf_receipt_service.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:intl/intl.dart';
+
 import 'package:pdf/pdf.dart';
-import 'package:pdf/widgets.dart' as pw;
+
 import 'package:printing/printing.dart';
 
-import '../../../../app/di/injection.dart';
 import '../../domain/entities/sale.dart';
 import '../../domain/entities/sale_item.dart';
-import '../../domain/repositories/sales_repository.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import '../bloc/sales_bloc.dart';
+import '../bloc/sales_event.dart';
+import '../bloc/sales_state.dart';
 
-class ReceiptPrintPreviewPage extends StatefulWidget {
+class ReceiptPrintPreviewPage extends StatelessWidget {
   final int saleId;
-
-  const ReceiptPrintPreviewPage({
-    super.key,
-    required this.saleId,
-  });
+  const ReceiptPrintPreviewPage({super.key, required this.saleId});
 
   @override
-  State<ReceiptPrintPreviewPage> createState() =>
-      _ReceiptPrintPreviewPageState();
+  Widget build(BuildContext context) => BlocProvider(
+        key: ValueKey(saleId),
+        create: (_) =>
+            getIt<SalesBloc>()..add(SalesEvent.detailsRequested(saleId)),
+        child: _InvoiceView(saleId),
+      );
 }
 
-class _ReceiptPrintPreviewPageState
-    extends State<ReceiptPrintPreviewPage> {
-  final SalesRepository _repository = getIt<SalesRepository>();
-  Sale? _sale;
-  List<SaleItem> _items = [];
-  bool _loading = true;
-  String? _error;
+class _InvoiceView extends StatefulWidget {
+  final int saleId;
+  const _InvoiceView(this.saleId);
 
   @override
-  void initState() {
-    super.initState();
-    _load();
-  }
+  State<_InvoiceView> createState() => _InvoiceViewState();
+}
 
-  Future<void> _load() async {
-    if (!mounted) return;
+class _InvoiceViewState extends State<_InvoiceView> {
+  SalesState get _state => context.read<SalesBloc>().state;
+  Sale? get _sale => _state.selectedSale;
+  List<SaleItem> get _items => _state.selectedItems;
+  bool get _loading =>
+      _state.isLoadingDetails || (_sale == null && _error == null);
+  String? get _error => _state.errorMessage;
 
-    setState(() {
-      _loading = true;
-      _error = null;
-    });
-
-    final saleResult = await _repository.getSaleById(widget.saleId);
-    final sale = saleResult.fold<Sale?>(
-      (failure) {
-        _error = failure.toString();
-        return null;
-      },
-      (value) => value,
-    );
-
-    if (_error != null) {
-      if (mounted) setState(() => _loading = false);
-      return;
-    }
-
-    if (sale == null) {
-      if (mounted) {
-        setState(() {
-          _error = 'الفاتورة غير موجودة';
-          _loading = false;
-        });
-      }
-      return;
-    }
-
-    final itemsResult = await _repository.getItemsBySaleId(widget.saleId);
-    final items = itemsResult.fold<List<SaleItem>>(
-      (failure) {
-        _error = failure.toString();
-        return [];
-      },
-      (value) => value,
-    );
-
-    if (!mounted) return;
-    setState(() {
-      _sale = sale;
-      _items = items;
-      _loading = false;
-    });
+  Future<void> _loadSale() async {
+    final bloc = context.read<SalesBloc>();
+    final done = bloc.stream
+        .firstWhere((s) => !s.isLoadingDetails, orElse: () => bloc.state);
+    bloc.add(SalesEvent.detailsRequested(widget.saleId));
+    await done;
   }
 
   @override
   Widget build(BuildContext context) {
+    context.watch<SalesBloc>();
     return Scaffold(
       appBar: AppBar(
         title: const Text('معاينة الفاتورة'),
@@ -95,100 +60,20 @@ class _ReceiptPrintPreviewPageState
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : _error != null
-              ? Center(child: Text(_error!))
+              ? Center(
+                  child: TextButton(
+                  onPressed: _loadSale,
+                  child: Text('$_error • إعادة المحاولة'),
+                ))
               : PdfPreview(
                   canChangePageFormat: false,
                   canChangeOrientation: false,
                   allowSharing: true,
                   allowPrinting: true,
                   initialPageFormat: PdfPageFormat.roll80,
-                  build: (_) => _buildPdf(),
+                  build: (_) =>
+                      getIt<PdfReceiptService>().build(_sale!, _items),
                 ),
     );
-  }
-
-  Future<Uint8List> _buildPdf() async {
-    final sale = _sale!;
-    final fontData = await rootBundle.load(
-      'assets/fonts/Cairo-VariableFont_slnt,wght.ttf',
-    );
-    final font = pw.Font.ttf(fontData);
-    final pdf = pw.Document(
-      title: 'فاتورة ${sale.invoiceNumber}',
-      author: 'Grocery POS',
-    );
-
-    pdf.addPage(
-      pw.Page(
-        pageFormat: PdfPageFormat.roll80,
-        textDirection: pw.TextDirection.rtl,
-        theme: pw.ThemeData.withFont(base: font, bold: font),
-        margin: const pw.EdgeInsets.all(16),
-        build: (_) => pw.Column(
-          crossAxisAlignment: pw.CrossAxisAlignment.stretch,
-          children: [
-            pw.Text(
-              'فاتورة مبيعات',
-              textAlign: pw.TextAlign.center,
-              style: pw.TextStyle(
-                fontSize: 18,
-                fontWeight: pw.FontWeight.bold,
-              ),
-            ),
-            pw.SizedBox(height: 8),
-            pw.Text(
-              sale.invoiceNumber,
-              textAlign: pw.TextAlign.center,
-              style: pw.TextStyle(fontWeight: pw.FontWeight.bold),
-            ),
-            pw.Text(
-              DateFormat('yyyy/MM/dd - hh:mm a').format(sale.createdAt),
-              textAlign: pw.TextAlign.center,
-              style: const pw.TextStyle(fontSize: 10),
-            ),
-            pw.Divider(),
-            ..._items.map(
-              (item) => pw.Padding(
-                padding: const pw.EdgeInsets.symmetric(vertical: 4),
-                child: pw.Column(
-                  crossAxisAlignment: pw.CrossAxisAlignment.stretch,
-                  children: [
-                    pw.Text(
-                      item.productName,
-                      style: pw.TextStyle(fontWeight: pw.FontWeight.bold),
-                    ),
-                    pw.Row(
-                      mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
-                      children: [
-                        pw.Text(
-                          '${item.quantity} × ${item.unitPrice.toStringAsFixed(2)}',
-                        ),
-                        pw.Text('${item.total.toStringAsFixed(2)} د.ل'),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            pw.Divider(),
-            pw.Row(
-              mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
-              children: [
-                pw.Text(
-                  'الإجمالي',
-                  style: pw.TextStyle(fontWeight: pw.FontWeight.bold),
-                ),
-                pw.Text(
-                  '${sale.total.toStringAsFixed(2)} د.ل',
-                  style: pw.TextStyle(fontWeight: pw.FontWeight.bold),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-
-    return pdf.save();
   }
 }

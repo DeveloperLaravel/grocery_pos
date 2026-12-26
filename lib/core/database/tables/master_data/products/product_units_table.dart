@@ -1,4 +1,3 @@
-
 import 'package:drift/drift.dart';
 
 import 'products_table.dart';
@@ -18,32 +17,23 @@ class ProductUnits extends Table {
         max: 100,
       )();
 
-  RealColumn get conversionFactor =>
-      real().withDefault(const Constant(1.0))();
+  RealColumn get conversionFactor => real().withDefault(const Constant(1.0))();
 
-  RealColumn get costPrice =>
-      real().withDefault(const Constant(0.0))();
+  RealColumn get costPrice => real().withDefault(const Constant(0.0))();
 
-  RealColumn get salePrice =>
-      real().withDefault(const Constant(0.0))();
+  RealColumn get salePrice => real().withDefault(const Constant(0.0))();
 
-  BoolColumn get isBaseUnit =>
-      boolean().withDefault(const Constant(false))();
+  BoolColumn get isBaseUnit => boolean().withDefault(const Constant(false))();
 
-  BoolColumn get isDefault =>
-      boolean().withDefault(const Constant(false))();
+  BoolColumn get isDefault => boolean().withDefault(const Constant(false))();
 
-  BoolColumn get isActive =>
-      boolean().withDefault(const Constant(true))();
+  BoolColumn get isActive => boolean().withDefault(const Constant(true))();
 
-  IntColumn get sortOrder =>
-      integer().withDefault(const Constant(0))();
+  IntColumn get sortOrder => integer().withDefault(const Constant(0))();
 
-  DateTimeColumn get createdAt =>
-      dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
 
-  DateTimeColumn get updatedAt =>
-      dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
 
   @override
   List<Set<Column>> get uniqueKeys => [

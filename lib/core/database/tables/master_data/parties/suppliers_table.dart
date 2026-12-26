@@ -1,4 +1,3 @@
-
 import 'package:drift/drift.dart';
 
 @DataClassName('SupplierDb')
@@ -10,10 +9,8 @@ class Suppliers extends Table {
   IntColumn get id => integer().autoIncrement()();
 
   // Example: SUP-000001
-  TextColumn get supplierCode => text()
-      .nullable()
-      .unique()
-      .withLength(max: 30)();
+  TextColumn get supplierCode =>
+      text().nullable().unique().withLength(max: 30)();
 
   // individual / company / government
   TextColumn get supplierType =>
@@ -23,16 +20,11 @@ class Suppliers extends Table {
   // 2. Basic Information
   // =====================================================
 
-  TextColumn get name => text()
-      .withLength(min: 1, max: 150)();
+  TextColumn get name => text().withLength(min: 1, max: 150)();
 
-  TextColumn get companyName => text()
-      .nullable()
-      .withLength(max: 200)();
+  TextColumn get companyName => text().nullable().withLength(max: 200)();
 
-  TextColumn get contactPerson => text()
-      .nullable()
-      .withLength(max: 150)();
+  TextColumn get contactPerson => text().nullable().withLength(max: 150)();
 
   TextColumn get imagePath => text().nullable()();
 
@@ -40,41 +32,25 @@ class Suppliers extends Table {
   // 3. Contact Information
   // =====================================================
 
-  TextColumn get phone => text()
-      .nullable()
-      .withLength(max: 30)();
+  TextColumn get phone => text().nullable().withLength(max: 30)();
 
-  TextColumn get secondaryPhone => text()
-      .nullable()
-      .withLength(max: 30)();
+  TextColumn get secondaryPhone => text().nullable().withLength(max: 30)();
 
-  TextColumn get whatsapp => text()
-      .nullable()
-      .withLength(max: 30)();
+  TextColumn get whatsapp => text().nullable().withLength(max: 30)();
 
-  TextColumn get email => text()
-      .nullable()
-      .withLength(max: 150)();
+  TextColumn get email => text().nullable().withLength(max: 150)();
 
-  TextColumn get website => text()
-      .nullable()
-      .withLength(max: 255)();
+  TextColumn get website => text().nullable().withLength(max: 255)();
 
   // =====================================================
   // 4. Legal Information
   // =====================================================
 
-  TextColumn get nationalId => text()
-      .nullable()
-      .withLength(max: 50)();
+  TextColumn get nationalId => text().nullable().withLength(max: 50)();
 
-  TextColumn get taxNumber => text()
-      .nullable()
-      .withLength(max: 50)();
+  TextColumn get taxNumber => text().nullable().withLength(max: 50)();
 
-  TextColumn get commercialRegister => text()
-      .nullable()
-      .withLength(max: 50)();
+  TextColumn get commercialRegister => text().nullable().withLength(max: 50)();
 
   // =====================================================
   // 5. Address Information
@@ -82,29 +58,17 @@ class Suppliers extends Table {
 
   TextColumn get address => text().nullable()();
 
-  TextColumn get country => text()
-      .nullable()
-      .withLength(max: 100)();
+  TextColumn get country => text().nullable().withLength(max: 100)();
 
-  TextColumn get city => text()
-      .nullable()
-      .withLength(max: 100)();
+  TextColumn get city => text().nullable().withLength(max: 100)();
 
-  TextColumn get region => text()
-      .nullable()
-      .withLength(max: 100)();
+  TextColumn get region => text().nullable().withLength(max: 100)();
 
-  TextColumn get street => text()
-      .nullable()
-      .withLength(max: 200)();
+  TextColumn get street => text().nullable().withLength(max: 200)();
 
-  TextColumn get buildingNumber => text()
-      .nullable()
-      .withLength(max: 50)();
+  TextColumn get buildingNumber => text().nullable().withLength(max: 50)();
 
-  TextColumn get postalCode => text()
-      .nullable()
-      .withLength(max: 20)();
+  TextColumn get postalCode => text().nullable().withLength(max: 20)();
 
   TextColumn get billingAddress => text().nullable()();
 
@@ -124,35 +88,28 @@ class Suppliers extends Table {
       text().withDefault(const Constant('normal'))();
 
   // Rating: 0 - 5
-  RealColumn get rating =>
-      real().withDefault(const Constant(0.0))();
+  RealColumn get rating => real().withDefault(const Constant(0.0))();
 
-  BoolColumn get isPreferred =>
-      boolean().withDefault(const Constant(false))();
+  BoolColumn get isPreferred => boolean().withDefault(const Constant(false))();
 
   // =====================================================
   // 7. Financial Information
   // =====================================================
 
   // Whether supplier allows us to buy on credit
-  BoolColumn get allowCredit =>
-      boolean().withDefault(const Constant(true))();
+  BoolColumn get allowCredit => boolean().withDefault(const Constant(true))();
 
   // Maximum credit offered by supplier
-  RealColumn get creditLimit =>
-      real().withDefault(const Constant(0.0))();
+  RealColumn get creditLimit => real().withDefault(const Constant(0.0))();
 
   // Opening balance owed to supplier
-  RealColumn get openingBalance =>
-      real().withDefault(const Constant(0.0))();
+  RealColumn get openingBalance => real().withDefault(const Constant(0.0))();
 
   // Current outstanding balance
-  RealColumn get currentBalance =>
-      real().withDefault(const Constant(0.0))();
+  RealColumn get currentBalance => real().withDefault(const Constant(0.0))();
 
   // Payment due period in days
-  IntColumn get paymentTermsDays =>
-      integer().withDefault(const Constant(0))();
+  IntColumn get paymentTermsDays => integer().withDefault(const Constant(0))();
 
   // cash / bank_transfer / cheque / card
   TextColumn get preferredPaymentMethod =>
@@ -162,36 +119,27 @@ class Suppliers extends Table {
   // 8. Banking Information
   // =====================================================
 
-  TextColumn get bankName =>
-      text().nullable()();
+  TextColumn get bankName => text().nullable()();
 
-  TextColumn get bankBranch =>
-      text().nullable()();
+  TextColumn get bankBranch => text().nullable()();
 
-  TextColumn get bankAccountName =>
-      text().nullable()();
+  TextColumn get bankAccountName => text().nullable()();
 
-  TextColumn get bankAccountNumber =>
-      text().nullable()();
+  TextColumn get bankAccountNumber => text().nullable()();
 
-  TextColumn get iban =>
-      text().nullable()();
+  TextColumn get iban => text().nullable()();
 
-  TextColumn get swiftCode =>
-      text().nullable()();
+  TextColumn get swiftCode => text().nullable()();
 
   // =====================================================
   // 9. Supplier Activity
   // =====================================================
 
-  DateTimeColumn get lastPurchaseAt =>
-      dateTime().nullable()();
+  DateTimeColumn get lastPurchaseAt => dateTime().nullable()();
 
-  DateTimeColumn get lastPaymentAt =>
-      dateTime().nullable()();
+  DateTimeColumn get lastPaymentAt => dateTime().nullable()();
 
-  BoolColumn get isActive =>
-      boolean().withDefault(const Constant(true))();
+  BoolColumn get isActive => boolean().withDefault(const Constant(true))();
 
   // =====================================================
   // 10. Notes
@@ -203,15 +151,11 @@ class Suppliers extends Table {
   // 11. Timestamps
   // =====================================================
 
-  DateTimeColumn get createdAt =>
-      dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
 
-  DateTimeColumn get updatedAt =>
-      dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
 
   // =====================================================
   // Primary Key
   // =====================================================
-
-
 }

@@ -3,7 +3,8 @@ class LicensePolicyEntity {
   final bool offlineActivationAllowed;
   final Duration clockTolerance;
 
-  const LicensePolicyEntity({this.maxDevices = 1,
-    this.offlineActivationAllowed = true,
-    this.clockTolerance = const Duration(hours: 24)});
+  const LicensePolicyEntity(
+      {this.maxDevices = 1,
+      this.offlineActivationAllowed = true,
+      this.clockTolerance = const Duration(hours: 24)});
 }

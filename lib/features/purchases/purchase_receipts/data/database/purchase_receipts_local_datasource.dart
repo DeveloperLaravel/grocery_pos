@@ -1,3 +1,5 @@
+import '../../../../../core/utils/quantity_utils.dart';
+import '../../../../../core/utils/sale_posting.dart';
 import 'package:drift/drift.dart';
 import 'package:injectable/injectable.dart';
 
@@ -202,21 +204,53 @@ class PurchaseReceiptsLocalDataSourceImpl
         throw StateError('لا يوجد مخزن رئيسي نشط لإضافة الأصناف.');
       }
 
+      final orderId = receipt.purchaseOrderId;
+      final order = await _database.purchaseOrdersDao.getOrderById(orderId);
+      if (order == null ||
+          !{'confirmed', 'partially_received'}.contains(order.status)) {
+        throw StateError('يجب أن يكون أمر الشراء مؤكداً وقابلاً للاستلام');
+      }
+      final lines = await _database.purchaseOrdersDao.getOrderItems(orderId);
+      final byId = {for (final row in lines) row.id: row};
+      final accepted = await _itemsDao.confirmedQuantities(orderId);
+      final basis =
+          lines.fold<int>(0, (sum, line) => sum + millimes(line.total));
+      final invoiceUnits = millimes(order.total);
+      if (basis == 0 && invoiceUnits > 0) {
+        throw StateError('لا توجد قيمة بنود لتوزيع تكلفة الشراء');
+      }
+      // Allocate invoice adjustments by line value, then by accepted quantity.
+      final costs = <int, int>{};
+      var cumulative = 0;
+      var allocated = 0;
+      for (final line in (lines.toList()
+        ..sort((a, b) => a.id.compareTo(b.id)))) {
+        cumulative += millimes(line.total);
+        final target = proportionalUnits(invoiceUnits, cumulative, basis);
+        costs[line.id] = target - allocated;
+        allocated = target;
+      }
+      var receiptUnits = 0;
       for (final receiptItem in receiptItems) {
-        final acceptedQuantity =
-            receiptItem.quantity - receiptItem.rejectedQuantity;
-
-        if (acceptedQuantity <= 0) {
-          continue;
+        final purchaseItem = byId[receiptItem.purchaseItemId];
+        if (purchaseItem == null) throw StateError('البند لا يتبع أمر الشراء');
+        final acceptedQuantity = QuantityUtils.accepted(
+          receiptItem.quantity,
+          receiptItem.rejectedQuantity,
+        );
+        if (acceptedQuantity == 0) continue;
+        final id = purchaseItem.id;
+        final next = (accepted[id] ?? 0.0) + acceptedQuantity;
+        if (next - purchaseItem.quantity > QuantityUtils.tolerance) {
+          throw StateError('إجمالي الاستلام يتجاوز الكمية المطلوبة');
         }
-
-        final purchaseItem = await _database.purchaseItemsDao
-            .getPurchaseItemById(receiptItem.purchaseItemId);
-
-        if (purchaseItem == null) {
-          throw StateError('صنف أمر الشراء المرتبط بسند الاستلام غير موجود.');
-        }
-
+        final lineUnits = costs[id]!;
+        final receivedUnits =
+            allocatedMillimes(lineUnits, next, purchaseItem.quantity) -
+                allocatedMillimes(
+                    lineUnits, accepted[id] ?? 0, purchaseItem.quantity);
+        receiptUnits += receivedUnits;
+        accepted[id] = next;
         await _database.stockMovementsDao.recordMovementInTransaction(
           storeId: store.id,
           productId: purchaseItem.productId,
@@ -225,7 +259,9 @@ class PurchaseReceiptsLocalDataSourceImpl
           referenceType: 'purchase_receipt',
           referenceId: receipt.id,
           enteredQuantity: acceptedQuantity * purchaseItem.conversionFactor,
-          unitCost: purchaseItem.baseUnitCost,
+          unitCost: receivedUnits /
+              1000 /
+              (acceptedQuantity * purchaseItem.conversionFactor),
           movementDate: receipt.receivedAt,
           note: 'سند الاستلام ${receipt.receiptNumber}',
         );
@@ -236,7 +272,27 @@ class PurchaseReceiptsLocalDataSourceImpl
       if (updatedCount == 0) {
         throw StateError('تعذر تأكيد سند الاستلام.');
       }
+      await _database.purchaseTransactionsDao.postSupplierMovement(
+          supplierId: order.supplierId,
+          documentId: receipt.id,
+          reference: receipt.receiptNumber,
+          date: receipt.receivedAt,
+          units: receiptUnits);
 
+      final complete = lines.every((line) =>
+          ((accepted[line.id] ?? 0.0) - line.quantity).abs() <=
+          QuantityUtils.tolerance);
+      final status = complete
+          ? 'received'
+          : accepted.values.any((value) => value > 0)
+              ? 'partially_received'
+              : 'confirmed';
+      await _database.purchaseOrdersDao.setReceiptStatus(orderId, status);
+      await _database.auditLogsDao.logAction(
+          action: 'purchase.received',
+          entityType: 'purchase_receipt',
+          entityId: '$receiptId',
+          metadata: {'orderId': orderId, 'status': status});
       final confirmedReceipt = await _receiptsDao.getById(receiptId);
 
       if (confirmedReceipt == null) {

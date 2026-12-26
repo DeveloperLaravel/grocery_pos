@@ -1,11 +1,9 @@
-
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'customer_transaction_model.freezed.dart';
 
 @freezed
-abstract class CustomerTransactionModel
-    with _$CustomerTransactionModel {
+abstract class CustomerTransactionModel with _$CustomerTransactionModel {
   const factory CustomerTransactionModel({
     required int id,
     required String transactionNumber,

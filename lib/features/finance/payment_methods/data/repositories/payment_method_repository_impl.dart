@@ -1,4 +1,3 @@
-
 import 'package:fpdart/fpdart.dart';
 import 'package:injectable/injectable.dart';
 
@@ -8,8 +7,7 @@ import '../database/payment_methods_local_data_source.dart';
 import '../mappers/payment_method_mapper.dart';
 
 @LazySingleton(as: PaymentMethodsRepository)
-class PaymentMethodsRepositoryImpl
-    implements PaymentMethodsRepository {
+class PaymentMethodsRepositoryImpl implements PaymentMethodsRepository {
   final PaymentMethodsLocalDataSource _localDataSource;
 
   PaymentMethodsRepositoryImpl(this._localDataSource);
@@ -61,9 +59,7 @@ class PaymentMethodsRepositoryImpl
     try {
       final models = await _localDataSource.getAllPaymentMethods();
 
-      final entities = models
-          .map(PaymentMethodMapper.toEntity)
-          .toList();
+      final entities = models.map(PaymentMethodMapper.toEntity).toList();
 
       return Right(entities);
     } catch (e) {
@@ -110,11 +106,8 @@ class PaymentMethodsRepositoryImpl
   @override
   Stream<Either<String, List<PaymentMethod>>> watchAllPaymentMethods() async* {
     try {
-      await for (final models
-          in _localDataSource.watchAllPaymentMethods()) {
-        final entities = models
-            .map(PaymentMethodMapper.toEntity)
-            .toList();
+      await for (final models in _localDataSource.watchAllPaymentMethods()) {
+        final entities = models.map(PaymentMethodMapper.toEntity).toList();
 
         yield Right(entities);
       }
@@ -127,11 +120,8 @@ class PaymentMethodsRepositoryImpl
   Stream<Either<String, List<PaymentMethod>>>
       watchActivePaymentMethods() async* {
     try {
-      await for (final models
-          in _localDataSource.watchActivePaymentMethods()) {
-        final entities = models
-            .map(PaymentMethodMapper.toEntity)
-            .toList();
+      await for (final models in _localDataSource.watchActivePaymentMethods()) {
+        final entities = models.map(PaymentMethodMapper.toEntity).toList();
 
         yield Right(entities);
       }
@@ -151,9 +141,7 @@ class PaymentMethodsRepositoryImpl
     try {
       final models = await _localDataSource.searchPaymentMethods(query);
 
-      final entities = models
-          .map(PaymentMethodMapper.toEntity)
-          .toList();
+      final entities = models.map(PaymentMethodMapper.toEntity).toList();
 
       return Right(entities);
     } catch (e) {

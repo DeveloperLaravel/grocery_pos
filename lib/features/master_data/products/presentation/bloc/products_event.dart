@@ -1,3 +1,4 @@
+import '../../data/catalog_repository.dart';
 import '../../domain/entities/product/product.dart';
 
 sealed class ProductsEvent {
@@ -14,11 +15,13 @@ sealed class ProductsEvent {
   const factory ProductsEvent.insert(Product product) = InsertProductEvent;
   const factory ProductsEvent.createWithBaseUnit({
     required Product product,
+    CatalogChanges? changes,
     required String unitName,
   }) = CreateProductWithBaseUnitEvent;
   const factory ProductsEvent.update({
     required int id,
     required Product product,
+    CatalogChanges? changes,
   }) = UpdateProductEvent;
   const factory ProductsEvent.delete(int id) = DeleteProductEvent;
   const factory ProductsEvent.clearFilters() = ClearProductFilters;
@@ -66,16 +69,23 @@ class InsertProductEvent extends ProductsEvent {
 class CreateProductWithBaseUnitEvent extends ProductsEvent {
   final Product product;
   final String unitName;
+  final CatalogChanges? changes;
   const CreateProductWithBaseUnitEvent({
     required this.product,
     required this.unitName,
+    this.changes,
   });
 }
 
 class UpdateProductEvent extends ProductsEvent {
   final int id;
   final Product product;
-  const UpdateProductEvent({required this.id, required this.product});
+  final CatalogChanges? changes;
+  const UpdateProductEvent({
+    this.changes,
+    required this.id,
+    required this.product,
+  });
 }
 
 class DeleteProductEvent extends ProductsEvent {

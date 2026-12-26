@@ -6,7 +6,6 @@ import 'package:drift/drift.dart';
 import '../../app_database.dart';
 import '../../tables/system/sync_queue_table.dart';
 
-
 part 'sync_queue_dao.g.dart';
 
 @DriftAccessor(tables: [SyncQueue])
@@ -76,9 +75,7 @@ class SyncQueueDao extends DatabaseAccessor<AppDatabase>
   // =====================================================
 
   Future<SyncQueueDb?> getById(int id) {
-    return (select(syncQueue)
-          ..where((t) => t.id.equals(id)))
-        .getSingleOrNull();
+    return (select(syncQueue)..where((t) => t.id.equals(id))).getSingleOrNull();
   }
 
   // =====================================================
@@ -143,9 +140,7 @@ class SyncQueueDao extends DatabaseAccessor<AppDatabase>
 
       if (item == null) return null;
 
-      await (update(syncQueue)
-            ..where((t) => t.id.equals(item.id)))
-          .write(
+      await (update(syncQueue)..where((t) => t.id.equals(item.id))).write(
         SyncQueueCompanion(
           status: const Value('processing'),
           attempts: Value(item.attempts + 1),
@@ -153,8 +148,7 @@ class SyncQueueDao extends DatabaseAccessor<AppDatabase>
         ),
       );
 
-      return (select(syncQueue)
-            ..where((t) => t.id.equals(item.id)))
+      return (select(syncQueue)..where((t) => t.id.equals(item.id)))
           .getSingleOrNull();
     });
   }
@@ -168,9 +162,7 @@ class SyncQueueDao extends DatabaseAccessor<AppDatabase>
     required String status,
     String? error,
   }) async {
-    final rows = await (update(syncQueue)
-          ..where((t) => t.id.equals(id)))
-        .write(
+    final rows = await (update(syncQueue)..where((t) => t.id.equals(id))).write(
       SyncQueueCompanion(
         status: Value(status),
         lastError: Value(error),
@@ -187,9 +179,7 @@ class SyncQueueDao extends DatabaseAccessor<AppDatabase>
   Future<bool> markSynced(int id) async {
     final now = DateTime.now();
 
-    final rows = await (update(syncQueue)
-          ..where((t) => t.id.equals(id)))
-        .write(
+    final rows = await (update(syncQueue)..where((t) => t.id.equals(id))).write(
       SyncQueueCompanion(
         status: const Value('synced'),
         syncedAt: Value(now),
@@ -217,9 +207,7 @@ class SyncQueueDao extends DatabaseAccessor<AppDatabase>
     final reachedLimit = item.attempts >= item.maxAttempts;
     final now = DateTime.now();
 
-    final rows = await (update(syncQueue)
-          ..where((t) => t.id.equals(id)))
-        .write(
+    final rows = await (update(syncQueue)..where((t) => t.id.equals(id))).write(
       SyncQueueCompanion(
         status: Value(
           reachedLimit ? 'failed' : 'pending',
@@ -241,9 +229,7 @@ class SyncQueueDao extends DatabaseAccessor<AppDatabase>
   Future<bool> retry(int id) async {
     final rows = await (update(syncQueue)
           ..where(
-            (t) =>
-                t.id.equals(id) &
-                t.status.equals('failed'),
+            (t) => t.id.equals(id) & t.status.equals('failed'),
           ))
         .write(
       SyncQueueCompanion(
@@ -273,12 +259,12 @@ class SyncQueueDao extends DatabaseAccessor<AppDatabase>
                 t.updatedAt.isSmallerThanValue(cutoff),
           ))
         .write(
-          SyncQueueCompanion(
-            status: const Value('pending'),
-            nextRetryAt: const Value(null),
-            updatedAt: Value(DateTime.now()),
-          ),
-        );
+      SyncQueueCompanion(
+        status: const Value('pending'),
+        nextRetryAt: const Value(null),
+        updatedAt: Value(DateTime.now()),
+      ),
+    );
   }
 
   // =====================================================
@@ -286,9 +272,7 @@ class SyncQueueDao extends DatabaseAccessor<AppDatabase>
   // =====================================================
 
   Future<int> deleteItem(int id) {
-    return (delete(syncQueue)
-          ..where((t) => t.id.equals(id)))
-        .go();
+    return (delete(syncQueue)..where((t) => t.id.equals(id))).go();
   }
 
   // =====================================================
@@ -298,8 +282,7 @@ class SyncQueueDao extends DatabaseAccessor<AppDatabase>
   Future<int> deleteSynced({
     DateTime? before,
   }) {
-    final query = delete(syncQueue)
-      ..where((t) => t.status.equals('synced'));
+    final query = delete(syncQueue)..where((t) => t.status.equals('synced'));
 
     if (before != null) {
       query.where(

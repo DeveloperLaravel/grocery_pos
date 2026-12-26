@@ -1,4 +1,3 @@
-
 import 'package:injectable/injectable.dart';
 
 import '../../../../../core/database/daos/inventory/stock_movements_dao.dart';
@@ -184,8 +183,8 @@ class StockMovementsLocalDataSourceImpl
   @override
   Stream<List<StockMovementModel>> watchAllMovements() {
     return _dao.watchAllMovements().map(
-      (items) => items.map(StockMovementMapper.fromDb).toList(),
-    );
+          (items) => items.map(StockMovementMapper.fromDb).toList(),
+        );
   }
 
   @override
@@ -193,8 +192,8 @@ class StockMovementsLocalDataSourceImpl
     int productId,
   ) {
     return _dao.watchMovementsByProduct(productId).map(
-      (items) => items.map(StockMovementMapper.fromDb).toList(),
-    );
+          (items) => items.map(StockMovementMapper.fromDb).toList(),
+        );
   }
 
   @override
@@ -202,8 +201,8 @@ class StockMovementsLocalDataSourceImpl
     int storeId,
   ) {
     return _dao.watchMovementsByStore(storeId).map(
-      (items) => items.map(StockMovementMapper.fromDb).toList(),
-    );
+          (items) => items.map(StockMovementMapper.fromDb).toList(),
+        );
   }
 
   @override

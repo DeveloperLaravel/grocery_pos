@@ -1,4 +1,3 @@
-
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import '../../domain/entities/expense.dart';
@@ -39,7 +38,6 @@ abstract class ExpensesState with _$ExpensesState {
     String? selectedStatus,
     DateTime? startDate,
     DateTime? endDate,
-
     @Default('') String searchQuery,
 
     // =====================================================

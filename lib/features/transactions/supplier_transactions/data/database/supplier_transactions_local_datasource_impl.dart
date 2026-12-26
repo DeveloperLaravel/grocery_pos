@@ -1,4 +1,3 @@
-
 import 'package:injectable/injectable.dart';
 
 import '../../../../../core/database/daos/transactions/supplier_transactions_dao.dart';
@@ -36,8 +35,8 @@ class SupplierTransactionsLocalDataSourceImpl
   @override
   Stream<List<SupplierTransactionModel>> watchAllTransactions() {
     return _dao.watchAllTransactions().map(
-      (rows) => rows.map((e) => e.toModel()).toList(),
-    );
+          (rows) => rows.map((e) => e.toModel()).toList(),
+        );
   }
 
   @override
@@ -67,8 +66,8 @@ class SupplierTransactionsLocalDataSourceImpl
     int supplierId,
   ) {
     return _dao.watchBySupplier(supplierId).map(
-      (rows) => rows.map((e) => e.toModel()).toList(),
-    );
+          (rows) => rows.map((e) => e.toModel()).toList(),
+        );
   }
 
   @override

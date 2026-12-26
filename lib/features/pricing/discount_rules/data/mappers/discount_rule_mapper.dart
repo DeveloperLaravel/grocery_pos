@@ -1,4 +1,3 @@
-
 import 'package:drift/drift.dart';
 
 import '../../../../../core/database/app_database.dart';
@@ -67,8 +66,7 @@ class DiscountRuleMapper {
       minimumAmount: Value(entity.minimumAmount),
       maximumDiscount: Value(entity.maximumDiscount),
       minimumQuantity: Value(entity.minimumQuantity),
-      allowWithOtherDiscounts:
-          Value(entity.allowWithOtherDiscounts),
+      allowWithOtherDiscounts: Value(entity.allowWithOtherDiscounts),
       startsAt: Value(entity.startsAt),
       endsAt: Value(entity.endsAt),
       priority: Value(entity.priority),

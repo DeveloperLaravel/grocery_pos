@@ -1,4 +1,3 @@
-
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'customer_payment_allocations_event.freezed.dart';
@@ -6,7 +5,6 @@ part 'customer_payment_allocations_event.freezed.dart';
 @freezed
 sealed class CustomerPaymentAllocationsEvent
     with _$CustomerPaymentAllocationsEvent {
-
   // Allocate payment to sale
   const factory CustomerPaymentAllocationsEvent.allocate({
     required int customerPaymentId,

@@ -1,4 +1,3 @@
-
 import '../entities/product_barcode.dart';
 
 abstract class ProductBarcodeRepository {

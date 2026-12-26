@@ -1,4 +1,3 @@
-
 import '../models/expense_model.dart';
 
 abstract class ExpensesLocalDataSource {

@@ -2,7 +2,6 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 
 import '../../domain/entities/product_barcode.dart';
 
-
 part 'product_barcodes_event.freezed.dart';
 
 @freezed
@@ -26,9 +25,9 @@ sealed class ProductBarcodesEvent with _$ProductBarcodesEvent {
   const factory ProductBarcodesEvent.insert({
     required ProductBarcode barcode,
   }) = InsertProductBarcode;
-const factory ProductBarcodesEvent.dataChanged({
-  required List<ProductBarcode> barcodes,
-}) = ProductBarcodesDataChanged;
+  const factory ProductBarcodesEvent.dataChanged({
+    required List<ProductBarcode> barcodes,
+  }) = ProductBarcodesDataChanged;
   // تعديل باركود
   const factory ProductBarcodesEvent.update({
     required ProductBarcode barcode,
@@ -50,9 +49,9 @@ const factory ProductBarcodesEvent.dataChanged({
     required int id,
     required bool isActive,
   }) = ToggleProductBarcode;
-const factory ProductBarcodesEvent.watchError({
-  required String message,
-}) = ProductBarcodesWatchError;
+  const factory ProductBarcodesEvent.watchError({
+    required String message,
+  }) = ProductBarcodesWatchError;
   // مسح نتيجة البحث
   const factory ProductBarcodesEvent.clearSelectedBarcode() =
       ClearSelectedBarcode;

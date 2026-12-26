@@ -1,11 +1,8 @@
-
 import 'package:drift/drift.dart';
 import 'package:injectable/injectable.dart';
 
 import '../../app_database.dart';
 import '../../tables/system/number_sequences_table.dart';
-
-
 
 part 'number_sequences_dao.g.dart';
 
@@ -24,22 +21,19 @@ class NumberSequencesDao extends DatabaseAccessor<AppDatabase>
 
   // جميع التسلسلات
   Future<List<NumberSequenceDb>> getAllSequences() {
-    return (select(numberSequences)
-          ..orderBy([(t) => OrderingTerm.asc(t.name)]))
+    return (select(numberSequences)..orderBy([(t) => OrderingTerm.asc(t.name)]))
         .get();
   }
 
   // مراقبة التسلسلات
   Stream<List<NumberSequenceDb>> watchAllSequences() {
-    return (select(numberSequences)
-          ..orderBy([(t) => OrderingTerm.asc(t.name)]))
+    return (select(numberSequences)..orderBy([(t) => OrderingTerm.asc(t.name)]))
         .watch();
   }
 
   // البحث بالمفتاح
   Future<NumberSequenceDb?> getByKey(String key) {
-    return (select(numberSequences)
-          ..where((t) => t.sequenceKey.equals(key)))
+    return (select(numberSequences)..where((t) => t.sequenceKey.equals(key)))
         .getSingleOrNull();
   }
 
@@ -80,8 +74,7 @@ class NumberSequencesDao extends DatabaseAccessor<AppDatabase>
         throw StateError('Sequence is inactive: $key');
       }
 
-      if (sequence.incrementBy <= 0 ||
-          sequence.paddingLength < 0) {
+      if (sequence.incrementBy <= 0 || sequence.paddingLength < 0) {
         throw StateError('Invalid sequence configuration: $key');
       }
 
@@ -89,8 +82,7 @@ class NumberSequencesDao extends DatabaseAccessor<AppDatabase>
           ? sequence.startValue
           : sequence.currentValue + sequence.incrementBy;
 
-      await (update(numberSequences)
-            ..where((t) => t.id.equals(sequence.id)))
+      await (update(numberSequences)..where((t) => t.id.equals(sequence.id)))
           .write(
         NumberSequencesCompanion(
           currentValue: Value(nextValue),
@@ -99,9 +91,7 @@ class NumberSequencesDao extends DatabaseAccessor<AppDatabase>
         ),
       );
 
-      final number = nextValue
-          .toString()
-          .padLeft(sequence.paddingLength, '0');
+      final number = nextValue.toString().padLeft(sequence.paddingLength, '0');
 
       return '${sequence.prefix ?? ''}'
           '$number'
@@ -111,9 +101,8 @@ class NumberSequencesDao extends DatabaseAccessor<AppDatabase>
 
   // تفعيل / تعطيل
   Future<bool> setActive(int id, bool active) async {
-    final rows = await (update(numberSequences)
-          ..where((t) => t.id.equals(id)))
-        .write(
+    final rows =
+        await (update(numberSequences)..where((t) => t.id.equals(id))).write(
       NumberSequencesCompanion(
         isActive: Value(active),
         updatedAt: Value(DateTime.now()),
@@ -135,12 +124,10 @@ class NumberSequencesDao extends DatabaseAccessor<AppDatabase>
       );
     }
 
-    final rows = await (update(numberSequences)
-          ..where((t) => t.id.equals(id)))
-        .write(
+    final rows =
+        await (update(numberSequences)..where((t) => t.id.equals(id))).write(
       NumberSequencesCompanion(
-        currentValue:
-            Value(sequence.startValue - sequence.incrementBy),
+        currentValue: Value(sequence.startValue - sequence.incrementBy),
         updatedAt: Value(DateTime.now()),
       ),
     );
@@ -149,8 +136,6 @@ class NumberSequencesDao extends DatabaseAccessor<AppDatabase>
 
   // حذف التسلسل
   Future<int> deleteSequence(int id) {
-    return (delete(numberSequences)
-          ..where((t) => t.id.equals(id)))
-        .go();
+    return (delete(numberSequences)..where((t) => t.id.equals(id))).go();
   }
 }

@@ -2,7 +2,6 @@ import 'package:fpdart/fpdart.dart';
 
 import '../entities/product_tax.dart';
 
-
 abstract class ProductTaxesRepository {
   Future<Either<Exception, List<ProductTax>>> getAll();
 

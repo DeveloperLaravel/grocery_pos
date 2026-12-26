@@ -5,12 +5,13 @@ import 'package:injectable/injectable.dart';
 
 import '../../domain/usecases/returns_crud_usecases.dart';
 import '../../domain/usecases/returns_query_usecases.dart' as query;
-import '../../domain/usecases/returns_query_usecases.dart' hide WatchReturnById, WatchReturnsBySaleId, WatchAllReturns;
+import '../../domain/usecases/returns_query_usecases.dart'
+    hide WatchReturnById, WatchReturnsBySaleId, WatchAllReturns;
 import '../../domain/usecases/returns_workflow_usecases.dart';
 import 'returns_event.dart';
 import 'returns_state.dart';
 
-@lazySingleton
+@injectable
 class ReturnsBloc extends Bloc<ReturnsEvent, ReturnsState> {
   // =====================================================
   // CRUD USECASES
@@ -52,6 +53,7 @@ class ReturnsBloc extends Bloc<ReturnsEvent, ReturnsState> {
   StreamSubscription? _returnSubscription;
 
   ReturnsBloc(
+    DraftInvoiceReturn draft,
     this._createReturn,
     this._deleteDraftReturn,
     this._updateReturnNotes,
@@ -79,6 +81,19 @@ class ReturnsBloc extends Bloc<ReturnsEvent, ReturnsState> {
     on<LoadReturnsByStatus>(_onLoadByStatus);
     on<SearchReturnByNumber>(_onSearchByNumber);
 
+    on<DraftInvoiceRequested>((event, emit) async {
+      if (state.isSaving || state.isProcessing) return;
+      emit(state.copyWith(
+          isSaving: true, errorMessage: null, successMessage: null));
+      final result =
+          await draft(event.invoice, event.number, event.disposition).run();
+      if (emit.isDone) return;
+      result.match((error) => _setError(emit, error), (id) {
+        emit(state.copyWith(
+            isSaving: false, successMessage: 'حُفظت مسودة المرتجع رقم $id'));
+        if (!isClosed) add(const ReturnsEvent.loadAll());
+      });
+    });
     on<CreateReturnEvent>(_onCreate);
     on<DeleteDraftReturnEvent>(_onDeleteDraft);
     on<UpdateReturnNotesEvent>(_onUpdateNotes);
@@ -637,6 +652,7 @@ class ReturnsBloc extends Bloc<ReturnsEvent, ReturnsState> {
     RecordReturnRefundEvent event,
     Emitter<ReturnsState> emit,
   ) async {
+    if (state.isProcessing) return;
     emit(state.copyWith(
       isProcessing: true,
       errorMessage: null,
@@ -645,6 +661,10 @@ class ReturnsBloc extends Bloc<ReturnsEvent, ReturnsState> {
     final result = await _recordRefund(
       returnId: event.returnId,
       amount: event.amount,
+      operationKey: event.operationKey,
+      method: event.method,
+      shiftId: event.shiftId,
+      expectedRefundedMillimes: event.expectedRefundedMillimes,
     ).run();
 
     await result.match(

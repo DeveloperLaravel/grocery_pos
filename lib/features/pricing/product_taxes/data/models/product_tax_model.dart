@@ -19,7 +19,8 @@ abstract class ProductTaxModel with _$ProductTaxModel {
 
   factory ProductTaxModel.fromJson(
     Map<String, dynamic> json,
-  ) => _$ProductTaxModelFromJson(json);
+  ) =>
+      _$ProductTaxModelFromJson(json);
 
   ProductTax toEntity() {
     return ProductTax(

@@ -1,4 +1,3 @@
-
 import 'package:injectable/injectable.dart';
 
 import '../../../../../core/database/daos/pricing/coupons_dao.dart';
@@ -21,8 +20,8 @@ class CouponsLocalDataSourceImpl implements CouponsLocalDataSource {
   @override
   Stream<List<CouponModel>> watchAll() {
     return _dao.watchAll().map(
-      (items) => items.map(CouponMapper.fromDb).toList(),
-    );
+          (items) => items.map(CouponMapper.fromDb).toList(),
+        );
   }
 
   @override

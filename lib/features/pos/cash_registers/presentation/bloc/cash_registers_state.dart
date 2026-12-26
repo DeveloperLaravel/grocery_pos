@@ -1,4 +1,3 @@
-
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import '../../domain/entities/cash_register.dart';
@@ -15,6 +14,5 @@ abstract class CashRegistersState with _$CashRegistersState {
     String? successMessage,
   }) = _CashRegistersState;
 
-  factory CashRegistersState.initial() =>
-      const CashRegistersState();
+  factory CashRegistersState.initial() => const CashRegistersState();
 }

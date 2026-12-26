@@ -4,8 +4,6 @@ import 'package:injectable/injectable.dart';
 import '../../app_database.dart';
 import '../../tables/finance/expense_categories_table.dart';
 
-
-
 part 'expense_categories_dao.g.dart';
 
 @DriftAccessor(tables: [ExpenseCategories])
@@ -21,8 +19,7 @@ class ExpenseCategoriesDao extends DatabaseAccessor<AppDatabase>
   Future<int> insertCategory(
     ExpenseCategoriesCompanion entry,
   ) async {
-    if (entry.parentId.present &&
-        entry.parentId.value != null) {
+    if (entry.parentId.present && entry.parentId.value != null) {
       final parent = await getCategoryById(
         entry.parentId.value!,
       );
@@ -52,8 +49,7 @@ class ExpenseCategoriesDao extends DatabaseAccessor<AppDatabase>
 
     final id = entry.id.value;
 
-    if (entry.parentId.present &&
-        entry.parentId.value != null) {
+    if (entry.parentId.present && entry.parentId.value != null) {
       final parentId = entry.parentId.value!;
 
       if (id == parentId) {
@@ -102,8 +98,7 @@ class ExpenseCategoriesDao extends DatabaseAccessor<AppDatabase>
   // =====================================================
 
   Future<ExpenseCategoryDb?> getCategoryById(int id) {
-    return (select(expenseCategories)
-          ..where((t) => t.id.equals(id)))
+    return (select(expenseCategories)..where((t) => t.id.equals(id)))
         .getSingleOrNull();
   }
 
@@ -133,9 +128,7 @@ class ExpenseCategoriesDao extends DatabaseAccessor<AppDatabase>
   Future<List<ExpenseCategoryDb>> getParentCategories() {
     return (select(expenseCategories)
           ..where(
-            (t) =>
-                t.parentId.isNull() &
-                t.isActive.equals(true),
+            (t) => t.parentId.isNull() & t.isActive.equals(true),
           )
           ..orderBy([
             (t) => OrderingTerm.asc(t.sortOrder),
@@ -152,9 +145,7 @@ class ExpenseCategoriesDao extends DatabaseAccessor<AppDatabase>
   ) {
     return (select(expenseCategories)
           ..where(
-            (t) =>
-                t.parentId.equals(parentId) &
-                t.isActive.equals(true),
+            (t) => t.parentId.equals(parentId) & t.isActive.equals(true),
           )
           ..orderBy([
             (t) => OrderingTerm.asc(t.sortOrder),
@@ -177,8 +168,7 @@ class ExpenseCategoriesDao extends DatabaseAccessor<AppDatabase>
   }
 
   Stream<List<ExpenseCategoryDb>> watchActiveCategories() {
-    return (select(expenseCategories)
-          ..where((t) => t.isActive.equals(true)))
+    return (select(expenseCategories)..where((t) => t.isActive.equals(true)))
         .watch();
   }
 
@@ -187,9 +177,7 @@ class ExpenseCategoriesDao extends DatabaseAccessor<AppDatabase>
   ) {
     return (select(expenseCategories)
           ..where(
-            (t) =>
-                t.parentId.equals(parentId) &
-                t.isActive.equals(true),
+            (t) => t.parentId.equals(parentId) & t.isActive.equals(true),
           ))
         .watch();
   }
@@ -205,9 +193,7 @@ class ExpenseCategoriesDao extends DatabaseAccessor<AppDatabase>
 
     return (select(expenseCategories)
           ..where(
-            (t) =>
-                t.name.like(search) |
-                t.code.like(search),
+            (t) => t.name.like(search) | t.code.like(search),
           )
           ..orderBy([
             (t) => OrderingTerm.asc(t.name),
@@ -228,8 +214,7 @@ class ExpenseCategoriesDao extends DatabaseAccessor<AppDatabase>
     query.where(
       (t) => excludeId == null
           ? t.code.equals(code)
-          : t.code.equals(code) &
-              t.id.equals(excludeId).not(),
+          : t.code.equals(code) & t.id.equals(excludeId).not(),
     );
 
     return (await query.getSingleOrNull()) != null;
@@ -240,9 +225,7 @@ class ExpenseCategoriesDao extends DatabaseAccessor<AppDatabase>
   // =====================================================
 
   Future<int> activateCategory(int id) {
-    return (update(expenseCategories)
-          ..where((t) => t.id.equals(id)))
-        .write(
+    return (update(expenseCategories)..where((t) => t.id.equals(id))).write(
       ExpenseCategoriesCompanion(
         isActive: const Value(true),
         updatedAt: Value(DateTime.now()),
@@ -263,9 +246,7 @@ class ExpenseCategoriesDao extends DatabaseAccessor<AppDatabase>
       );
     }
 
-    return (update(expenseCategories)
-          ..where((t) => t.id.equals(id)))
-        .write(
+    return (update(expenseCategories)..where((t) => t.id.equals(id))).write(
       ExpenseCategoriesCompanion(
         isActive: const Value(false),
         updatedAt: Value(DateTime.now()),
@@ -288,9 +269,7 @@ class ExpenseCategoriesDao extends DatabaseAccessor<AppDatabase>
       );
     }
 
-    return (delete(expenseCategories)
-          ..where((t) => t.id.equals(id)))
-        .go();
+    return (delete(expenseCategories)..where((t) => t.id.equals(id))).go();
   }
 
   // =====================================================
@@ -300,11 +279,8 @@ class ExpenseCategoriesDao extends DatabaseAccessor<AppDatabase>
   Future<int> countCategories() async {
     final count = expenseCategories.id.count();
 
-    final query = selectOnly(expenseCategories)
-      ..addColumns([count]);
+    final query = selectOnly(expenseCategories)..addColumns([count]);
 
-    return await query
-        .map((row) => row.read(count) ?? 0)
-        .getSingle();
+    return await query.map((row) => row.read(count) ?? 0).getSingle();
   }
 }

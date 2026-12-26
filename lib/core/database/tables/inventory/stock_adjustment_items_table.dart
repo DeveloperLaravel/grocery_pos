@@ -1,4 +1,3 @@
-
 import 'package:drift/drift.dart';
 
 import 'stock_adjustments_table.dart';
@@ -25,9 +24,7 @@ class StockAdjustmentItems extends Table {
       )();
 
   // Selected Unit
-  IntColumn get productUnitId => integer()
-      .nullable()
-      .references(
+  IntColumn get productUnitId => integer().nullable().references(
         ProductUnits,
         #id,
         onDelete: KeyAction.setNull,
@@ -43,18 +40,15 @@ class StockAdjustmentItems extends Table {
   RealColumn get enteredQuantity => real()();
 
   // Conversion Factor
-  RealColumn get conversionFactor =>
-      real().withDefault(const Constant(1))();
+  RealColumn get conversionFactor => real().withDefault(const Constant(1))();
 
   // Quantity in Base Unit
   RealColumn get baseQuantity => real()();
 
   // Cost Snapshot
-  RealColumn get unitCost =>
-      real().withDefault(const Constant(0))();
+  RealColumn get unitCost => real().withDefault(const Constant(0))();
 
-  RealColumn get totalCost =>
-      real().withDefault(const Constant(0))();
+  RealColumn get totalCost => real().withDefault(const Constant(0))();
 
   // Individual Item Reason
   TextColumn get reason => text().nullable()();
@@ -63,11 +57,9 @@ class StockAdjustmentItems extends Table {
   TextColumn get note => text().nullable()();
 
   // Timestamps
-  DateTimeColumn get createdAt =>
-      dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
 
-  DateTimeColumn get updatedAt =>
-      dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
 
   @override
   List<Set<Column>> get uniqueKeys => [

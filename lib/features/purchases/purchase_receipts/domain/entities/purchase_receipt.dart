@@ -1,4 +1,3 @@
-
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import 'purchase_receipt_item.dart';
@@ -45,6 +44,5 @@ abstract class PurchaseReceipt with _$PurchaseReceipt {
 
   bool get canEdit => isDraft;
 
-  bool get hasRejectedItems =>
-      items.any((item) => item.hasRejectedQuantity);
+  bool get hasRejectedItems => items.any((item) => item.hasRejectedQuantity);
 }

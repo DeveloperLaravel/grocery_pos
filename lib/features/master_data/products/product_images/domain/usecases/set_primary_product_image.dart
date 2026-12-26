@@ -1,9 +1,7 @@
-
 import 'package:fpdart/fpdart.dart';
 import 'package:injectable/injectable.dart';
 
 import '../repositories/product_image_repository.dart';
-
 
 @lazySingleton
 class SetPrimaryProductImage {

@@ -1,10 +1,8 @@
-
 import 'package:drift/drift.dart';
 
 import '../../../../../core/database/app_database.dart';
 import '../../domain/entities/product_stock.dart';
 import '../models/product_stock_model.dart';
-
 
 class ProductStockMapper {
   const ProductStockMapper._();

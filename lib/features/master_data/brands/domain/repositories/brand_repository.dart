@@ -1,4 +1,3 @@
-
 import '../entities/brand.dart';
 
 abstract class BrandRepository {

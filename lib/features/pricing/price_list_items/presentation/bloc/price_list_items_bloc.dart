@@ -8,26 +8,26 @@ import '../../domain/usecases/price_list_items.dart';
 import 'price_list_items_event.dart';
 import 'price_list_items_state.dart';
 
-@lazySingleton
+@injectable
 class PriceListItemsBloc
     extends Bloc<PriceListItemsEvent, PriceListItemsState> {
   // =====================================================
   // USECASES
   // =====================================================
 
-  final GetPriceListItems _getAll;
-  final WatchPriceListItems _watchAll;
-  final GetPriceListItemsByList _getByPriceList;
+  final GetPriceListItems getAll;
+  final WatchPriceListItems watchAll;
+  final GetPriceListItemsByList getByPriceList;
   final WatchPriceListItemsByList _watchItemsByPriceList;
-  final GetPriceListItemsByProduct _getByProduct;
-  final GetPriceListItemById _getById;
-  final GetApplicablePrice _getApplicablePrice;
-  final CheckPriceListItemExists _checkExists;
-  final CreatePriceListItem _create;
-  final UpdatePriceListItem _update;
-  final SetPriceListItemActive _setActive;
-  final DeletePriceListItem _delete;
-  final DeletePriceListItemsByList _deleteByPriceList;
+  final GetPriceListItemsByProduct getByProduct;
+  final GetPriceListItemById getById;
+  final GetApplicablePrice getApplicablePrice;
+  final CheckPriceListItemExists checkExists;
+  final CreatePriceListItem create;
+  final UpdatePriceListItem update;
+  final SetPriceListItemActive setActive;
+  final DeletePriceListItem delete;
+  final DeletePriceListItemsByList deleteByPriceList;
 
   // =====================================================
   // STREAM
@@ -40,33 +40,21 @@ class PriceListItemsBloc
   // =====================================================
 
   PriceListItemsBloc({
-    required GetPriceListItems getAll,
-    required WatchPriceListItems watchAll,
-    required GetPriceListItemsByList getByPriceList,
+    required this.getAll,
+    required this.watchAll,
+    required this.getByPriceList,
     required WatchPriceListItemsByList watchByPriceList,
-    required GetPriceListItemsByProduct getByProduct,
-    required GetPriceListItemById getById,
-    required GetApplicablePrice getApplicablePrice,
-    required CheckPriceListItemExists checkExists,
-    required CreatePriceListItem create,
-    required UpdatePriceListItem update,
-    required SetPriceListItemActive setActive,
-    required DeletePriceListItem delete,
-    required DeletePriceListItemsByList deleteByPriceList,
-  })  : _getAll = getAll,
-        _watchAll = watchAll,
-        _getByPriceList = getByPriceList,
-        _watchItemsByPriceList = watchByPriceList,
-        _getByProduct = getByProduct,
-        _getById = getById,
-        _getApplicablePrice = getApplicablePrice,
-        _checkExists = checkExists,
-        _create = create,
-        _update = update,
-        _setActive = setActive,
-        _delete = delete,
-        _deleteByPriceList = deleteByPriceList,
-        super(const PriceListItemsState()) {
+    required this.getByProduct,
+    required this.getById,
+    required this.getApplicablePrice,
+    required this.checkExists,
+    required this.create,
+    required this.update,
+    required this.setActive,
+    required this.delete,
+    required this.deleteByPriceList,
+  }) : _watchItemsByPriceList = watchByPriceList,
+       super(const PriceListItemsState()) {
     on<PriceListItemsEvent>(_onEvent);
   }
 
@@ -80,11 +68,13 @@ class PriceListItemsBloc
   ) async {
     await event.map<Future<void>>(
       streamUpdated: (e) async {
-        emit(state.copyWith(
-          status: PriceListItemsStatus.loaded,
-          items: e.items,
-          errorMessage: null,
-        ));
+        emit(
+          state.copyWith(
+            status: PriceListItemsStatus.loaded,
+            items: e.items,
+            errorMessage: null,
+          ),
+        );
       },
       load: (_) => _load(emit),
       watch: (_) => _watchAllItems(emit),
@@ -109,10 +99,7 @@ class PriceListItemsBloc
       update: (e) => _updateItem(e.id, e.item, emit),
       setActive: (e) => _changeActive(e.id, e.active, emit),
       delete: (e) => _deleteItem(e.id, emit),
-      deleteByPriceList: (e) => _deleteItemsByPriceList(
-        e.priceListId,
-        emit,
-      ),
+      deleteByPriceList: (e) => _deleteItemsByPriceList(e.priceListId, emit),
       clearMessages: (_) async => _clearMessages(emit),
     );
   }
@@ -121,28 +108,29 @@ class PriceListItemsBloc
   // LOAD ALL
   // =====================================================
 
-  Future<void> _load(
-    Emitter<PriceListItemsState> emit,
-  ) async {
-    emit(state.copyWith(
-      status: PriceListItemsStatus.loading,
-      errorMessage: null,
-    ));
+  Future<void> _load(Emitter<PriceListItemsState> emit) async {
+    emit(
+      state.copyWith(status: PriceListItemsStatus.loading, errorMessage: null),
+    );
 
-    final result = await _getAll().run();
+    final result = await getAll().run();
 
     if (isClosed) return;
 
     result.fold(
-      (error) => emit(state.copyWith(
-        status: PriceListItemsStatus.failure,
-        errorMessage: error,
-      )),
-      (items) => emit(state.copyWith(
-        status: PriceListItemsStatus.loaded,
-        items: items,
-        errorMessage: null,
-      )),
+      (error) => emit(
+        state.copyWith(
+          status: PriceListItemsStatus.failure,
+          errorMessage: error,
+        ),
+      ),
+      (items) => emit(
+        state.copyWith(
+          status: PriceListItemsStatus.loaded,
+          items: items,
+          errorMessage: null,
+        ),
+      ),
     );
   }
 
@@ -150,14 +138,12 @@ class PriceListItemsBloc
   // WATCH ALL
   // =====================================================
 
-  Future<void> _watchAllItems(
-    Emitter<PriceListItemsState> emit,
-  ) async {
+  Future<void> _watchAllItems(Emitter<PriceListItemsState> emit) async {
     await _subscription?.cancel();
 
     if (isClosed) return;
 
-    _subscription = _watchAll().listen(
+    _subscription = watchAll().listen(
       (items) {
         if (!isClosed) {
           add(PriceListItemsEvent.streamUpdated(items: items));
@@ -177,25 +163,28 @@ class PriceListItemsBloc
     int priceListId,
     Emitter<PriceListItemsState> emit,
   ) async {
-    emit(state.copyWith(
-      status: PriceListItemsStatus.loading,
-      errorMessage: null,
-    ));
+    emit(
+      state.copyWith(status: PriceListItemsStatus.loading, errorMessage: null),
+    );
 
-    final result = await _getByPriceList(priceListId).run();
+    final result = await getByPriceList(priceListId).run();
 
     if (isClosed) return;
 
     result.fold(
-      (error) => emit(state.copyWith(
-        status: PriceListItemsStatus.failure,
-        errorMessage: error,
-      )),
-      (items) => emit(state.copyWith(
-        status: PriceListItemsStatus.loaded,
-        items: items,
-        errorMessage: null,
-      )),
+      (error) => emit(
+        state.copyWith(
+          status: PriceListItemsStatus.failure,
+          errorMessage: error,
+        ),
+      ),
+      (items) => emit(
+        state.copyWith(
+          status: PriceListItemsStatus.loaded,
+          items: items,
+          errorMessage: null,
+        ),
+      ),
     );
   }
 
@@ -233,25 +222,28 @@ class PriceListItemsBloc
     int productId,
     Emitter<PriceListItemsState> emit,
   ) async {
-    emit(state.copyWith(
-      status: PriceListItemsStatus.loading,
-      errorMessage: null,
-    ));
+    emit(
+      state.copyWith(status: PriceListItemsStatus.loading, errorMessage: null),
+    );
 
-    final result = await _getByProduct(productId).run();
+    final result = await getByProduct(productId).run();
 
     if (isClosed) return;
 
     result.fold(
-      (error) => emit(state.copyWith(
-        status: PriceListItemsStatus.failure,
-        errorMessage: error,
-      )),
-      (items) => emit(state.copyWith(
-        status: PriceListItemsStatus.loaded,
-        items: items,
-        errorMessage: null,
-      )),
+      (error) => emit(
+        state.copyWith(
+          status: PriceListItemsStatus.failure,
+          errorMessage: error,
+        ),
+      ),
+      (items) => emit(
+        state.copyWith(
+          status: PriceListItemsStatus.loaded,
+          items: items,
+          errorMessage: null,
+        ),
+      ),
     );
   }
 
@@ -259,20 +251,14 @@ class PriceListItemsBloc
   // GET BY ID
   // =====================================================
 
-  Future<void> _getItemById(
-    int id,
-    Emitter<PriceListItemsState> emit,
-  ) async {
-    final result = await _getById(id).run();
+  Future<void> _getItemById(int id, Emitter<PriceListItemsState> emit) async {
+    final result = await getById(id).run();
 
     if (isClosed) return;
 
     result.fold(
       (error) => emit(state.copyWith(errorMessage: error)),
-      (item) => emit(state.copyWith(
-        selectedItem: item,
-        errorMessage: null,
-      )),
+      (item) => emit(state.copyWith(selectedItem: item, errorMessage: null)),
     );
   }
 
@@ -288,19 +274,18 @@ class PriceListItemsBloc
     required Emitter<PriceListItemsState> emit,
   }) async {
     if (quantity <= 0) {
-      emit(state.copyWith(
-        applicablePrice: null,
-        errorMessage: 'يجب أن تكون الكمية أكبر من صفر',
-      ));
+      emit(
+        state.copyWith(
+          applicablePrice: null,
+          errorMessage: 'يجب أن تكون الكمية أكبر من صفر',
+        ),
+      );
       return;
     }
 
-    emit(state.copyWith(
-      errorMessage: null,
-      applicablePrice: null,
-    ));
+    emit(state.copyWith(errorMessage: null, applicablePrice: null));
 
-    final result = await _getApplicablePrice(
+    final result = await getApplicablePrice(
       priceListId: priceListId,
       productId: productId,
       quantity: quantity,
@@ -311,10 +296,7 @@ class PriceListItemsBloc
 
     result.fold(
       (error) => emit(state.copyWith(errorMessage: error)),
-      (item) => emit(state.copyWith(
-        applicablePrice: item,
-        errorMessage: null,
-      )),
+      (item) => emit(state.copyWith(applicablePrice: item, errorMessage: null)),
     );
   }
 
@@ -328,13 +310,9 @@ class PriceListItemsBloc
     int? productUnitId,
     required Emitter<PriceListItemsState> emit,
   }) async {
-    emit(state.copyWith(
-      isChecking: true,
-      exists: null,
-      errorMessage: null,
-    ));
+    emit(state.copyWith(isChecking: true, exists: null, errorMessage: null));
 
-    final result = await _checkExists(
+    final result = await checkExists(
       priceListId: priceListId,
       productId: productId,
       productUnitId: productUnitId,
@@ -343,15 +321,10 @@ class PriceListItemsBloc
     if (isClosed) return;
 
     result.fold(
-      (error) => emit(state.copyWith(
-        isChecking: false,
-        errorMessage: error,
-      )),
-      (exists) => emit(state.copyWith(
-        isChecking: false,
-        exists: exists,
-        errorMessage: null,
-      )),
+      (error) => emit(state.copyWith(isChecking: false, errorMessage: error)),
+      (exists) => emit(
+        state.copyWith(isChecking: false, exists: exists, errorMessage: null),
+      ),
     );
   }
 
@@ -363,30 +336,29 @@ class PriceListItemsBloc
     PriceListItem item,
     Emitter<PriceListItemsState> emit,
   ) async {
-    emit(state.copyWith(
-      isSubmitting: true,
-      errorMessage: null,
-      successMessage: null,
-    ));
+    emit(
+      state.copyWith(
+        isSubmitting: true,
+        errorMessage: null,
+        successMessage: null,
+      ),
+    );
 
-    final result = await _create(item).run();
+    final result = await create(item).run();
 
     if (isClosed) return;
 
     result.fold(
-      (error) => emit(state.copyWith(
-        isSubmitting: false,
-        errorMessage: error,
-      )),
+      (error) => emit(state.copyWith(isSubmitting: false, errorMessage: error)),
       (id) {
-        emit(state.copyWith(
-          isSubmitting: false,
-          successMessage: 'تمت إضافة سعر المنتج بنجاح',
-        ));
+        emit(
+          state.copyWith(
+            isSubmitting: false,
+            successMessage: 'تمت إضافة سعر المنتج بنجاح',
+          ),
+        );
 
-        add(PriceListItemsEvent.getByPriceList(
-          priceListId: item.priceListId,
-        ));
+        add(PriceListItemsEvent.getByPriceList(priceListId: item.priceListId));
       },
     );
   }
@@ -400,36 +372,34 @@ class PriceListItemsBloc
     PriceListItem item,
     Emitter<PriceListItemsState> emit,
   ) async {
-    emit(state.copyWith(
-      isSubmitting: true,
-      errorMessage: null,
-      successMessage: null,
-    ));
+    emit(
+      state.copyWith(
+        isSubmitting: true,
+        errorMessage: null,
+        successMessage: null,
+      ),
+    );
 
-    final result = await _update(
-      id: id,
-      item: item,
-    ).run();
+    final result = await update(id: id, item: item).run();
 
     if (isClosed) return;
 
     result.fold(
-      (error) => emit(state.copyWith(
-        isSubmitting: false,
-        errorMessage: error,
-      )),
+      (error) => emit(state.copyWith(isSubmitting: false, errorMessage: error)),
       (updated) {
-        emit(state.copyWith(
-          isSubmitting: false,
-          successMessage: updated
-              ? 'تم تحديث سعر المنتج بنجاح'
-              : 'لم يتم العثور على سعر المنتج',
-        ));
+        emit(
+          state.copyWith(
+            isSubmitting: false,
+            successMessage: updated
+                ? 'تم تحديث سعر المنتج بنجاح'
+                : 'لم يتم العثور على سعر المنتج',
+          ),
+        );
 
         if (updated) {
-          add(PriceListItemsEvent.getByPriceList(
-            priceListId: item.priceListId,
-          ));
+          add(
+            PriceListItemsEvent.getByPriceList(priceListId: item.priceListId),
+          );
         }
       },
     );
@@ -444,64 +414,64 @@ class PriceListItemsBloc
     bool active,
     Emitter<PriceListItemsState> emit,
   ) async {
-    final result = await _setActive(
-      id: id,
-      active: active,
-    ).run();
+    final result = await setActive(id: id, active: active).run();
 
     if (isClosed) return;
 
-    result.fold(
-      (error) => emit(state.copyWith(errorMessage: error)),
-      (success) {
-        emit(state.copyWith(
+    result.fold((error) => emit(state.copyWith(errorMessage: error)), (
+      success,
+    ) {
+      emit(
+        state.copyWith(
           successMessage: success
               ? (active ? 'تم تفعيل سعر المنتج' : 'تم إيقاف سعر المنتج')
               : 'لم يتم العثور على سعر المنتج',
-        ));
+        ),
+      );
 
-        if (success && state.selectedItem != null) {
-          add(PriceListItemsEvent.getByPriceList(
+      if (success && state.selectedItem != null) {
+        add(
+          PriceListItemsEvent.getByPriceList(
             priceListId: state.selectedItem!.priceListId,
-          ));
-        } else if (success) {
-          add(const PriceListItemsEvent.load());
-        }
-      },
-    );
+          ),
+        );
+      } else if (success) {
+        add(const PriceListItemsEvent.load());
+      }
+    });
   }
 
   // =====================================================
   // DELETE
   // =====================================================
 
-  Future<void> _deleteItem(
-    int id,
-    Emitter<PriceListItemsState> emit,
-  ) async {
-    emit(state.copyWith(
-      isSubmitting: true,
-      errorMessage: null,
-      successMessage: null,
-    ));
+  Future<void> _deleteItem(int id, Emitter<PriceListItemsState> emit) async {
+    emit(
+      state.copyWith(
+        isSubmitting: true,
+        errorMessage: null,
+        successMessage: null,
+      ),
+    );
 
-    final result = await _delete(id).run();
+    final result = await delete(id).run();
 
     if (isClosed) return;
 
     result.fold(
-      (error) => emit(state.copyWith(
-        isSubmitting: false,
-        errorMessage: error,
-      )),
+      (error) => emit(state.copyWith(isSubmitting: false, errorMessage: error)),
       (deleted) {
-        emit(state.copyWith(
-          isSubmitting: false,
-          selectedItem:
-              state.selectedItem?.id == id ? null : state.selectedItem,
-          successMessage:
-              deleted ? 'تم حذف سعر المنتج بنجاح' : 'سعر المنتج غير موجود',
-        ));
+        emit(
+          state.copyWith(
+            isSubmitting: false,
+            selectedItem: state.selectedItem?.id == id
+                ? null
+                : state.selectedItem,
+            successMessage: deleted
+                ? 'تم حذف سعر المنتج بنجاح'
+                : 'سعر المنتج غير موجود',
+          ),
+        );
 
         if (deleted) add(const PriceListItemsEvent.load());
       },
@@ -516,29 +486,30 @@ class PriceListItemsBloc
     int priceListId,
     Emitter<PriceListItemsState> emit,
   ) async {
-    emit(state.copyWith(
-      isSubmitting: true,
-      errorMessage: null,
-      successMessage: null,
-    ));
+    emit(
+      state.copyWith(
+        isSubmitting: true,
+        errorMessage: null,
+        successMessage: null,
+      ),
+    );
 
-    final result = await _deleteByPriceList(priceListId).run();
+    final result = await deleteByPriceList(priceListId).run();
 
     if (isClosed) return;
 
     result.fold(
-      (error) => emit(state.copyWith(
-        isSubmitting: false,
-        errorMessage: error,
-      )),
+      (error) => emit(state.copyWith(isSubmitting: false, errorMessage: error)),
       (count) {
-        emit(state.copyWith(
-          isSubmitting: false,
-          items: state.items
-              .where((item) => item.priceListId != priceListId)
-              .toList(),
-          successMessage: 'تم حذف $count من أسعار المنتجات',
-        ));
+        emit(
+          state.copyWith(
+            isSubmitting: false,
+            items: state.items
+                .where((item) => item.priceListId != priceListId)
+                .toList(),
+            successMessage: 'تم حذف $count من أسعار المنتجات',
+          ),
+        );
       },
     );
   }
@@ -547,13 +518,8 @@ class PriceListItemsBloc
   // CLEAR MESSAGES
   // =====================================================
 
-  void _clearMessages(
-    Emitter<PriceListItemsState> emit,
-  ) {
-    emit(state.copyWith(
-      errorMessage: null,
-      successMessage: null,
-    ));
+  void _clearMessages(Emitter<PriceListItemsState> emit) {
+    emit(state.copyWith(errorMessage: null, successMessage: null));
   }
 
   // =====================================================

@@ -1,3 +1,4 @@
+import 'package:grocery_pos/core/utils/sale_posting.dart';
 
 import 'package:fpdart/fpdart.dart';
 import 'package:injectable/injectable.dart';
@@ -42,6 +43,8 @@ class SalesRepositoryImpl implements SalesRepository {
   Future<Either<Exception, int>> createSale({
     required Sale sale,
     required List<SaleItem> items,
+    int? shiftId,
+    List<PostingLine> journal = const [],
   }) {
     return _guard(() {
       if (items.isEmpty) {
@@ -59,6 +62,8 @@ class SalesRepositoryImpl implements SalesRepository {
       return _localDataSource.createSaleWithItems(
         sale: saleCompanion,
         items: itemCompanions,
+        shiftId: shiftId,
+        journal: List.unmodifiable(journal),
       );
     });
   }
@@ -114,10 +119,10 @@ class SalesRepositoryImpl implements SalesRepository {
   }
 
   @override
-  Stream<List<Sale>> watchAllSales() {
-    return _localDataSource.watchAllSales().map(
-      (rows) => rows.map(SaleMapper.toEntity).toList(),
-    );
+  Stream<List<Sale>> watchAllSales({int? limit}) {
+    return _localDataSource.watchAllSales(limit: limit).map(
+          (rows) => rows.map(SaleMapper.toEntity).toList(),
+        );
   }
 
   @override
@@ -136,8 +141,8 @@ class SalesRepositoryImpl implements SalesRepository {
   @override
   Stream<List<Sale>> watchSalesByCustomer(int customerId) {
     return _localDataSource.watchSalesByCustomer(customerId).map(
-      (rows) => rows.map(SaleMapper.toEntity).toList(),
-    );
+          (rows) => rows.map(SaleMapper.toEntity).toList(),
+        );
   }
 
   @override
@@ -277,8 +282,8 @@ class SalesRepositoryImpl implements SalesRepository {
   @override
   Stream<List<SaleItem>> watchItemsBySaleId(int saleId) {
     return _localDataSource.watchItemsBySaleId(saleId).map(
-      (rows) => rows.map(SaleItemMapper.toEntity).toList(),
-    );
+          (rows) => rows.map(SaleItemMapper.toEntity).toList(),
+        );
   }
 
   @override
@@ -371,8 +376,8 @@ class SalesRepositoryImpl implements SalesRepository {
   @override
   Stream<List<SalePayment>> watchPaymentsBySaleId(int saleId) {
     return _localDataSource.watchPaymentsBySaleId(saleId).map(
-      (rows) => rows.map(SalePaymentMapper.toEntity).toList(),
-    );
+          (rows) => rows.map(SalePaymentMapper.toEntity).toList(),
+        );
   }
 
   @override

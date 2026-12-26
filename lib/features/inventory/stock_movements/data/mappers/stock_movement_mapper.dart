@@ -1,4 +1,3 @@
-
 import '../../../../../core/database/app_database.dart';
 import '../../domain/entities/stock_movement.dart';
 import '../models/stock_movement_model.dart';

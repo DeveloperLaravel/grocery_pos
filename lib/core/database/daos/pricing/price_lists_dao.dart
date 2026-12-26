@@ -4,8 +4,6 @@ import 'package:injectable/injectable.dart';
 import '../../app_database.dart';
 import '../../tables/pricing/price_lists_table.dart';
 
-
-
 part 'price_lists_dao.g.dart';
 
 @DriftAccessor(tables: [PriceLists])
@@ -36,10 +34,8 @@ class PriceListsDao extends DatabaseAccessor<AppDatabase>
     return (select(priceLists)
           ..where((t) =>
               t.isActive.equals(true) &
-              (t.startsAt.isNull() |
-                  t.startsAt.isSmallerOrEqualValue(now)) &
-              (t.endsAt.isNull() |
-                  t.endsAt.isBiggerOrEqualValue(now)))
+              (t.startsAt.isNull() | t.startsAt.isSmallerOrEqualValue(now)) &
+              (t.endsAt.isNull() | t.endsAt.isBiggerOrEqualValue(now)))
           ..orderBy([
             (t) => OrderingTerm.asc(t.name),
           ]))
@@ -47,31 +43,26 @@ class PriceListsDao extends DatabaseAccessor<AppDatabase>
   }
 
   Future<PriceListDb?> getById(int id) {
-    return (select(priceLists)
-          ..where((t) => t.id.equals(id)))
+    return (select(priceLists)..where((t) => t.id.equals(id)))
         .getSingleOrNull();
   }
 
   Future<PriceListDb?> getByCode(String code) {
-    return (select(priceLists)
-          ..where((t) => t.code.equals(code)))
+    return (select(priceLists)..where((t) => t.code.equals(code)))
         .getSingleOrNull();
   }
 
   Future<PriceListDb?> getDefault() {
     return (select(priceLists)
-          ..where((t) =>
-              t.isDefault.equals(true) &
-              t.isActive.equals(true))
+          ..where((t) => t.isDefault.equals(true) & t.isActive.equals(true))
           ..limit(1))
         .getSingleOrNull();
   }
 
   Future<List<PriceListDb>> getByCustomer(int customerId) {
     return (select(priceLists)
-          ..where((t) =>
-              t.customerId.equals(customerId) &
-              t.isActive.equals(true)))
+          ..where(
+              (t) => t.customerId.equals(customerId) & t.isActive.equals(true)))
         .get();
   }
 
@@ -79,9 +70,7 @@ class PriceListsDao extends DatabaseAccessor<AppDatabase>
     final value = '%${query.trim()}%';
 
     return (select(priceLists)
-          ..where((t) =>
-              t.name.like(value) |
-              t.code.like(value)))
+          ..where((t) => t.name.like(value) | t.code.like(value)))
         .get();
   }
 
@@ -112,9 +101,8 @@ class PriceListsDao extends DatabaseAccessor<AppDatabase>
         await _clearDefault();
       }
 
-      final affected = await (update(priceLists)
-            ..where((t) => t.id.equals(id)))
-          .write(
+      final affected =
+          await (update(priceLists)..where((t) => t.id.equals(id))).write(
         entry.copyWith(
           updatedAt: Value(DateTime.now()),
         ),
@@ -134,9 +122,7 @@ class PriceListsDao extends DatabaseAccessor<AppDatabase>
 
       await _clearDefault();
 
-      await (update(priceLists)
-            ..where((t) => t.id.equals(id)))
-          .write(
+      await (update(priceLists)..where((t) => t.id.equals(id))).write(
         const PriceListsCompanion(
           isDefault: Value(true),
         ),
@@ -147,9 +133,8 @@ class PriceListsDao extends DatabaseAccessor<AppDatabase>
   }
 
   Future<bool> setActive(int id, bool active) async {
-    final affected = await (update(priceLists)
-          ..where((t) => t.id.equals(id)))
-        .write(
+    final affected =
+        await (update(priceLists)..where((t) => t.id.equals(id))).write(
       PriceListsCompanion(
         isActive: Value(active),
         updatedAt: Value(DateTime.now()),
@@ -160,15 +145,11 @@ class PriceListsDao extends DatabaseAccessor<AppDatabase>
   }
 
   Future<int> deletePriceList(int id) {
-    return (delete(priceLists)
-          ..where((t) => t.id.equals(id)))
-        .go();
+    return (delete(priceLists)..where((t) => t.id.equals(id))).go();
   }
 
   Future<void> _clearDefault() async {
-    await (update(priceLists)
-          ..where((t) => t.isDefault.equals(true)))
-        .write(
+    await (update(priceLists)..where((t) => t.isDefault.equals(true))).write(
       const PriceListsCompanion(
         isDefault: Value(false),
       ),
@@ -176,8 +157,7 @@ class PriceListsDao extends DatabaseAccessor<AppDatabase>
   }
 
   void _validate(PriceListsCompanion entry) {
-    if (entry.name.present &&
-        entry.name.value.trim().isEmpty) {
+    if (entry.name.present && entry.name.value.trim().isEmpty) {
       throw ArgumentError('Price list name is required.');
     }
 

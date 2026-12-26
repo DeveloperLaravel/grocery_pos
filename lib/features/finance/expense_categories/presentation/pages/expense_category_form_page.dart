@@ -25,8 +25,7 @@ class ExpenseCategoryFormPage extends StatefulWidget {
       _ExpenseCategoryFormPageState();
 }
 
-class _ExpenseCategoryFormPageState
-    extends State<ExpenseCategoryFormPage> {
+class _ExpenseCategoryFormPageState extends State<ExpenseCategoryFormPage> {
   static const primary = Color(0xFF087F5B);
 
   final _formKey = GlobalKey<FormState>();
@@ -139,9 +138,7 @@ class _ExpenseCategoryFormPageState
           foregroundColor: const Color(0xFF173B32),
           elevation: 0,
           title: Text(
-            widget.isEditing
-                ? 'تعديل تصنيف المصروفات'
-                : 'إضافة تصنيف جديد',
+            widget.isEditing ? 'تعديل تصنيف المصروفات' : 'إضافة تصنيف جديد',
             style: const TextStyle(
               fontFamily: 'Cairo',
               fontSize: 17,
@@ -149,8 +146,7 @@ class _ExpenseCategoryFormPageState
             ),
           ),
         ),
-        body: BlocConsumer<ExpenseCategoriesBloc,
-            ExpenseCategoriesState>(
+        body: BlocConsumer<ExpenseCategoriesBloc, ExpenseCategoriesState>(
           listener: (context, state) {
             final loadedCategory = state.selectedCategory;
             if (_isResolvingCategory &&
@@ -232,7 +228,6 @@ class _ExpenseCategoryFormPageState
                             children: [
                               _buildIntro(),
                               const SizedBox(height: 18),
-
                               _buildSection(
                                 title: 'المعلومات الأساسية',
                                 icon: Icons.info_outline,
@@ -255,8 +250,7 @@ class _ExpenseCategoryFormPageState
                                     ),
                                     const SizedBox(height: 14),
                                     _buildTextField(
-                                      controller:
-                                          _descriptionController,
+                                      controller: _descriptionController,
                                       label: 'الوصف',
                                       hint: 'وصف اختياري للتصنيف',
                                       icon: Icons.description_outlined,
@@ -265,15 +259,12 @@ class _ExpenseCategoryFormPageState
                                   ],
                                 ),
                               ),
-
                               const SizedBox(height: 16),
-
                               _buildSection(
                                 title: 'التصنيف الهرمي',
                                 icon: Icons.account_tree_outlined,
                                 child: Column(
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.start,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     DropdownButtonFormField<int?>(
                                       // ignore: deprecated_member_use
@@ -295,16 +286,13 @@ class _ExpenseCategoryFormPageState
                                         ),
                                         ...state.parents
                                             .where((item) =>
-                                                item.id !=
-                                                _loadedCategory?.id)
+                                                item.id != _loadedCategory?.id)
                                             .map(
-                                              (item) =>
-                                                  DropdownMenuItem<int?>(
+                                              (item) => DropdownMenuItem<int?>(
                                                 value: item.id,
                                                 child: Text(
                                                   item.name,
-                                                  style:
-                                                      const TextStyle(
+                                                  style: const TextStyle(
                                                     fontFamily: 'Cairo',
                                                   ),
                                                 ),
@@ -319,26 +307,21 @@ class _ExpenseCategoryFormPageState
                                     ),
                                     const SizedBox(height: 14),
                                     _buildTextField(
-                                      controller:
-                                          _sortOrderController,
+                                      controller: _sortOrderController,
                                       label: 'ترتيب العرض',
                                       hint: '0',
                                       icon: Icons.sort,
-                                      keyboardType:
-                                          TextInputType.number,
+                                      keyboardType: TextInputType.number,
                                     ),
                                   ],
                                 ),
                               ),
-
                               const SizedBox(height: 16),
-
                               _buildSection(
                                 title: 'المظهر',
                                 icon: Icons.palette_outlined,
                                 child: Column(
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.start,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     const Text(
                                       'اختر أيقونة التصنيف',
@@ -353,14 +336,12 @@ class _ExpenseCategoryFormPageState
                                       runSpacing: 10,
                                       children: _icons.map((item) {
                                         final selected =
-                                            _selectedIcon ==
-                                                item['name'];
+                                            _selectedIcon == item['name'];
 
                                         return InkWell(
                                           onTap: () {
                                             setState(() {
-                                              _selectedIcon =
-                                                  item['name'];
+                                              _selectedIcon = item['name'];
                                             });
                                           },
                                           borderRadius:
@@ -372,11 +353,9 @@ class _ExpenseCategoryFormPageState
                                               color: selected
                                                   ? primary.withValues(
                                                       alpha: 0.12)
-                                                  : const Color(
-                                                      0xFFF5F8F6),
+                                                  : const Color(0xFFF5F8F6),
                                               borderRadius:
-                                                  BorderRadius.circular(
-                                                      12),
+                                                  BorderRadius.circular(12),
                                               border: Border.all(
                                                 color: selected
                                                     ? primary
@@ -408,8 +387,7 @@ class _ExpenseCategoryFormPageState
                                       runSpacing: 12,
                                       children: _colors.map((hex) {
                                         final color = _parseColor(hex);
-                                        final selected =
-                                            _selectedColor == hex;
+                                        final selected = _selectedColor == hex;
 
                                         return InkWell(
                                           onTap: () {
@@ -446,9 +424,7 @@ class _ExpenseCategoryFormPageState
                                   ],
                                 ),
                               ),
-
                               const SizedBox(height: 16),
-
                               _buildSection(
                                 title: 'الإعدادات',
                                 icon: Icons.settings_outlined,
@@ -483,7 +459,6 @@ class _ExpenseCategoryFormPageState
                       ),
                     ),
                   ),
-
                   _buildBottomActions(state),
                 ],
               ),
@@ -686,9 +661,7 @@ class _ExpenseCategoryFormPageState
           children: [
             Expanded(
               child: OutlinedButton(
-                onPressed: state.isSaving
-                    ? null
-                    : () => context.pop(),
+                onPressed: state.isSaving ? null : () => context.pop(),
                 style: OutlinedButton.styleFrom(
                   padding: const EdgeInsets.symmetric(vertical: 15),
                   side: const BorderSide(color: primary),

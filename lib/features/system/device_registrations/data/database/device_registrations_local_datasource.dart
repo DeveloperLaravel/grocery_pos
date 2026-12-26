@@ -1,4 +1,3 @@
-
 import '../models/device_registration_model.dart';
 
 abstract interface class DeviceRegistrationsLocalDataSource {

@@ -1,4 +1,3 @@
-
 import '../models/discount_rule_model.dart';
 
 abstract class DiscountRuleLocalDataSource {

@@ -1,4 +1,3 @@
-
 import 'package:fpdart/fpdart.dart';
 import 'package:injectable/injectable.dart';
 
@@ -47,7 +46,8 @@ class GetSyncLogs {
   TaskEither<Exception, List<SyncLog>> call({
     int limit = 100,
     int offset = 0,
-  }) => repository.getAll(limit: limit, offset: offset);
+  }) =>
+      repository.getAll(limit: limit, offset: offset);
 }
 
 @lazySingleton
@@ -76,10 +76,11 @@ class GetSyncLogsByEntity {
   TaskEither<Exception, List<SyncLog>> call({
     required String entityType,
     required String entityId,
-  }) => repository.getByEntity(
-    entityType: entityType,
-    entityId: entityId,
-  );
+  }) =>
+      repository.getByEntity(
+        entityType: entityType,
+        entityId: entityId,
+      );
 }
 
 @lazySingleton
@@ -89,7 +90,8 @@ class GetSuccessfulSyncLogs {
 
   TaskEither<Exception, List<SyncLog>> call({
     int limit = 100,
-  }) => repository.getSuccessful(limit: limit);
+  }) =>
+      repository.getSuccessful(limit: limit);
 }
 
 @lazySingleton
@@ -99,7 +101,8 @@ class GetFailedSyncLogs {
 
   TaskEither<Exception, List<SyncLog>> call({
     int limit = 100,
-  }) => repository.getFailed(limit: limit);
+  }) =>
+      repository.getFailed(limit: limit);
 }
 
 @lazySingleton
@@ -125,8 +128,7 @@ class GetAverageSyncDuration {
   final SyncLogsRepository repository;
   GetAverageSyncDuration(this.repository);
 
-  TaskEither<Exception, double?> call() =>
-      repository.getAverageDuration();
+  TaskEither<Exception, double?> call() => repository.getAverageDuration();
 }
 
 @lazySingleton
@@ -143,6 +145,5 @@ class DeleteSyncLog {
   final SyncLogsRepository repository;
   DeleteSyncLog(this.repository);
 
-  TaskEither<Exception, int> call(int id) =>
-      repository.deleteLog(id);
+  TaskEither<Exception, int> call(int id) => repository.deleteLog(id);
 }

@@ -1,4 +1,3 @@
-
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import '../../domain/entities/purchase_payment.dart';
@@ -13,21 +12,13 @@ sealed class PurchasePaymentState with _$PurchasePaymentState {
 
   const factory PurchasePaymentState.loaded({
     @Default([]) List<PurchasePayment> payments,
-
     PurchasePayment? selectedPayment,
-
     @Default(0.0) double totalPaid,
-
     @Default(0) int paymentCount,
-
     int? activeOrderId,
-
     @Default(false) bool isSaving,
-
     @Default(false) bool isDeleting,
-
     String? errorMessage,
-
     String? successMessage,
   }) = _Loaded;
 

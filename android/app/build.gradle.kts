@@ -15,8 +15,10 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.example.grocery_pos"
+        applicationId = providers.environmentVariable("GROCERY_APPLICATION_ID")
+            .getOrElse("com.example.grocery_pos")
+        manifestPlaceholders["storeLabel"] =
+            if (applicationId == "com.example.grocery_pos.activationtest") "متجري - اختبار التفعيل" else "متجري"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
@@ -25,11 +27,20 @@ android {
         versionName = flutter.versionName
     }
 
+    val releaseStore = providers.environmentVariable("GROCERY_KEYSTORE").orNull
+    signingConfigs {
+        if (releaseStore != null) {
+            create("production") {
+                storeFile = file(releaseStore)
+                storePassword = providers.environmentVariable("GROCERY_STORE_PASSWORD").get()
+                keyAlias = providers.environmentVariable("GROCERY_KEY_ALIAS").get()
+                keyPassword = providers.environmentVariable("GROCERY_KEY_PASSWORD").get()
+            }
+        }
+    }
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.findByName("production")
         }
     }
 }

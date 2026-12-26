@@ -6,5 +6,6 @@ import '../repositories/license_repository.dart';
 class ActivateLicense {
   final LicenseRepository repository;
   ActivateLicense(this.repository);
-  Future<LicenseEntity> call(String key) => repository.activate(key).run().then((r) => r.getOrElse((e) => throw e));
+  Future<LicenseEntity> call(String key) =>
+      repository.activate(key).run().then((r) => r.getOrElse((e) => throw e));
 }

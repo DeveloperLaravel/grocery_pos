@@ -1,8 +1,7 @@
-
 import 'dart:async';
 
-// ignore: depend_on_referenced_packages
-import 'package:bloc/bloc.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../domain/usecases/get_sale_items.dart';
 import 'package:injectable/injectable.dart';
 
 import '../../domain/entities/sale.dart';
@@ -18,6 +17,10 @@ class SalesBloc extends Bloc<SalesEvent, SalesState> {
   final GetAllSales _getSalesUseCase;
   final GetSaleById _getSaleDetailsUseCase;
   final CancelSale _cancelSaleUseCase;
+  final GetSaleItems _getItems;
+  int _detailsVersion = 0;
+  int _watchVersion = 0;
+  int _loadVersion = 0;
 
   StreamSubscription<List<Sale>>? _salesSubscription;
 
@@ -25,6 +28,7 @@ class SalesBloc extends Bloc<SalesEvent, SalesState> {
     this._getSalesUseCase,
     this._getSaleDetailsUseCase,
     this._cancelSaleUseCase,
+    this._getItems,
   ) : super(const SalesState()) {
     on<SalesEvent>(_onEvent);
   }
@@ -71,6 +75,7 @@ class SalesBloc extends Bloc<SalesEvent, SalesState> {
   Future<void> _onLoadRequested(
     Emitter<SalesState> emit,
   ) async {
+    final version = ++_loadVersion;
     emit(
       state.copyWith(
         isLoading: true,
@@ -83,12 +88,13 @@ class SalesBloc extends Bloc<SalesEvent, SalesState> {
         limit: state.limit,
       );
 
+      if (emit.isDone || version != _loadVersion) return;
       result.fold(
         (failure) {
           emit(
             state.copyWith(
               isLoading: false,
-              errorMessage: failure.toString(),
+              errorMessage: 'تعذر تحميل الفواتير',
             ),
           );
         },
@@ -103,10 +109,11 @@ class SalesBloc extends Bloc<SalesEvent, SalesState> {
         },
       );
     } catch (error) {
+      if (emit.isDone || version != _loadVersion) return;
       emit(
         state.copyWith(
           isLoading: false,
-          errorMessage: error.toString(),
+          errorMessage: 'تعذر تحديث الفواتير',
         ),
       );
     }
@@ -116,31 +123,35 @@ class SalesBloc extends Bloc<SalesEvent, SalesState> {
   Future<void> _onWatchRequested(
     Emitter<SalesState> emit,
   ) async {
+    final version = ++_watchVersion;
+    _loadVersion++;
     await _salesSubscription?.cancel();
+    if (isClosed || emit.isDone || version != _watchVersion) return;
 
     emit(
       state.copyWith(
         isWatching: true,
+        isLoading: state.sales.isEmpty,
         errorMessage: null,
       ),
     );
 
-    _salesSubscription = _getSalesUseCase.watch(
-      limit: state.limit,
-    ).listen(
-      (sales) {
-        if (!isClosed) {
-          add(SalesEvent.watchUpdated(sales));
-        }
-      },
-      onError: (Object error) {
-        if (!isClosed) {
-          add(
-            SalesEvent.watchFailed(error.toString()),
-          );
-        }
-      },
-    );
+    try {
+      _salesSubscription = _getSalesUseCase.watch(limit: state.limit).listen(
+        (sales) {
+          if (!isClosed && version == _watchVersion) {
+            add(SalesEvent.watchUpdated(sales));
+          }
+        },
+        onError: (Object _) {
+          if (!isClosed && version == _watchVersion) {
+            add(const SalesEvent.watchFailed('تعذر تحديث الفواتير'));
+          }
+        },
+      );
+    } catch (_) {
+      _onWatchFailed('تعذر بدء متابعة الفواتير', emit);
+    }
   }
 
   // تحديث القائمة عند تغير قاعدة البيانات
@@ -148,9 +159,11 @@ class SalesBloc extends Bloc<SalesEvent, SalesState> {
     List<Sale> sales,
     Emitter<SalesState> emit,
   ) {
+    _loadVersion++;
     emit(
       state.copyWith(
         sales: sales,
+        isLoading: false,
         isWatching: true,
         errorMessage: null,
       ),
@@ -165,6 +178,7 @@ class SalesBloc extends Bloc<SalesEvent, SalesState> {
     emit(
       state.copyWith(
         isWatching: false,
+        isLoading: false,
         errorMessage: message,
       ),
     );
@@ -195,7 +209,6 @@ class SalesBloc extends Bloc<SalesEvent, SalesState> {
       ),
     );
 
-    await _onLoadRequested(emit);
     await _onWatchRequested(emit);
   }
 
@@ -204,45 +217,36 @@ class SalesBloc extends Bloc<SalesEvent, SalesState> {
     int saleId,
     Emitter<SalesState> emit,
   ) async {
-    emit(
-      state.copyWith(
-        isLoadingDetails: true,
-        selectedSale: null,
-        errorMessage: null,
-      ),
-    );
-
+    final version = ++_detailsVersion;
+    emit(state.copyWith(
+      isLoadingDetails: true,
+      selectedSale: null,
+      selectedItems: const [],
+      errorMessage: null,
+    ));
     try {
-      final result = await _getSaleDetailsUseCase(
-        saleId,
-      );
-
-      result.fold(
-        (failure) {
-          emit(
-            state.copyWith(
-              isLoadingDetails: false,
-              errorMessage: failure.toString(),
-            ),
-          );
-        },
-        (sale) {
-          emit(
-            state.copyWith(
-              selectedSale: sale,
-              isLoadingDetails: false,
-              errorMessage: null,
-            ),
-          );
-        },
-      );
-    } catch (error) {
-      emit(
-        state.copyWith(
+      final result = await _getSaleDetailsUseCase(saleId);
+      if (emit.isDone || version != _detailsVersion) return;
+      final sale = result.fold((error) => throw error, (value) => value);
+      if (sale == null) {
+        emit(state.copyWith(
+            isLoadingDetails: false, errorMessage: 'الفاتورة غير موجودة'));
+        return;
+      }
+      final items = await _getItems(saleId);
+      if (emit.isDone || version != _detailsVersion) return;
+      emit(state.copyWith(
+        selectedSale: sale,
+        selectedItems: items.fold((error) => throw error, (value) => value),
+        isLoadingDetails: false,
+      ));
+    } catch (_) {
+      if (!emit.isDone && version == _detailsVersion) {
+        emit(state.copyWith(
           isLoadingDetails: false,
-          errorMessage: error.toString(),
-        ),
-      );
+          errorMessage: 'تعذر تحميل الفاتورة وبنودها',
+        ));
+      }
     }
   }
 
@@ -250,6 +254,7 @@ class SalesBloc extends Bloc<SalesEvent, SalesState> {
   void _onDetailsCleared(
     Emitter<SalesState> emit,
   ) {
+    _detailsVersion++;
     emit(
       state.clearSelectedSale(),
     );
@@ -260,6 +265,7 @@ class SalesBloc extends Bloc<SalesEvent, SalesState> {
     int saleId,
     Emitter<SalesState> emit,
   ) async {
+    if (state.isCancelling) return;
     emit(
       state.copyWith(
         isCancelling: true,
@@ -279,7 +285,7 @@ class SalesBloc extends Bloc<SalesEvent, SalesState> {
           emit(
             state.copyWith(
               isCancelling: false,
-              errorMessage: failure.toString(),
+              errorMessage: 'تعذر الإلغاء. استخدم المرتجعات للفاتورة المكتملة',
             ),
           );
         },
@@ -308,7 +314,7 @@ class SalesBloc extends Bloc<SalesEvent, SalesState> {
       emit(
         state.copyWith(
           isCancelling: false,
-          errorMessage: error.toString(),
+          errorMessage: 'تعذر إلغاء الفاتورة',
         ),
       );
     }
@@ -328,6 +334,9 @@ class SalesBloc extends Bloc<SalesEvent, SalesState> {
 
   @override
   Future<void> close() async {
+    _watchVersion++;
+    _loadVersion++;
+    _detailsVersion++;
     await _salesSubscription?.cancel();
     return super.close();
   }

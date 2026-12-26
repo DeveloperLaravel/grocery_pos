@@ -1,5 +1,3 @@
-
-
 import 'package:injectable/injectable.dart';
 
 import '../repositories/cashier_shift_repository.dart';
@@ -12,7 +10,7 @@ class CancelCashierShift {
 
   Future<int> run({
     required int shiftId,
-    required String reason,  
+    required String reason,
   }) {
     return repository.cancelShift(
       shiftId: shiftId,

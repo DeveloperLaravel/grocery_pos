@@ -1,4 +1,3 @@
-
 import 'package:drift/drift.dart';
 
 import '../master_data/parties/suppliers_table.dart';
@@ -29,9 +28,7 @@ class SupplierProducts extends Table {
         onDelete: KeyAction.restrict,
       )();
 
-  IntColumn get productUnitId => integer()
-      .nullable()
-      .references(
+  IntColumn get productUnitId => integer().nullable().references(
         ProductUnits,
         #id,
         onDelete: KeyAction.setNull,
@@ -44,15 +41,13 @@ class SupplierProducts extends Table {
   TextColumn get supplierProductCode =>
       text().nullable().withLength(max: 100)();
 
-  TextColumn get supplierBarcode =>
-      text().nullable().withLength(max: 100)();
+  TextColumn get supplierBarcode => text().nullable().withLength(max: 100)();
 
   // =====================================================
   // 4. Pricing
   // =====================================================
 
-  RealColumn get purchasePrice =>
-      real().withDefault(const Constant(0.0))();
+  RealColumn get purchasePrice => real().withDefault(const Constant(0.0))();
 
   // Minimum quantity accepted by supplier
 
@@ -68,25 +63,21 @@ class SupplierProducts extends Table {
   // 5. Delivery Information
   // =====================================================
 
-  IntColumn get deliveryDays =>
-      integer().withDefault(const Constant(0))();
+  IntColumn get deliveryDays => integer().withDefault(const Constant(0))();
 
   // =====================================================
   // 6. Preferences
   // =====================================================
 
-  BoolColumn get isPreferred =>
-      boolean().withDefault(const Constant(false))();
+  BoolColumn get isPreferred => boolean().withDefault(const Constant(false))();
 
-  BoolColumn get isActive =>
-      boolean().withDefault(const Constant(true))();
+  BoolColumn get isActive => boolean().withDefault(const Constant(true))();
 
   // =====================================================
   // 7. Purchase History
   // =====================================================
 
-  DateTimeColumn get lastPurchaseAt =>
-      dateTime().nullable()();
+  DateTimeColumn get lastPurchaseAt => dateTime().nullable()();
 
   RealColumn get lastPurchasedPrice =>
       real().withDefault(const Constant(0.0))();
@@ -101,11 +92,9 @@ class SupplierProducts extends Table {
   // 9. Audit
   // =====================================================
 
-  DateTimeColumn get createdAt =>
-      dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
 
-  DateTimeColumn get updatedAt =>
-      dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
 
   // =====================================================
   // 10. Unique Relationship

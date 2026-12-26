@@ -3,7 +3,6 @@ import 'package:injectable/injectable.dart';
 import '../entities/brand.dart';
 import '../repositories/brand_repository.dart';
 
-
 @lazySingleton
 class WatchAllBrands {
   final BrandRepository repository;

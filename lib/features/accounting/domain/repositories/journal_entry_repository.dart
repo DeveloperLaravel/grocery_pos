@@ -1,4 +1,3 @@
-
 import 'package:fpdart/fpdart.dart';
 
 import '../entities/journal_entry.dart';
@@ -35,4 +34,6 @@ abstract class JournalEntryRepository {
     DateTime from,
     DateTime to,
   );
+  TaskEither<String, int> changePosting(int id,
+      {required bool reverse, required String reason});
 }

@@ -14,8 +14,9 @@ class StockAdjustmentsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => getIt<StockAdjustmentsBloc>()
-        ..add(const StockAdjustmentsEvent.watchAll()),
+      create: (_) =>
+          getIt<StockAdjustmentsBloc>()
+            ..add(const StockAdjustmentsEvent.watchAll()),
       child: const _StockAdjustmentsView(),
     );
   }
@@ -33,13 +34,7 @@ class _StockAdjustmentsViewState extends State<_StockAdjustmentsView> {
   String _status = 'all';
   String _search = '';
 
-  static const _statuses = [
-    'all',
-    'draft',
-    'approved',
-    'applied',
-    'cancelled',
-  ];
+  static const _statuses = ['all', 'draft', 'approved', 'applied', 'cancelled'];
 
   @override
   void dispose() {
@@ -79,9 +74,9 @@ class _StockAdjustmentsViewState extends State<_StockAdjustmentsView> {
 
   List<StockAdjustment> _filtered(List<StockAdjustment> adjustments) {
     return adjustments.where((adjustment) {
-      final matchesSearch = adjustment.adjustmentNumber
-          .toLowerCase()
-          .contains(_search.toLowerCase());
+      final matchesSearch = adjustment.adjustmentNumber.toLowerCase().contains(
+        _search.toLowerCase(),
+      );
       final matchesStatus = _status == 'all' || adjustment.status == _status;
       return matchesSearch && matchesStatus;
     }).toList();
@@ -102,9 +97,9 @@ class _StockAdjustmentsViewState extends State<_StockAdjustmentsView> {
             ..hideCurrentSnackBar()
             ..showSnackBar(SnackBar(content: Text(message)));
           if (state.successMessage != null) {
-            context
-                .read<StockAdjustmentsBloc>()
-                .add(const StockAdjustmentsEvent.clearMessages());
+            context.read<StockAdjustmentsBloc>().add(
+              const StockAdjustmentsEvent.clearMessages(),
+            );
           }
         }
       },
@@ -117,9 +112,9 @@ class _StockAdjustmentsViewState extends State<_StockAdjustmentsView> {
             actions: [
               IconButton(
                 tooltip: 'تحديث',
-                onPressed: () => context
-                    .read<StockAdjustmentsBloc>()
-                    .add(const StockAdjustmentsEvent.watchAll()),
+                onPressed: () => context.read<StockAdjustmentsBloc>().add(
+                  const StockAdjustmentsEvent.watchAll(),
+                ),
                 icon: const Icon(Icons.refresh_rounded),
               ),
             ],
@@ -174,9 +169,9 @@ class _StockAdjustmentsViewState extends State<_StockAdjustmentsView> {
                   child: _MessageView(
                     message: state.errorMessage!,
                     actionLabel: 'إعادة المحاولة',
-                    onAction: () => context
-                        .read<StockAdjustmentsBloc>()
-                        .add(const StockAdjustmentsEvent.watchAll()),
+                    onAction: () => context.read<StockAdjustmentsBloc>().add(
+                      const StockAdjustmentsEvent.watchAll(),
+                    ),
                   ),
                 )
               else if (adjustments.isEmpty)
@@ -187,14 +182,14 @@ class _StockAdjustmentsViewState extends State<_StockAdjustmentsView> {
                 Expanded(
                   child: RefreshIndicator(
                     onRefresh: () async {
-                      context
-                          .read<StockAdjustmentsBloc>()
-                          .add(const StockAdjustmentsEvent.watchAll());
+                      context.read<StockAdjustmentsBloc>().add(
+                        const StockAdjustmentsEvent.watchAll(),
+                      );
                     },
                     child: ListView.separated(
                       padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
                       itemCount: adjustments.length,
-                      separatorBuilder: (_, __) => const SizedBox(height: 10),
+                      separatorBuilder: (_, _) => const SizedBox(height: 10),
                       itemBuilder: (context, index) {
                         final adjustment = adjustments[index];
                         return Card(
@@ -202,8 +197,9 @@ class _StockAdjustmentsViewState extends State<_StockAdjustmentsView> {
                             onTap: () => _showDetails(context, adjustment),
                             title: Text(
                               adjustment.adjustmentNumber,
-                              style:
-                                  const TextStyle(fontWeight: FontWeight.bold),
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
                             subtitle: Padding(
                               padding: const EdgeInsets.only(top: 6),
@@ -222,10 +218,7 @@ class _StockAdjustmentsViewState extends State<_StockAdjustmentsView> {
                                 adjustment.adjustmentType == 'increase'
                                     ? Icons.add_rounded
                                     : Icons.remove_rounded,
-                                color: _statusColor(
-                                  adjustment.status,
-                                  colors,
-                                ),
+                                color: _statusColor(adjustment.status, colors),
                               ),
                             ),
                             trailing: Row(
@@ -264,29 +257,19 @@ class _StockAdjustmentsViewState extends State<_StockAdjustmentsView> {
   ) {
     final actions = <PopupMenuEntry<String>>[];
     if (adjustment.status == 'draft') {
-      actions.add(
-        const PopupMenuItem(value: 'approve', child: Text('اعتماد')),
-      );
+      actions.add(const PopupMenuItem(value: 'approve', child: Text('اعتماد')));
     }
     if (adjustment.status == 'approved') {
-      actions.add(
-        const PopupMenuItem(value: 'apply', child: Text('تطبيق')),
-      );
+      actions.add(const PopupMenuItem(value: 'apply', child: Text('تطبيق')));
     }
     if (adjustment.status == 'draft' || adjustment.status == 'approved') {
-      actions.add(
-        const PopupMenuItem(value: 'cancel', child: Text('إلغاء')),
-      );
+      actions.add(const PopupMenuItem(value: 'cancel', child: Text('إلغاء')));
     }
     if (actions.isEmpty) return const SizedBox(width: 8);
 
     return PopupMenuButton<String>(
       enabled: !state.isProcessing,
-      onSelected: (action) => _confirmAction(
-        context,
-        adjustment,
-        action,
-      ),
+      onSelected: (action) => _confirmAction(context, adjustment, action),
       itemBuilder: (_) => actions,
     );
   }
@@ -341,11 +324,13 @@ class _StockAdjustmentsViewState extends State<_StockAdjustmentsView> {
           children: [
             Text('الحالة: ${_statusLabel(adjustment.status)}'),
             Text(
-                'النوع: ${adjustment.adjustmentType == 'increase' ? 'زيادة' : 'نقص'}'),
+              'النوع: ${adjustment.adjustmentType == 'increase' ? 'زيادة' : 'نقص'}',
+            ),
             Text('المخزن: ${adjustment.storeId}'),
             Text('السبب: ${adjustment.reasonType}'),
             Text(
-                'التاريخ: ${DateFormat.yMd().format(adjustment.adjustmentDate)}'),
+              'التاريخ: ${DateFormat.yMd().format(adjustment.adjustmentDate)}',
+            ),
             if (adjustment.note?.isNotEmpty == true)
               Text('ملاحظات: ${adjustment.note}'),
           ],
@@ -362,11 +347,7 @@ class _StockAdjustmentsViewState extends State<_StockAdjustmentsView> {
 }
 
 class _MessageView extends StatelessWidget {
-  const _MessageView({
-    required this.message,
-    this.actionLabel,
-    this.onAction,
-  });
+  const _MessageView({required this.message, this.actionLabel, this.onAction});
 
   final String message;
   final String? actionLabel;
@@ -381,10 +362,7 @@ class _MessageView extends StatelessWidget {
           Text(message),
           if (actionLabel != null && onAction != null) ...[
             const SizedBox(height: 12),
-            OutlinedButton(
-              onPressed: onAction,
-              child: Text(actionLabel!),
-            ),
+            OutlinedButton(onPressed: onAction, child: Text(actionLabel!)),
           ],
         ],
       ),

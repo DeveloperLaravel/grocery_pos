@@ -1,3 +1,5 @@
+import '../../../../core/error/failure.dart';
+import '../../../../core/licensing/claims/license_claims.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:injectable/injectable.dart';
 import '../../../../core/licensing/device/device_fingerprint_service.dart';
@@ -17,19 +19,24 @@ class LicenseRepositoryImpl implements LicenseRepository {
   final DeviceFingerprintService fingerprint;
   LicenseRepositoryImpl(
       this.local, this.remote, this.validator, this.fingerprint);
-  TaskEither<Exception, T> _try<T>(Future<T> Function() work) =>
-      TaskEither.tryCatch(work, (e, _) => Exception(e.toString()));
+  TaskEither<Failure, T> _try<T>(Future<T> Function() work) =>
+      TaskEither.tryCatch(
+          work, (e, _) => e is Failure ? e : const LicenseFailure());
   @override
-  TaskEither<Exception, LicenseEntity?> getCurrent() => _try(local.getCurrent);
+  TaskEither<Failure, LicenseEntity?> getCurrent() => _try(local.getCurrent);
   @override
-  TaskEither<Exception, LicenseEntity> activateOffline(
+  TaskEither<Failure, LicenseEntity> activateOffline(
           {required LicenseEntity license}) =>
+      _install(license, true);
+
+  TaskEither<Failure, LicenseEntity> _install(
+          LicenseEntity license, bool offline) =>
       _try(() async {
         final currentFingerprint = await fingerprint.getFingerprint();
-        final claims = await validator.validateClaims(license,
+        final claims = await validator.checked(license,
+            firstActivation: await local.getCurrent() == null,
             deviceFingerprint: currentFingerprint);
-        if (claims == null)
-          throw StateError('Invalid, expired, or device-bound license.');
+
         final model = LicenseModel(
             licenseKey: claims.licenseKey,
             payload: license.payload,
@@ -38,7 +45,7 @@ class LicenseRepositoryImpl implements LicenseRepository {
             issuedAt: claims.issuedAt,
             expiresAt: claims.expiresAt,
             maxDevices: claims.maxDevices,
-            isOffline: true,
+            isOffline: offline,
             deviceFingerprint: currentFingerprint);
         final id = await local.saveWithDevice(model, currentFingerprint);
         return LicenseModel(
@@ -50,47 +57,79 @@ class LicenseRepositoryImpl implements LicenseRepository {
             issuedAt: claims.issuedAt,
             expiresAt: claims.expiresAt,
             maxDevices: claims.maxDevices,
-            isOffline: true,
+            isOffline: offline,
             deviceFingerprint: model.deviceFingerprint);
       });
   @override
-  TaskEither<Exception, LicenseEntity> activate(String key) => _try(() async {
-        final response =
-            await remote.activate(key, await fingerprint.getFingerprint());
-        return (await activateOffline(
-                    license: LicenseModel(
-                        licenseKey: response.licenseKey,
-                        payload: response.payload,
-                        signature: response.signature,
-                        status: 'active',
-                        issuedAt: DateTime.now().toUtc(),
-                        expiresAt: DateTime.now().toUtc(),
-                        maxDevices: 1,
-                        isOffline: false))
-                .run())
-            .getOrElse((e) => throw e);
+  TaskEither<Failure, LicenseEntity> activate(String key) =>
+      _online(key.trim());
+
+  @override
+  TaskEither<Failure, LicenseEntity> renew() => _online(null);
+
+  TaskEither<Failure, LicenseEntity> _online(String? key) => _try(() async {
+        final id = await fingerprint.getFingerprint();
+        final currentKey = key ?? (await local.getCurrent())?.licenseKey;
+        if (currentKey == null || currentKey.isEmpty) {
+          throw const LicenseFailure();
+        }
+        final response = key == null
+            ? await remote.renew(currentKey, id)
+            : await remote.activate(currentKey, id);
+        final claims = LicenseClaims.fromPayload(response.payload);
+        final result = await _install(
+                LicenseModel(
+                  licenseKey: currentKey,
+                  payload: response.payload,
+                  signature: response.signature,
+                  status: 'pending',
+                  issuedAt: claims.issuedAt,
+                  expiresAt: claims.expiresAt,
+                  maxDevices: claims.maxDevices,
+                  isOffline: false,
+                ),
+                false)
+            .run();
+        return result.getOrElse((failure) => throw failure);
       });
+
   @override
-  TaskEither<Exception, LicenseEntity> renew() =>
-      _try(() async => throw UnsupportedError('Renewal is not configured.'));
-  @override
-  TaskEither<Exception, bool> validate() => _try(() async {
+  TaskEither<Failure, bool> validate() => _try(() async {
         final license = await local.getCurrent();
-        if (license == null) return false;
-        return await validator.validateClaims(
-              license,
-              deviceFingerprint: await fingerprint.getFingerprint(),
-            ) !=
-            null;
+        if (license == null ||
+            license.id == null ||
+            license.status != 'active') {
+          return false;
+        }
+        final id = await fingerprint.getFingerprint();
+        if (id != license.deviceFingerprint) return false;
+        final device = await local.findDevice(license.id!, id);
+        if (device == null || !device.isActive) return false;
+        try {
+          await validator.checked(license, deviceFingerprint: id);
+          return true;
+        } on LicenseFailure catch (e) {
+          if (e.code == 'expired') rethrow;
+          return false;
+        }
       });
   @override
-  TaskEither<Exception, List<LicenseDeviceEntity>> getDevices() =>
-      _try(() async {
+  TaskEither<Failure, List<LicenseDeviceEntity>> getDevices() => _try(() async {
         final license = await local.getCurrent();
         if (license?.id == null) return <LicenseDeviceEntity>[];
-        return local.getDevices(license!.id!);
+        final id = await fingerprint.getFingerprint();
+        final row = await local.findDevice(license!.id!, id);
+        return row == null
+            ? <LicenseDeviceEntity>[]
+            : <LicenseDeviceEntity>[row];
       });
   @override
-  TaskEither<Exception, bool> deactivateDevice(int id) =>
-      _try(() => local.deactivateDevice(id));
+  TaskEither<Failure, bool> deactivateDevice(int id) => _try(() async {
+        final current = await local.getCurrent();
+        if (current == null ||
+            current.deviceFingerprint != await fingerprint.getFingerprint()) {
+          return false;
+        }
+        return local.deactivateDevice(id);
+      });
 }

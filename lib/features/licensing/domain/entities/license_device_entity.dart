@@ -7,7 +7,12 @@ class LicenseDeviceEntity {
   final DateTime? lastValidatedAt;
   final bool isActive;
 
-  const LicenseDeviceEntity({required this.id, required this.licenseId,
-    required this.fingerprint, this.deviceName, required this.activatedAt,
-    this.lastValidatedAt, required this.isActive});
+  const LicenseDeviceEntity(
+      {required this.id,
+      required this.licenseId,
+      required this.fingerprint,
+      this.deviceName,
+      required this.activatedAt,
+      this.lastValidatedAt,
+      required this.isActive});
 }

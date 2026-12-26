@@ -1,8 +1,6 @@
-
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import '../../domain/entities/pos_settings.dart';
-
 
 part 'pos_settings_state.freezed.dart';
 

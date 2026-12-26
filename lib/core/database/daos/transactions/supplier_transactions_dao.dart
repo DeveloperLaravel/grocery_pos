@@ -4,8 +4,6 @@ import 'package:injectable/injectable.dart';
 import '../../app_database.dart';
 import '../../tables/transactions/supplier_transactions_table.dart';
 
-
-
 part 'supplier_transactions_dao.g.dart';
 
 @DriftAccessor(
@@ -14,8 +12,7 @@ part 'supplier_transactions_dao.g.dart';
   ],
 )
 @lazySingleton
-class SupplierTransactionsDao
-    extends DatabaseAccessor<AppDatabase>
+class SupplierTransactionsDao extends DatabaseAccessor<AppDatabase>
     with _$SupplierTransactionsDaoMixin {
   SupplierTransactionsDao(super.db);
 
@@ -26,7 +23,7 @@ class SupplierTransactionsDao
   Future<int> insertTransaction(
     SupplierTransactionsCompanion transaction,
   ) {
-    return db.transaction(() async {
+    return attachedDatabase.transaction(() async {
       final id = await into(supplierTransactions).insert(
         transaction,
       );
@@ -46,7 +43,7 @@ class SupplierTransactionsDao
   Future<List<int>> insertTransactions(
     List<SupplierTransactionsCompanion> transactions,
   ) {
-    return db.transaction(() async {
+    return attachedDatabase.transaction(() async {
       final ids = <int>[];
 
       for (final transaction in transactions) {
@@ -57,9 +54,7 @@ class SupplierTransactionsDao
         ids.add(id);
       }
 
-      final supplierIds = transactions
-          .map((e) => e.supplierId.value)
-          .toSet();
+      final supplierIds = transactions.map((e) => e.supplierId.value).toSet();
 
       for (final supplierId in supplierIds) {
         await _recalculateSupplierBalances(supplierId);
@@ -102,8 +97,7 @@ class SupplierTransactionsDao
   Future<SupplierTransactionDb?> getTransactionById(
     int id,
   ) {
-    return (select(supplierTransactions)
-          ..where((t) => t.id.equals(id)))
+    return (select(supplierTransactions)..where((t) => t.id.equals(id)))
         .getSingleOrNull();
   }
 
@@ -185,8 +179,7 @@ class SupplierTransactionsDao
     return (select(supplierTransactions)
           ..where(
             (t) =>
-                t.sourceType.equals(sourceType) &
-                t.sourceId.equals(sourceId),
+                t.sourceType.equals(sourceType) & t.sourceId.equals(sourceId),
           ))
         .get();
   }
@@ -205,7 +198,7 @@ class SupplierTransactionsDao
     query.where((t) {
       Expression<bool> condition =
           t.transactionDate.isBiggerOrEqualValue(from) &
-          t.transactionDate.isSmallerOrEqualValue(to);
+              t.transactionDate.isSmallerOrEqualValue(to);
 
       if (supplierId != null) {
         condition = condition & t.supplierId.equals(supplierId);
@@ -232,8 +225,7 @@ class SupplierTransactionsDao
     final query = select(supplierTransactions);
 
     query.where((t) {
-      Expression<bool> condition =
-          t.transactionNumber.contains(keyword) |
+      Expression<bool> condition = t.transactionNumber.contains(keyword) |
           t.referenceNumber.contains(keyword) |
           t.description.contains(keyword);
 
@@ -263,8 +255,8 @@ class SupplierTransactionsDao
   // 14. Get Supplier Totals
   // =====================================================
 
-  Future<({int debit, int credit, int balance})>
-      getSupplierTotals(int supplierId) async {
+  Future<({int debit, int credit, int balance})> getSupplierTotals(
+      int supplierId) async {
     final query = selectOnly(supplierTransactions)
       ..addColumns([
         supplierTransactions.debitAmount.sum(),
@@ -368,8 +360,7 @@ class SupplierTransactionsDao
         balance += row.creditAmount - row.debitAmount;
       }
 
-      await (update(supplierTransactions)
-            ..where((t) => t.id.equals(row.id)))
+      await (update(supplierTransactions)..where((t) => t.id.equals(row.id)))
           .write(
         SupplierTransactionsCompanion(
           balanceAfter: Value(balance),
@@ -398,7 +389,7 @@ class SupplierTransactionsDao
     int? createdBy,
     String? notes,
   }) {
-    return db.transaction(() async {
+    return attachedDatabase.transaction(() async {
       final original = await (select(supplierTransactions)
             ..where((t) => t.id.equals(transactionId)))
           .getSingleOrNull();
@@ -417,8 +408,7 @@ class SupplierTransactionsDao
 
       final alreadyReversed = await (select(supplierTransactions)
             ..where(
-              (t) =>
-                  t.reversedTransactionId.equals(transactionId),
+              (t) => t.reversedTransactionId.equals(transactionId),
             ))
           .getSingleOrNull();
 

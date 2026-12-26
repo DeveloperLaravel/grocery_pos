@@ -1,4 +1,3 @@
-
 import 'dart:async';
 
 import 'package:fpdart/fpdart.dart';
@@ -10,8 +9,7 @@ import '../database/journal_entry_line_local_datasource.dart';
 import '../mappers/journal_entry_line_mapper.dart';
 
 @LazySingleton(as: JournalEntryLineRepository)
-class JournalEntryLineRepositoryImpl
-    implements JournalEntryLineRepository {
+class JournalEntryLineRepositoryImpl implements JournalEntryLineRepository {
   final JournalEntryLineLocalDataSource _local;
 
   JournalEntryLineRepositoryImpl(this._local);
@@ -59,19 +57,19 @@ class JournalEntryLineRepositoryImpl
     int entryId,
   ) {
     return _local.watchLinesByEntry(entryId).transform(
-      StreamTransformer.fromHandlers(
-        handleData: (data, sink) {
-          sink.add(
-            Either.right(
-              data.map(JournalEntryLineMapper.fromDb).toList(),
-            ),
-          );
-        },
-        handleError: (error, stackTrace, sink) {
-          sink.add(Either.left(error.toString()));
-        },
-      ),
-    );
+          StreamTransformer.fromHandlers(
+            handleData: (data, sink) {
+              sink.add(
+                Either.right(
+                  data.map(JournalEntryLineMapper.fromDb).toList(),
+                ),
+              );
+            },
+            handleError: (error, stackTrace, sink) {
+              sink.add(Either.left(error.toString()));
+            },
+          ),
+        );
   }
 
   @override

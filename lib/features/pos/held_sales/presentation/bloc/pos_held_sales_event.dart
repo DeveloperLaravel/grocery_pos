@@ -1,4 +1,3 @@
-
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import '../../domain/entities/pos_held_sale_details.dart';
@@ -24,8 +23,7 @@ sealed class PosHeldSalesEvent with _$PosHeldSalesEvent {
   }) = WatchHeldSalesEvent;
 
   // Stop watching
-  const factory PosHeldSalesEvent.stopWatching() =
-      StopWatchingHeldSales;
+  const factory PosHeldSalesEvent.stopWatching() = StopWatchingHeldSales;
 
   // Get sale by id
   const factory PosHeldSalesEvent.getById({

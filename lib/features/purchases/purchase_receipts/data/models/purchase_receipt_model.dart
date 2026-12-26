@@ -1,4 +1,3 @@
-
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import '../../../../../core/database/app_database.dart';
@@ -55,9 +54,7 @@ abstract class PurchaseReceiptModel with _$PurchaseReceiptModel {
       internalNotes: entity.internalNotes,
       createdAt: entity.createdAt,
       updatedAt: entity.updatedAt,
-      items: entity.items
-          .map(PurchaseReceiptItemModel.fromEntity)
-          .toList(),
+      items: entity.items.map(PurchaseReceiptItemModel.fromEntity).toList(),
     );
   }
 

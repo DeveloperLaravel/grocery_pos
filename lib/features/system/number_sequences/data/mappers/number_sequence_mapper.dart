@@ -1,4 +1,3 @@
-
 import '../../../../../core/database/app_database.dart';
 import '../../domain/entities/number_sequence.dart';
 import '../models/number_sequence_model.dart';

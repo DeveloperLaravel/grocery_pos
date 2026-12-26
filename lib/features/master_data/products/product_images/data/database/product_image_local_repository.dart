@@ -1,7 +1,4 @@
-
-
 import '../../../../../../core/database/app_database.dart';
-
 
 abstract class ProductImageLocalRepository {
   Future<List<ProductImageDb>> getProductImages(int productId);

@@ -1,9 +1,7 @@
-
 import 'package:injectable/injectable.dart';
 
 import '../entities/customer.dart';
 import '../repositories/customer_repository.dart';
-
 
 @lazySingleton
 class UpdateCustomerUseCase {

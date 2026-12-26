@@ -1,4 +1,3 @@
-
 import 'package:fpdart/fpdart.dart';
 import 'package:injectable/injectable.dart';
 
@@ -78,8 +77,7 @@ class SupplierProductsRepositoryImpl implements SupplierProductsRepository {
     int productId,
   ) {
     return _execute(() async {
-      final products =
-          await _localDataSource.getPreferredSuppliers(productId);
+      final products = await _localDataSource.getPreferredSuppliers(productId);
       return SupplierProductMapper.toEntityList(
         SupplierProductMapper.fromDbList(products),
       );

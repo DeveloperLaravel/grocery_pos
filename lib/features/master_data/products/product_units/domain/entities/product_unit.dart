@@ -1,4 +1,3 @@
-
 abstract class ProductUnit {
   const ProductUnit();
 

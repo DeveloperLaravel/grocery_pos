@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -19,12 +18,10 @@ class AddCashMovementPage extends StatefulWidget {
   });
 
   @override
-  State<AddCashMovementPage> createState() =>
-      _AddCashMovementPageState();
+  State<AddCashMovementPage> createState() => _AddCashMovementPageState();
 }
 
-class _AddCashMovementPageState
-    extends State<AddCashMovementPage> {
+class _AddCashMovementPageState extends State<AddCashMovementPage> {
   final _formKey = GlobalKey<FormState>();
 
   final _amountController = TextEditingController();
@@ -119,8 +116,7 @@ class _AddCashMovementPageState
             Navigator.of(context).pop(true);
           }
 
-          if (state.errorMessage != null &&
-              state.hasError) {
+          if (state.errorMessage != null && state.hasError) {
             _submitted = false;
 
             ScaffoldMessenger.of(context).showSnackBar(
@@ -138,25 +134,16 @@ class _AddCashMovementPageState
               padding: const EdgeInsets.all(16),
               children: [
                 _buildHeader(colors),
-
                 const SizedBox(height: 22),
-
                 _sectionTitle('نوع الحركة'),
-
                 const SizedBox(height: 12),
-
                 _buildMovementTypes(),
-
                 const SizedBox(height: 22),
-
                 _sectionTitle('بيانات الحركة'),
-
                 const SizedBox(height: 12),
-
                 TextFormField(
                   controller: _amountController,
-                  keyboardType:
-                      const TextInputType.numberWithOptions(
+                  keyboardType: const TextInputType.numberWithOptions(
                     decimal: true,
                   ),
                   inputFormatters: [
@@ -184,9 +171,7 @@ class _AddCashMovementPageState
                     return null;
                   },
                 ),
-
                 const SizedBox(height: 16),
-
                 TextFormField(
                   controller: _reasonController,
                   maxLength: 250,
@@ -202,9 +187,7 @@ class _AddCashMovementPageState
                     return null;
                   },
                 ),
-
                 const SizedBox(height: 10),
-
                 TextFormField(
                   controller: _descriptionController,
                   maxLines: 3,
@@ -215,21 +198,13 @@ class _AddCashMovementPageState
                     prefixIcon: Icon(Icons.notes_rounded),
                   ),
                 ),
-
                 const SizedBox(height: 20),
-
                 _sectionTitle('طريقة الدفع'),
-
                 const SizedBox(height: 12),
-
                 _buildPaymentMethods(),
-
                 const SizedBox(height: 20),
-
                 _buildInformationCard(colors),
-
                 const SizedBox(height: 24),
-
                 SizedBox(
                   height: 52,
                   child: FilledButton.icon(
@@ -251,7 +226,6 @@ class _AddCashMovementPageState
                     ),
                   ),
                 ),
-
                 const SizedBox(height: 30),
               ],
             ),
@@ -353,9 +327,7 @@ class _AddCashMovementPageState
                   : colors.surface,
               borderRadius: BorderRadius.circular(13),
               border: Border.all(
-                color: selected
-                    ? colors.primary
-                    : colors.outlineVariant,
+                color: selected ? colors.primary : colors.outlineVariant,
                 width: selected ? 1.5 : 1,
               ),
             ),
@@ -364,9 +336,7 @@ class _AddCashMovementPageState
                 Icon(
                   item.$3,
                   size: 20,
-                  color: selected
-                      ? colors.primary
-                      : colors.onSurfaceVariant,
+                  color: selected ? colors.primary : colors.onSurfaceVariant,
                 ),
                 const SizedBox(width: 8),
                 Expanded(
@@ -374,11 +344,8 @@ class _AddCashMovementPageState
                     item.$2,
                     style: TextStyle(
                       fontSize: 11,
-                      fontWeight:
-                          selected ? FontWeight.bold : FontWeight.w500,
-                      color: selected
-                          ? colors.primary
-                          : colors.onSurface,
+                      fontWeight: selected ? FontWeight.bold : FontWeight.w500,
+                      color: selected ? colors.primary : colors.onSurface,
                     ),
                   ),
                 ),

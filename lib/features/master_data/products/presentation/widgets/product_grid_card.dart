@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 import '../../../../../app/theme/app_colors.dart';
@@ -95,9 +94,7 @@ class ProductGridCard extends StatelessWidget {
                       bottom: 10,
                       right: 10,
                       child: ProductStatusBadge(
-                        label: isOutOfStock
-                            ? 'نفد المخزون'
-                            : 'مخزون منخفض',
+                        label: isOutOfStock ? 'نفد المخزون' : 'مخزون منخفض',
                         color: stockColor,
                       ),
                     ),
@@ -120,18 +117,14 @@ class ProductGridCard extends StatelessWidget {
                       color: colors.onSurface,
                     ),
                   ),
-
                   const SizedBox(height: 5),
-
                   Text(
                     productTypeLabel(product.productType),
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: colors.onSurfaceVariant,
                     ),
                   ),
-
                   const SizedBox(height: 9),
-
                   Row(
                     children: [
                       Expanded(
@@ -143,7 +136,6 @@ class ProductGridCard extends StatelessWidget {
                           ),
                         ),
                       ),
-
                       Flexible(
                         child: Text(
                           '${product.quantity} ${product.baseUnit}',

@@ -13,26 +13,13 @@ abstract class Tax with _$Tax {
     required int id,
     required String name,
     String? code,
-
-    @Default(TaxType.percentage)
-    TaxType taxType,
-
+    @Default(TaxType.percentage) TaxType taxType,
     required double rate,
-
-    @Default(false)
-    bool isInclusive,
-
-    @Default(false)
-    bool isCompound,
-
-    @Default(false)
-    bool isDefault,
-
-    @Default(true)
-    bool isActive,
-
+    @Default(false) bool isInclusive,
+    @Default(false) bool isCompound,
+    @Default(false) bool isDefault,
+    @Default(true) bool isActive,
     String? description,
-
     required DateTime createdAt,
     DateTime? updatedAt,
   }) = _Tax;

@@ -1,4 +1,3 @@
-
 import 'package:fpdart/fpdart.dart';
 import 'package:injectable/injectable.dart';
 
@@ -9,8 +8,7 @@ import '../models/number_sequence_model.dart';
 import '../mappers/number_sequence_mapper.dart';
 
 @LazySingleton(as: NumberSequencesRepository)
-class NumberSequencesRepositoryImpl
-    implements NumberSequencesRepository {
+class NumberSequencesRepositoryImpl implements NumberSequencesRepository {
   final NumberSequencesLocalDataSource local;
 
   NumberSequencesRepositoryImpl(this.local);
@@ -52,8 +50,8 @@ class NumberSequencesRepositoryImpl
   @override
   Stream<List<NumberSequence>> watchAllSequences() {
     return local.watchAllSequences().map(
-      (items) => items.map((e) => e.toEntity()).toList(),
-    );
+          (items) => items.map((e) => e.toEntity()).toList(),
+        );
   }
 
   @override

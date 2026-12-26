@@ -1,4 +1,3 @@
-
 import 'package:injectable/injectable.dart';
 
 import '../../../../core/database/daos/returns/returns_dao.dart';
@@ -147,10 +146,18 @@ class ReturnsLocalDataSourceImpl implements ReturnsLocalDataSource {
   Future<void> recordRefund({
     required int returnId,
     required double amount,
+    required String operationKey,
+    required String method,
+    required int? shiftId,
+    required int expectedRefundedMillimes,
   }) {
     return _returnsDao.recordRefund(
       returnId: returnId,
       amount: amount,
+      operationKey: operationKey,
+      method: method,
+      shiftId: shiftId,
+      expectedRefundedMillimes: expectedRefundedMillimes,
     );
   }
 
@@ -358,4 +365,9 @@ class ReturnsLocalDataSourceImpl implements ReturnsLocalDataSource {
   Future<double> getTotalAmount(int returnId) {
     return _itemsDao.getTotalAmount(returnId);
   }
+
+  @override
+  Future<int> draftFromInvoice(
+          String invoice, String number, String disposition) =>
+      _returnsDao.draftFromInvoice(invoice, number, disposition);
 }

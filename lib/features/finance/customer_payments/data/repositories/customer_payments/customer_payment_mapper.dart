@@ -1,4 +1,3 @@
-
 import 'package:fpdart/fpdart.dart';
 import 'package:injectable/injectable.dart';
 
@@ -7,10 +6,8 @@ import '../../../domain/repositories/customer_payment_repository.dart';
 import '../../database/customer_payments/customer_payments_local_data_source_impl.dart';
 import '../../mappers/customer_payment_mapper.dart';
 
-
 @LazySingleton(as: CustomerPaymentRepository)
-class CustomerPaymentRepositoryImpl
-    implements CustomerPaymentRepository {
+class CustomerPaymentRepositoryImpl implements CustomerPaymentRepository {
   final CustomerPaymentsLocalDataSource _local;
 
   CustomerPaymentRepositoryImpl(this._local);
@@ -64,8 +61,8 @@ class CustomerPaymentRepositoryImpl
   }
 
   @override
-  TaskEither<String, List<CustomerPayment>>
-      getPaymentsByCustomer(int customerId) {
+  TaskEither<String, List<CustomerPayment>> getPaymentsByCustomer(
+      int customerId) {
     return TaskEither.tryCatch(
       () async {
         final result = await _local.getPaymentsByCustomer(customerId);
@@ -77,8 +74,8 @@ class CustomerPaymentRepositoryImpl
   }
 
   @override
-  TaskEither<String, Stream<List<CustomerPayment>>>
-      watchPaymentsByCustomer(int customerId) {
+  TaskEither<String, Stream<List<CustomerPayment>>> watchPaymentsByCustomer(
+      int customerId) {
     return TaskEither.tryCatch(
       () async {
         return _local.watchPaymentsByCustomer(customerId).map(

@@ -1,3 +1,4 @@
+import 'widgets/supplier_product_delete_dialog.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -16,18 +17,13 @@ import 'widgets/supplier_product_search.dart';
 class SupplierProductsPage extends StatefulWidget {
   final int supplierId;
 
-  const SupplierProductsPage({
-    super.key,
-    required this.supplierId,
-  });
+  const SupplierProductsPage({super.key, required this.supplierId});
 
   @override
-  State<SupplierProductsPage> createState() =>
-      _SupplierProductsPageState();
+  State<SupplierProductsPage> createState() => _SupplierProductsPageState();
 }
 
-class _SupplierProductsPageState
-    extends State<SupplierProductsPage> {
+class _SupplierProductsPageState extends State<SupplierProductsPage> {
   String _searchQuery = '';
 
   // =====================================================
@@ -42,9 +38,7 @@ class _SupplierProductsPageState
   }
 
   @override
-  void didUpdateWidget(
-    covariant SupplierProductsPage oldWidget,
-  ) {
+  void didUpdateWidget(covariant SupplierProductsPage oldWidget) {
     super.didUpdateWidget(oldWidget);
 
     if (oldWidget.supplierId != widget.supplierId) {
@@ -59,10 +53,8 @@ class _SupplierProductsPageState
 
   void _watchSupplierProducts() {
     context.read<SupplierProductsBloc>().add(
-          SupplierProductsEvent.watchBySupplier(
-            supplierId: widget.supplierId,
-          ),
-        );
+      SupplierProductsEvent.watchBySupplier(supplierId: widget.supplierId),
+    );
   }
 
   // =====================================================
@@ -80,10 +72,7 @@ class _SupplierProductsPageState
   // =====================================================
 
   void _addProduct() {
-    AppNavigation.supplierProductAdd(
-      context,
-      widget.supplierId,
-    );
+    AppNavigation.supplierProductAdd(context, widget.supplierId);
   }
 
   void _editProduct(SupplierProduct product) {
@@ -107,52 +96,13 @@ class _SupplierProductsPageState
   // Delete
   // =====================================================
 
-  Future<void> _deleteProduct(
-    SupplierProduct product,
-  ) async {
-    final colors = Theme.of(context).colorScheme;
-
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) {
-        return AlertDialog(
-          icon: Icon(
-            Icons.delete_outline_rounded,
-            color: colors.error,
-            size: 32,
-          ),
-          title: const Text('حذف المنتج'),
-          content: const Text(
-            'هل أنت متأكد من حذف ارتباط المنتج بهذا المورد؟',
-          ),
-          actions: [
-            TextButton(
-              onPressed: () {
-                Navigator.of(dialogContext).pop(false);
-              },
-              child: const Text('إلغاء'),
-            ),
-            FilledButton(
-              style: FilledButton.styleFrom(
-                backgroundColor: colors.error,
-              ),
-              onPressed: () {
-                Navigator.of(dialogContext).pop(true);
-              },
-              child: const Text('حذف'),
-            ),
-          ],
-        );
-      },
-    );
-
+  Future<void> _deleteProduct(SupplierProduct product) async {
+    final confirmed = await confirmSupplierProductDelete(context);
     if (!mounted || confirmed != true) return;
 
     context.read<SupplierProductsBloc>().add(
-          SupplierProductsEvent.delete(
-            id: product.id,
-          ),
-        );
+      SupplierProductsEvent.delete(id: product.id),
+    );
   }
 
   // =====================================================
@@ -161,10 +111,8 @@ class _SupplierProductsPageState
 
   void _archiveProduct(SupplierProduct product) {
     context.read<SupplierProductsBloc>().add(
-          SupplierProductsEvent.archive(
-            id: product.id,
-          ),
-        );
+      SupplierProductsEvent.archive(id: product.id),
+    );
   }
 
   // =====================================================
@@ -175,14 +123,10 @@ class _SupplierProductsPageState
     final bloc = context.read<SupplierProductsBloc>();
 
     // الاستماع قبل إرسال الحدث حتى لا نفقد نتيجة التحميل.
-    final completed = bloc.stream.firstWhere(
-      (state) => !state.isLoading,
-    );
+    final completed = bloc.stream.firstWhere((state) => !state.isLoading);
 
     bloc.add(
-      SupplierProductsEvent.watchBySupplier(
-        supplierId: widget.supplierId,
-      ),
+      SupplierProductsEvent.watchBySupplier(supplierId: widget.supplierId),
     );
 
     await completed;
@@ -192,10 +136,7 @@ class _SupplierProductsPageState
   // Messages
   // =====================================================
 
-  void _showMessage(
-    BuildContext context,
-    SupplierProductsState state,
-  ) {
+  void _showMessage(BuildContext context, SupplierProductsState state) {
     final message = state.errorMessage ?? state.successMessage;
 
     if (message == null || message.isEmpty) return;
@@ -208,16 +149,14 @@ class _SupplierProductsPageState
       ..showSnackBar(
         SnackBar(
           content: Text(message),
-          backgroundColor: isError
-              ? colors.error
-              : colors.primary,
+          backgroundColor: isError ? colors.error : colors.primary,
           behavior: SnackBarBehavior.floating,
         ),
       );
 
     context.read<SupplierProductsBloc>().add(
-          const SupplierProductsEvent.clearMessages(),
-        );
+      const SupplierProductsEvent.clearMessages(),
+    );
   }
 
   // =====================================================
@@ -238,22 +177,16 @@ class _SupplierProductsPageState
           const SizedBox(width: 8),
         ],
       ),
-
       floatingActionButton: FloatingActionButton.extended(
         heroTag: 'supplier-products-add',
         onPressed: _addProduct,
         icon: const Icon(Icons.add_rounded),
         label: const Text('إضافة منتج'),
       ),
-
-      body: BlocConsumer<
-          SupplierProductsBloc,
-          SupplierProductsState>(
+      body: BlocConsumer<SupplierProductsBloc, SupplierProductsState>(
         listenWhen: (previous, current) {
-          return previous.successMessage !=
-                  current.successMessage ||
-              previous.errorMessage !=
-                  current.errorMessage;
+          return previous.successMessage != current.successMessage ||
+              previous.errorMessage != current.errorMessage;
         },
         listener: _showMessage,
         builder: (context, state) {
@@ -266,15 +199,9 @@ class _SupplierProductsPageState
 
               return Column(
                 children: [
-                  _buildHeader(
-                    state: state,
-                  ),
-
+                  _buildHeader(state: state),
                   Expanded(
-                    child: _buildBody(
-                      state: state,
-                      productNames: productNames,
-                    ),
+                    child: _buildBody(state: state, productNames: productNames),
                   ),
                 ],
               );
@@ -289,19 +216,13 @@ class _SupplierProductsPageState
   // Header
   // =====================================================
 
-  Widget _buildHeader({
-    required SupplierProductsState state,
-  }) {
+  Widget _buildHeader({required SupplierProductsState state}) {
     return Padding(
       padding: const EdgeInsets.all(16),
       child: Column(
         children: [
-          SupplierProductSearch(
-            onChanged: _onSearchChanged,
-          ),
-
+          SupplierProductSearch(onChanged: _onSearchChanged),
           const SizedBox(height: 14),
-
           Row(
             children: [
               _SummaryItem(
@@ -309,9 +230,7 @@ class _SupplierProductsPageState
                 value: state.products.length.toString(),
                 icon: Icons.inventory_2_outlined,
               ),
-
               const SizedBox(width: 10),
-
               _SummaryItem(
                 title: 'المفضلة',
                 value: state.products
@@ -320,9 +239,7 @@ class _SupplierProductsPageState
                     .toString(),
                 icon: Icons.star_outline_rounded,
               ),
-
               const SizedBox(width: 10),
-
               _SummaryItem(
                 title: 'النشطة',
                 value: state.products
@@ -351,14 +268,11 @@ class _SupplierProductsPageState
     final products = state.products.where((product) {
       if (query.isEmpty) return true;
 
-      final productName =
-          productNames[product.productId]?.toLowerCase() ?? '';
+      final productName = productNames[product.productId]?.toLowerCase() ?? '';
 
-      final supplierCode =
-          product.supplierProductCode?.toLowerCase() ?? '';
+      final supplierCode = product.supplierProductCode?.toLowerCase() ?? '';
 
-      final barcode =
-          product.supplierBarcode?.toLowerCase() ?? '';
+      final barcode = product.supplierBarcode?.toLowerCase() ?? '';
 
       return productName.contains(query) ||
           product.productId.toString().contains(query) ||
@@ -368,9 +282,7 @@ class _SupplierProductsPageState
 
     // Initial Loading
     if (state.isLoading && state.products.isEmpty) {
-      return const Center(
-        child: CircularProgressIndicator(),
-      );
+      return const Center(child: CircularProgressIndicator());
     }
 
     // Failure
@@ -392,35 +304,22 @@ class _SupplierProductsPageState
       onRefresh: _refresh,
       child: ListView.separated(
         physics: const AlwaysScrollableScrollPhysics(),
-
-        padding: const EdgeInsetsDirectional.fromSTEB(
-          16,
-          4,
-          16,
-          100,
-        ),
-
+        padding: const EdgeInsetsDirectional.fromSTEB(16, 4, 16, 100),
         itemCount: products.length,
-
-        separatorBuilder: (_, __) {
+        separatorBuilder: (_, _) {
           return const SizedBox(height: 10);
         },
-
         itemBuilder: (context, index) {
           final product = products[index];
 
           return SupplierProductCard(
             product: product,
-
-            productName: productNames[product.productId] ??
+            productName:
+                productNames[product.productId] ??
                 'المنتج رقم ${product.productId}',
-
             onTap: () => _showDetails(product),
-
             onEdit: () => _editProduct(product),
-
             onDelete: () => _deleteProduct(product),
-
             onArchive: () => _archiveProduct(product),
           );
         },
@@ -432,9 +331,7 @@ class _SupplierProductsPageState
   // Error State
   // =====================================================
 
-  Widget _buildErrorState(
-    SupplierProductsState state,
-  ) {
+  Widget _buildErrorState(SupplierProductsState state) {
     final colors = Theme.of(context).colorScheme;
 
     return Center(
@@ -443,22 +340,13 @@ class _SupplierProductsPageState
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              Icons.error_outline_rounded,
-              size: 55,
-              color: colors.error,
-            ),
-
+            Icon(Icons.error_outline_rounded, size: 55, color: colors.error),
             const SizedBox(height: 12),
-
             Text(
-              state.errorMessage ??
-                  'حدث خطأ أثناء تحميل منتجات المورد',
+              state.errorMessage ?? 'حدث خطأ أثناء تحميل منتجات المورد',
               textAlign: TextAlign.center,
             ),
-
             const SizedBox(height: 16),
-
             FilledButton.icon(
               onPressed: _watchSupplierProducts,
               icon: const Icon(Icons.refresh_rounded),
@@ -492,46 +380,27 @@ class _SummaryItem extends StatelessWidget {
 
     return Expanded(
       child: Container(
-        padding: const EdgeInsets.symmetric(
-          horizontal: 8,
-          vertical: 12,
-        ),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
         decoration: BoxDecoration(
           color: colors.surface,
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(
-            color: colors.outlineVariant,
-          ),
+          border: Border.all(color: colors.outlineVariant),
         ),
         child: Column(
           children: [
-            Icon(
-              icon,
-              size: 20,
-              color: colors.primary,
-            ),
-
+            Icon(icon, size: 20, color: colors.primary),
             const SizedBox(height: 6),
-
             Text(
               value,
-              style: const TextStyle(
-                fontSize: 17,
-                fontWeight: FontWeight.bold,
-              ),
+              style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
             ),
-
             const SizedBox(height: 3),
-
             Text(
               title,
               textAlign: TextAlign.center,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: 10,
-                color: colors.onSurfaceVariant,
-              ),
+              style: TextStyle(fontSize: 10, color: colors.onSurfaceVariant),
             ),
           ],
         ),

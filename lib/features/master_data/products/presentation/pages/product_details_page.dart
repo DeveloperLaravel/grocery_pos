@@ -1,18 +1,16 @@
+import 'package:grocery_pos/features/master_data/products/presentation/widgets/catalog_dialogs.dart';
+import 'package:grocery_pos/features/master_data/products/presentation/widgets/product_photo.dart';
+import 'package:grocery_pos/features/master_data/products/presentation/bloc/products_event.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
 
-import '../../../../../app/router/app_navigation.dart';
 import '../bloc/products_bloc.dart';
 import '../bloc/products_state.dart';
 
 class ProductDetailsPage extends StatelessWidget {
   final int productId;
 
-  const ProductDetailsPage({
-    super.key,
-    required this.productId,
-  });
+  const ProductDetailsPage({super.key, required this.productId});
 
   @override
   Widget build(BuildContext context) {
@@ -23,7 +21,7 @@ class ProductDetailsPage extends StatelessWidget {
           return Scaffold(
             appBar: AppBar(title: const Text('تفاصيل المنتج')),
             body: Center(
-            child: state.isLoading || state.status == ProductsStatus.initial
+              child: state.isLoading || state.status == ProductsStatus.initial
                   ? const CircularProgressIndicator()
                   : Column(
                       mainAxisSize: MainAxisSize.min,
@@ -34,7 +32,7 @@ class ProductDetailsPage extends StatelessWidget {
                         ),
                         const SizedBox(height: 12),
                         TextButton(
-                          onPressed: context.pop,
+                          onPressed: () => Navigator.pop(context),
                           child: const Text('رجوع'),
                         ),
                       ],
@@ -53,10 +51,14 @@ class ProductDetailsPage extends StatelessWidget {
             actions: [
               IconButton(
                 tooltip: 'تعديل المنتج',
-                onPressed: () => AppNavigation.productEdit(
-                  context,
-                  product.id,
-                ),
+                onPressed: () async {
+                  await productEditor(context, productId);
+                  if (context.mounted) {
+                    context.read<ProductsBloc>().add(
+                      ProductsEvent.getById(id: productId),
+                    );
+                  }
+                },
                 icon: const Icon(Icons.edit_outlined),
               ),
             ],
@@ -64,6 +66,14 @@ class ProductDetailsPage extends StatelessWidget {
           body: ListView(
             padding: const EdgeInsets.all(20),
             children: [
+              SizedBox(
+                height: 170,
+                child: StreamBuilder(
+                  stream: context.read<ProductsBloc>().catalog.watch(),
+                  builder: (_, s) =>
+                      ProductPhoto(s.data?.photos[productId], preview: true),
+                ),
+              ),
               _ProductInfoCard(
                 icon: Icons.inventory_2_outlined,
                 title: 'معلومات المنتج',
@@ -95,11 +105,11 @@ class ProductDetailsPage extends StatelessWidget {
                 children: [
                   _ProductInfoRow(
                     label: 'سعر التكلفة',
-                    value: product.costPrice.toStringAsFixed(2),
+                    value: product.costPrice.toStringAsFixed(3),
                   ),
                   _ProductInfoRow(
                     label: 'سعر البيع',
-                    value: product.salePrice.toStringAsFixed(2),
+                    value: product.salePrice.toStringAsFixed(3),
                   ),
                   _ProductInfoRow(
                     label: 'الكمية المتاحة',
@@ -123,28 +133,18 @@ class ProductDetailsPage extends StatelessWidget {
                   _ProductAction(
                     icon: Icons.photo_library_outlined,
                     label: 'صور المنتج',
-                    onTap: () => AppNavigation.productImages(
-                      context,
-                      product.id,
-                    ),
+                    onTap: () => imageEditor(context, productId),
                   ),
                   _ProductAction(
                     icon: Icons.straighten_outlined,
                     label: 'وحدات المنتج',
-                    onTap: () => AppNavigation.productUnits(
-                      context,
-                     
-                      productName: product.name, productId:  product.id,
-                    ),
+                    onTap: () => unitEditor(context, productId, product.name),
                   ),
                   _ProductAction(
                     icon: Icons.qr_code_2_rounded,
                     label: 'باركود المنتج',
-                    onTap: () => AppNavigation.productBarcodes(
-                      context,
-                      
-                      productName: product.name, productId: product.id,
-                    ),
+                    onTap: () =>
+                        barcodeEditor(context, productId, product.name),
                   ),
                 ],
               ),
@@ -195,8 +195,8 @@ class _ProductInfoCard extends StatelessWidget {
                 Text(
                   title,
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ],
             ),
@@ -213,10 +213,7 @@ class _ProductInfoRow extends StatelessWidget {
   final String label;
   final String value;
 
-  const _ProductInfoRow({
-    required this.label,
-    required this.value,
-  });
+  const _ProductInfoRow({required this.label, required this.value});
 
   @override
   Widget build(BuildContext context) {
@@ -230,16 +227,11 @@ class _ProductInfoRow extends StatelessWidget {
             child: Text(
               label,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
             ),
           ),
-          Expanded(
-            child: Text(
-              value,
-              textAlign: TextAlign.start,
-            ),
-          ),
+          Expanded(child: Text(value, textAlign: TextAlign.start)),
         ],
       ),
     );

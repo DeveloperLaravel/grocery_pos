@@ -1,4 +1,3 @@
-
 import 'package:injectable/injectable.dart';
 
 import '../../../../../core/database/app_database.dart';
@@ -25,9 +24,8 @@ class StockAdjustmentsLocalDataSourceImpl
   ) {
     return _database.stockAdjustmentsDao.createAdjustment(
       adjustment: StockAdjustmentsMapper.toCompanion(adjustment),
-      items: adjustment.items
-          .map(StockAdjustmentsMapper.itemToCompanion)
-          .toList(),
+      items:
+          adjustment.items.map(StockAdjustmentsMapper.itemToCompanion).toList(),
     );
   }
 
@@ -48,8 +46,7 @@ class StockAdjustmentsLocalDataSourceImpl
 
   @override
   Future<StockAdjustment?> getAdjustmentById(int id) async {
-    final result =
-        await _database.stockAdjustmentsDao.getAdjustmentById(id);
+    final result = await _database.stockAdjustmentsDao.getAdjustmentById(id);
 
     if (result == null) return null;
 
@@ -80,8 +77,7 @@ class StockAdjustmentsLocalDataSourceImpl
 
   @override
   Future<List<StockAdjustment>> getAllAdjustments() async {
-    final results =
-        await _database.stockAdjustmentsDao.getAllAdjustments();
+    final results = await _database.stockAdjustmentsDao.getAllAdjustments();
 
     final adjustments = <StockAdjustment>[];
 
@@ -199,24 +195,19 @@ class StockAdjustmentsLocalDataSourceImpl
   Future<List<StockAdjustmentItem>> getAdjustmentItems(
     int adjustmentId,
   ) async {
-    final results = await _database.stockAdjustmentsDao
-        .getAdjustmentItems(adjustmentId);
+    final results =
+        await _database.stockAdjustmentsDao.getAdjustmentItems(adjustmentId);
 
-    return results
-        .map(StockAdjustmentsMapper.itemToEntity)
-        .toList();
+    return results.map(StockAdjustmentsMapper.itemToEntity).toList();
   }
 
   @override
   Stream<List<StockAdjustmentItem>> watchAdjustmentItems(
     int adjustmentId,
   ) {
-    return _database.stockAdjustmentsDao
-        .watchAdjustmentItems(adjustmentId)
-        .map(
-          (results) => results
-              .map(StockAdjustmentsMapper.itemToEntity)
-              .toList(),
+    return _database.stockAdjustmentsDao.watchAdjustmentItems(adjustmentId).map(
+          (results) =>
+              results.map(StockAdjustmentsMapper.itemToEntity).toList(),
         );
   }
 
@@ -251,9 +242,7 @@ class StockAdjustmentsLocalDataSourceImpl
   }) {
     return _database.stockAdjustmentsDao.replaceAdjustmentItems(
       adjustmentId: adjustmentId,
-      items: items
-          .map(StockAdjustmentsMapper.itemToCompanion)
-          .toList(),
+      items: items.map(StockAdjustmentsMapper.itemToCompanion).toList(),
     );
   }
 

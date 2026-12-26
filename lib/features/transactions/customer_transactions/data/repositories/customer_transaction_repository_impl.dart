@@ -1,4 +1,3 @@
-
 import 'package:fpdart/fpdart.dart';
 import 'package:injectable/injectable.dart';
 
@@ -61,29 +60,31 @@ class CustomerTransactionRepositoryImpl
   ) {
     return _guard(
       () => _local.insertTransactions(
-        transactions.map(
-          (e) => CustomerTransactionModel(
-            id: e.id,
-            transactionNumber: e.transactionNumber,
-            customerId: e.customerId,
-            transactionType: e.transactionType,
-            sourceType: e.sourceType,
-            sourceId: e.sourceId,
-            referenceNumber: e.referenceNumber,
-            journalEntryId: e.journalEntryId,
-            debitAmount: e.debitAmount,
-            creditAmount: e.creditAmount,
-            balanceAfter: e.balanceAfter,
-            description: e.description,
-            transactionDate: e.transactionDate,
-            isReversal: e.isReversal,
-            reversedTransactionId: e.reversedTransactionId,
-            status: e.status,
-            createdBy: e.createdBy,
-            createdAt: e.createdAt,
-            notes: e.notes,
-          ),
-        ).toList(),
+        transactions
+            .map(
+              (e) => CustomerTransactionModel(
+                id: e.id,
+                transactionNumber: e.transactionNumber,
+                customerId: e.customerId,
+                transactionType: e.transactionType,
+                sourceType: e.sourceType,
+                sourceId: e.sourceId,
+                referenceNumber: e.referenceNumber,
+                journalEntryId: e.journalEntryId,
+                debitAmount: e.debitAmount,
+                creditAmount: e.creditAmount,
+                balanceAfter: e.balanceAfter,
+                description: e.description,
+                transactionDate: e.transactionDate,
+                isReversal: e.isReversal,
+                reversedTransactionId: e.reversedTransactionId,
+                status: e.status,
+                createdBy: e.createdBy,
+                createdAt: e.createdAt,
+                notes: e.notes,
+              ),
+            )
+            .toList(),
       ),
     );
   }
@@ -97,8 +98,8 @@ class CustomerTransactionRepositoryImpl
   @override
   Stream<List<CustomerTransaction>> watchAll() {
     return _local.watchAllTransactions().map(
-      (rows) => rows.map(_entity).toList(),
-    );
+          (rows) => rows.map(_entity).toList(),
+        );
   }
 
   @override
@@ -124,8 +125,8 @@ class CustomerTransactionRepositoryImpl
   @override
   Stream<List<CustomerTransaction>> watchByCustomer(int customerId) {
     return _local.watchByCustomer(customerId).map(
-      (rows) => rows.map(_entity).toList(),
-    );
+          (rows) => rows.map(_entity).toList(),
+        );
   }
 
   @override

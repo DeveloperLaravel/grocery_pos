@@ -8,7 +8,6 @@ TaskEither<Failure, T> guardTask<T>(
 }) {
   return TaskEither.tryCatch(
     action,
-    (error, stackTrace) => UnknownFailure(
-    ),
+    (error, stackTrace) => UnknownFailure(),
   );
 }

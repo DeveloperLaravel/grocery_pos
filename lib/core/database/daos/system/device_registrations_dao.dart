@@ -1,18 +1,14 @@
-
 import 'package:drift/drift.dart';
 import 'package:injectable/injectable.dart';
 
 import '../../app_database.dart';
 import '../../tables/system/device_registrations_table.dart';
 
-
-
 part 'device_registrations_dao.g.dart';
 
 @DriftAccessor(tables: [DeviceRegistrations])
 @lazySingleton
-class DeviceRegistrationsDao
-    extends DatabaseAccessor<AppDatabase>
+class DeviceRegistrationsDao extends DatabaseAccessor<AppDatabase>
     with _$DeviceRegistrationsDaoMixin {
   DeviceRegistrationsDao(super.db);
 
@@ -109,8 +105,7 @@ class DeviceRegistrationsDao
 
   // البحث بالرقم
   Future<DeviceRegistrationDb?> getById(int id) {
-    return (select(deviceRegistrations)
-          ..where((t) => t.id.equals(id)))
+    return (select(deviceRegistrations)..where((t) => t.id.equals(id)))
         .getSingleOrNull();
   }
 
@@ -175,9 +170,7 @@ class DeviceRegistrationsDao
 
   // حذف جهاز
   Future<int> deleteDevice(int id) {
-    return (delete(deviceRegistrations)
-          ..where((t) => t.id.equals(id)))
-        .go();
+    return (delete(deviceRegistrations)..where((t) => t.id.equals(id))).go();
   }
 
   // عدد الأجهزة النشطة

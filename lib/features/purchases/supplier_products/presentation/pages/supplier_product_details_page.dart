@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -104,20 +103,18 @@ class _SupplierProductDetailsPageState
   Widget build(BuildContext context) {
     return BlocBuilder<SupplierProductsBloc, SupplierProductsState>(
       builder: (context, state) {
-        final initialProduct =
-            widget.initialProduct?.id == widget.productId &&
-                    widget.initialProduct?.supplierId == widget.supplierId
-                ? widget.initialProduct
-                : null;
+        final initialProduct = widget.initialProduct?.id == widget.productId &&
+                widget.initialProduct?.supplierId == widget.supplierId
+            ? widget.initialProduct
+            : null;
 
         final selectedProduct = state.selectedProduct;
 
         // منع عرض سجل سابق أو تابع لمورد آخر.
-        final validSelectedProduct =
-            selectedProduct?.id == widget.productId &&
-                    selectedProduct?.supplierId == widget.supplierId
-                ? selectedProduct
-                : null;
+        final validSelectedProduct = selectedProduct?.id == widget.productId &&
+                selectedProduct?.supplierId == widget.supplierId
+            ? selectedProduct
+            : null;
 
         final product = validSelectedProduct ??
             (state.status == SupplierProductsStatus.success

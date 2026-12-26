@@ -1,4 +1,3 @@
-
 import '../../../../../core/database/app_database.dart';
 import '../../domain/entities/pos_terminal.dart';
 import '../models/pos_terminal_model.dart';

@@ -1,0 +1,40 @@
+﻿name: license_manager
+description: "Offline Windows license administration"
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.12.2
+
+dependencies:
+  cryptography: ^2.9.0
+  flutter_bloc: ^9.1.1
+  drift: 2.31.0
+  injectable: ^2.5.1
+  get_it: ^8.3.0
+  freezed_annotation: ^3.1.0
+  flutter_localizations:
+    sdk: flutter
+  sqlite3_flutter_libs: ^0.5.39
+  file_picker: ^11.0.3
+  path_provider: ^2.1.5
+  uuid: ^4.7.0
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  injectable_generator: ^2.8.1
+  freezed: ^3.2.0
+  build_runner: ^2.7.0
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  fonts:
+    - family: Cairo
+      fonts:
+        - asset: assets/Cairo-Regular.ttf
+        - asset: assets/Cairo-Bold.ttf
+          weight: 700

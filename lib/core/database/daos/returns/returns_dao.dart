@@ -1,10 +1,10 @@
+import '../../../utils/sale_posting.dart';
 import 'package:drift/drift.dart';
 import 'package:injectable/injectable.dart';
 
 import '../../app_database.dart';
 import '../../tables/returns/return_items_table.dart';
 import '../../tables/returns/returns_table.dart';
-
 
 part 'returns_dao.g.dart';
 
@@ -15,8 +15,7 @@ part 'returns_dao.g.dart';
   ],
 )
 @lazySingleton
-class ReturnsDao extends DatabaseAccessor<AppDatabase>
-    with _$ReturnsDaoMixin {
+class ReturnsDao extends DatabaseAccessor<AppDatabase> with _$ReturnsDaoMixin {
   ReturnsDao(super.db);
 
   // =====================================================
@@ -39,6 +38,7 @@ class ReturnsDao extends DatabaseAccessor<AppDatabase>
         saleId: saleId,
         customerId: Value(customerId),
         returnType: Value(returnType),
+        status: const Value('draft'),
         refundStatus: Value(refundStatus),
         reason: Value(reason),
         notes: Value(notes),
@@ -76,9 +76,7 @@ class ReturnsDao extends DatabaseAccessor<AppDatabase>
   // =====================================================
 
   Future<ReturnDb?> getReturnById(int id) {
-    return (select(returns)
-          ..where((t) => t.id.equals(id)))
-        .getSingleOrNull();
+    return (select(returns)..where((t) => t.id.equals(id))).getSingleOrNull();
   }
 
   // =====================================================
@@ -86,9 +84,7 @@ class ReturnsDao extends DatabaseAccessor<AppDatabase>
   // =====================================================
 
   Stream<ReturnDb?> watchReturnById(int id) {
-    return (select(returns)
-          ..where((t) => t.id.equals(id)))
-        .watchSingleOrNull();
+    return (select(returns)..where((t) => t.id.equals(id))).watchSingleOrNull();
   }
 
   // =====================================================
@@ -135,8 +131,7 @@ class ReturnsDao extends DatabaseAccessor<AppDatabase>
   // =====================================================
 
   Future<List<ReturnItemDb>> getReturnItems(int returnId) {
-    return (select(returnItems)
-          ..where((t) => t.returnId.equals(returnId)))
+    return (select(returnItems)..where((t) => t.returnId.equals(returnId)))
         .get();
   }
 
@@ -180,9 +175,7 @@ class ReturnsDao extends DatabaseAccessor<AppDatabase>
         (sum, item) => sum + item.totalAmount,
       );
 
-      await (update(returns)
-            ..where((t) => t.id.equals(returnId)))
-          .write(
+      await (update(returns)..where((t) => t.id.equals(returnId))).write(
         ReturnsCompanion(
           subtotal: Value(subtotal),
           discountAmount: Value(discount),
@@ -224,73 +217,210 @@ class ReturnsDao extends DatabaseAccessor<AppDatabase>
         );
       }
 
-      // Validate every returned item.
-      for (final item in items) {
-        final previousItems = await (select(returnItems)
-              .join([
-                innerJoin(
-                  returns,
-                  returns.id.equalsExp(returnItems.returnId),
-                ),
-              ])
-              ..where(
-                returnItems.saleItemId.equals(item.saleItemId) &
-                    returns.saleId.equals(returnData.saleId) &
-                    returns.status.equals('confirmed'),
-              ))
-            .get();
-
-        final previouslyReturned = previousItems.fold<double>(
-          0,
-          (sum, row) => sum + row.readTable(returnItems).quantity,
-        );
-
-        final availableQuantity =
-            item.originalQuantity - previouslyReturned;
-
-        if (item.quantity > availableQuantity + 0.000001) {
-          throw StateError(
-            'Returned quantity exceeds available quantity '
-            'for sale item ${item.saleItemId}. '
-            'Available: $availableQuantity',
-          );
-        }
+      if (confirmedBy < 1) throw StateError('حدد معرّف الموظف');
+      final db = attachedDatabase;
+      final sale = await db.salesDao.getSaleById(returnData.saleId);
+      if (sale == null ||
+          !{'completed', 'partially_returned'}.contains(sale.status) ||
+          (returnData.customerId != null &&
+              returnData.customerId != sale.customerId)) {
+        throw StateError('الفاتورة أو العميل غير صالح للإرجاع');
       }
-
-      // Calculate totals again before confirmation.
-      final subtotal = items.fold<double>(
-        0,
-        (sum, item) => sum + item.subtotal,
-      );
-
-      final discount = items.fold<double>(
-        0,
-        (sum, item) => sum + item.discountAmount,
-      );
-
-      final tax = items.fold<double>(
-        0,
-        (sum, item) => sum + item.taxAmount,
-      );
-
-      final total = items.fold<double>(
-        0,
-        (sum, item) => sum + item.totalAmount,
-      );
+      final sold = await db.saleItemsDao.getItemsBySaleId(sale.id);
+      final limits = db.salesDao.allocatedLines(sale, sold);
+      final byId = {for (final line in sold) line.id: line};
+      final quantities = <int, double>{};
+      final amounts = <int, int>{};
+      final taxes = <int, int>{};
+      final previous = await (select(returnItems).join([
+        innerJoin(returns, returns.id.equalsExp(returnItems.returnId)),
+      ])
+            ..where(returns.saleId.equals(sale.id) &
+                returns.status.equals('confirmed')))
+          .get();
+      for (final row in previous) {
+        final item = row.readTable(returnItems);
+        final id = item.saleItemId;
+        quantities[id] = (quantities[id] ?? 0.0) + item.baseQuantity;
+        amounts[id] = (amounts[id] ?? 0) + millimes(item.totalAmount);
+        taxes[id] = (taxes[id] ?? 0) + millimes(item.taxAmount);
+      }
+      var subtotalUnits = 0;
+      var discountUnits = 0;
+      var taxUnits = 0;
+      var totalUnits = 0;
+      for (final item in items) {
+        final line = byId[item.saleItemId];
+        if (line == null ||
+            line.productId != item.productId ||
+            line.productUnitId != item.productUnitId ||
+            (line.conversionFactor - item.conversionFactor).abs() > 0.000001 ||
+            !item.quantity.isFinite ||
+            item.quantity <= 0 ||
+            !item.baseQuantity.isFinite ||
+            item.baseQuantity <= 0 ||
+            (item.quantity * line.conversionFactor - item.baseQuantity).abs() >
+                0.000001 ||
+            item.addedToStock) {
+          throw StateError('راجع المنتج والكمية والوحدة في الفاتورة الأصلية');
+        }
+        final id = line.id;
+        final qty = (quantities[id] ?? 0.0) + item.baseQuantity;
+        final value = millimes(item.totalAmount);
+        final amount = (amounts[id] ?? 0) + value;
+        final soldBase = line.quantity * line.conversionFactor;
+        final limit = limits[id]!;
+        final taxToDate = (taxes[id] ?? 0) + millimes(item.taxAmount);
+        if (qty - soldBase > 0.000001 ||
+            amount > allocatedMillimes(limit.total, qty, soldBase) ||
+            taxToDate > allocatedMillimes(limit.tax, qty, soldBase)) {
+          throw StateError('تجاوزت الكمية أو القيمة المتاح إرجاعه من البند');
+        }
+        quantities[id] = qty;
+        amounts[id] = amount;
+        taxes[id] = taxToDate;
+        final base = millimes(item.subtotal);
+        final discount = millimes(item.discountAmount);
+        final tax = millimes(item.taxAmount);
+        if (base - discount + tax != value ||
+            discount > base ||
+            millimes(item.unitPrice * item.quantity) != base ||
+            item.unitPrice > line.unitPrice + 0.000001) {
+          throw StateError('راجع مبالغ بند الإرجاع');
+        }
+        subtotalUnits += base;
+        discountUnits += discount;
+        taxUnits += tax;
+        totalUnits += value;
+      }
+      if (amounts.values.fold<int>(0, (sum, amount) => sum + amount) >
+          millimes(sale.total)) {
+        throw StateError('مجموع المرتجعات يتجاوز الفاتورة');
+      }
+      final full = sold.every((line) =>
+          ((quantities[line.id] ?? 0.0) - line.quantity * line.conversionFactor)
+              .abs() <=
+          0.000001);
+      if (returnData.returnType == 'full' && !full) {
+        throw StateError('الكميات لا تغطي كامل الفاتورة');
+      }
+      final subtotal = subtotalUnits / 1000;
+      final discount = discountUnits / 1000;
+      final tax = taxUnits / 1000;
+      final total = totalUnits / 1000;
 
       if (total <= 0 && returnData.refundStatus != 'not_applicable') {
         throw StateError('Invalid return total.');
       }
 
-      await (update(returns)
-            ..where((t) => t.id.equals(returnId)))
-          .write(
+      final restoredQuantities = Map<int, double>.of(quantities);
+      var restoredCost = 0;
+      for (final item in items) {
+        if (item.inventoryDisposition != 'restock') continue;
+        final line = byId[item.saleItemId]!;
+        final original = await db.stockMovementsDao
+            .getMovementByNumber('SALE-${sale.id}-${line.id}');
+        if (original != null &&
+            (original.productId != line.productId ||
+                original.storeId != sale.storeId ||
+                original.movementType != 'sale')) {
+          throw StateError('حركة البيع لا تطابق بند المرتجع');
+        }
+        final unitCost = original == null
+            ? line.costPrice
+            : original.unitCost * line.conversionFactor;
+        final soldCost =
+            inventoryMillimes(original?.totalCost ?? unitCost * line.quantity);
+        final after = restoredQuantities[line.id]!;
+        final before = after - item.baseQuantity;
+        final soldBase = line.quantity * line.conversionFactor;
+        restoredCost += allocatedMillimes(soldCost, after, soldBase) -
+            allocatedMillimes(
+                soldCost, before.abs() < 0.0000001 ? 0 : before, soldBase);
+        restoredQuantities[line.id] = before;
+        await db.stockMovementsDao.recordMovementInTransaction(
+          storeId: sale.storeId,
+          productId: line.productId,
+          productUnitId: line.productUnitId,
+          movementType: 'return',
+          movementNumber: 'RETURN-$returnId-${item.id}',
+          unitCost: unitCost,
+          referenceType: 'return',
+          referenceId: returnId,
+          enteredQuantity: item.quantity,
+          conversionFactor: line.conversionFactor,
+          unitName: line.unitName,
+          createdBy: confirmedBy,
+        );
+        await (update(returnItems)..where((row) => row.id.equals(item.id)))
+            .write(ReturnItemsCompanion(
+          addedToStock: const Value(true),
+          updatedAt: Value(DateTime.now().toUtc()),
+        ));
+      }
+      final due = millimes(sale.remainingAmount);
+      final offset = due < totalUnits ? due : totalUnits;
+      final refund = totalUnits - offset;
+      final now = DateTime.now().toUtc();
+      if (returnData.refundStatus == 'not_applicable' && refund > 0) {
+        throw StateError('حدد طريقة معالجة المبلغ المستحق للعميل');
+      }
+      final entry = await db.journalEntriesDao.postTrade(
+          number: 'RETURN-$returnId',
+          source: 'return',
+          sourceId: returnId,
+          description: returnData.returnNumber,
+          date: now,
+          amounts: {
+            TradeAccount.sales: totalUnits - taxUnits,
+            TradeAccount.tax: taxUnits,
+            TradeAccount.customers: -offset,
+            TradeAccount.refunds: -refund,
+            TradeAccount.inventory: restoredCost,
+            TradeAccount.cost: -restoredCost,
+          });
+      if (offset > 0) {
+        final customerId = sale.customerId;
+        if (customerId == null) throw StateError('الفاتورة الآجلة بلا عميل');
+        await db.customerTransactionsDao.insertTransaction(
+            CustomerTransactionsCompanion.insert(
+                transactionNumber: 'RETURN-$returnId',
+                customerId: customerId,
+                transactionType: 'sales_return',
+                sourceType: const Value('return'),
+                sourceId: Value(returnId),
+                creditAmount: Value(offset),
+                journalEntryId: Value(entry),
+                transactionDate: now));
+        final customer = await (db.select(db.customers)
+              ..where((c) => c.id.equals(customerId)))
+            .getSingle();
+        final balance = (customer.currentBalance * 1000).round() - offset;
+        await (db.update(db.customers)..where((c) => c.id.equals(customerId)))
+            .write(CustomersCompanion(currentBalance: Value(balance / 1000)));
+        await (db.update(db.sales)..where((s) => s.id.equals(sale.id))).write(
+            SalesCompanion(remainingAmount: Value((due - offset) / 1000)));
+      }
+      final changed = await db.salesDao.updateSaleStatus(
+        saleId: sale.id,
+        status: full ? 'returned' : 'partially_returned',
+      );
+      if (!changed) throw StateError('تعذر تغيير حالة الفاتورة');
+      await db.into(db.auditLogs).insert(AuditLogsCompanion.insert(
+            action: 'return.confirmed',
+            entityType: 'return',
+            entityId: Value('$returnId'),
+            entityDisplayName: Value(returnData.returnNumber),
+            userId: Value('$confirmedBy'),
+          ));
+      await (update(returns)..where((t) => t.id.equals(returnId))).write(
         ReturnsCompanion(
           subtotal: Value(subtotal),
           discountAmount: Value(discount),
           taxAmount: Value(tax),
           totalAmount: Value(total),
-          remainingRefundAmount: Value(total),
+          remainingRefundAmount: Value(refund / 1000),
+          refundStatus: Value(refund == 0 ? 'not_applicable' : 'pending'),
           status: const Value('confirmed'),
           confirmedBy: Value(confirmedBy),
           confirmedAt: Value(DateTime.now()),
@@ -322,9 +452,7 @@ class ReturnsDao extends DatabaseAccessor<AppDatabase>
         );
       }
 
-      await (update(returns)
-            ..where((t) => t.id.equals(returnId)))
-          .write(
+      await (update(returns)..where((t) => t.id.equals(returnId))).write(
         ReturnsCompanion(
           status: const Value('cancelled'),
           cancelledBy: Value(cancelledBy),
@@ -354,9 +482,7 @@ class ReturnsDao extends DatabaseAccessor<AppDatabase>
       }
 
       // ReturnItems are deleted by cascade.
-      return (delete(returns)
-            ..where((t) => t.id.equals(returnId)))
-          .go();
+      return (delete(returns)..where((t) => t.id.equals(returnId))).go();
     });
   }
 
@@ -375,9 +501,7 @@ class ReturnsDao extends DatabaseAccessor<AppDatabase>
       return false;
     }
 
-    await (update(returns)
-          ..where((t) => t.id.equals(returnId)))
-        .write(
+    await (update(returns)..where((t) => t.id.equals(returnId))).write(
       ReturnsCompanion(
         reason: Value(reason),
         notes: Value(notes),
@@ -395,64 +519,121 @@ class ReturnsDao extends DatabaseAccessor<AppDatabase>
   Future<void> recordRefund({
     required int returnId,
     required double amount,
-  }) async {
-    if (amount <= 0) {
-      throw ArgumentError('Refund amount must be positive.');
-    }
-
-    await transaction(() async {
-      final data = await getReturnById(returnId);
-
-      if (data == null || data.status != 'confirmed') {
-        throw StateError('Return is not confirmed.');
-      }
-
-      if (data.refundStatus == 'not_applicable') {
-        throw StateError('Refund is not applicable.');
-      }
-
-      final remaining = data.totalAmount - data.refundedAmount;
-
-      if (amount > remaining + 0.000001) {
-        throw StateError('Refund exceeds remaining amount.');
-      }
-
-      final newRefunded = data.refundedAmount + amount;
-      final newRemaining = data.totalAmount - newRefunded;
-
-      final isFullyRefunded = newRemaining <= 0.000001;
-
-      await (update(returns)
-            ..where((t) => t.id.equals(returnId)))
-          .write(
-        ReturnsCompanion(
-          refundedAmount: Value(
-            isFullyRefunded ? data.totalAmount : newRefunded,
-          ),
-          remainingRefundAmount: Value(
-            isFullyRefunded ? 0 : newRemaining,
-          ),
-          refundStatus: Value(
-            isFullyRefunded ? 'refunded' : 'partially_refunded',
-          ),
-          refundedAt: Value(
-            isFullyRefunded ? DateTime.now() : data.refundedAt,
-          ),
-          updatedAt: Value(DateTime.now()),
-        ),
-      );
-    });
-  }
-
-  // =====================================================
-  // 16. Statistics
-  // =====================================================
+    required String operationKey,
+    required String method,
+    required int? shiftId,
+    required int expectedRefundedMillimes,
+  }) =>
+      transaction(() async {
+        final db = attachedDatabase;
+        final key = operationKey.trim();
+        final units = millimes(amount);
+        if (units <= 0 ||
+            key.isEmpty ||
+            key.length > 100 ||
+            !{'cash', 'card', 'bank_transfer'}.contains(method) ||
+            (method == 'cash') != (shiftId != null)) {
+          throw StateError('راجع مبلغ الاسترداد والطريقة والمرجع والوردية');
+        }
+        final prior = await (db.select(db.refundRecords)
+              ..where((t) => t.operationKey.equals(key)))
+            .getSingleOrNull();
+        if (prior != null) {
+          if (prior.returnId == returnId &&
+              prior.amountMillimes == units &&
+              prior.method == method &&
+              prior.shiftId == shiftId) {
+            return;
+          }
+          throw StateError('المرجع مرتبط باسترداد آخر');
+        }
+        final data = await getReturnById(returnId);
+        if (data == null ||
+            data.status != 'confirmed' ||
+            !{'pending', 'partially_refunded'}.contains(data.refundStatus)) {
+          throw StateError('المرتجع غير متاح للاسترداد');
+        }
+        final previous = millimes(data.refundedAmount);
+        final remaining = millimes(data.remainingRefundAmount) - units;
+        if (previous != expectedRefundedMillimes || remaining < 0) {
+          throw StateError('تغير الرصيد أو تجاوز المبلغ المتبقي. حدّث الصفحة');
+        }
+        final sale = await db.salesDao.getSaleById(data.saleId);
+        if (sale == null) throw StateError('تعذر العثور على الفاتورة');
+        final related = await getReturnsBySaleId(sale.id);
+        final paidBack = related.fold<int>(
+            0, (sum, row) => sum + millimes(row.refundedAmount));
+        if (paidBack + units > millimes(sale.paidAmount)) {
+          throw StateError('الاسترداد يتجاوز المدفوع. راجع ذمة العميل');
+        }
+        final id = await db
+            .into(db.refundRecords)
+            .insert(RefundRecordsCompanion.insert(
+              returnId: returnId,
+              operationKey: key,
+              amountMillimes: units,
+              method: method,
+              shiftId: Value(shiftId),
+            ));
+        if (shiftId != null) {
+          final shift = await (db.select(db.cashierShifts)
+                ..where((s) => s.id.equals(shiftId) & s.status.equals('open')))
+              .getSingleOrNull();
+          if (shift == null) throw StateError('الوردية غير مفتوحة');
+          final register = await (db.select(db.cashRegisters)
+                ..where((t) =>
+                    t.id.equals(shift.registerId) &
+                    t.storeId.equals(sale.storeId) &
+                    t.isActive.equals(true)))
+              .getSingleOrNull();
+          if (register == null) throw StateError('الصندوق لا يتبع مخزن البيع');
+          await db.cashMovementsDao
+              .insertMovement(CashMovementsCompanion.insert(
+            shiftId: shiftId,
+            registerId: register.id,
+            movementNumber: 'REFUND-$id',
+            movementType: 'refund',
+            amount: units / 1000,
+            reason: data.returnNumber,
+            referenceType: const Value('refund'),
+            referenceId: Value(id),
+          ));
+        }
+        final now = DateTime.now().toUtc();
+        await db.journalEntriesDao.postTrade(
+            number: 'REFUND-$id',
+            source: 'return',
+            sourceId: returnId,
+            description: data.returnNumber,
+            date: now,
+            amounts: {
+              TradeAccount.refunds: units,
+              TradeAccount.payment(method): -units
+            });
+        await (update(returns)..where((t) => t.id.equals(returnId)))
+            .write(ReturnsCompanion(
+          refundedAmount: Value((previous + units) / 1000),
+          remainingRefundAmount: Value(remaining / 1000),
+          refundMethod: Value(
+              data.refundMethod == null || data.refundMethod == method
+                  ? method
+                  : 'other'),
+          refundStatus:
+              Value(remaining == 0 ? 'refunded' : 'partially_refunded'),
+          refundedAt: Value(remaining == 0 ? now : data.refundedAt),
+          updatedAt: Value(now),
+        ));
+        await db.auditLogsDao.logAction(
+            action: 'refund.recorded',
+            entityType: 'return',
+            entityId: '$returnId',
+            metadata: {'record': id, 'millimes': units, 'method': method});
+      });
 
   Future<int> getReturnsCount() async {
     final count = countAll();
 
-    final query = selectOnly(returns)
-      ..addColumns([count]);
+    final query = selectOnly(returns)..addColumns([count]);
 
     return await query.map((row) => row.read(count)).getSingle() ?? 0;
   }
@@ -473,8 +654,69 @@ class ReturnsDao extends DatabaseAccessor<AppDatabase>
   // =====================================================
 
   Future<ReturnDb?> getByReturnNumber(String number) {
-    return (select(returns)
-          ..where((t) => t.returnNumber.equals(number)))
+    return (select(returns)..where((t) => t.returnNumber.equals(number)))
         .getSingleOrNull();
   }
+
+  Future<int> draftFromInvoice(
+          String invoice, String number, String disposition) =>
+      transaction(() async {
+        final db = attachedDatabase;
+        final sale = await db.salesDao.getSaleByInvoiceNumber(invoice.trim());
+        if (sale == null || sale.status != 'completed') {
+          throw StateError('اختر فاتورة مكتملة لم يسبق إرجاعها');
+        }
+        if (number.trim().isEmpty ||
+            number.trim().length > 50 ||
+            !{'restock', 'inspection'}.contains(disposition)) {
+          throw StateError('راجع رقم المرتجع وقرار المخزون');
+        }
+        final earlier = await getReturnsBySaleId(sale.id);
+        if (earlier.any((r) => r.status != 'cancelled')) {
+          throw StateError('توجد مسودة أو عملية إرجاع على الفاتورة');
+        }
+        final items = await db.saleItemsDao.getItemsBySaleId(sale.id);
+        if (items.isEmpty) throw StateError('لا توجد بنود للإرجاع');
+        final amounts = db.salesDao.allocatedLines(sale, items);
+        final id = await createReturn(
+            returnNumber: number.trim(),
+            saleId: sale.id,
+            customerId: sale.customerId,
+            returnType: 'full');
+        for (final line in items) {
+          final product = await (db.select(db.products)
+                ..where((p) => p.id.equals(line.productId)))
+              .getSingle();
+          final base = line.quantity * line.conversionFactor;
+          await into(returnItems).insert(ReturnItemsCompanion.insert(
+            returnId: id,
+            saleItemId: line.id,
+            productId: line.productId,
+            productUnitId: Value(line.productUnitId),
+            productName: line.productName,
+            unitName: line.unitName,
+            quantity: line.quantity,
+            baseQuantity: base,
+            conversionFactor: Value(line.conversionFactor),
+            baseUnit: product.baseUnit,
+            originalQuantity: line.quantity,
+            originalBaseQuantity: base,
+            unitPrice: line.unitPrice,
+            subtotal: line.subtotal,
+            totalAmount: amounts[line.id]!.total / 1000,
+            discountAmount: Value(amounts[line.id]!.discount / 1000),
+            taxAmount: Value(amounts[line.id]!.tax / 1000),
+            discountPercentage: Value(line.discountPercentage),
+            taxPercentage: Value(line.taxPercentage),
+            inventoryDisposition: Value(disposition),
+          ));
+        }
+        await recalculateReturn(id);
+        await db.auditLogsDao.logAction(
+            action: 'return.draft',
+            entityType: 'return',
+            entityId: '$id',
+            metadata: {'saleId': sale.id});
+        return id;
+      });
 }

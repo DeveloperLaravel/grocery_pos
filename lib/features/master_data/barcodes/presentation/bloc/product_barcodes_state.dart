@@ -11,11 +11,8 @@ abstract class ProductBarcodesState with _$ProductBarcodesState {
     @Default(false) bool isSaving,
     @Default(false) bool isDeleting,
     @Default(false) bool isSearching,
-
     @Default([]) List<ProductBarcode> barcodes,
-
     ProductBarcode? selectedBarcode,
-
     String? errorMessage,
     String? successMessage,
   }) = _ProductBarcodesState;

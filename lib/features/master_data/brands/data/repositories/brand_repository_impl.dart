@@ -1,4 +1,3 @@
-
 import 'package:injectable/injectable.dart';
 
 import '../../domain/entities/brand.dart';
@@ -32,8 +31,8 @@ class BrandRepositoryImpl implements BrandRepository {
   @override
   Stream<List<Brand>> watchAllBrands() {
     return _localRepository.watchAllBrands().map(
-      (brands) => BrandMapper.fromDbList(brands),
-    );
+          (brands) => BrandMapper.fromDbList(brands),
+        );
   }
 
   @override

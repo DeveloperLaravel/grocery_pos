@@ -13,41 +13,34 @@ class CategoriesDao extends DatabaseAccessor<AppDatabase>
   CategoriesDao(super.db);
 
   Future<CategoryDb?> getCategoryById(int id) {
-    return (select(categories)..where((t) => t.id.equals(id)))
-        .getSingleOrNull();
+    return (select(
+      categories,
+    )..where((t) => t.id.equals(id))).getSingleOrNull();
   }
 
   Future<List<CategoryDb>> getAllCategories() {
-    return (select(categories)
-          ..orderBy([
-            (t) => OrderingTerm(expression: t.sortOrder),
-          ]))
-        .get();
+    return (select(
+      categories,
+    )..orderBy([(t) => OrderingTerm(expression: t.sortOrder)])).get();
   }
 
   Stream<List<CategoryDb>> watchAllCategories() {
-    return (select(categories)
-          ..orderBy([
-            (t) => OrderingTerm(expression: t.sortOrder),
-          ]))
-        .watch();
+    return (select(
+      categories,
+    )..orderBy([(t) => OrderingTerm(expression: t.sortOrder)])).watch();
   }
 
   Future<List<CategoryDb>> getRootCategories() {
     return (select(categories)
           ..where((t) => t.parentId.isNull())
-          ..orderBy([
-            (t) => OrderingTerm(expression: t.sortOrder),
-          ]))
+          ..orderBy([(t) => OrderingTerm(expression: t.sortOrder)]))
         .get();
   }
 
   Future<List<CategoryDb>> getChildCategories(int parentId) {
     return (select(categories)
           ..where((t) => t.parentId.equals(parentId))
-          ..orderBy([
-            (t) => OrderingTerm(expression: t.sortOrder),
-          ]))
+          ..orderBy([(t) => OrderingTerm(expression: t.sortOrder)]))
         .get();
   }
 
@@ -55,21 +48,23 @@ class CategoriesDao extends DatabaseAccessor<AppDatabase>
     return into(categories).insert(entry);
   }
 
-  Future<bool> updateCategory(
-    int id,
-    CategoriesCompanion entry,
-  ) async {
-    final rows =
-        await (update(categories)..where((t) => t.id.equals(id))).write(
-      entry.copyWith(
-        updatedAt: Value(DateTime.now()),
-      ),
-    );
+  Future<bool> updateCategory(int id, CategoriesCompanion entry) async {
+    final rows = await (update(categories)..where((t) => t.id.equals(id)))
+        .write(entry.copyWith(updatedAt: Value(DateTime.now())));
 
     return rows > 0;
   }
 
-  Future<int> deleteCategory(int id) {
+  Future<int> deleteCategory(int id) => transaction(() async {
+    const message = 'لا يمكن حذف عنصر مرتبط بمنتجات';
+    final productsTable = attachedDatabase.products;
+    if (await (select(productsTable)
+              ..where((t) => t.categoryId.equals(id))
+              ..limit(1))
+            .getSingleOrNull() !=
+        null) {
+      throw StateError(message);
+    }
     return (delete(categories)..where((t) => t.id.equals(id))).go();
-  }
+  });
 }

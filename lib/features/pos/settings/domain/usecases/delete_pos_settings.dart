@@ -1,4 +1,3 @@
-
 import 'package:injectable/injectable.dart';
 
 import '../repositories/pos_settings_repository.dart';

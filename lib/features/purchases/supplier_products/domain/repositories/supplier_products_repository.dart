@@ -1,8 +1,6 @@
-
 import 'package:fpdart/fpdart.dart';
 
 import '../entities/supplier_product.dart';
-
 
 abstract class SupplierProductsRepository {
   // CRUD

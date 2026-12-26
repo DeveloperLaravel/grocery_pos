@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 import '../../../../../core/settings/app_settings_scope.dart';
@@ -14,21 +13,14 @@ class ThemeToggleButton extends StatelessWidget {
     return AnimatedBuilder(
       animation: controller,
       builder: (context, child) {
-        final isDark =
-            Theme.of(context).brightness == Brightness.dark;
+        final isDark = Theme.of(context).brightness == Brightness.dark;
 
         return HeaderIconButton(
-          icon: isDark
-              ? Icons.light_mode_rounded
-              : Icons.dark_mode_rounded,
-          tooltip: isDark
-              ? 'الوضع الفاتح'
-              : 'الوضع الداكن',
+          icon: isDark ? Icons.light_mode_rounded : Icons.dark_mode_rounded,
+          tooltip: isDark ? 'الوضع الفاتح' : 'الوضع الداكن',
           onTap: () {
             controller.setThemeMode(
-              isDark
-                  ? ThemeMode.light
-                  : ThemeMode.dark,
+              isDark ? ThemeMode.light : ThemeMode.dark,
             );
           },
         );

@@ -1,4 +1,3 @@
-
 import 'package:equatable/equatable.dart';
 
 class ProductStock extends Equatable {
@@ -39,17 +38,13 @@ class ProductStock extends Equatable {
     this.updatedAt,
   });
 
-  bool get isLowStock =>
-      isActive && availableQuantity <= minStock;
+  bool get isLowStock => isActive && availableQuantity <= minStock;
 
-  bool get isOutOfStock =>
-      isActive && availableQuantity <= 0;
+  bool get isOutOfStock => isActive && availableQuantity <= 0;
 
-  bool get hasReservedQuantity =>
-      reservedQuantity > 0;
+  bool get hasReservedQuantity => reservedQuantity > 0;
 
-  bool get isEmpty =>
-      quantity == 0 && reservedQuantity == 0;
+  bool get isEmpty => quantity == 0 && reservedQuantity == 0;
 
   double get stockValue => totalCost;
 

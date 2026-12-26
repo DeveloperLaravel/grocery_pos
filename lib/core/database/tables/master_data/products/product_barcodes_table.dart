@@ -16,40 +16,32 @@ class ProductBarcodes extends Table {
       )();
 
   // Optional product unit
-  IntColumn get productUnitId => integer()
-      .nullable()
-      .references(
+  IntColumn get productUnitId => integer().nullable().references(
         ProductUnits,
         #id,
         onDelete: KeyAction.restrict,
       )();
 
   // Globally unique barcode
-  TextColumn get barcode => text()
-      .withLength(min: 1, max: 100)
-      .unique()();
+  TextColumn get barcode => text().withLength(min: 1, max: 100).unique()();
 
   // internal / external
-  TextColumn get barcodeType => text()
-      .withDefault(const Constant('internal'))();
+  TextColumn get barcodeType =>
+      text().withDefault(const Constant('internal'))();
 
   // Barcode source
   TextColumn get source => text().nullable()();
 
   // Default barcode
-  BoolColumn get isDefault =>
-      boolean().withDefault(const Constant(false))();
+  BoolColumn get isDefault => boolean().withDefault(const Constant(false))();
 
   // Active / Inactive
-  BoolColumn get isActive =>
-      boolean().withDefault(const Constant(true))();
+  BoolColumn get isActive => boolean().withDefault(const Constant(true))();
 
   // Timestamps
-  DateTimeColumn get createdAt =>
-      dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
 
-  DateTimeColumn get updatedAt =>
-      dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
 
   @override
   List<String> get customConstraints => [

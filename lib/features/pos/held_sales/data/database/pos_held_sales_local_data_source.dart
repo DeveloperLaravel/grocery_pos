@@ -1,4 +1,3 @@
-
 import '../models/pos_held_sale_details_model.dart';
 import '../models/pos_held_sale_item_model.dart';
 import '../models/pos_held_sale_model.dart';

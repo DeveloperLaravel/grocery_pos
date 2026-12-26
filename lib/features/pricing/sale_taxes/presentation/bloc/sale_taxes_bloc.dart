@@ -1,9 +1,7 @@
-
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
-
 
 import '../../domain/entities/sale_tax.dart';
 import '../../domain/usecases/delete_sale_taxes.dart';

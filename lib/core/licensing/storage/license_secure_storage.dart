@@ -3,8 +3,7 @@ import 'package:injectable/injectable.dart';
 
 @lazySingleton
 class LicenseSecureStorage {
-  final FlutterSecureStorage _storage =
-      const FlutterSecureStorage();
+  final FlutterSecureStorage _storage = const FlutterSecureStorage();
 
   Future<void> write(String key, String value) {
     return _storage.write(key: key, value: value);

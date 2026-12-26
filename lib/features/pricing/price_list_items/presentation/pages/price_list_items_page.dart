@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -27,17 +26,14 @@ class _PriceListItemsPageState extends State<PriceListItemsPage> {
   // static const Color gold = Color(0xFFD6A84F);
   static const Color background = Color(0xFFF5F8F6);
 
-  final TextEditingController _searchController =
-      TextEditingController();
+  final TextEditingController _searchController = TextEditingController();
 
   @override
   void initState() {
     super.initState();
 
     context.read<PriceListItemsBloc>().add(
-      PriceListItemsEvent.watchByPriceList(
-        priceListId: widget.priceListId,
-      ),
+      PriceListItemsEvent.watchByPriceList(priceListId: widget.priceListId),
     );
   }
 
@@ -47,9 +43,7 @@ class _PriceListItemsPageState extends State<PriceListItemsPage> {
     super.dispose();
   }
 
-  List<PriceListItem> _filterItems(
-    List<PriceListItem> items,
-  ) {
+  List<PriceListItem> _filterItems(List<PriceListItem> items) {
     final query = _searchController.text.trim();
 
     if (query.isEmpty) return items;
@@ -78,17 +72,13 @@ class _PriceListItemsPageState extends State<PriceListItemsPage> {
                 _buildSearch(),
                 const SizedBox(height: 16),
                 Expanded(
-                  child: BlocConsumer<PriceListItemsBloc,
-                      PriceListItemsState>(
+                  child: BlocConsumer<PriceListItemsBloc, PriceListItemsState>(
                     listenWhen: (previous, current) =>
                         previous.errorMessage != current.errorMessage ||
                         previous.successMessage != current.successMessage,
                     listener: (context, state) {
                       if (state.errorMessage != null) {
-                        _showMessage(
-                          state.errorMessage!,
-                          isError: true,
-                        );
+                        _showMessage(state.errorMessage!, isError: true);
                       }
 
                       if (state.successMessage != null) {
@@ -106,9 +96,7 @@ class _PriceListItemsPageState extends State<PriceListItemsPage> {
                       if (state.status == PriceListItemsStatus.loading &&
                           state.items.isEmpty) {
                         return const Center(
-                          child: CircularProgressIndicator(
-                            color: primary,
-                          ),
+                          child: CircularProgressIndicator(color: primary),
                         );
                       }
 
@@ -128,7 +116,7 @@ class _PriceListItemsPageState extends State<PriceListItemsPage> {
                           if (constraints.maxWidth < 650) {
                             return ListView.separated(
                               itemCount: items.length,
-                              separatorBuilder: (_, __) =>
+                              separatorBuilder: (_, _) =>
                                   const SizedBox(height: 10),
                               itemBuilder: (context, index) =>
                                   _buildMobileCard(items[index]),
@@ -171,10 +159,7 @@ class _PriceListItemsPageState extends State<PriceListItemsPage> {
             color: primary.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(13),
           ),
-          child: const Icon(
-            Icons.inventory_2_outlined,
-            color: primary,
-          ),
+          child: const Icon(Icons.inventory_2_outlined, color: primary),
         ),
         const SizedBox(width: 12),
         Expanded(
@@ -193,10 +178,7 @@ class _PriceListItemsPageState extends State<PriceListItemsPage> {
                 widget.priceListName,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: 12,
-                  color: Colors.grey,
-                ),
+                style: const TextStyle(fontSize: 12, color: Colors.grey),
               ),
             ],
           ),
@@ -275,12 +257,7 @@ class _PriceListItemsPageState extends State<PriceListItemsPage> {
     );
   }
 
-  Widget _summaryCard(
-    String title,
-    String value,
-    IconData icon,
-    Color color,
-  ) {
+  Widget _summaryCard(String title, String value, IconData icon, Color color) {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
@@ -298,10 +275,7 @@ class _PriceListItemsPageState extends State<PriceListItemsPage> {
               children: [
                 Text(
                   title,
-                  style: const TextStyle(
-                    fontSize: 11,
-                    color: Colors.grey,
-                  ),
+                  style: const TextStyle(fontSize: 11, color: Colors.grey),
                 ),
                 const SizedBox(height: 4),
                 Text(
@@ -357,9 +331,7 @@ class _PriceListItemsPageState extends State<PriceListItemsPage> {
         child: SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           child: DataTable(
-            headingRowColor: WidgetStateProperty.all(
-              const Color(0xFFF0F5F2),
-            ),
+            headingRowColor: WidgetStateProperty.all(const Color(0xFFF0F5F2)),
             columns: const [
               DataColumn(label: Text('رقم السعر')),
               DataColumn(label: Text('رقم المنتج')),
@@ -375,9 +347,7 @@ class _PriceListItemsPageState extends State<PriceListItemsPage> {
                 cells: [
                   DataCell(Text('#${item.id}')),
                   DataCell(Text('#${item.productId}')),
-                  DataCell(
-                    Text(item.productUnitId?.toString() ?? 'أساسية'),
-                  ),
+                  DataCell(Text(item.productUnitId?.toString() ?? 'أساسية')),
                   DataCell(
                     Text(
                       '${item.price.toStringAsFixed(2)} د.ل',
@@ -388,9 +358,7 @@ class _PriceListItemsPageState extends State<PriceListItemsPage> {
                     ),
                   ),
                   DataCell(Text(item.minimumQuantity.toString())),
-                  DataCell(
-                    Text(item.maximumQuantity?.toString() ?? 'مفتوح'),
-                  ),
+                  DataCell(Text(item.maximumQuantity?.toString() ?? 'مفتوح')),
                   DataCell(_statusBadge(item.isActive)),
                   DataCell(_actions(item)),
                 ],
@@ -420,10 +388,7 @@ class _PriceListItemsPageState extends State<PriceListItemsPage> {
                   color: primary.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: const Icon(
-                  Icons.inventory_2_outlined,
-                  color: primary,
-                ),
+                child: const Icon(Icons.inventory_2_outlined, color: primary),
               ),
               const SizedBox(width: 10),
               Expanded(
@@ -432,16 +397,11 @@ class _PriceListItemsPageState extends State<PriceListItemsPage> {
                   children: [
                     Text(
                       'المنتج #${item.productId}',
-                      style: const TextStyle(
-                        fontWeight: FontWeight.bold,
-                      ),
+                      style: const TextStyle(fontWeight: FontWeight.bold),
                     ),
                     Text(
                       'السعر #${item.id}',
-                      style: const TextStyle(
-                        fontSize: 11,
-                        color: Colors.grey,
-                      ),
+                      style: const TextStyle(fontSize: 11, color: Colors.grey),
                     ),
                   ],
                 ),
@@ -454,16 +414,10 @@ class _PriceListItemsPageState extends State<PriceListItemsPage> {
           Row(
             children: [
               Expanded(
-                child: _detail(
-                  'السعر',
-                  '${item.price.toStringAsFixed(2)} د.ل',
-                ),
+                child: _detail('السعر', '${item.price.toStringAsFixed(2)} د.ل'),
               ),
               Expanded(
-                child: _detail(
-                  'أقل كمية',
-                  item.minimumQuantity.toString(),
-                ),
+                child: _detail('أقل كمية', item.minimumQuantity.toString()),
               ),
               Expanded(
                 child: _detail(
@@ -478,10 +432,7 @@ class _PriceListItemsPageState extends State<PriceListItemsPage> {
             alignment: Alignment.centerRight,
             child: Text(
               'الوحدة: ${item.productUnitId?.toString() ?? 'الوحدة الأساسية'}',
-              style: const TextStyle(
-                color: Colors.grey,
-                fontSize: 12,
-              ),
+              style: const TextStyle(color: Colors.grey, fontSize: 12),
             ),
           ),
         ],
@@ -493,20 +444,11 @@ class _PriceListItemsPageState extends State<PriceListItemsPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          label,
-          style: const TextStyle(
-            color: Colors.grey,
-            fontSize: 11,
-          ),
-        ),
+        Text(label, style: const TextStyle(color: Colors.grey, fontSize: 11)),
         const SizedBox(height: 5),
         Text(
           value,
-          style: const TextStyle(
-            fontWeight: FontWeight.bold,
-            fontSize: 13,
-          ),
+          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
         ),
       ],
     );
@@ -516,10 +458,7 @@ class _PriceListItemsPageState extends State<PriceListItemsPage> {
     final color = active ? primary : Colors.grey;
 
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 9,
-        vertical: 5,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(20),
@@ -542,30 +481,21 @@ class _PriceListItemsPageState extends State<PriceListItemsPage> {
           _showItemDialog(item: item);
         } else if (value == 'active') {
           context.read<PriceListItemsBloc>().add(
-            PriceListItemsEvent.setActive(
-              id: item.id,
-              active: !item.isActive,
-            ),
+            PriceListItemsEvent.setActive(id: item.id, active: !item.isActive),
           );
         } else if (value == 'delete') {
           _confirmDelete(item);
         }
       },
       itemBuilder: (_) => [
-        const PopupMenuItem(
-          value: 'edit',
-          child: Text('تعديل السعر'),
-        ),
+        const PopupMenuItem(value: 'edit', child: Text('تعديل السعر')),
         PopupMenuItem(
           value: 'active',
           child: Text(item.isActive ? 'إيقاف السعر' : 'تفعيل السعر'),
         ),
         const PopupMenuItem(
           value: 'delete',
-          child: Text(
-            'حذف السعر',
-            style: TextStyle(color: Colors.red),
-          ),
+          child: Text('حذف السعر', style: TextStyle(color: Colors.red)),
         ),
       ],
     );
@@ -576,18 +506,11 @@ class _PriceListItemsPageState extends State<PriceListItemsPage> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(
-            Icons.sell_outlined,
-            size: 65,
-            color: Colors.grey.shade400,
-          ),
+          Icon(Icons.sell_outlined, size: 65, color: Colors.grey.shade400),
           const SizedBox(height: 12),
           const Text(
             'لا توجد أسعار في هذه القائمة',
-            style: TextStyle(
-              fontSize: 17,
-              fontWeight: FontWeight.bold,
-            ),
+            style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 6),
           const Text(
@@ -634,9 +557,7 @@ class _PriceListItemsPageState extends State<PriceListItemsPage> {
       text: item?.productUnitId?.toString() ?? '',
     );
 
-    final price = TextEditingController(
-      text: item?.price.toString() ?? '',
-    );
+    final price = TextEditingController(text: item?.price.toString() ?? '');
 
     final minimum = TextEditingController(
       text: item?.minimumQuantity.toString() ?? '1',
@@ -734,15 +655,14 @@ class _PriceListItemsPageState extends State<PriceListItemsPage> {
                                 controller: minimum,
                                 keyboardType:
                                     const TextInputType.numberWithOptions(
-                                  decimal: true,
-                                ),
+                                      decimal: true,
+                                    ),
                                 decoration: const InputDecoration(
                                   labelText: 'أقل كمية',
                                   border: OutlineInputBorder(),
                                 ),
                                 validator: (value) {
-                                  final number =
-                                      double.tryParse(value ?? '');
+                                  final number = double.tryParse(value ?? '');
                                   if (number == null || number <= 0) {
                                     return 'كمية غير صحيحة';
                                   }
@@ -756,25 +676,22 @@ class _PriceListItemsPageState extends State<PriceListItemsPage> {
                                 controller: maximum,
                                 keyboardType:
                                     const TextInputType.numberWithOptions(
-                                  decimal: true,
-                                ),
+                                      decimal: true,
+                                    ),
                                 decoration: const InputDecoration(
                                   labelText: 'أعلى كمية',
                                   hintText: 'مفتوح',
                                   border: OutlineInputBorder(),
                                 ),
                                 validator: (value) {
-                                  if (value == null ||
-                                      value.trim().isEmpty) {
+                                  if (value == null || value.trim().isEmpty) {
                                     return null;
                                   }
 
                                   final max = double.tryParse(value);
                                   final min = double.tryParse(minimum.text);
 
-                                  if (max == null ||
-                                      min == null ||
-                                      max < min) {
+                                  if (max == null || min == null || max < min) {
                                     return 'يجب أن تكون أكبر من أقل كمية';
                                   }
                                   return null;
@@ -804,9 +721,7 @@ class _PriceListItemsPageState extends State<PriceListItemsPage> {
                   child: const Text('إلغاء'),
                 ),
                 FilledButton(
-                  style: FilledButton.styleFrom(
-                    backgroundColor: primary,
-                  ),
+                  style: FilledButton.styleFrom(backgroundColor: primary),
                   onPressed: () {
                     if (!formKey.currentState!.validate()) return;
 
@@ -834,15 +749,10 @@ class _PriceListItemsPageState extends State<PriceListItemsPage> {
                     final bloc = context.read<PriceListItemsBloc>();
 
                     if (item == null) {
-                      bloc.add(
-                        PriceListItemsEvent.create(item: entity),
-                      );
+                      bloc.add(PriceListItemsEvent.create(item: entity));
                     } else {
                       bloc.add(
-                        PriceListItemsEvent.update(
-                          id: item.id,
-                          item: entity,
-                        ),
+                        PriceListItemsEvent.update(id: item.id, item: entity),
                       );
                     }
 
@@ -869,18 +779,14 @@ class _PriceListItemsPageState extends State<PriceListItemsPage> {
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: const Text('حذف سعر المنتج'),
-        content: Text(
-          'هل تريد حذف السعر الخاص بالمنتج رقم ${item.productId}؟',
-        ),
+        content: Text('هل تريد حذف السعر الخاص بالمنتج رقم ${item.productId}؟'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext),
             child: const Text('إلغاء'),
           ),
           FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: Colors.red,
-            ),
+            style: FilledButton.styleFrom(backgroundColor: Colors.red),
             onPressed: () {
               context.read<PriceListItemsBloc>().add(
                 PriceListItemsEvent.delete(id: item.id),

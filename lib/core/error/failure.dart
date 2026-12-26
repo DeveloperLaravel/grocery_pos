@@ -1,4 +1,3 @@
-
 import 'package:equatable/equatable.dart';
 
 abstract class Failure extends Equatable {
@@ -95,4 +94,17 @@ class UnknownFailure extends Failure {
     super.message = 'حدث خطأ غير متوقع',
     super.code,
   });
+}
+
+class LicenseFailure extends Failure {
+  const LicenseFailure(
+      {super.message = 'تعذر التحقق من الترخيص أو الجهاز', super.code});
+}
+
+class UnauthorizedFailure extends PermissionFailure {
+  const UnauthorizedFailure({super.code});
+}
+
+class UnexpectedFailure extends UnknownFailure {
+  const UnexpectedFailure({super.code});
 }

@@ -1,4 +1,3 @@
-
 import '../../domain/entities/purchase_payment.dart';
 
 class PurchasePaymentModel {

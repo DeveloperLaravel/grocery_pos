@@ -1,10 +1,8 @@
-
 import 'package:fpdart/fpdart.dart';
 import 'package:injectable/injectable.dart';
 
 import '../entities/discount_rule.dart';
 import '../repositories/discount_rule_repository.dart';
-
 
 @lazySingleton
 class UpdateDiscountRule {

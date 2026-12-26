@@ -2,12 +2,12 @@ import 'package:drift/drift.dart';
 import 'package:injectable/injectable.dart';
 
 import '../../app_database.dart';
+import '../../../utils/sale_posting.dart';
 import '../../tables/pos/cash_movements_table.dart';
 import '../../tables/pos/cash_registers_table.dart';
 import '../../tables/pos/cashier_shifts_table.dart';
 import '../../tables/pos/pos_settings_table.dart';
 import '../../tables/pos/pos_terminals_table.dart';
-
 
 part 'cashier_shifts_dao.g.dart';
 
@@ -86,8 +86,8 @@ class CashierShiftsDao extends DatabaseAccessor<AppDatabase>
 
   Future<CashierShiftDb?> getOpenShiftForRegister(int registerId) {
     return (select(cashierShifts)
-          ..where((t) =>
-              t.registerId.equals(registerId) & t.status.equals('open'))
+          ..where(
+              (t) => t.registerId.equals(registerId) & t.status.equals('open'))
           ..orderBy([(t) => OrderingTerm.desc(t.openedAt)])
           ..limit(1))
         .getSingleOrNull();
@@ -105,9 +105,7 @@ class CashierShiftsDao extends DatabaseAccessor<AppDatabase>
     String? openingNote,
   }) {
     return transaction(() async {
-      if (openingCash < 0) {
-        throw ArgumentError('الرصيد الافتتاحي لا يمكن أن يكون سالباً.');
-      }
+      final openingUnits = millimes(openingCash);
 
       final register = await (select(cashRegisters)
             ..where((t) => t.id.equals(registerId)))
@@ -154,7 +152,7 @@ class CashierShiftsDao extends DatabaseAccessor<AppDatabase>
           terminalId: terminalId,
           cashierId: cashierId,
           shiftNumber: shiftNumber,
-          openingCash: Value(openingCash),
+          openingCash: Value(openingUnits / 1000),
           openedBy: Value(openedBy),
           openingNote: Value(openingNote),
           status: const Value('open'),
@@ -172,9 +170,7 @@ class CashierShiftsDao extends DatabaseAccessor<AppDatabase>
     String? closingNote,
   }) {
     return transaction(() async {
-      if (countedCash < 0) {
-        throw ArgumentError('النقد المعدود لا يمكن أن يكون سالباً.');
-      }
+      final countedUnits = millimes(countedCash);
 
       final shift = await (select(cashierShifts)
             ..where((t) => t.id.equals(shiftId)))
@@ -187,39 +183,17 @@ class CashierShiftsDao extends DatabaseAccessor<AppDatabase>
         throw StateError('لا يمكن إغلاق وردية ليست مفتوحة.');
       }
 
-      final movements = await (select(cashMovements)
-            ..where((t) =>
-                t.shiftId.equals(shiftId) & t.status.equals('completed')))
-          .get();
-
-      var netCash = 0.0;
-      for (final movement in movements) {
-        switch (movement.movementType) {
-          case 'cash_in':
-          case 'sale':
-          case 'customer_payment':
-            netCash += movement.amount;
-            break;
-          case 'cash_out':
-          case 'expense':
-          case 'refund':
-            netCash -= movement.amount;
-            break;
-          case 'adjustment':
-            // يجب تسجيل التسوية باتجاه واضح كـ cash_in أو cash_out.
-            break;
-        }
-      }
-
-      final expectedCash = shift.openingCash + netCash;
-      final difference = countedCash - expectedCash;
+      final net = await attachedDatabase.cashMovementsDao.netMillimes(shiftId);
+      final expectedUnits = millimes(shift.openingCash) + net;
+      final expectedCash = expectedUnits / 1000;
+      final difference = (countedUnits - expectedUnits) / 1000;
 
       await (update(cashierShifts)..where((t) => t.id.equals(shiftId))).write(
         CashierShiftsCompanion(
           status: const Value('closed'),
           closedAt: Value(DateTime.now()),
           expectedCash: Value(expectedCash),
-          countedCash: Value(countedCash),
+          countedCash: Value(countedUnits / 1000),
           cashDifference: Value(difference),
           closedBy: Value(closedBy),
           closingNote: Value(closingNote),

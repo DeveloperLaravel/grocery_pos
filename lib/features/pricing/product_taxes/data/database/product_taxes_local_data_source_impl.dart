@@ -1,14 +1,13 @@
 import 'package:injectable/injectable.dart';
 
-import '../../../../../../core/database/daos/pricing/product_taxes_dao.dart';
+import 'package:grocery_pos/core/database/daos/pricing/product_taxes_dao.dart';
 
 import '../mappers/product_tax_mapper.dart';
 import '../models/product_tax_model.dart';
 import 'product_taxes_local_data_source.dart';
 
 @LazySingleton(as: ProductTaxesLocalDataSource)
-class ProductTaxesLocalDataSourceImpl
-    implements ProductTaxesLocalDataSource {
+class ProductTaxesLocalDataSourceImpl implements ProductTaxesLocalDataSource {
   final ProductTaxesDao _dao;
 
   ProductTaxesLocalDataSourceImpl(this._dao);
@@ -22,8 +21,8 @@ class ProductTaxesLocalDataSourceImpl
   @override
   Stream<List<ProductTaxModel>> watchAll() {
     return _dao.watchAll().map(
-      (rows) => rows.map(ProductTaxMapper.fromDb).toList(),
-    );
+          (rows) => rows.map(ProductTaxMapper.fromDb).toList(),
+        );
   }
 
   @override
@@ -35,8 +34,8 @@ class ProductTaxesLocalDataSourceImpl
   @override
   Stream<List<ProductTaxModel>> watchByProduct(int productId) {
     return _dao.watchByProduct(productId).map(
-      (rows) => rows.map(ProductTaxMapper.fromDb).toList(),
-    );
+          (rows) => rows.map(ProductTaxMapper.fromDb).toList(),
+        );
   }
 
   @override

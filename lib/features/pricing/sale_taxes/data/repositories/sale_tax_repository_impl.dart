@@ -1,4 +1,3 @@
-
 import 'package:injectable/injectable.dart';
 
 import '../../domain/entities/sale_tax.dart';
@@ -21,8 +20,8 @@ class SaleTaxRepositoryImpl implements SaleTaxRepository {
   @override
   Stream<List<SaleTax>> watchBySale(int saleId) {
     return _localDataSource.watchBySale(saleId).map(
-      (items) => items.map((e) => e.toEntity()).toList(),
-    );
+          (items) => items.map((e) => e.toEntity()).toList(),
+        );
   }
 
   @override

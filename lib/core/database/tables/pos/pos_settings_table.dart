@@ -9,9 +9,7 @@ class PosSettings extends Table {
   IntColumn get id => integer().autoIncrement()();
 
   // Relationships
-  IntColumn get terminalId => integer()
-      .unique()
-      .references(
+  IntColumn get terminalId => integer().unique().references(
         PosTerminals,
         #id,
         onDelete: KeyAction.cascade,
@@ -24,15 +22,13 @@ class PosSettings extends Table {
       )();
 
   // General Settings
-  TextColumn get currencyCode => text()
-      .withDefault(const Constant('LYD'))();
+  TextColumn get currencyCode => text().withDefault(const Constant('LYD'))();
 
-  TextColumn get currencySymbol => text()
-      .withDefault(const Constant('د.ل'))();
+  TextColumn get currencySymbol => text().withDefault(const Constant('د.ل'))();
 
   // Receipt Settings
-  TextColumn get receiptFormat => text()
-      .withDefault(const Constant('thermal80'))();
+  TextColumn get receiptFormat =>
+      text().withDefault(const Constant('thermal80'))();
 
   // thermal58 / thermal80 / A4
 
@@ -42,11 +38,9 @@ class PosSettings extends Table {
   BoolColumn get printAfterPayment =>
       boolean().withDefault(const Constant(true))();
 
-  BoolColumn get showLogo =>
-      boolean().withDefault(const Constant(true))();
+  BoolColumn get showLogo => boolean().withDefault(const Constant(true))();
 
-  BoolColumn get showBarcode =>
-      boolean().withDefault(const Constant(true))();
+  BoolColumn get showBarcode => boolean().withDefault(const Constant(true))();
 
   // Sales Settings
   BoolColumn get confirmBeforeSale =>
@@ -58,8 +52,7 @@ class PosSettings extends Table {
   BoolColumn get allowPriceEdit =>
       boolean().withDefault(const Constant(false))();
 
-  BoolColumn get allowDiscount =>
-      boolean().withDefault(const Constant(true))();
+  BoolColumn get allowDiscount => boolean().withDefault(const Constant(true))();
 
   RealColumn get maxDiscountPercent =>
       real().withDefault(const Constant(100))();
@@ -82,8 +75,8 @@ class PosSettings extends Table {
       boolean().withDefault(const Constant(true))();
 
   // Payment Settings
-  TextColumn get defaultPaymentMethod => text()
-      .withDefault(const Constant('cash'))();
+  TextColumn get defaultPaymentMethod =>
+      text().withDefault(const Constant('cash'))();
 
   // Cash / card / bank_transfer
 
@@ -103,8 +96,7 @@ class PosSettings extends Table {
   // Audit
   IntColumn get updatedBy => integer().nullable()();
 
-  DateTimeColumn get createdAt =>
-      dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
 
   DateTimeColumn get updatedAt => dateTime().nullable()();
 }

@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -44,10 +43,7 @@ class ProductUnitsPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (_) => bloc,
-      child: _ProductUnitsView(
-        productId: productId,
-        productName: productName,
-      ),
+      child: _ProductUnitsView(productId: productId, productName: productName),
     );
   }
 }
@@ -56,14 +52,10 @@ class _ProductUnitsView extends StatefulWidget {
   final int productId;
   final String productName;
 
-  const _ProductUnitsView({
-    required this.productId,
-    required this.productName,
-  });
+  const _ProductUnitsView({required this.productId, required this.productName});
 
   @override
-  State<_ProductUnitsView> createState() =>
-      _ProductUnitsViewState();
+  State<_ProductUnitsView> createState() => _ProductUnitsViewState();
 }
 
 class _ProductUnitsViewState extends State<_ProductUnitsView> {
@@ -72,9 +64,7 @@ class _ProductUnitsViewState extends State<_ProductUnitsView> {
     super.initState();
 
     context.read<ProductUnitsBloc>().add(
-      ProductUnitsEvent.watch(
-        productId: widget.productId,
-      ),
+      ProductUnitsEvent.watch(productId: widget.productId),
     );
   }
 
@@ -82,11 +72,7 @@ class _ProductUnitsViewState extends State<_ProductUnitsView> {
     final bloc = context.read<ProductUnitsBloc>();
     final loading = bloc.stream.firstWhere((state) => state.isLoading);
 
-    bloc.add(
-      ProductUnitsEvent.load(
-        productId: widget.productId,
-      ),
-    );
+    bloc.add(ProductUnitsEvent.load(productId: widget.productId));
 
     await loading;
     await bloc.stream.firstWhere((state) => !state.isLoading);
@@ -99,9 +85,7 @@ class _ProductUnitsViewState extends State<_ProductUnitsView> {
   Future<void> _addUnit() async {
     final result = await showDialog<ProductUnit>(
       context: context,
-      builder: (_) => ProductUnitFormDialog(
-        productId: widget.productId,
-      ),
+      builder: (_) => ProductUnitFormDialog(productId: widget.productId),
     );
 
     if (!mounted || result == null) return;
@@ -118,10 +102,8 @@ class _ProductUnitsViewState extends State<_ProductUnitsView> {
   Future<void> _editUnit(ProductUnit unit) async {
     final result = await showDialog<ProductUnit>(
       context: context,
-      builder: (_) => ProductUnitFormDialog(
-        productId: widget.productId,
-        unit: unit,
-      ),
+      builder: (_) =>
+          ProductUnitFormDialog(productId: widget.productId, unit: unit),
     );
 
     if (!mounted || result == null) return;
@@ -146,9 +128,7 @@ class _ProductUnitsViewState extends State<_ProductUnitsView> {
       builder: (dialogContext) {
         return AlertDialog(
           title: const Text('حذف الوحدة'),
-          content: Text(
-            'هل أنت متأكد من حذف وحدة "${unit.unitName}"؟',
-          ),
+          content: Text('هل أنت متأكد من حذف وحدة "${unit.unitName}"؟'),
           actions: [
             TextButton(
               onPressed: () {
@@ -172,9 +152,7 @@ class _ProductUnitsViewState extends State<_ProductUnitsView> {
 
     if (confirmed != true || !mounted) return;
 
-    context.read<ProductUnitsBloc>().add(
-      ProductUnitsEvent.delete(id: unit.id),
-    );
+    context.read<ProductUnitsBloc>().add(ProductUnitsEvent.delete(id: unit.id));
   }
 
   // =====================================================
@@ -183,10 +161,7 @@ class _ProductUnitsViewState extends State<_ProductUnitsView> {
 
   void _setBase(ProductUnit unit) {
     context.read<ProductUnitsBloc>().add(
-      ProductUnitsEvent.setBase(
-        productId: widget.productId,
-        unitId: unit.id,
-      ),
+      ProductUnitsEvent.setBase(productId: widget.productId, unitId: unit.id),
     );
   }
 
@@ -209,19 +184,14 @@ class _ProductUnitsViewState extends State<_ProductUnitsView> {
 
   void _toggleUnit(ProductUnit unit) {
     context.read<ProductUnitsBloc>().add(
-      ProductUnitsEvent.toggle(
-        id: unit.id,
-        isActive: !unit.isActive,
-      ),
+      ProductUnitsEvent.toggle(id: unit.id, isActive: !unit.isActive),
     );
   }
 
   void _showMessage(String message) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(content: Text(message)),
-      );
+      ..showSnackBar(SnackBar(content: Text(message)));
   }
 
   // =====================================================
@@ -240,9 +210,7 @@ class _ProductUnitsViewState extends State<_ProductUnitsView> {
           elevation: 0,
           title: const Text(
             'وحدات المنتج',
-            style: TextStyle(
-              fontWeight: FontWeight.bold,
-            ),
+            style: TextStyle(fontWeight: FontWeight.bold),
           ),
           actions: [
             IconButton(
@@ -257,8 +225,7 @@ class _ProductUnitsViewState extends State<_ProductUnitsView> {
               previous.successMessage != current.successMessage ||
               previous.errorMessage != current.errorMessage,
           listener: (context, state) {
-            final message =
-                state.successMessage ?? state.errorMessage;
+            final message = state.successMessage ?? state.errorMessage;
 
             if (message != null) {
               _showMessage(message);
@@ -272,9 +239,7 @@ class _ProductUnitsViewState extends State<_ProductUnitsView> {
             return Column(
               children: [
                 _buildHeader(state),
-                Expanded(
-                  child: _buildContent(state),
-                ),
+                Expanded(child: _buildContent(state)),
               ],
             );
           },
@@ -298,20 +263,16 @@ class _ProductUnitsViewState extends State<_ProductUnitsView> {
   Widget _buildHeader(ProductUnitsState state) {
     final units = state.units;
 
-    final activeCount =
-        units.where((unit) => unit.isActive).length;
+    final activeCount = units.where((unit) => unit.isActive).length;
 
-    final baseUnit =
-        units.where((unit) => unit.isBaseUnit).firstOrNull;
+    final baseUnit = units.where((unit) => unit.isBaseUnit).firstOrNull;
 
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(18),
       decoration: const BoxDecoration(
         color: ProductUnitsColors.primary,
-        borderRadius: BorderRadius.vertical(
-          bottom: Radius.circular(24),
-        ),
+        borderRadius: BorderRadius.vertical(bottom: Radius.circular(24)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -353,28 +314,17 @@ class _ProductUnitsViewState extends State<_ProductUnitsView> {
     );
   }
 
-  Widget _headerStat(
-    String title,
-    String value,
-    IconData icon,
-  ) {
+  Widget _headerStat(String title, String value, IconData icon) {
     return Expanded(
       child: Container(
-        padding: const EdgeInsets.symmetric(
-          horizontal: 8,
-          vertical: 12,
-        ),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
         decoration: BoxDecoration(
           color: Colors.white.withValues(alpha: 0.12),
           borderRadius: BorderRadius.circular(12),
         ),
         child: Column(
           children: [
-            Icon(
-              icon,
-              color: ProductUnitsColors.gold,
-              size: 22,
-            ),
+            Icon(icon, color: ProductUnitsColors.gold, size: 22),
             const SizedBox(height: 7),
             Text(
               value,
@@ -390,10 +340,7 @@ class _ProductUnitsViewState extends State<_ProductUnitsView> {
             Text(
               title,
               textAlign: TextAlign.center,
-              style: const TextStyle(
-                color: Colors.white70,
-                fontSize: 10,
-              ),
+              style: const TextStyle(color: Colors.white70, fontSize: 10),
             ),
           ],
         ),
@@ -408,9 +355,7 @@ class _ProductUnitsViewState extends State<_ProductUnitsView> {
   Widget _buildContent(ProductUnitsState state) {
     if (state.isLoading && state.units.isEmpty) {
       return const Center(
-        child: CircularProgressIndicator(
-          color: ProductUnitsColors.primary,
-        ),
+        child: CircularProgressIndicator(color: ProductUnitsColors.primary),
       );
     }
 
@@ -430,9 +375,7 @@ class _ProductUnitsViewState extends State<_ProductUnitsView> {
             FilledButton(
               onPressed: () {
                 context.read<ProductUnitsBloc>().add(
-                  ProductUnitsEvent.watch(
-                    productId: widget.productId,
-                  ),
+                  ProductUnitsEvent.watch(productId: widget.productId),
                 );
               },
               child: const Text('إعادة المحاولة'),
@@ -455,8 +398,7 @@ class _ProductUnitsViewState extends State<_ProductUnitsView> {
       child: ListView.separated(
         padding: const EdgeInsets.fromLTRB(16, 18, 16, 90),
         itemCount: units.length,
-        separatorBuilder: (_, __) =>
-            const SizedBox(height: 12),
+        separatorBuilder: (_, _) => const SizedBox(height: 12),
         itemBuilder: (context, index) {
           return _buildUnitCard(units[index]);
         },
@@ -478,9 +420,7 @@ class _ProductUnitsViewState extends State<_ProductUnitsView> {
             Container(
               padding: const EdgeInsets.all(22),
               decoration: BoxDecoration(
-                color: ProductUnitsColors.primary.withValues(
-                  alpha: 0.08,
-                ),
+                color: ProductUnitsColors.primary.withValues(alpha: 0.08),
                 shape: BoxShape.circle,
               ),
               child: const Icon(
@@ -502,9 +442,7 @@ class _ProductUnitsViewState extends State<_ProductUnitsView> {
             const Text(
               'أضف وحدة مثل قطعة أو كرتونة أو كيلو',
               textAlign: TextAlign.center,
-              style: TextStyle(
-                color: ProductUnitsColors.muted,
-              ),
+              style: TextStyle(color: ProductUnitsColors.muted),
             ),
             const SizedBox(height: 18),
             FilledButton.icon(
@@ -554,9 +492,7 @@ class _ProductUnitsViewState extends State<_ProductUnitsView> {
                 Container(
                   padding: const EdgeInsets.all(11),
                   decoration: BoxDecoration(
-                    color: ProductUnitsColors.primary.withValues(
-                      alpha: 0.08,
-                    ),
+                    color: ProductUnitsColors.primary.withValues(alpha: 0.08),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: const Icon(
@@ -625,9 +561,7 @@ class _ProductUnitsViewState extends State<_ProductUnitsView> {
                         value: 'delete',
                         child: Text(
                           'حذف الوحدة',
-                          style: TextStyle(
-                            color: ProductUnitsColors.danger,
-                          ),
+                          style: TextStyle(color: ProductUnitsColors.danger),
                         ),
                       ),
                   ],
@@ -640,15 +574,9 @@ class _ProductUnitsViewState extends State<_ProductUnitsView> {
               runSpacing: 7,
               children: [
                 if (unit.isBaseUnit)
-                  _unitBadge(
-                    'أساسية',
-                    ProductUnitsColors.gold,
-                  ),
+                  _unitBadge('أساسية', ProductUnitsColors.gold),
                 if (unit.isDefault)
-                  _unitBadge(
-                    'افتراضية',
-                    ProductUnitsColors.secondary,
-                  ),
+                  _unitBadge('افتراضية', ProductUnitsColors.secondary),
                 _unitBadge(
                   unit.isActive ? 'نشطة' : 'متوقفة',
                   unit.isActive
@@ -660,18 +588,8 @@ class _ProductUnitsViewState extends State<_ProductUnitsView> {
             const Divider(height: 24),
             Row(
               children: [
-                Expanded(
-                  child: _priceInfo(
-                    'سعر التكلفة',
-                    unit.costPrice,
-                  ),
-                ),
-                Expanded(
-                  child: _priceInfo(
-                    'سعر البيع',
-                    unit.salePrice,
-                  ),
-                ),
+                Expanded(child: _priceInfo('سعر التكلفة', unit.costPrice)),
+                Expanded(child: _priceInfo('سعر البيع', unit.salePrice)),
               ],
             ),
             const SizedBox(height: 10),
@@ -705,10 +623,7 @@ class _ProductUnitsViewState extends State<_ProductUnitsView> {
       children: [
         Text(
           title,
-          style: const TextStyle(
-            fontSize: 11,
-            color: ProductUnitsColors.muted,
-          ),
+          style: const TextStyle(fontSize: 11, color: ProductUnitsColors.muted),
         ),
         const SizedBox(height: 5),
         Text(
@@ -725,10 +640,7 @@ class _ProductUnitsViewState extends State<_ProductUnitsView> {
 
   Widget _unitBadge(String text, Color color) {
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 10,
-        vertical: 5,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.10),
         borderRadius: BorderRadius.circular(20),
@@ -753,19 +665,13 @@ class ProductUnitFormDialog extends StatefulWidget {
   final int productId;
   final ProductUnit? unit;
 
-  const ProductUnitFormDialog({
-    super.key,
-    required this.productId,
-    this.unit,
-  });
+  const ProductUnitFormDialog({super.key, required this.productId, this.unit});
 
   @override
-  State<ProductUnitFormDialog> createState() =>
-      _ProductUnitFormDialogState();
+  State<ProductUnitFormDialog> createState() => _ProductUnitFormDialogState();
 }
 
-class _ProductUnitFormDialogState
-    extends State<ProductUnitFormDialog> {
+class _ProductUnitFormDialogState extends State<ProductUnitFormDialog> {
   final _formKey = GlobalKey<FormState>();
 
   late final TextEditingController _nameController;
@@ -786,9 +692,7 @@ class _ProductUnitFormDialogState
 
     final unit = widget.unit;
 
-    _nameController = TextEditingController(
-      text: unit?.unitName ?? '',
-    );
+    _nameController = TextEditingController(text: unit?.unitName ?? '');
 
     _conversionController = TextEditingController(
       text: unit?.conversionFactor.toString() ?? '1',
@@ -866,21 +770,13 @@ class _ProductUnitFormDialogState
 
     final name = _nameController.text.trim();
 
-    final conversion = double.parse(
-      _conversionController.text.trim(),
-    );
+    final conversion = double.parse(_conversionController.text.trim());
 
-    final cost = double.parse(
-      _costController.text.trim(),
-    );
+    final cost = double.parse(_costController.text.trim());
 
-    final sale = double.parse(
-      _saleController.text.trim(),
-    );
+    final sale = double.parse(_saleController.text.trim());
 
-    final sortOrder = int.tryParse(
-      _sortController.text.trim(),
-    ) ?? 0;
+    final sortOrder = int.tryParse(_sortController.text.trim()) ?? 0;
 
     // منع تكرار معاملات الوحدة الأساسية.
     if (_isBaseUnit && conversion != 1) {
@@ -907,9 +803,9 @@ class _ProductUnitFormDialogState
   }
 
   void _showError(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
   }
 
   // =====================================================
@@ -921,18 +817,10 @@ class _ProductUnitFormDialogState
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Dialog(
-        insetPadding: const EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: 24,
-        ),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-        ),
+        insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         child: ConstrainedBox(
-          constraints: const BoxConstraints(
-            maxWidth: 520,
-            maxHeight: 700,
-          ),
+          constraints: const BoxConstraints(maxWidth: 520, maxHeight: 700),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -957,8 +845,7 @@ class _ProductUnitFormDialogState
                           label: 'معامل التحويل',
                           hint: 'مثال: 12',
                           icon: Icons.calculate_outlined,
-                          keyboardType:
-                              const TextInputType.numberWithOptions(
+                          keyboardType: const TextInputType.numberWithOptions(
                             decimal: true,
                           ),
                           validator: _positiveValidator,
@@ -974,8 +861,8 @@ class _ProductUnitFormDialogState
                                 icon: Icons.payments_outlined,
                                 keyboardType:
                                     const TextInputType.numberWithOptions(
-                                  decimal: true,
-                                ),
+                                      decimal: true,
+                                    ),
                                 validator: _priceValidator,
                               ),
                             ),
@@ -988,8 +875,8 @@ class _ProductUnitFormDialogState
                                 icon: Icons.sell_outlined,
                                 keyboardType:
                                     const TextInputType.numberWithOptions(
-                                  decimal: true,
-                                ),
+                                      decimal: true,
+                                    ),
                                 validator: _priceValidator,
                               ),
                             ),
@@ -1071,17 +958,11 @@ class _ProductUnitFormDialogState
       padding: const EdgeInsets.all(18),
       decoration: const BoxDecoration(
         color: ProductUnitsColors.primary,
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(20),
-        ),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       child: Row(
         children: [
-          const Icon(
-            Icons.straighten,
-            color: Colors.white,
-            size: 25,
-          ),
+          const Icon(Icons.straighten, color: Colors.white, size: 25),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
@@ -1095,10 +976,7 @@ class _ProductUnitFormDialogState
           ),
           IconButton(
             onPressed: () => Navigator.pop(context),
-            icon: const Icon(
-              Icons.close,
-              color: Colors.white,
-            ),
+            icon: const Icon(Icons.close, color: Colors.white),
           ),
         ],
       ),
@@ -1122,36 +1000,23 @@ class _ProductUnitFormDialogState
       keyboardType: keyboardType,
       validator: validator,
       inputFormatters: keyboardType == TextInputType.number
-          ? [
-              FilteringTextInputFormatter.digitsOnly,
-            ]
+          ? [FilteringTextInputFormatter.digitsOnly]
           : keyboardType == TextInputType.text
-              ? []
-              : [
-                  FilteringTextInputFormatter.allow(
-                    RegExp(r'^\d*\.?\d{0,4}'),
-                  ),
-                ],
+          ? []
+          : [FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,4}'))],
       decoration: InputDecoration(
         labelText: label,
         hintText: hint,
-        prefixIcon: Icon(
-          icon,
-          color: ProductUnitsColors.primary,
-        ),
+        prefixIcon: Icon(icon, color: ProductUnitsColors.primary),
         filled: true,
         fillColor: ProductUnitsColors.background,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(
-            color: ProductUnitsColors.border,
-          ),
+          borderSide: const BorderSide(color: ProductUnitsColors.border),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(
-            color: ProductUnitsColors.border,
-          ),
+          borderSide: const BorderSide(color: ProductUnitsColors.border),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
@@ -1177,20 +1042,14 @@ class _ProductUnitFormDialogState
   }) {
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.symmetric(
-        horizontal: 12,
-        vertical: 8,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
         color: ProductUnitsColors.background,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
         children: [
-          Icon(
-            icon,
-            color: ProductUnitsColors.primary,
-          ),
+          Icon(icon, color: ProductUnitsColors.primary),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -1244,9 +1103,7 @@ class _ProductUnitFormDialogState
             child: FilledButton.icon(
               onPressed: _save,
               icon: const Icon(Icons.save_outlined),
-              label: Text(
-                isEditing ? 'حفظ التعديلات' : 'إضافة الوحدة',
-              ),
+              label: Text(isEditing ? 'حفظ التعديلات' : 'إضافة الوحدة'),
               style: FilledButton.styleFrom(
                 backgroundColor: ProductUnitsColors.primary,
                 padding: const EdgeInsets.symmetric(vertical: 13),

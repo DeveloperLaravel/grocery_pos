@@ -1,5 +1,3 @@
-
-
 import '../models/number_sequence_model.dart';
 
 abstract interface class NumberSequencesLocalDataSource {

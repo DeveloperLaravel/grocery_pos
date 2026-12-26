@@ -1,4 +1,4 @@
-
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
@@ -8,8 +8,53 @@ import 'di/injection.dart';
 import 'router/app_route.dart';
 import 'theme/app_theme.dart';
 
-class GroceryApp extends StatelessWidget {
+class GroceryApp extends StatefulWidget {
   const GroceryApp({super.key});
+
+  @override
+  State<GroceryApp> createState() => _GroceryAppState();
+}
+
+class _GroceryAppState extends State<GroceryApp> with WidgetsBindingObserver {
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _scheduleCheck();
+  }
+
+  void _scheduleCheck() {
+    _timer?.cancel();
+    _timer = Timer.periodic(const Duration(minutes: 1), (_) => _check());
+  }
+
+  void _check() {
+    final router = AppRouter.router;
+    final path = router.routeInformationProvider.value.uri.path;
+    if (path != '/license/activate' && path != '/license/status') {
+      router.refresh();
+    }
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _check();
+      _scheduleCheck();
+    } else if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.hidden) {
+      _timer?.cancel();
+    }
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {

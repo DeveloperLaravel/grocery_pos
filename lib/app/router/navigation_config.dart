@@ -1,7 +1,6 @@
-
 import 'package:flutter/material.dart';
 
-import '../../../app/router/app_routes.dart';
+import 'package:grocery_pos/app/router/app_routes.dart';
 
 class NavigationConfig {
   NavigationConfig._();
@@ -27,7 +26,7 @@ class NavigationConfig {
       selectedIcon: Icons.store_rounded,
     ),
     NavigationDestinationItem(
-      title: 'المنتجات',
+      title: 'إدارة المنتجات',
       routeName: AppRoutes.products,
       icon: Icons.inventory_2_outlined,
       selectedIcon: Icons.inventory_2_rounded,
@@ -95,7 +94,7 @@ class NavigationConfig {
   static const mobileLabels = <String>[
     'الرئيسية',
     'البيع',
-    'المنتجات',
+    'إدارة المنتجات',
     'المخزون',
     'المبيعات',
   ];

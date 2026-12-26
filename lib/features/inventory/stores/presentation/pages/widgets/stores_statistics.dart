@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../../domain/entities/store.dart';
 
-
 class StoresStatistics extends StatelessWidget {
   final int totalCount;
   final int activeCount;

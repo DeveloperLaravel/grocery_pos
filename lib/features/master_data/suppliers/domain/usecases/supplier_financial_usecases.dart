@@ -1,4 +1,3 @@
-
 import 'package:injectable/injectable.dart';
 
 import '../repositories/supplier_repository.dart';
@@ -18,8 +17,7 @@ class SupplierFinancialUseCases {
         balance: balance,
       );
 
-  Future<double> getTotalBalance() =>
-      repository.getTotalSupplierBalance();
+  Future<double> getTotalBalance() => repository.getTotalSupplierBalance();
 
   Future<int> updateRating({
     required int id,

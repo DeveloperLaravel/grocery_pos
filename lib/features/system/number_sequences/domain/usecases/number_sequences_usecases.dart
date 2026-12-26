@@ -1,28 +1,14 @@
+import 'package:injectable/injectable.dart';
+import '../repositories/number_sequences_repository.dart';
 
-import 'package:fpdart/fpdart.dart';
+@injectable
+class GenerateSequenceNumber {
+  final NumberSequencesRepository repository;
+  GenerateSequenceNumber(this.repository);
 
-import '../entities/number_sequence.dart';
-
-abstract interface class NumberSequencesRepository {
-  TaskEither<Exception, int> insertSequence(
-    NumberSequence sequence,
-  );
-
-  TaskEither<Exception, List<NumberSequence>> getAllSequences();
-
-  Stream<List<NumberSequence>> watchAllSequences();
-
-  TaskEither<Exception, NumberSequence?> getByKey(String key);
-
-  TaskEither<Exception, bool> updateSequence(
-    NumberSequence sequence,
-  );
-
-  TaskEither<Exception, String> generateNextNumber(String key);
-
-  TaskEither<Exception, bool> setActive(int id, bool active);
-
-  TaskEither<Exception, bool> resetSequence(int id);
-
-  TaskEither<Exception, int> deleteSequence(int id);
+  Future<String> call(String key) async {
+    if (key.trim().isEmpty) throw ArgumentError('مفتاح التسلسل مطلوب');
+    final result = await repository.generateNextNumber(key.trim()).run();
+    return result.getOrElse((e) => throw e);
+  }
 }

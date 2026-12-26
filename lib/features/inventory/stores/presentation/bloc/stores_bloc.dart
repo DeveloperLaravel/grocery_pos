@@ -1,4 +1,3 @@
-
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -280,9 +279,8 @@ class StoresBloc extends Bloc<StoresEvent, StoresState> {
     );
 
     try {
-      final stream = activeOnly
-          ? _watchUseCases.watchActive()
-          : _watchUseCases.watchAll();
+      final stream =
+          activeOnly ? _watchUseCases.watchActive() : _watchUseCases.watchAll();
 
       _storesSubscription = stream.listen(
         (stores) {
@@ -745,7 +743,6 @@ class StoresBloc extends Bloc<StoresEvent, StoresState> {
   // Refresh
   // =====================================================
 
-
   Future<void> _refreshStores(
     Emitter<StoresState> emit, {
     bool clearSelection = false,
@@ -755,9 +752,8 @@ class StoresBloc extends Bloc<StoresEvent, StoresState> {
     result.fold(
       (error) => _emitError(emit, error),
       (stores) {
-        final activeStores = stores
-            .where((store) => store.isActive)
-            .toList(growable: false);
+        final activeStores =
+            stores.where((store) => store.isActive).toList(growable: false);
 
         Store? mainStore;
         for (final store in activeStores) {
@@ -794,7 +790,6 @@ class StoresBloc extends Bloc<StoresEvent, StoresState> {
       },
     );
   }
-
 
   // =====================================================
   // Close

@@ -1,6 +1,4 @@
-
 import 'package:injectable/injectable.dart';
-
 
 import '../../../../../core/database/daos/inventory/stock_transfers_dao.dart';
 import '../mappers/stock_transfer_mapper.dart';
@@ -150,9 +148,7 @@ class StockTransfersLocalDataSourceImpl
   Future<List<StockTransferModel>> getAllTransfers() async {
     final result = await _dao.getAllTransfers();
 
-    return result
-        .map((item) => StockTransferMapper.fromDb(item))
-        .toList();
+    return result.map((item) => StockTransferMapper.fromDb(item)).toList();
   }
 
   @override
@@ -191,9 +187,7 @@ class StockTransfersLocalDataSourceImpl
   ) async {
     final result = await _dao.getTransferItems(transferId);
 
-    return result
-        .map(StockTransferMapper.itemFromDb)
-        .toList();
+    return result.map(StockTransferMapper.itemFromDb).toList();
   }
 
   @override
@@ -202,9 +196,7 @@ class StockTransfersLocalDataSourceImpl
   ) async {
     final result = await _dao.getTransfersByStatus(status);
 
-    return result
-        .map((item) => StockTransferMapper.fromDb(item))
-        .toList();
+    return result.map((item) => StockTransferMapper.fromDb(item)).toList();
   }
 
   @override
@@ -213,9 +205,7 @@ class StockTransfersLocalDataSourceImpl
   ) async {
     final result = await _dao.getTransfersByStore(storeId);
 
-    return result
-        .map((item) => StockTransferMapper.fromDb(item))
-        .toList();
+    return result.map((item) => StockTransferMapper.fromDb(item)).toList();
   }
 
   // =====================================================
@@ -225,9 +215,8 @@ class StockTransfersLocalDataSourceImpl
   @override
   Stream<List<StockTransferModel>> watchAllTransfers() {
     return _dao.watchAllTransfers().map(
-          (items) => items
-              .map((item) => StockTransferMapper.fromDb(item))
-              .toList(),
+          (items) =>
+              items.map((item) => StockTransferMapper.fromDb(item)).toList(),
         );
   }
 
@@ -236,9 +225,8 @@ class StockTransfersLocalDataSourceImpl
     String status,
   ) {
     return _dao.watchTransfersByStatus(status).map(
-          (items) => items
-              .map((item) => StockTransferMapper.fromDb(item))
-              .toList(),
+          (items) =>
+              items.map((item) => StockTransferMapper.fromDb(item)).toList(),
         );
   }
 
@@ -247,9 +235,7 @@ class StockTransfersLocalDataSourceImpl
     int transferId,
   ) {
     return _dao.watchTransferItems(transferId).map(
-          (items) => items
-              .map(StockTransferMapper.itemFromDb)
-              .toList(),
+          (items) => items.map(StockTransferMapper.itemFromDb).toList(),
         );
   }
 

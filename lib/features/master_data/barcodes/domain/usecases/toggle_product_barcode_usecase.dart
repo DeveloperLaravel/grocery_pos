@@ -2,7 +2,6 @@ import 'package:injectable/injectable.dart';
 
 import '../repositories/product_barcode_repository.dart';
 
-
 @lazySingleton
 class ToggleProductBarcodeUseCase {
   final ProductBarcodeRepository repository;

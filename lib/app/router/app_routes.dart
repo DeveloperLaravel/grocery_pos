@@ -68,11 +68,13 @@ class AppRoutes {
   static const expenseCategoryDetails = 'expenseCategoryDetails';
   static const expenseCategoryEdit = 'expenseCategoryEdit';
 
-  // Standalone pages
+  static const developer = 'developer';
   static const returns = 'returns';
   static const reports = 'reports';
   static const settings = 'settings';
   static const backup = 'backup';
   static const licenseActivation = 'licenseActivation';
+  static const licenseDevices = 'licenseDevices';
+  static const subscription = 'licenseSubscription';
   static const licenseStatus = 'licenseStatus';
 }

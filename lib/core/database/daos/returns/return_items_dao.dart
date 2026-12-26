@@ -5,7 +5,6 @@ import '../../app_database.dart';
 import '../../tables/returns/return_items_table.dart';
 import '../../tables/returns/returns_table.dart';
 
-
 part 'return_items_dao.g.dart';
 
 @DriftAccessor(

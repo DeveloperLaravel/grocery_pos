@@ -1,4 +1,3 @@
-
 import 'package:fpdart/fpdart.dart';
 import 'package:injectable/injectable.dart';
 
@@ -54,10 +53,28 @@ class RecordRefund {
   TaskEither<String, Unit> call({
     required int returnId,
     required double amount,
+    required String operationKey,
+    required String method,
+    required int? shiftId,
+    required int expectedRefundedMillimes,
   }) {
     return repository.recordRefund(
       returnId: returnId,
       amount: amount,
+      operationKey: operationKey,
+      method: method,
+      shiftId: shiftId,
+      expectedRefundedMillimes: expectedRefundedMillimes,
     );
   }
+}
+
+@injectable
+class DraftInvoiceReturn {
+  final ReturnsRepository repository;
+  DraftInvoiceReturn(this.repository);
+
+  TaskEither<String, int> call(
+          String invoice, String number, String disposition) =>
+      repository.draftFromInvoice(invoice.trim(), number.trim(), disposition);
 }

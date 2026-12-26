@@ -65,8 +65,7 @@ class CustomerPaymentsDao extends DatabaseAccessor<AppDatabase>
   // =====================================================
 
   Future<CustomerPaymentDb?> getPaymentById(int id) {
-    return (select(customerPayments)
-          ..where((t) => t.id.equals(id)))
+    return (select(customerPayments)..where((t) => t.id.equals(id)))
         .getSingleOrNull();
   }
 
@@ -178,8 +177,7 @@ class CustomerPaymentsDao extends DatabaseAccessor<AppDatabase>
         );
       }
 
-      await (update(customerPayments)
-            ..where((t) => t.id.equals(paymentId)))
+      await (update(customerPayments)..where((t) => t.id.equals(paymentId)))
           .write(
         CustomerPaymentsCompanion(
           status: const Value('voided'),

@@ -1,10 +1,8 @@
-
 import 'package:injectable/injectable.dart';
 
 import '../../../../../core/database/app_database.dart';
 import '../../../../../core/database/daos/purchases/purchase_items_dao.dart';
 import '../../../../../core/database/daos/purchases/purchase_orders_dao.dart';
-
 
 import '../mappers/purchase_order_mapper.dart';
 import '../models/purchase_order_model.dart';
@@ -146,8 +144,8 @@ class PurchaseOrdersLocalDataSourceImpl
   @override
   Stream<List<PurchaseOrderModel>> watchAllOrders() {
     return _ordersDao.watchAllOrders().map(
-      PurchaseOrderMapper.ordersFromDb,
-    );
+          PurchaseOrderMapper.ordersFromDb,
+        );
   }
 
   // =====================================================

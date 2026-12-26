@@ -1,4 +1,3 @@
-
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -285,9 +284,7 @@ class ExpensesBloc extends Bloc<ExpensesEvent, ExpensesState> {
           state.copyWith(
             isLoadingDetails: false,
             selectedExpense: expense,
-            errorMessage: expense == null
-                ? 'Expense not found.'
-                : null,
+            errorMessage: expense == null ? 'Expense not found.' : null,
           ),
         );
       },

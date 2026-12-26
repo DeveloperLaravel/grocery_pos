@@ -1,6 +1,4 @@
-
 import 'package:freezed_annotation/freezed_annotation.dart';
-
 
 import '../../domain/entities/supplier.dart';
 import '../../domain/usecases/supplier_usecases.dart';
@@ -16,7 +14,6 @@ abstract class SupplierState with _$SupplierState {
     // =========================================================
 
     @Default([]) List<Supplier> suppliers,
-
     Supplier? selectedSupplier,
 
     // =========================================================
@@ -24,9 +21,7 @@ abstract class SupplierState with _$SupplierState {
     // =========================================================
 
     SupplierListQuery? currentQuery,
-
     SupplierWatchQuery? currentWatchQuery,
-
     @Default('') String currentSearchQuery,
 
     // =========================================================
@@ -34,17 +29,11 @@ abstract class SupplierState with _$SupplierState {
     // =========================================================
 
     @Default(false) bool isLoading,
-
     @Default(false) bool isSubmitting,
-
     @Default(false) bool isDeleting,
-
     @Default(false) bool isSearching,
-
     @Default(false) bool isWatching,
-
     @Default(false) bool isLoadingDetails,
-
     @Default(false) bool isLoadingMore,
 
     // =========================================================
@@ -58,11 +47,8 @@ abstract class SupplierState with _$SupplierState {
     // =========================================================
 
     @Default(false) bool isUpdatingRating,
-
     @Default(false) bool isUpdatingStatus,
-
     @Default(false) bool isUpdatingPreferred,
-
     @Default(false) bool isUpdatingActivityDate,
 
     // =========================================================
@@ -70,7 +56,6 @@ abstract class SupplierState with _$SupplierState {
     // =========================================================
 
     @Default(false) bool isValidatingCode,
-
     bool? supplierCodeExists,
 
     // =========================================================
@@ -78,11 +63,8 @@ abstract class SupplierState with _$SupplierState {
     // =========================================================
 
     SupplierStatistics? statistics,
-
     @Default(0) int totalSuppliers,
-
     @Default(0) int activeSuppliers,
-
     @Default(0.0) double totalBalance,
 
     // =========================================================
@@ -90,9 +72,7 @@ abstract class SupplierState with _$SupplierState {
     // =========================================================
 
     @Default(20) int pageSize,
-
     @Default(0) int currentOffset,
-
     @Default(false) bool hasMore,
 
     // =========================================================
@@ -100,7 +80,6 @@ abstract class SupplierState with _$SupplierState {
     // =========================================================
 
     String? errorMessage,
-
     String? successMessage,
   }) = _SupplierState;
 }

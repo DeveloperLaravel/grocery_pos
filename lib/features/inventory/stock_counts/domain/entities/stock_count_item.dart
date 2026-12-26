@@ -1,4 +1,3 @@
-
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'stock_count_item.freezed.dart';
@@ -10,21 +9,16 @@ abstract class StockCountItem with _$StockCountItem {
     required int countId,
     required int productId,
     int? productUnitId,
-
     required String unitName,
     required double conversionFactor,
-
     required double systemQuantity,
     double? countedEnteredQuantity,
     double? countedQuantity,
     double? difference,
-
     required double unitCost,
-
     String? note,
     DateTime? countedAt,
     String? countedBy,
-
     required DateTime createdAt,
     required DateTime updatedAt,
   }) = _StockCountItem;
@@ -35,17 +29,13 @@ abstract class StockCountItem with _$StockCountItem {
 
   bool get isPending => countedQuantity == null;
 
-  bool get hasDifference =>
-      difference != null && difference != 0;
+  bool get hasDifference => difference != null && difference != 0;
 
-  bool get isSurplus =>
-      difference != null && difference! > 0;
+  bool get isSurplus => difference != null && difference! > 0;
 
-  bool get isShortage =>
-      difference != null && difference! < 0;
+  bool get isShortage => difference != null && difference! < 0;
 
   double get differenceValue => difference ?? 0;
 
-  double get differenceCost =>
-      differenceValue * unitCost;
+  double get differenceCost => differenceValue * unitCost;
 }

@@ -5,10 +5,8 @@ import '../../domain/entities/product_tax.dart';
 import '../../domain/repositories/product_taxes_repository.dart';
 import '../database/product_taxes_local_data_source.dart';
 
-
 @LazySingleton(as: ProductTaxesRepository)
-class ProductTaxesRepositoryImpl
-    implements ProductTaxesRepository {
+class ProductTaxesRepositoryImpl implements ProductTaxesRepository {
   final ProductTaxesLocalDataSource _local;
 
   ProductTaxesRepositoryImpl(this._local);
@@ -29,9 +27,7 @@ class ProductTaxesRepositoryImpl
   List<ProductTax> _toEntities(
     List<dynamic> models,
   ) {
-    return models
-        .map((e) => (e as dynamic).toEntity() as ProductTax)
-        .toList();
+    return models.map((e) => (e as dynamic).toEntity() as ProductTax).toList();
   }
 
   @override
@@ -45,8 +41,8 @@ class ProductTaxesRepositoryImpl
   @override
   Stream<List<ProductTax>> watchAll() {
     return _local.watchAll().map(
-      (rows) => rows.map((e) => e.toEntity()).toList(),
-    );
+          (rows) => rows.map((e) => e.toEntity()).toList(),
+        );
   }
 
   @override
@@ -62,8 +58,8 @@ class ProductTaxesRepositoryImpl
   @override
   Stream<List<ProductTax>> watchByProduct(int productId) {
     return _local.watchByProduct(productId).map(
-      (rows) => rows.map((e) => e.toEntity()).toList(),
-    );
+          (rows) => rows.map((e) => e.toEntity()).toList(),
+        );
   }
 
   @override

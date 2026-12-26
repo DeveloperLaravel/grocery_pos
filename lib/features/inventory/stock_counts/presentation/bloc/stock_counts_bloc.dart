@@ -16,28 +16,24 @@ import 'stock_counts_state.dart';
 
 @injectable
 class StockCountsBloc extends Bloc<StockCountsEvent, StockCountsState> {
-  final StockCountCrudUseCases _crud;
-  final StockCountQueryUseCases _query;
+  final StockCountCrudUseCases crud;
+  final StockCountQueryUseCases query;
   final StockCountItemUseCases _itemsUseCase;
-  final StockCountWorkflowUseCases _workflow;
-  final StockCountStatisticsUseCases _statistics;
+  final StockCountWorkflowUseCases workflow;
+  final StockCountStatisticsUseCases statistics;
 
   StreamSubscription<List<StockCount>>? _countsSubscription;
   StreamSubscription<StockCount?>? _countSubscription;
   StreamSubscription<List<StockCountItem>>? _itemsSubscription;
 
   StockCountsBloc({
-    required StockCountCrudUseCases crud,
-    required StockCountQueryUseCases query,
+    required this.crud,
+    required this.query,
     required StockCountItemUseCases items,
-    required StockCountWorkflowUseCases workflow,
-    required StockCountStatisticsUseCases statistics,
-  })  : _crud = crud,
-        _query = query,
-        _itemsUseCase = items,
-        _workflow = workflow,
-        _statistics = statistics,
-        super(const StockCountsState()) {
+    required this.workflow,
+    required this.statistics,
+  }) : _itemsUseCase = items,
+       super(const StockCountsState()) {
     on<StockCountsEvent>(_onEvent);
   }
 
@@ -89,35 +85,38 @@ class StockCountsBloc extends Bloc<StockCountsEvent, StockCountsState> {
 
       // Internal stream events
       countsUpdated: (e) async {
-        emit(state.copyWith(
-          counts: e.counts,
-          isLoading: false,
-          isWatching: true,
-          errorMessage: null,
-        ));
+        emit(
+          state.copyWith(
+            counts: e.counts,
+            isLoading: false,
+            isWatching: true,
+            errorMessage: null,
+          ),
+        );
       },
       countUpdated: (e) async {
-        emit(state.copyWith(
-          selectedCount: e.count,
-          items: e.count?.items ?? state.items,
-          isLoading: false,
-          isWatching: true,
-          errorMessage: null,
-        ));
+        emit(
+          state.copyWith(
+            selectedCount: e.count,
+            items: e.count?.items ?? state.items,
+            isLoading: false,
+            isWatching: true,
+            errorMessage: null,
+          ),
+        );
       },
       itemsUpdated: (e) async {
-        emit(state.copyWith(
-          items: e.items,
-          isLoading: false,
-          isWatching: true,
-          errorMessage: null,
-        ));
+        emit(
+          state.copyWith(
+            items: e.items,
+            isLoading: false,
+            isWatching: true,
+            errorMessage: null,
+          ),
+        );
       },
       streamError: (e) async {
-        emit(state.copyWith(
-          isLoading: false,
-          errorMessage: e.message,
-        ));
+        emit(state.copyWith(isLoading: false, errorMessage: e.message));
       },
     );
   }
@@ -127,77 +126,72 @@ class StockCountsBloc extends Bloc<StockCountsEvent, StockCountsState> {
   // =====================================================
 
   void _loading(Emitter<StockCountsState> emit) {
-    emit(state.copyWith(
-      isLoading: true,
-      errorMessage: null,
-      successMessage: null,
-      isSuccess: false,
-    ));
+    emit(
+      state.copyWith(
+        isLoading: true,
+        errorMessage: null,
+        successMessage: null,
+        isSuccess: false,
+      ),
+    );
   }
 
-  void _error(
-    Emitter<StockCountsState> emit,
-    Object error,
-  ) {
-    emit(state.copyWith(
-      isLoading: false,
-      isSaving: false,
-      isDeleting: false,
-      isSuccess: false,
-      errorMessage: error.toString(),
-    ));
+  void _error(Emitter<StockCountsState> emit, Object error) {
+    emit(
+      state.copyWith(
+        isLoading: false,
+        isSaving: false,
+        isDeleting: false,
+        isSuccess: false,
+        errorMessage: error.toString(),
+      ),
+    );
   }
 
-  void _success(
-    Emitter<StockCountsState> emit,
-    String message,
-  ) {
-    emit(state.copyWith(
-      isLoading: false,
-      isSaving: false,
-      isDeleting: false,
-      isSuccess: true,
-      errorMessage: null,
-      successMessage: message,
-    ));
+  void _success(Emitter<StockCountsState> emit, String message) {
+    emit(
+      state.copyWith(
+        isLoading: false,
+        isSaving: false,
+        isDeleting: false,
+        isSuccess: true,
+        errorMessage: null,
+        successMessage: message,
+      ),
+    );
   }
 
   // =====================================================
   // Counts CRUD
   // =====================================================
 
-  Future<void> _loadAll(
-    Emitter<StockCountsState> emit,
-  ) async {
+  Future<void> _loadAll(Emitter<StockCountsState> emit) async {
     _loading(emit);
 
-    final result = await _query.getAll();
+    final result = await query.getAll();
 
     result.fold(
       (error) => _error(emit, error),
-      (counts) => emit(state.copyWith(
-        counts: counts,
-        isLoading: false,
-        errorMessage: null,
-      )),
+      (counts) => emit(
+        state.copyWith(counts: counts, isLoading: false, errorMessage: null),
+      ),
     );
   }
 
-  Future<void> _loadById(
-    int id,
-    Emitter<StockCountsState> emit,
-  ) async {
+  Future<void> _loadById(int id, Emitter<StockCountsState> emit) async {
     _loading(emit);
 
-    final result = await _query.getById(id);
+    final result = await query.getById(id);
 
     result.fold(
       (error) => _error(emit, error),
-      (count) => emit(state.copyWith(
-        selectedCount: count,
-        isLoading: false,
-        errorMessage: null,
-      )),
+      (count) => emit(
+        state.copyWith(
+          selectedCount: count,
+          isLoading: false,
+          errorMessage: null,
+        ),
+      ),
     );
   }
 
@@ -207,52 +201,48 @@ class StockCountsBloc extends Bloc<StockCountsEvent, StockCountsState> {
   ) async {
     _loading(emit);
 
-    final result = await _query.getByNumber(number);
+    final result = await query.getByNumber(number);
 
     result.fold(
       (error) => _error(emit, error),
-      (count) => emit(state.copyWith(
-        selectedCount: count,
-        isLoading: false,
-        errorMessage: null,
-      )),
+      (count) => emit(
+        state.copyWith(
+          selectedCount: count,
+          isLoading: false,
+          errorMessage: null,
+        ),
+      ),
     );
   }
 
-  Future<void> _loadDetails(
-    int id,
-    Emitter<StockCountsState> emit,
-  ) async {
+  Future<void> _loadDetails(int id, Emitter<StockCountsState> emit) async {
     _loading(emit);
 
-    final result = await _query.getDetails(id);
+    final result = await query.getDetails(id);
 
     result.fold(
       (error) => _error(emit, error),
-      (count) => emit(state.copyWith(
-        selectedCount: count,
-        items: count.items,
-        isLoading: false,
-        errorMessage: null,
-      )),
+      (count) => emit(
+        state.copyWith(
+          selectedCount: count,
+          items: count.items,
+          isLoading: false,
+          errorMessage: null,
+        ),
+      ),
     );
   }
 
-  Future<void> _loadByStore(
-    int storeId,
-    Emitter<StockCountsState> emit,
-  ) async {
+  Future<void> _loadByStore(int storeId, Emitter<StockCountsState> emit) async {
     _loading(emit);
 
-    final result = await _query.getByStore(storeId);
+    final result = await query.getByStore(storeId);
 
     result.fold(
       (error) => _error(emit, error),
-      (counts) => emit(state.copyWith(
-        counts: counts,
-        isLoading: false,
-        errorMessage: null,
-      )),
+      (counts) => emit(
+        state.copyWith(counts: counts, isLoading: false, errorMessage: null),
+      ),
     );
   }
 
@@ -262,15 +252,13 @@ class StockCountsBloc extends Bloc<StockCountsEvent, StockCountsState> {
   ) async {
     _loading(emit);
 
-    final result = await _query.getByStatus(status);
+    final result = await query.getByStatus(status);
 
     result.fold(
       (error) => _error(emit, error),
-      (counts) => emit(state.copyWith(
-        counts: counts,
-        isLoading: false,
-        errorMessage: null,
-      )),
+      (counts) => emit(
+        state.copyWith(counts: counts, isLoading: false, errorMessage: null),
+      ),
     );
   }
 
@@ -280,18 +268,16 @@ class StockCountsBloc extends Bloc<StockCountsEvent, StockCountsState> {
   ) async {
     _loading(emit);
 
-    final result = await _query.getByDateRange(
+    final result = await query.getByDateRange(
       startDate: event.startDate,
       endDate: event.endDate,
     );
 
     result.fold(
       (error) => _error(emit, error),
-      (counts) => emit(state.copyWith(
-        counts: counts,
-        isLoading: false,
-        errorMessage: null,
-      )),
+      (counts) => emit(
+        state.copyWith(counts: counts, isLoading: false, errorMessage: null),
+      ),
     );
   }
 
@@ -299,13 +285,9 @@ class StockCountsBloc extends Bloc<StockCountsEvent, StockCountsState> {
     CreateCount event,
     Emitter<StockCountsState> emit,
   ) async {
-    emit(state.copyWith(
-      isSaving: true,
-      errorMessage: null,
-      isSuccess: false,
-    ));
+    emit(state.copyWith(isSaving: true, errorMessage: null, isSuccess: false));
 
-    final result = await _crud.create(
+    final result = await crud.create(
       countNumber: event.countNumber,
       storeId: event.storeId,
       countDate: event.countDate,
@@ -315,27 +297,20 @@ class StockCountsBloc extends Bloc<StockCountsEvent, StockCountsState> {
       createdBy: event.createdBy,
     );
 
-    await result.fold(
-      (error) async => _error(emit, error),
-      (id) async {
-        _success(emit, 'تم إنشاء عملية الجرد بنجاح');
-        await _refreshCounts(emit);
-        emit(state.copyWith(successMessage: 'تم إنشاء عملية الجرد بنجاح'));
-      },
-    );
+    await result.fold((error) async => _error(emit, error), (id) async {
+      _success(emit, 'تم إنشاء عملية الجرد بنجاح');
+      await _refreshCounts(emit);
+      emit(state.copyWith(successMessage: 'تم إنشاء عملية الجرد بنجاح'));
+    });
   }
 
   Future<void> _update(
     UpdateCount event,
     Emitter<StockCountsState> emit,
   ) async {
-    emit(state.copyWith(
-      isSaving: true,
-      errorMessage: null,
-      isSuccess: false,
-    ));
+    emit(state.copyWith(isSaving: true, errorMessage: null, isSuccess: false));
 
-    final result = await _crud.update(
+    final result = await crud.update(
       id: event.id,
       countNumber: event.countNumber,
       storeId: event.storeId,
@@ -345,68 +320,60 @@ class StockCountsBloc extends Bloc<StockCountsEvent, StockCountsState> {
       note: event.note,
     );
 
-    await result.fold(
-      (error) async => _error(emit, error),
-      (success) async {
-        if (!success) {
-          _error(emit, Exception('تعذر تحديث عملية الجرد'));
-          return;
-        }
+    await result.fold((error) async => _error(emit, error), (success) async {
+      if (!success) {
+        _error(emit, Exception('تعذر تحديث عملية الجرد'));
+        return;
+      }
 
-        _success(emit, 'تم تحديث عملية الجرد بنجاح');
-        await _refreshCounts(emit);
-        await _refreshSelectedCount(event.id, emit);
-      },
-    );
+      _success(emit, 'تم تحديث عملية الجرد بنجاح');
+      await _refreshCounts(emit);
+      await _refreshSelectedCount(event.id, emit);
+    });
   }
 
-  Future<void> _delete(
-    int id,
-    Emitter<StockCountsState> emit,
-  ) async {
-    emit(state.copyWith(
-      isDeleting: true,
-      errorMessage: null,
-      isSuccess: false,
-    ));
+  Future<void> _delete(int id, Emitter<StockCountsState> emit) async {
+    emit(
+      state.copyWith(isDeleting: true, errorMessage: null, isSuccess: false),
+    );
 
-    final result = await _crud.delete(id);
+    final result = await crud.delete(id);
 
-    await result.fold(
-      (error) async => _error(emit, error),
-      (success) async {
-        if (!success) {
-          _error(emit, Exception('تعذر حذف عملية الجرد'));
-          return;
-        }
+    await result.fold((error) async => _error(emit, error), (success) async {
+      if (!success) {
+        _error(emit, Exception('تعذر حذف عملية الجرد'));
+        return;
+      }
 
-        emit(state.copyWith(
+      emit(
+        state.copyWith(
           isDeleting: false,
           isSuccess: true,
           successMessage: 'تم حذف عملية الجرد بنجاح',
-          selectedCount:
-              state.selectedCount?.id == id ? null : state.selectedCount,
+          selectedCount: state.selectedCount?.id == id
+              ? null
+              : state.selectedCount,
           items: state.selectedCount?.id == id ? [] : state.items,
-        ));
+        ),
+      );
 
-        await _refreshCounts(emit);
-      },
-    );
+      await _refreshCounts(emit);
+    });
   }
 
-  Future<void> _refreshCounts(
-    Emitter<StockCountsState> emit,
-  ) async {
-    final result = await _query.getAll();
+  Future<void> _refreshCounts(Emitter<StockCountsState> emit) async {
+    final result = await query.getAll();
 
     result.fold(
       (error) => _error(emit, error),
-      (counts) => emit(state.copyWith(
-        counts: counts,
-        isLoading: false,
-        isSaving: false,
-        isDeleting: false,
-      )),
+      (counts) => emit(
+        state.copyWith(
+          counts: counts,
+          isLoading: false,
+          isSaving: false,
+          isDeleting: false,
+        ),
+      ),
     );
   }
 
@@ -414,15 +381,17 @@ class StockCountsBloc extends Bloc<StockCountsEvent, StockCountsState> {
     int id,
     Emitter<StockCountsState> emit,
   ) async {
-    final result = await _query.getDetails(id);
+    final result = await query.getDetails(id);
 
     result.fold(
       (error) => _error(emit, error),
-      (count) => emit(state.copyWith(
-        selectedCount: count,
-        items: count.items,
-        isLoading: false,
-      )),
+      (count) => emit(
+        state.copyWith(
+          selectedCount: count,
+          items: count.items,
+          isLoading: false,
+        ),
+      ),
     );
   }
 
@@ -430,17 +399,12 @@ class StockCountsBloc extends Bloc<StockCountsEvent, StockCountsState> {
   // Watch
   // =====================================================
 
-  Future<void> _watchAll(
-    Emitter<StockCountsState> emit,
-  ) async {
+  Future<void> _watchAll(Emitter<StockCountsState> emit) async {
     await _countsSubscription?.cancel();
 
-    emit(state.copyWith(
-      isWatching: true,
-      errorMessage: null,
-    ));
+    emit(state.copyWith(isWatching: true, errorMessage: null));
 
-    _countsSubscription = _query.watchAll().listen(
+    _countsSubscription = query.watchAll().listen(
       (counts) {
         if (!isClosed) {
           add(StockCountsEvent.countsUpdated(counts));
@@ -454,26 +418,25 @@ class StockCountsBloc extends Bloc<StockCountsEvent, StockCountsState> {
     );
   }
 
-  Future<void> _watchById(
-    int id,
-    Emitter<StockCountsState> emit,
-  ) async {
+  Future<void> _watchById(int id, Emitter<StockCountsState> emit) async {
     await _countSubscription?.cancel();
 
     emit(state.copyWith(isWatching: true));
 
-    _countSubscription = _query.watchById(id).listen(
-      (count) {
-        if (!isClosed) {
-          add(StockCountsEvent.countUpdated(count));
-        }
-      },
-      onError: (Object error) {
-        if (!isClosed) {
-          add(StockCountsEvent.streamError(error.toString()));
-        }
-      },
-    );
+    _countSubscription = query
+        .watchById(id)
+        .listen(
+          (count) {
+            if (!isClosed) {
+              add(StockCountsEvent.countUpdated(count));
+            }
+          },
+          onError: (Object error) {
+            if (!isClosed) {
+              add(StockCountsEvent.streamError(error.toString()));
+            }
+          },
+        );
   }
 
   Future<void> _watchByStore(
@@ -484,23 +447,23 @@ class StockCountsBloc extends Bloc<StockCountsEvent, StockCountsState> {
 
     emit(state.copyWith(isWatching: true));
 
-    _countsSubscription = _query.watchByStore(storeId).listen(
-      (counts) {
-        if (!isClosed) {
-          add(StockCountsEvent.countsUpdated(counts));
-        }
-      },
-      onError: (Object error) {
-        if (!isClosed) {
-          add(StockCountsEvent.streamError(error.toString()));
-        }
-      },
-    );
+    _countsSubscription = query
+        .watchByStore(storeId)
+        .listen(
+          (counts) {
+            if (!isClosed) {
+              add(StockCountsEvent.countsUpdated(counts));
+            }
+          },
+          onError: (Object error) {
+            if (!isClosed) {
+              add(StockCountsEvent.streamError(error.toString()));
+            }
+          },
+        );
   }
 
-  Future<void> _stopWatching(
-    Emitter<StockCountsState> emit,
-  ) async {
+  Future<void> _stopWatching(Emitter<StockCountsState> emit) async {
     await _countsSubscription?.cancel();
     await _countSubscription?.cancel();
     await _itemsSubscription?.cancel();
@@ -516,60 +479,42 @@ class StockCountsBloc extends Bloc<StockCountsEvent, StockCountsState> {
   // Count Items
   // =====================================================
 
-  Future<void> _loadItems(
-    int countId,
-    Emitter<StockCountsState> emit,
-  ) async {
+  Future<void> _loadItems(int countId, Emitter<StockCountsState> emit) async {
     _loading(emit);
 
     final result = await _itemsUseCase.getAll(countId);
 
-    result.fold(
-      (error) => _error(emit, error),
-      (items) {
-        emit(state.copyWith(
-          items: items,
-          isLoading: false,
-          errorMessage: null,
-        ));
-      },
-    );
+    result.fold((error) => _error(emit, error), (items) {
+      emit(state.copyWith(items: items, isLoading: false, errorMessage: null));
+    });
   }
 
-  Future<void> _watchItems(
-    int countId,
-    Emitter<StockCountsState> emit,
-  ) async {
+  Future<void> _watchItems(int countId, Emitter<StockCountsState> emit) async {
     await _itemsSubscription?.cancel();
 
-    emit(state.copyWith(
-      isWatching: true,
-      errorMessage: null,
-    ));
+    emit(state.copyWith(isWatching: true, errorMessage: null));
 
-    _itemsSubscription = _itemsUseCase.watch(countId).listen(
-      (items) {
-        if (!isClosed) {
-          add(StockCountsEvent.itemsUpdated(items));
-        }
-      },
-      onError: (Object error) {
-        if (!isClosed) {
-          add(StockCountsEvent.streamError(error.toString()));
-        }
-      },
-    );
+    _itemsSubscription = _itemsUseCase
+        .watch(countId)
+        .listen(
+          (items) {
+            if (!isClosed) {
+              add(StockCountsEvent.itemsUpdated(items));
+            }
+          },
+          onError: (Object error) {
+            if (!isClosed) {
+              add(StockCountsEvent.streamError(error.toString()));
+            }
+          },
+        );
   }
 
   Future<void> _addItem(
     AddCountItem event,
     Emitter<StockCountsState> emit,
   ) async {
-    emit(state.copyWith(
-      isSaving: true,
-      errorMessage: null,
-      isSuccess: false,
-    ));
+    emit(state.copyWith(isSaving: true, errorMessage: null, isSuccess: false));
 
     final result = await _itemsUseCase.add(
       countId: event.countId,
@@ -585,24 +530,17 @@ class StockCountsBloc extends Bloc<StockCountsEvent, StockCountsState> {
       note: event.note,
     );
 
-    await result.fold(
-      (error) async => _error(emit, error),
-      (id) async {
-        _success(emit, 'تمت إضافة الصنف إلى الجرد');
-        await _refreshItems(event.countId, emit);
-      },
-    );
+    await result.fold((error) async => _error(emit, error), (id) async {
+      _success(emit, 'تمت إضافة الصنف إلى الجرد');
+      await _refreshItems(event.countId, emit);
+    });
   }
 
   Future<void> _updateItem(
     UpdateCountItem event,
     Emitter<StockCountsState> emit,
   ) async {
-    emit(state.copyWith(
-      isSaving: true,
-      errorMessage: null,
-      isSuccess: false,
-    ));
+    emit(state.copyWith(isSaving: true, errorMessage: null, isSuccess: false));
 
     final result = await _itemsUseCase.update(
       id: event.id,
@@ -619,102 +557,90 @@ class StockCountsBloc extends Bloc<StockCountsEvent, StockCountsState> {
       countedBy: event.countedBy,
     );
 
-    await result.fold(
-      (error) async => _error(emit, error),
-      (success) async {
-        if (!success) {
-          _error(emit, Exception('تعذر تحديث صنف الجرد'));
-          return;
-        }
+    await result.fold((error) async => _error(emit, error), (success) async {
+      if (!success) {
+        _error(emit, Exception('تعذر تحديث صنف الجرد'));
+        return;
+      }
 
-        _success(emit, 'تم تحديث صنف الجرد بنجاح');
+      _success(emit, 'تم تحديث صنف الجرد بنجاح');
 
-        final countId = state.selectedCount?.id;
-        if (countId != null) {
-          await _refreshItems(countId, emit);
-        }
-      },
-    );
+      final countId = state.selectedCount?.id;
+      if (countId != null) {
+        await _refreshItems(countId, emit);
+      }
+    });
   }
 
-  Future<void> _deleteItem(
-    int id,
-    Emitter<StockCountsState> emit,
-  ) async {
-    emit(state.copyWith(
-      isDeleting: true,
-      errorMessage: null,
-      isSuccess: false,
-    ));
+  Future<void> _deleteItem(int id, Emitter<StockCountsState> emit) async {
+    emit(
+      state.copyWith(isDeleting: true, errorMessage: null, isSuccess: false),
+    );
 
     final result = await _itemsUseCase.delete(id);
 
-    await result.fold(
-      (error) async => _error(emit, error),
-      (success) async {
-        if (!success) {
-          _error(emit, Exception('تعذر حذف صنف الجرد'));
-          return;
-        }
+    await result.fold((error) async => _error(emit, error), (success) async {
+      if (!success) {
+        _error(emit, Exception('تعذر حذف صنف الجرد'));
+        return;
+      }
 
-        final countId = state.selectedCount?.id;
+      final countId = state.selectedCount?.id;
 
-        emit(state.copyWith(
+      emit(
+        state.copyWith(
           isDeleting: false,
           isSuccess: true,
           successMessage: 'تم حذف صنف الجرد',
-          selectedItem:
-              state.selectedItem?.id == id ? null : state.selectedItem,
-        ));
+          selectedItem: state.selectedItem?.id == id
+              ? null
+              : state.selectedItem,
+        ),
+      );
 
-        if (countId != null) {
-          await _refreshItems(countId, emit);
-        }
-      },
-    );
+      if (countId != null) {
+        await _refreshItems(countId, emit);
+      }
+    });
   }
 
   Future<void> _deleteAllItems(
     int countId,
     Emitter<StockCountsState> emit,
   ) async {
-    emit(state.copyWith(
-      isDeleting: true,
-      errorMessage: null,
-      isSuccess: false,
-    ));
+    emit(
+      state.copyWith(isDeleting: true, errorMessage: null, isSuccess: false),
+    );
 
     final result = await _itemsUseCase.deleteAll(countId);
 
-    result.fold(
-      (error) => _error(emit, error),
-      (success) {
-        emit(state.copyWith(
+    result.fold((error) => _error(emit, error), (success) {
+      emit(
+        state.copyWith(
           items: [],
           selectedItem: null,
           isDeleting: false,
           isSuccess: true,
           successMessage: 'تم حذف جميع أصناف الجرد',
-        ));
-      },
-    );
+        ),
+      );
+    });
   }
 
-  Future<void> _loadItemById(
-    int id,
-    Emitter<StockCountsState> emit,
-  ) async {
+  Future<void> _loadItemById(int id, Emitter<StockCountsState> emit) async {
     _loading(emit);
 
     final result = await _itemsUseCase.getById(id);
 
     result.fold(
       (error) => _error(emit, error),
-      (item) => emit(state.copyWith(
-        selectedItem: item,
-        isLoading: false,
-        errorMessage: null,
-      )),
+      (item) => emit(
+        state.copyWith(
+          selectedItem: item,
+          isLoading: false,
+          errorMessage: null,
+        ),
+      ),
     );
   }
 
@@ -726,12 +652,14 @@ class StockCountsBloc extends Bloc<StockCountsEvent, StockCountsState> {
 
     result.fold(
       (error) => _error(emit, error),
-      (items) => emit(state.copyWith(
-        items: items,
-        isLoading: false,
-        isSaving: false,
-        isDeleting: false,
-      )),
+      (items) => emit(
+        state.copyWith(
+          items: items,
+          isLoading: false,
+          isSaving: false,
+          isDeleting: false,
+        ),
+      ),
     );
   }
 
@@ -745,22 +673,16 @@ class StockCountsBloc extends Bloc<StockCountsEvent, StockCountsState> {
     Emitter<StockCountsState> emit,
   ) async {
     await _runWorkflow(
-      _workflow.start(
-        countId: countId,
-        countedBy: countedBy,
-      ),
+      workflow.start(countId: countId, countedBy: countedBy),
       countId,
       'تم بدء عملية الجرد',
       emit,
     );
   }
 
-  Future<void> _complete(
-    int countId,
-    Emitter<StockCountsState> emit,
-  ) async {
+  Future<void> _complete(int countId, Emitter<StockCountsState> emit) async {
     await _runWorkflow(
-      _workflow.complete(countId),
+      workflow.complete(countId),
       countId,
       'تم إكمال عملية الجرد',
       emit,
@@ -773,22 +695,16 @@ class StockCountsBloc extends Bloc<StockCountsEvent, StockCountsState> {
     Emitter<StockCountsState> emit,
   ) async {
     await _runWorkflow(
-      _workflow.approve(
-        countId: countId,
-        approvedBy: approvedBy,
-      ),
+      workflow.approve(countId: countId, approvedBy: approvedBy),
       countId,
       'تم اعتماد عملية الجرد',
       emit,
     );
   }
 
-  Future<void> _cancel(
-    int countId,
-    Emitter<StockCountsState> emit,
-  ) async {
+  Future<void> _cancel(int countId, Emitter<StockCountsState> emit) async {
     await _runWorkflow(
-      _workflow.cancel(countId),
+      workflow.cancel(countId),
       countId,
       'تم إلغاء عملية الجرد',
       emit,
@@ -801,10 +717,7 @@ class StockCountsBloc extends Bloc<StockCountsEvent, StockCountsState> {
     Emitter<StockCountsState> emit,
   ) async {
     await _runWorkflow(
-      _workflow.apply(
-        countId: countId,
-        appliedBy: appliedBy,
-      ),
+      workflow.apply(countId: countId, appliedBy: appliedBy),
       countId,
       'تم تطبيق تسويات الجرد على المخزون',
       emit,
@@ -817,27 +730,22 @@ class StockCountsBloc extends Bloc<StockCountsEvent, StockCountsState> {
     String message,
     Emitter<StockCountsState> emit,
   ) async {
-    emit(state.copyWith(
-      isSaving: true,
-      errorMessage: null,
-      isSuccess: false,
-    ));
+    emit(state.copyWith(isSaving: true, errorMessage: null, isSuccess: false));
 
     final result = await operation;
 
-    await result.fold<Future<void>>(
-      (error) async => _error(emit, error),
-      (success) async {
-        if (success != true) {
-          _error(emit, Exception('تعذر تنفيذ العملية'));
-          return;
-        }
+    await result.fold<Future<void>>((error) async => _error(emit, error), (
+      success,
+    ) async {
+      if (success != true) {
+        _error(emit, Exception('تعذر تنفيذ العملية'));
+        return;
+      }
 
-        _success(emit, message);
-        await _refreshCounts(emit);
-        await _refreshSelectedCount(countId, emit);
-      },
-    );
+      _success(emit, message);
+      await _refreshCounts(emit);
+      await _refreshSelectedCount(countId, emit);
+    });
   }
 
   // =====================================================
@@ -848,52 +756,42 @@ class StockCountsBloc extends Bloc<StockCountsEvent, StockCountsState> {
     int countId,
     Emitter<StockCountsState> emit,
   ) async {
-    emit(state.copyWith(
-      isLoading: true,
-      errorMessage: null,
-    ));
+    emit(state.copyWith(isLoading: true, errorMessage: null));
 
     final results = await Future.wait([
-      _statistics.getTotalItems(countId),
-      _statistics.getCountedItems(countId),
-      _statistics.getPendingItems(countId),
+      statistics.getTotalItems(countId),
+      statistics.getCountedItems(countId),
+      statistics.getPendingItems(countId),
     ]);
 
     Exception? error;
-    final totalItems = results[0].fold(
-      (e) {
-        error ??= e;
-        return 0;
-      },
-      (count) => count,
-    );
-    final countedItems = results[1].fold(
-      (e) {
-        error ??= e;
-        return 0;
-      },
-      (count) => count,
-    );
-    final pendingItems = results[2].fold(
-      (e) {
-        error ??= e;
-        return 0;
-      },
-      (count) => count,
-    );
+    final totalItems = results[0].fold((e) {
+      error ??= e;
+      return 0;
+    }, (count) => count);
+    final countedItems = results[1].fold((e) {
+      error ??= e;
+      return 0;
+    }, (count) => count);
+    final pendingItems = results[2].fold((e) {
+      error ??= e;
+      return 0;
+    }, (count) => count);
 
     if (error != null) {
       _error(emit, error!);
       return;
     }
 
-    emit(state.copyWith(
-      totalItems: totalItems,
-      countedItems: countedItems,
-      pendingItems: pendingItems,
-      isLoading: false,
-      errorMessage: null,
-    ));
+    emit(
+      state.copyWith(
+        totalItems: totalItems,
+        countedItems: countedItems,
+        pendingItems: pendingItems,
+        isLoading: false,
+        errorMessage: null,
+      ),
+    );
   }
 
   // =====================================================

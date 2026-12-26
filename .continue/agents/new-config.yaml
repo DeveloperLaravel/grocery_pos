@@ -1,54 +1,45 @@
-name: Grocery POS Local
+
+name: Grocery POS Developer
 version: 1.0.0
 schema: v1
 
 models:
-  - name: Qwen Coder 3B Local
+  - name: Grocery POS Agent
     provider: ollama
-    model: qwen2.5-coder:3b
+    model: qwen3:8b
+    apiBase: http://127.0.0.1:11434
+    capabilities:
+      - tool_use
+    roles:
+      - chat
+      - edit
+      - apply
+    defaultCompletionOptions:
+      contextLength: 16384
+      temperature: 0.1
+      maxTokens: 4096
+
+  - name: Flutter Autocomplete
+    provider: ollama
+    model: qwen2.5-coder:1.5b
     apiBase: http://127.0.0.1:11434
     roles:
-      - chat
-      - edit
-      - apply
       - autocomplete
-    defaultCompletionOptions:
-      contextLength: 8192
-      temperature: 0.1
-      maxTokens: 2048
 
-  - name: GPT-6.3 Astra
-    provider: openai
-    model: gpt-6.3-astra
-    apiKey: ${{ secrets.OPENAI_API_KEY }}
-    roles:
-      - chat
-      - edit
-      - apply
-
-  - name: GPT-6.2 Sol
-    provider: openai
-    model: gpt-6.2-sol
-    apiKey: ${{ secrets.OPENAI_API_KEY }}
-    roles:
-      - chat
-      - edit
-      - apply
-
-  - name: GPT-5.4 Pro
-    provider: openai
-    model: gpt-5.4-pro
-    apiKey: ${{ secrets.OPENAI_API_KEY }}
-    roles:
-      - chat
-      - edit
-      - apply
-
-  - name: GPT-5.4 Mini
-    provider: openai
-    model: gpt-5.4-mini
-    apiKey: ${{ secrets.OPENAI_API_KEY }}
-    roles:
-      - chat
-      - edit
-      - apply
+rules:
+  - Act as a senior Flutter developer.
+  - Read existing project files before editing.
+  - Modify actual project files using available tools.
+  - Follow the existing BLoC architecture.
+  - Use Material 3 design.
+  - Use centralized AppTheme and AppColors.
+  - Never hardcode UI colors outside the theme.
+  - Support Arabic RTL and responsive layouts.
+  - Reuse existing widgets and components.
+  - Avoid duplicate files and code.
+  - Preserve database and licensing functionality.
+  - Preserve existing business logic.
+  - Check references before deleting files.
+  - Run dart format on modified files.
+  - Run flutter analyze after modifications.
+  - Explain all changes in Arabic.

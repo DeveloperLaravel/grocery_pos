@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 class LoadingView extends StatelessWidget {
@@ -15,9 +14,7 @@ class LoadingView extends StatelessWidget {
           CircularProgressIndicator(
             color: colors.primary,
           ),
-
           const SizedBox(height: 15),
-
           Text(
             'جاري تحميل لوحة التحكم...',
             style: TextStyle(

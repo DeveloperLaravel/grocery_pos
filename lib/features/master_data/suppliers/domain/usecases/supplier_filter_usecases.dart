@@ -1,4 +1,3 @@
-
 import 'package:injectable/injectable.dart';
 
 import '../entities/supplier.dart';
@@ -19,12 +18,9 @@ class SupplierFilterUseCases {
   Future<List<Supplier>> byType(String type) =>
       repository.getSuppliersByType(type);
 
-  Future<List<Supplier>> preferred() =>
-      repository.getPreferredSuppliers();
+  Future<List<Supplier>> preferred() => repository.getPreferredSuppliers();
 
-  Future<List<Supplier>> credit() =>
-      repository.getCreditSuppliers();
+  Future<List<Supplier>> credit() => repository.getCreditSuppliers();
 
-  Future<List<Supplier>> withDebt() =>
-      repository.getSuppliersWithDebt();
+  Future<List<Supplier>> withDebt() => repository.getSuppliersWithDebt();
 }

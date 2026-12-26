@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -13,20 +12,14 @@ class CashMovementsPage extends StatefulWidget {
   final int? shiftId;
   final int? registerId;
 
-  const CashMovementsPage({
-    super.key,
-    this.shiftId,
-    this.registerId,
-  });
+  const CashMovementsPage({super.key, this.shiftId, this.registerId});
 
   @override
-  State<CashMovementsPage> createState() =>
-      _CashMovementsPageState();
+  State<CashMovementsPage> createState() => _CashMovementsPageState();
 }
 
 class _CashMovementsPageState extends State<CashMovementsPage> {
-  final TextEditingController _searchController =
-      TextEditingController();
+  final TextEditingController _searchController = TextEditingController();
 
   String _selectedType = 'all';
 
@@ -36,19 +29,18 @@ class _CashMovementsPageState extends State<CashMovementsPage> {
     super.dispose();
   }
 
-  List<CashMovement> _filterMovements(
-    List<CashMovement> movements,
-  ) {
+  List<CashMovement> _filterMovements(List<CashMovement> movements) {
     final search = _searchController.text.trim().toLowerCase();
 
     return movements.where((movement) {
-      final matchesSearch = search.isEmpty ||
+      final matchesSearch =
+          search.isEmpty ||
           movement.movementNumber.toLowerCase().contains(search) ||
           movement.reason.toLowerCase().contains(search) ||
           (movement.description ?? '').toLowerCase().contains(search);
 
-      final matchesType = _selectedType == 'all' ||
-          movement.movementType == _selectedType;
+      final matchesType =
+          _selectedType == 'all' || movement.movementType == _selectedType;
 
       return matchesSearch && matchesType;
     }).toList();
@@ -79,9 +71,7 @@ class _CashMovementsPageState extends State<CashMovementsPage> {
     if (shiftId == null || registerId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text(
-            'يجب تحديد الوردية والصندوق المفتوحين أولاً.',
-          ),
+          content: Text('يجب تحديد الوردية والصندوق المفتوحين أولاً.'),
         ),
       );
       return;
@@ -131,8 +121,7 @@ class _CashMovementsPageState extends State<CashMovementsPage> {
             previous.hasError != current.hasError ||
             previous.errorMessage != current.errorMessage,
         listener: (context, state) {
-          if (state.errorMessage != null &&
-              state.hasError) {
+          if (state.errorMessage != null && state.hasError) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
                 content: Text(state.errorMessage!),
@@ -154,17 +143,9 @@ class _CashMovementsPageState extends State<CashMovementsPage> {
               padding: const EdgeInsets.all(16),
               children: [
                 _buildHeader(theme, colors),
-
                 const SizedBox(height: 20),
-
-                _buildSummary(
-                  incoming: incoming,
-                  outgoing: outgoing,
-                  net: net,
-                ),
-
+                _buildSummary(incoming: incoming, outgoing: outgoing, net: net),
                 const SizedBox(height: 22),
-
                 TextField(
                   controller: _searchController,
                   onChanged: (_) => setState(() {}),
@@ -182,13 +163,9 @@ class _CashMovementsPageState extends State<CashMovementsPage> {
                         : null,
                   ),
                 ),
-
                 const SizedBox(height: 14),
-
                 _buildTypeFilters(),
-
                 const SizedBox(height: 18),
-
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -206,15 +183,11 @@ class _CashMovementsPageState extends State<CashMovementsPage> {
                     ),
                   ],
                 ),
-
                 const SizedBox(height: 12),
-
                 if (state.isLoading && state.movements.isEmpty)
                   const Padding(
                     padding: EdgeInsets.all(40),
-                    child: Center(
-                      child: CircularProgressIndicator(),
-                    ),
+                    child: Center(child: CircularProgressIndicator()),
                   )
                 else if (movements.isEmpty)
                   _buildEmptyState()
@@ -228,7 +201,6 @@ class _CashMovementsPageState extends State<CashMovementsPage> {
                       ),
                     ),
                   ),
-
                 const SizedBox(height: 90),
               ],
             ),
@@ -238,18 +210,12 @@ class _CashMovementsPageState extends State<CashMovementsPage> {
     );
   }
 
-  Widget _buildHeader(
-    ThemeData theme,
-    ColorScheme colors,
-  ) {
+  Widget _buildHeader(ThemeData theme, ColorScheme colors) {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: [
-            colors.primary,
-            colors.primary.withValues(alpha: 0.78),
-          ],
+          colors: [colors.primary, colors.primary.withValues(alpha: 0.78)],
           begin: AlignmentDirectional.topStart,
           end: AlignmentDirectional.bottomEnd,
         ),
@@ -294,11 +260,7 @@ class _CashMovementsPageState extends State<CashMovementsPage> {
               ],
             ),
           ),
-          const Icon(
-            Icons.payments_rounded,
-            color: Colors.white,
-            size: 30,
-          ),
+          const Icon(Icons.payments_rounded, color: Colors.white, size: 30),
         ],
       ),
     );
@@ -361,7 +323,7 @@ class _CashMovementsPageState extends State<CashMovementsPage> {
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         itemCount: types.length,
-        separatorBuilder: (_, __) => const SizedBox(width: 8),
+        separatorBuilder: (_, _) => const SizedBox(width: 8),
         itemBuilder: (context, index) {
           final item = types[index];
           final selected = _selectedType == item.$1;
@@ -395,18 +357,12 @@ class _CashMovementsPageState extends State<CashMovementsPage> {
           const SizedBox(height: 14),
           const Text(
             'لا توجد حركات نقدية',
-            style: TextStyle(
-              fontWeight: FontWeight.bold,
-              fontSize: 16,
-            ),
+            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
           ),
           const SizedBox(height: 6),
           Text(
             'ستظهر الحركات المسجلة هنا',
-            style: TextStyle(
-              color: colors.onSurfaceVariant,
-              fontSize: 12,
-            ),
+            style: TextStyle(color: colors.onSurfaceVariant, fontSize: 12),
           ),
         ],
       ),
@@ -443,9 +399,7 @@ class _SummaryCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: colors.surface,
         borderRadius: BorderRadius.circular(17),
-        border: Border.all(
-          color: colors.outlineVariant.withValues(alpha: 0.6),
-        ),
+        border: Border.all(color: colors.outlineVariant.withValues(alpha: 0.6)),
       ),
       child: Row(
         children: [
@@ -498,10 +452,7 @@ class _MovementCard extends StatelessWidget {
   final CashMovement movement;
   final VoidCallback onTap;
 
-  const _MovementCard({
-    required this.movement,
-    required this.onTap,
-  });
+  const _MovementCard({required this.movement, required this.onTap});
 
   String get _typeName {
     const names = {
@@ -526,22 +477,22 @@ class _MovementCard extends StatelessWidget {
     final amountColor = movement.isCancelled
         ? colors.onSurfaceVariant
         : isIncoming
-            ? AppColors.success
-            : movement.isCashOut
-                ? AppColors.error
-                : AppColors.warning;
+        ? AppColors.success
+        : movement.isCashOut
+        ? AppColors.error
+        : AppColors.warning;
 
     final icon = movement.movementType == 'cash_in'
         ? Icons.south_west_rounded
         : movement.movementType == 'cash_out'
-            ? Icons.north_east_rounded
-            : movement.movementType == 'expense'
-                ? Icons.shopping_bag_outlined
-                : movement.movementType == 'refund'
-                    ? Icons.reply_rounded
-                    : movement.movementType == 'sale'
-                        ? Icons.point_of_sale_rounded
-                        : Icons.payments_outlined;
+        ? Icons.north_east_rounded
+        : movement.movementType == 'expense'
+        ? Icons.shopping_bag_outlined
+        : movement.movementType == 'refund'
+        ? Icons.reply_rounded
+        : movement.movementType == 'sale'
+        ? Icons.point_of_sale_rounded
+        : Icons.payments_outlined;
 
     return Material(
       color: colors.surface,
@@ -614,7 +565,11 @@ class _MovementCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   Text(
-                    '${isIncoming ? '+' : movement.isCashOut ? '-' : ''}${movement.amount.toStringAsFixed(3)}',
+                    '${isIncoming
+                        ? '+'
+                        : movement.isCashOut
+                        ? '-'
+                        : ''}${movement.amount.toStringAsFixed(3)}',
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
                       fontSize: 14,
@@ -637,10 +592,7 @@ class _MovementCard extends StatelessWidget {
                 ],
               ),
               const SizedBox(width: 5),
-              Icon(
-                Icons.chevron_left_rounded,
-                color: colors.onSurfaceVariant,
-              ),
+              Icon(Icons.chevron_left_rounded, color: colors.onSurfaceVariant),
             ],
           ),
         ),
@@ -658,15 +610,10 @@ class _StatusBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final cancelled = status == 'cancelled';
 
-    final color = cancelled
-        ? AppColors.error
-        : AppColors.success;
+    final color = cancelled ? AppColors.error : AppColors.success;
 
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 9,
-        vertical: 3,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.10),
         borderRadius: BorderRadius.circular(8),

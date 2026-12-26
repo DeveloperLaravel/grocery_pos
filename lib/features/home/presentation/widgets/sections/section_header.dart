@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 class SectionHeader extends StatelessWidget {
@@ -37,9 +36,7 @@ class SectionHeader extends StatelessWidget {
             size: 22,
           ),
         ),
-
         const SizedBox(width: 11),
-
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -51,9 +48,7 @@ class SectionHeader extends StatelessWidget {
                   color: colors.onSurface,
                 ),
               ),
-
               const SizedBox(height: 3),
-
               Text(
                 subtitle,
                 style: theme.textTheme.bodySmall?.copyWith(
@@ -64,7 +59,6 @@ class SectionHeader extends StatelessWidget {
             ],
           ),
         ),
-
         if (actionText != null)
           TextButton(
             onPressed: onAction,

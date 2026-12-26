@@ -1,4 +1,3 @@
-
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'account.freezed.dart';
@@ -26,8 +25,7 @@ abstract class Account with _$Account {
 
   bool get isRoot => parentId == null;
 
-  bool get isPostingAccount =>
-      !isGroup && allowPosting && isActive;
+  bool get isPostingAccount => !isGroup && allowPosting && isActive;
 
   bool get isDebitAccount => normalBalance == 'debit';
 

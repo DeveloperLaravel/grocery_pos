@@ -1,5 +1,3 @@
-
-
 import '../../../../../core/database/app_database.dart';
 import '../../domain/entities/cash_movement.dart';
 import '../models/cash_movement_model.dart';

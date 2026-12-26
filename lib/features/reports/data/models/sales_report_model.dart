@@ -1,4 +1,3 @@
-
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'sales_report_model.freezed.dart';
@@ -18,11 +17,9 @@ abstract class SalesReportModel with _$SalesReportModel {
   }) = _SalesReportModel;
 
   factory SalesReportModel.fromMap(Map<String, dynamic> map) {
-    double toDouble(dynamic value) =>
-        (value as num?)?.toDouble() ?? 0.0;
+    double toDouble(dynamic value) => (value as num?)?.toDouble() ?? 0.0;
 
-    int toInt(dynamic value) =>
-        (value as num?)?.toInt() ?? 0;
+    int toInt(dynamic value) => (value as num?)?.toInt() ?? 0;
 
     return SalesReportModel(
       salesCount: toInt(map['sales_count']),

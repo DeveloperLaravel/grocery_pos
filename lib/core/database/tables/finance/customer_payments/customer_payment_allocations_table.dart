@@ -1,4 +1,3 @@
-
 import 'package:drift/drift.dart';
 
 import '../../sales/sales_table.dart';
@@ -27,8 +26,7 @@ class CustomerPaymentAllocations extends Table {
   RealColumn get amount => real()();
 
   // Allocation date
-  DateTimeColumn get createdAt =>
-      dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
 
   @override
   List<Set<Column>> get uniqueKeys => [

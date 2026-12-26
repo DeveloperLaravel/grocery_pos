@@ -1,11 +1,9 @@
-
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'top_product_report_model.freezed.dart';
 
 @freezed
-abstract class TopProductReportModel
-    with _$TopProductReportModel {
+abstract class TopProductReportModel with _$TopProductReportModel {
   const factory TopProductReportModel({
     required int productId,
     required String productName,
@@ -18,11 +16,9 @@ abstract class TopProductReportModel
   factory TopProductReportModel.fromMap(
     Map<String, dynamic> map,
   ) {
-    double toDouble(dynamic value) =>
-        (value as num?)?.toDouble() ?? 0.0;
+    double toDouble(dynamic value) => (value as num?)?.toDouble() ?? 0.0;
 
-    int toInt(dynamic value) =>
-        (value as num?)?.toInt() ?? 0;
+    int toInt(dynamic value) => (value as num?)?.toInt() ?? 0;
 
     return TopProductReportModel(
       productId: toInt(map['product_id']),

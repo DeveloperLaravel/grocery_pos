@@ -5,8 +5,6 @@ import '../../app_database.dart';
 import '../../tables/pricing/coupon_usages_table.dart';
 import '../../tables/pricing/coupons_table.dart';
 
-
-
 part 'coupon_usages_dao.g.dart';
 
 @DriftAccessor(tables: [CouponUsages, Coupons])
@@ -33,16 +31,13 @@ class CouponUsagesDao extends DatabaseAccessor<AppDatabase>
   }
 
   Future<List<CouponUsageDb>> getBySale(int saleId) {
-    return (select(couponUsages)
-          ..where((t) => t.saleId.equals(saleId)))
-        .get();
+    return (select(couponUsages)..where((t) => t.saleId.equals(saleId))).get();
   }
 
   Future<List<CouponUsageDb>> getByCustomer(int customerId) {
     return (select(couponUsages)
-          ..where((t) =>
-              t.customerId.equals(customerId) &
-              t.status.equals('used'))
+          ..where(
+              (t) => t.customerId.equals(customerId) & t.status.equals('used'))
           ..orderBy([
             (t) => OrderingTerm.desc(t.usedAt),
           ]))
@@ -50,8 +45,7 @@ class CouponUsagesDao extends DatabaseAccessor<AppDatabase>
   }
 
   Stream<List<CouponUsageDb>> watchByCoupon(int couponId) {
-    return (select(couponUsages)
-          ..where((t) => t.couponId.equals(couponId)))
+    return (select(couponUsages)..where((t) => t.couponId.equals(couponId)))
         .watch();
   }
 
@@ -63,8 +57,8 @@ class CouponUsagesDao extends DatabaseAccessor<AppDatabase>
       ..addColumns([couponUsages.id.count()])
       ..where(
         couponUsages.couponId.equals(couponId) &
-        couponUsages.customerId.equals(customerId) &
-        couponUsages.status.equals('used'),
+            couponUsages.customerId.equals(customerId) &
+            couponUsages.status.equals('used'),
       );
 
     final row = await query.getSingle();
@@ -77,7 +71,7 @@ class CouponUsagesDao extends DatabaseAccessor<AppDatabase>
       ..addColumns([couponUsages.id.count()])
       ..where(
         couponUsages.couponId.equals(couponId) &
-        couponUsages.status.equals('used'),
+            couponUsages.status.equals('used'),
       );
 
     final row = await query.getSingle();
@@ -113,13 +107,11 @@ class CouponUsagesDao extends DatabaseAccessor<AppDatabase>
 
       final now = DateTime.now();
 
-      if (coupon.startsAt != null &&
-          now.isBefore(coupon.startsAt!)) {
+      if (coupon.startsAt != null && now.isBefore(coupon.startsAt!)) {
         throw StateError('Coupon is not active yet.');
       }
 
-      if (coupon.expiresAt != null &&
-          now.isAfter(coupon.expiresAt!)) {
+      if (coupon.expiresAt != null && now.isAfter(coupon.expiresAt!)) {
         throw StateError('Coupon has expired.');
       }
 
@@ -127,26 +119,23 @@ class CouponUsagesDao extends DatabaseAccessor<AppDatabase>
 
       // Prevent duplicate usage for the same sale.
       final existing = await (select(couponUsages)
-            ..where((t) =>
-                t.couponId.equals(couponId) &
-                t.saleId.equals(saleId)))
+            ..where(
+                (t) => t.couponId.equals(couponId) & t.saleId.equals(saleId)))
           .getSingleOrNull();
 
       if (existing != null) {
         throw StateError('Coupon already used for this sale.');
       }
 
-      final customerId = entry.customerId.present
-          ? entry.customerId.value
-          : null;
+      final customerId =
+          entry.customerId.present ? entry.customerId.value : null;
 
       if (coupon.usageLimit != null &&
           coupon.usageCount >= coupon.usageLimit!) {
         throw StateError('Coupon usage limit reached.');
       }
 
-      if (customerId != null &&
-          coupon.usageLimitPerCustomer != null) {
+      if (customerId != null && coupon.usageLimitPerCustomer != null) {
         final customerCount = await getCustomerUsageCount(
           couponId: couponId,
           customerId: customerId,
@@ -167,9 +156,7 @@ class CouponUsagesDao extends DatabaseAccessor<AppDatabase>
         ),
       );
 
-      await (update(coupons)
-            ..where((t) => t.id.equals(couponId)))
-          .write(
+      await (update(coupons)..where((t) => t.id.equals(couponId))).write(
         CouponsCompanion(
           usageCount: Value(coupon.usageCount + 1),
           updatedAt: Value(now),
@@ -191,9 +178,7 @@ class CouponUsagesDao extends DatabaseAccessor<AppDatabase>
         return false;
       }
 
-      await (update(couponUsages)
-            ..where((t) => t.id.equals(usageId)))
-          .write(
+      await (update(couponUsages)..where((t) => t.id.equals(usageId))).write(
         CouponUsagesCompanion(
           status: const Value('reversed'),
         ),
@@ -204,9 +189,7 @@ class CouponUsagesDao extends DatabaseAccessor<AppDatabase>
           .getSingleOrNull();
 
       if (coupon != null && coupon.usageCount > 0) {
-        await (update(coupons)
-              ..where((t) => t.id.equals(coupon.id)))
-            .write(
+        await (update(coupons)..where((t) => t.id.equals(coupon.id))).write(
           CouponsCompanion(
             usageCount: Value(coupon.usageCount - 1),
             updatedAt: Value(DateTime.now()),

@@ -1,10 +1,8 @@
-
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:injectable/injectable.dart';
-
 
 import '../../domain/entities/account.dart';
 import '../../domain/usecases/accounts/account_crud_usecases.dart';
@@ -12,7 +10,7 @@ import '../../domain/usecases/accounts/account_query_usecases.dart';
 import 'accounts_event.dart';
 import 'accounts_state.dart';
 
-@lazySingleton
+@injectable
 class AccountsBloc extends Bloc<AccountsEvent, AccountsState> {
   final GetAllAccounts _getAllAccounts;
   final WatchAllAccounts _watchAllAccounts;
@@ -57,12 +55,12 @@ class AccountsBloc extends Bloc<AccountsEvent, AccountsState> {
     on<AccountDeleteRequested>(_onDelete);
     on<AccountSetActiveRequested>(_onSetActive);
     on<AccountsWatchDataReceived>((event, emit) {
-  emit(AccountsState.loaded(event.accounts));
-});
+      emit(AccountsState.loaded(event.accounts));
+    });
 
-on<AccountsWatchErrorReceived>((event, emit) {
-  emit(AccountsState.error(event.message));
-});
+    on<AccountsWatchErrorReceived>((event, emit) {
+      emit(AccountsState.error(event.message));
+    });
   }
 
   Future<void> _onLoad(
@@ -80,49 +78,26 @@ on<AccountsWatchErrorReceived>((event, emit) {
   }
 
   Future<void> _onWatch(
-    AccountsWatchRequested  event,
+    AccountsWatchRequested event,
     Emitter<AccountsState> emit,
   ) async {
     await _subscription?.cancel();
-
+    if (emit.isDone || isClosed) return;
     emit(const AccountsState.loading());
-
     _subscription = _watchAllAccounts().listen(
       (result) {
+        if (isClosed) return;
         result.fold(
-        (error) => add(
-          AccountsEvent.watchError(error),
-        ),
-          (accounts) => add(
-            AccountsEvent.load(),
-          ),
+          (_) => add(const AccountsEvent.watchError('تعذر عرض الحسابات')),
+          (accounts) => add(AccountsEvent.watchData(accounts)),
         );
       },
-      onError: (Object error, StackTrace stackTrace) {
-        addError(error, stackTrace);
+      onError: (Object _) {
+        if (!isClosed) {
+          add(const AccountsEvent.watchError('تعذر تحديث الحسابات'));
+        }
       },
     );
-
-    // الاشتراك الحقيقي يعرض البيانات من Stream مباشرة.
-    await _subscription?.cancel();
-
-    _subscription = _watchAllAccounts().listen(
-      (result) {
-        result.fold(
-          (error) => addError(
-            Exception(error),
-            StackTrace.current,
-          ),
-          (accounts) => _emitWatchedAccounts(accounts),
-        );
-      },
-    );
-  }
-
-  void _emitWatchedAccounts(List<Account> accounts) {
-    if (!isClosed) {
-      add(AccountsEvent.load());
-    }
   }
 
   Future<void> _onGetById(
@@ -325,9 +300,7 @@ on<AccountsWatchErrorReceived>((event, emit) {
 
         emit(
           AccountsState.success(
-            message: event.active
-                ? 'تم تفعيل الحساب'
-                : 'تم تعطيل الحساب',
+            message: event.active ? 'تم تفعيل الحساب' : 'تم تعطيل الحساب',
           ),
         );
 

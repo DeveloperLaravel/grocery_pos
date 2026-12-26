@@ -1,4 +1,3 @@
-
 import 'package:drift/drift.dart';
 
 import 'payment_methods_table.dart';
@@ -32,9 +31,7 @@ class Expenses extends Table {
   // 3. Expense Information
   // =====================================================
 
-  TextColumn get expenseNumber => text()
-      .withLength(min: 1, max: 50)
-      .unique()();
+  TextColumn get expenseNumber => text().withLength(min: 1, max: 50).unique()();
 
   TextColumn get title => text().withLength(
         min: 1,
@@ -49,11 +46,9 @@ class Expenses extends Table {
 
   RealColumn get amount => real()();
 
-  RealColumn get taxAmount =>
-      real().withDefault(const Constant(0))();
+  RealColumn get taxAmount => real().withDefault(const Constant(0))();
 
-  RealColumn get discountAmount =>
-      real().withDefault(const Constant(0))();
+  RealColumn get discountAmount => real().withDefault(const Constant(0))();
 
   RealColumn get totalAmount => real()();
 
@@ -61,8 +56,7 @@ class Expenses extends Table {
   // 5. Payment Information
   // =====================================================
 
-  TextColumn get status => text()
-      .withDefault(const Constant('paid'))();
+  TextColumn get status => text().withDefault(const Constant('paid'))();
 
   // draft, paid, cancelled
 
@@ -99,8 +93,7 @@ class Expenses extends Table {
 
   TextColumn get cancellationReason => text().nullable()();
 
-  DateTimeColumn get createdAt =>
-      dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
 
   DateTimeColumn get updatedAt => dateTime().nullable()();
 }

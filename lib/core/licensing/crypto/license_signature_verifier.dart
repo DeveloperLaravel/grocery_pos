@@ -14,14 +14,11 @@ class LicenseSignatureVerifier {
     required String signature,
   }) async {
     try {
-      final publicKeyBytes =
-          base64Decode(LicensePublicKey.value);
+      final publicKeyBytes = base64Decode(LicensePublicKey.value);
 
-      final signatureBytes =
-          base64Decode(signature);
+      final signatureBytes = base64Decode(signature);
 
-      if (publicKeyBytes.length != 32 ||
-          signatureBytes.length != 64) {
+      if (publicKeyBytes.length != 32 || signatureBytes.length != 64) {
         return false;
       }
 

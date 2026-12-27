@@ -1,3 +1,5 @@
+import 'package:grocery_pos/features/sales/domain/entities/receipt_options.dart';
+import 'package:grocery_pos/core/widgets/workspace_banner.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
@@ -30,21 +32,18 @@ class _SalesView extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  'الفواتير',
-                  style: Theme.of(context).textTheme.titleLarge,
-                ),
-              ),
-              IconButton(
-                tooltip: 'إعادة تحميل الفواتير',
-                onPressed: () => bloc.add(const SalesEvent.watchRequested()),
-                icon: const Icon(Icons.refresh),
-              ),
-            ],
+          WorkspaceBanner(
+            title: 'الفواتير',
+            subtitle: 'بحث ومراجعة المبيعات',
+            icon: Icons.receipt_long_rounded,
+            action: IconButton(
+              tooltip: 'إعادة تحميل الفواتير',
+              color: Theme.of(context).colorScheme.onPrimary,
+              onPressed: () => bloc.add(const SalesEvent.watchRequested()),
+              icon: const Icon(Icons.refresh),
+            ),
           ),
+          const SizedBox(height: 12),
           TextField(
             onChanged: (text) => bloc.add(SalesEvent.searchChanged(text)),
             decoration: const InputDecoration(
@@ -105,12 +104,24 @@ class _SalesView extends StatelessWidget {
                             final sale = rows[index];
                             return ListTile(
                               key: ValueKey(sale.id),
-                              title: Text(sale.invoiceNumber),
+                              title: Text(
+                                sale.invoiceNumber,
+                                overflow: TextOverflow.ellipsis,
+                              ),
                               subtitle: Text(
                                 date.format(sale.saleDate.toLocal()),
                               ),
-                              trailing: Text(
-                                '${sale.total.toStringAsFixed(3)} د.ل',
+                              trailing: ConstrainedBox(
+                                constraints: BoxConstraints(
+                                  maxWidth:
+                                      MediaQuery.sizeOf(context).width * .34,
+                                ),
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text(
+                                    '${sale.total.toStringAsFixed(3)} ${ReceiptOptions.read(sale.note).symbol}',
+                                  ),
+                                ),
                               ),
                               onTap: () =>
                                   AppNavigation.saleDetails(context, sale.id),

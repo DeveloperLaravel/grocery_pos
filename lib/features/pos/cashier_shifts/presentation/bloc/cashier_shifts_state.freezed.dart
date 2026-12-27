@@ -14,7 +14,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$CashierShiftsState {
 
-// Main list
+ List<ShiftDesk> get desks; bool get directoryLoading; String? get directoryError;// Main list
  List<CashierShift> get shifts;// Selected shift
  CashierShift? get selectedShift;// Open shift for register
  CashierShift? get openShift;// Current filter
@@ -32,16 +32,16 @@ $CashierShiftsStateCopyWith<CashierShiftsState> get copyWith => _$CashierShiftsS
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is CashierShiftsState&&const DeepCollectionEquality().equals(other.shifts, shifts)&&(identical(other.selectedShift, selectedShift) || other.selectedShift == selectedShift)&&(identical(other.openShift, openShift) || other.openShift == openShift)&&(identical(other.filter, filter) || other.filter == filter)&&(identical(other.isLoading, isLoading) || other.isLoading == isLoading)&&(identical(other.isWatching, isWatching) || other.isWatching == isWatching)&&(identical(other.isOpening, isOpening) || other.isOpening == isOpening)&&(identical(other.isClosing, isClosing) || other.isClosing == isClosing)&&(identical(other.isCancelling, isCancelling) || other.isCancelling == isCancelling)&&(identical(other.isLoadingDetails, isLoadingDetails) || other.isLoadingDetails == isLoadingDetails)&&(identical(other.isLoadingOpenShift, isLoadingOpenShift) || other.isLoadingOpenShift == isLoadingOpenShift)&&(identical(other.lastCreatedShiftId, lastCreatedShiftId) || other.lastCreatedShiftId == lastCreatedShiftId)&&(identical(other.errorMessage, errorMessage) || other.errorMessage == errorMessage)&&(identical(other.successMessage, successMessage) || other.successMessage == successMessage));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CashierShiftsState&&const DeepCollectionEquality().equals(other.desks, desks)&&(identical(other.directoryLoading, directoryLoading) || other.directoryLoading == directoryLoading)&&(identical(other.directoryError, directoryError) || other.directoryError == directoryError)&&const DeepCollectionEquality().equals(other.shifts, shifts)&&(identical(other.selectedShift, selectedShift) || other.selectedShift == selectedShift)&&(identical(other.openShift, openShift) || other.openShift == openShift)&&(identical(other.filter, filter) || other.filter == filter)&&(identical(other.isLoading, isLoading) || other.isLoading == isLoading)&&(identical(other.isWatching, isWatching) || other.isWatching == isWatching)&&(identical(other.isOpening, isOpening) || other.isOpening == isOpening)&&(identical(other.isClosing, isClosing) || other.isClosing == isClosing)&&(identical(other.isCancelling, isCancelling) || other.isCancelling == isCancelling)&&(identical(other.isLoadingDetails, isLoadingDetails) || other.isLoadingDetails == isLoadingDetails)&&(identical(other.isLoadingOpenShift, isLoadingOpenShift) || other.isLoadingOpenShift == isLoadingOpenShift)&&(identical(other.lastCreatedShiftId, lastCreatedShiftId) || other.lastCreatedShiftId == lastCreatedShiftId)&&(identical(other.errorMessage, errorMessage) || other.errorMessage == errorMessage)&&(identical(other.successMessage, successMessage) || other.successMessage == successMessage));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(shifts),selectedShift,openShift,filter,isLoading,isWatching,isOpening,isClosing,isCancelling,isLoadingDetails,isLoadingOpenShift,lastCreatedShiftId,errorMessage,successMessage);
+int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(desks),directoryLoading,directoryError,const DeepCollectionEquality().hash(shifts),selectedShift,openShift,filter,isLoading,isWatching,isOpening,isClosing,isCancelling,isLoadingDetails,isLoadingOpenShift,lastCreatedShiftId,errorMessage,successMessage);
 
 @override
 String toString() {
-  return 'CashierShiftsState(shifts: $shifts, selectedShift: $selectedShift, openShift: $openShift, filter: $filter, isLoading: $isLoading, isWatching: $isWatching, isOpening: $isOpening, isClosing: $isClosing, isCancelling: $isCancelling, isLoadingDetails: $isLoadingDetails, isLoadingOpenShift: $isLoadingOpenShift, lastCreatedShiftId: $lastCreatedShiftId, errorMessage: $errorMessage, successMessage: $successMessage)';
+  return 'CashierShiftsState(desks: $desks, directoryLoading: $directoryLoading, directoryError: $directoryError, shifts: $shifts, selectedShift: $selectedShift, openShift: $openShift, filter: $filter, isLoading: $isLoading, isWatching: $isWatching, isOpening: $isOpening, isClosing: $isClosing, isCancelling: $isCancelling, isLoadingDetails: $isLoadingDetails, isLoadingOpenShift: $isLoadingOpenShift, lastCreatedShiftId: $lastCreatedShiftId, errorMessage: $errorMessage, successMessage: $successMessage)';
 }
 
 
@@ -52,7 +52,7 @@ abstract mixin class $CashierShiftsStateCopyWith<$Res>  {
   factory $CashierShiftsStateCopyWith(CashierShiftsState value, $Res Function(CashierShiftsState) _then) = _$CashierShiftsStateCopyWithImpl;
 @useResult
 $Res call({
- List<CashierShift> shifts, CashierShift? selectedShift, CashierShift? openShift, CashierShiftFilter filter, bool isLoading, bool isWatching, bool isOpening, bool isClosing, bool isCancelling, bool isLoadingDetails, bool isLoadingOpenShift, int? lastCreatedShiftId, String? errorMessage, String? successMessage
+ List<ShiftDesk> desks, bool directoryLoading, String? directoryError, List<CashierShift> shifts, CashierShift? selectedShift, CashierShift? openShift, CashierShiftFilter filter, bool isLoading, bool isWatching, bool isOpening, bool isClosing, bool isCancelling, bool isLoadingDetails, bool isLoadingOpenShift, int? lastCreatedShiftId, String? errorMessage, String? successMessage
 });
 
 
@@ -69,9 +69,12 @@ class _$CashierShiftsStateCopyWithImpl<$Res>
 
 /// Create a copy of CashierShiftsState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? shifts = null,Object? selectedShift = freezed,Object? openShift = freezed,Object? filter = null,Object? isLoading = null,Object? isWatching = null,Object? isOpening = null,Object? isClosing = null,Object? isCancelling = null,Object? isLoadingDetails = null,Object? isLoadingOpenShift = null,Object? lastCreatedShiftId = freezed,Object? errorMessage = freezed,Object? successMessage = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? desks = null,Object? directoryLoading = null,Object? directoryError = freezed,Object? shifts = null,Object? selectedShift = freezed,Object? openShift = freezed,Object? filter = null,Object? isLoading = null,Object? isWatching = null,Object? isOpening = null,Object? isClosing = null,Object? isCancelling = null,Object? isLoadingDetails = null,Object? isLoadingOpenShift = null,Object? lastCreatedShiftId = freezed,Object? errorMessage = freezed,Object? successMessage = freezed,}) {
   return _then(_self.copyWith(
-shifts: null == shifts ? _self.shifts : shifts // ignore: cast_nullable_to_non_nullable
+desks: null == desks ? _self.desks : desks // ignore: cast_nullable_to_non_nullable
+as List<ShiftDesk>,directoryLoading: null == directoryLoading ? _self.directoryLoading : directoryLoading // ignore: cast_nullable_to_non_nullable
+as bool,directoryError: freezed == directoryError ? _self.directoryError : directoryError // ignore: cast_nullable_to_non_nullable
+as String?,shifts: null == shifts ? _self.shifts : shifts // ignore: cast_nullable_to_non_nullable
 as List<CashierShift>,selectedShift: freezed == selectedShift ? _self.selectedShift : selectedShift // ignore: cast_nullable_to_non_nullable
 as CashierShift?,openShift: freezed == openShift ? _self.openShift : openShift // ignore: cast_nullable_to_non_nullable
 as CashierShift?,filter: null == filter ? _self.filter : filter // ignore: cast_nullable_to_non_nullable
@@ -203,10 +206,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<CashierShift> shifts,  CashierShift? selectedShift,  CashierShift? openShift,  CashierShiftFilter filter,  bool isLoading,  bool isWatching,  bool isOpening,  bool isClosing,  bool isCancelling,  bool isLoadingDetails,  bool isLoadingOpenShift,  int? lastCreatedShiftId,  String? errorMessage,  String? successMessage)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<ShiftDesk> desks,  bool directoryLoading,  String? directoryError,  List<CashierShift> shifts,  CashierShift? selectedShift,  CashierShift? openShift,  CashierShiftFilter filter,  bool isLoading,  bool isWatching,  bool isOpening,  bool isClosing,  bool isCancelling,  bool isLoadingDetails,  bool isLoadingOpenShift,  int? lastCreatedShiftId,  String? errorMessage,  String? successMessage)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _CashierShiftsState() when $default != null:
-return $default(_that.shifts,_that.selectedShift,_that.openShift,_that.filter,_that.isLoading,_that.isWatching,_that.isOpening,_that.isClosing,_that.isCancelling,_that.isLoadingDetails,_that.isLoadingOpenShift,_that.lastCreatedShiftId,_that.errorMessage,_that.successMessage);case _:
+return $default(_that.desks,_that.directoryLoading,_that.directoryError,_that.shifts,_that.selectedShift,_that.openShift,_that.filter,_that.isLoading,_that.isWatching,_that.isOpening,_that.isClosing,_that.isCancelling,_that.isLoadingDetails,_that.isLoadingOpenShift,_that.lastCreatedShiftId,_that.errorMessage,_that.successMessage);case _:
   return orElse();
 
 }
@@ -224,10 +227,10 @@ return $default(_that.shifts,_that.selectedShift,_that.openShift,_that.filter,_t
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<CashierShift> shifts,  CashierShift? selectedShift,  CashierShift? openShift,  CashierShiftFilter filter,  bool isLoading,  bool isWatching,  bool isOpening,  bool isClosing,  bool isCancelling,  bool isLoadingDetails,  bool isLoadingOpenShift,  int? lastCreatedShiftId,  String? errorMessage,  String? successMessage)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<ShiftDesk> desks,  bool directoryLoading,  String? directoryError,  List<CashierShift> shifts,  CashierShift? selectedShift,  CashierShift? openShift,  CashierShiftFilter filter,  bool isLoading,  bool isWatching,  bool isOpening,  bool isClosing,  bool isCancelling,  bool isLoadingDetails,  bool isLoadingOpenShift,  int? lastCreatedShiftId,  String? errorMessage,  String? successMessage)  $default,) {final _that = this;
 switch (_that) {
 case _CashierShiftsState():
-return $default(_that.shifts,_that.selectedShift,_that.openShift,_that.filter,_that.isLoading,_that.isWatching,_that.isOpening,_that.isClosing,_that.isCancelling,_that.isLoadingDetails,_that.isLoadingOpenShift,_that.lastCreatedShiftId,_that.errorMessage,_that.successMessage);case _:
+return $default(_that.desks,_that.directoryLoading,_that.directoryError,_that.shifts,_that.selectedShift,_that.openShift,_that.filter,_that.isLoading,_that.isWatching,_that.isOpening,_that.isClosing,_that.isCancelling,_that.isLoadingDetails,_that.isLoadingOpenShift,_that.lastCreatedShiftId,_that.errorMessage,_that.successMessage);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -244,10 +247,10 @@ return $default(_that.shifts,_that.selectedShift,_that.openShift,_that.filter,_t
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<CashierShift> shifts,  CashierShift? selectedShift,  CashierShift? openShift,  CashierShiftFilter filter,  bool isLoading,  bool isWatching,  bool isOpening,  bool isClosing,  bool isCancelling,  bool isLoadingDetails,  bool isLoadingOpenShift,  int? lastCreatedShiftId,  String? errorMessage,  String? successMessage)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<ShiftDesk> desks,  bool directoryLoading,  String? directoryError,  List<CashierShift> shifts,  CashierShift? selectedShift,  CashierShift? openShift,  CashierShiftFilter filter,  bool isLoading,  bool isWatching,  bool isOpening,  bool isClosing,  bool isCancelling,  bool isLoadingDetails,  bool isLoadingOpenShift,  int? lastCreatedShiftId,  String? errorMessage,  String? successMessage)?  $default,) {final _that = this;
 switch (_that) {
 case _CashierShiftsState() when $default != null:
-return $default(_that.shifts,_that.selectedShift,_that.openShift,_that.filter,_that.isLoading,_that.isWatching,_that.isOpening,_that.isClosing,_that.isCancelling,_that.isLoadingDetails,_that.isLoadingOpenShift,_that.lastCreatedShiftId,_that.errorMessage,_that.successMessage);case _:
+return $default(_that.desks,_that.directoryLoading,_that.directoryError,_that.shifts,_that.selectedShift,_that.openShift,_that.filter,_that.isLoading,_that.isWatching,_that.isOpening,_that.isClosing,_that.isCancelling,_that.isLoadingDetails,_that.isLoadingOpenShift,_that.lastCreatedShiftId,_that.errorMessage,_that.successMessage);case _:
   return null;
 
 }
@@ -259,9 +262,18 @@ return $default(_that.shifts,_that.selectedShift,_that.openShift,_that.filter,_t
 
 
 class _CashierShiftsState implements CashierShiftsState {
-  const _CashierShiftsState({final  List<CashierShift> shifts = const [], this.selectedShift, this.openShift, this.filter = const CashierShiftFilter(), this.isLoading = false, this.isWatching = false, this.isOpening = false, this.isClosing = false, this.isCancelling = false, this.isLoadingDetails = false, this.isLoadingOpenShift = false, this.lastCreatedShiftId, this.errorMessage, this.successMessage}): _shifts = shifts;
+  const _CashierShiftsState({final  List<ShiftDesk> desks = const <ShiftDesk>[], this.directoryLoading = false, this.directoryError, final  List<CashierShift> shifts = const [], this.selectedShift, this.openShift, this.filter = const CashierShiftFilter(), this.isLoading = false, this.isWatching = false, this.isOpening = false, this.isClosing = false, this.isCancelling = false, this.isLoadingDetails = false, this.isLoadingOpenShift = false, this.lastCreatedShiftId, this.errorMessage, this.successMessage}): _desks = desks,_shifts = shifts;
   
 
+ final  List<ShiftDesk> _desks;
+@override@JsonKey() List<ShiftDesk> get desks {
+  if (_desks is EqualUnmodifiableListView) return _desks;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_desks);
+}
+
+@override@JsonKey() final  bool directoryLoading;
+@override final  String? directoryError;
 // Main list
  final  List<CashierShift> _shifts;
 // Main list
@@ -301,16 +313,16 @@ _$CashierShiftsStateCopyWith<_CashierShiftsState> get copyWith => __$CashierShif
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _CashierShiftsState&&const DeepCollectionEquality().equals(other._shifts, _shifts)&&(identical(other.selectedShift, selectedShift) || other.selectedShift == selectedShift)&&(identical(other.openShift, openShift) || other.openShift == openShift)&&(identical(other.filter, filter) || other.filter == filter)&&(identical(other.isLoading, isLoading) || other.isLoading == isLoading)&&(identical(other.isWatching, isWatching) || other.isWatching == isWatching)&&(identical(other.isOpening, isOpening) || other.isOpening == isOpening)&&(identical(other.isClosing, isClosing) || other.isClosing == isClosing)&&(identical(other.isCancelling, isCancelling) || other.isCancelling == isCancelling)&&(identical(other.isLoadingDetails, isLoadingDetails) || other.isLoadingDetails == isLoadingDetails)&&(identical(other.isLoadingOpenShift, isLoadingOpenShift) || other.isLoadingOpenShift == isLoadingOpenShift)&&(identical(other.lastCreatedShiftId, lastCreatedShiftId) || other.lastCreatedShiftId == lastCreatedShiftId)&&(identical(other.errorMessage, errorMessage) || other.errorMessage == errorMessage)&&(identical(other.successMessage, successMessage) || other.successMessage == successMessage));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _CashierShiftsState&&const DeepCollectionEquality().equals(other._desks, _desks)&&(identical(other.directoryLoading, directoryLoading) || other.directoryLoading == directoryLoading)&&(identical(other.directoryError, directoryError) || other.directoryError == directoryError)&&const DeepCollectionEquality().equals(other._shifts, _shifts)&&(identical(other.selectedShift, selectedShift) || other.selectedShift == selectedShift)&&(identical(other.openShift, openShift) || other.openShift == openShift)&&(identical(other.filter, filter) || other.filter == filter)&&(identical(other.isLoading, isLoading) || other.isLoading == isLoading)&&(identical(other.isWatching, isWatching) || other.isWatching == isWatching)&&(identical(other.isOpening, isOpening) || other.isOpening == isOpening)&&(identical(other.isClosing, isClosing) || other.isClosing == isClosing)&&(identical(other.isCancelling, isCancelling) || other.isCancelling == isCancelling)&&(identical(other.isLoadingDetails, isLoadingDetails) || other.isLoadingDetails == isLoadingDetails)&&(identical(other.isLoadingOpenShift, isLoadingOpenShift) || other.isLoadingOpenShift == isLoadingOpenShift)&&(identical(other.lastCreatedShiftId, lastCreatedShiftId) || other.lastCreatedShiftId == lastCreatedShiftId)&&(identical(other.errorMessage, errorMessage) || other.errorMessage == errorMessage)&&(identical(other.successMessage, successMessage) || other.successMessage == successMessage));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_shifts),selectedShift,openShift,filter,isLoading,isWatching,isOpening,isClosing,isCancelling,isLoadingDetails,isLoadingOpenShift,lastCreatedShiftId,errorMessage,successMessage);
+int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_desks),directoryLoading,directoryError,const DeepCollectionEquality().hash(_shifts),selectedShift,openShift,filter,isLoading,isWatching,isOpening,isClosing,isCancelling,isLoadingDetails,isLoadingOpenShift,lastCreatedShiftId,errorMessage,successMessage);
 
 @override
 String toString() {
-  return 'CashierShiftsState(shifts: $shifts, selectedShift: $selectedShift, openShift: $openShift, filter: $filter, isLoading: $isLoading, isWatching: $isWatching, isOpening: $isOpening, isClosing: $isClosing, isCancelling: $isCancelling, isLoadingDetails: $isLoadingDetails, isLoadingOpenShift: $isLoadingOpenShift, lastCreatedShiftId: $lastCreatedShiftId, errorMessage: $errorMessage, successMessage: $successMessage)';
+  return 'CashierShiftsState(desks: $desks, directoryLoading: $directoryLoading, directoryError: $directoryError, shifts: $shifts, selectedShift: $selectedShift, openShift: $openShift, filter: $filter, isLoading: $isLoading, isWatching: $isWatching, isOpening: $isOpening, isClosing: $isClosing, isCancelling: $isCancelling, isLoadingDetails: $isLoadingDetails, isLoadingOpenShift: $isLoadingOpenShift, lastCreatedShiftId: $lastCreatedShiftId, errorMessage: $errorMessage, successMessage: $successMessage)';
 }
 
 
@@ -321,7 +333,7 @@ abstract mixin class _$CashierShiftsStateCopyWith<$Res> implements $CashierShift
   factory _$CashierShiftsStateCopyWith(_CashierShiftsState value, $Res Function(_CashierShiftsState) _then) = __$CashierShiftsStateCopyWithImpl;
 @override @useResult
 $Res call({
- List<CashierShift> shifts, CashierShift? selectedShift, CashierShift? openShift, CashierShiftFilter filter, bool isLoading, bool isWatching, bool isOpening, bool isClosing, bool isCancelling, bool isLoadingDetails, bool isLoadingOpenShift, int? lastCreatedShiftId, String? errorMessage, String? successMessage
+ List<ShiftDesk> desks, bool directoryLoading, String? directoryError, List<CashierShift> shifts, CashierShift? selectedShift, CashierShift? openShift, CashierShiftFilter filter, bool isLoading, bool isWatching, bool isOpening, bool isClosing, bool isCancelling, bool isLoadingDetails, bool isLoadingOpenShift, int? lastCreatedShiftId, String? errorMessage, String? successMessage
 });
 
 
@@ -338,9 +350,12 @@ class __$CashierShiftsStateCopyWithImpl<$Res>
 
 /// Create a copy of CashierShiftsState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? shifts = null,Object? selectedShift = freezed,Object? openShift = freezed,Object? filter = null,Object? isLoading = null,Object? isWatching = null,Object? isOpening = null,Object? isClosing = null,Object? isCancelling = null,Object? isLoadingDetails = null,Object? isLoadingOpenShift = null,Object? lastCreatedShiftId = freezed,Object? errorMessage = freezed,Object? successMessage = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? desks = null,Object? directoryLoading = null,Object? directoryError = freezed,Object? shifts = null,Object? selectedShift = freezed,Object? openShift = freezed,Object? filter = null,Object? isLoading = null,Object? isWatching = null,Object? isOpening = null,Object? isClosing = null,Object? isCancelling = null,Object? isLoadingDetails = null,Object? isLoadingOpenShift = null,Object? lastCreatedShiftId = freezed,Object? errorMessage = freezed,Object? successMessage = freezed,}) {
   return _then(_CashierShiftsState(
-shifts: null == shifts ? _self._shifts : shifts // ignore: cast_nullable_to_non_nullable
+desks: null == desks ? _self._desks : desks // ignore: cast_nullable_to_non_nullable
+as List<ShiftDesk>,directoryLoading: null == directoryLoading ? _self.directoryLoading : directoryLoading // ignore: cast_nullable_to_non_nullable
+as bool,directoryError: freezed == directoryError ? _self.directoryError : directoryError // ignore: cast_nullable_to_non_nullable
+as String?,shifts: null == shifts ? _self._shifts : shifts // ignore: cast_nullable_to_non_nullable
 as List<CashierShift>,selectedShift: freezed == selectedShift ? _self.selectedShift : selectedShift // ignore: cast_nullable_to_non_nullable
 as CashierShift?,openShift: freezed == openShift ? _self.openShift : openShift // ignore: cast_nullable_to_non_nullable
 as CashierShift?,filter: null == filter ? _self.filter : filter // ignore: cast_nullable_to_non_nullable

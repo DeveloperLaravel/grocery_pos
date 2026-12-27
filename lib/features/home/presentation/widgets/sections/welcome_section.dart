@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../../../../app/theme/app_colors.dart';
-
 class WelcomeSection extends StatelessWidget {
   const WelcomeSection({super.key});
 
@@ -17,7 +15,7 @@ class WelcomeSection extends StatelessWidget {
           end: Alignment.centerLeft,
           colors: [
             colors.primary,
-            AppColors.primary,
+            Color.alphaBlend(colors.shadow.withAlpha(40), colors.primary),
           ],
         ),
         borderRadius: BorderRadius.circular(22),
@@ -28,10 +26,10 @@ class WelcomeSection extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
+                Text(
                   'مرحباً بك 👋',
                   style: TextStyle(
-                    color: Colors.white,
+                    color: colors.onPrimary,
                     fontSize: 21,
                     fontWeight: FontWeight.w900,
                   ),
@@ -40,7 +38,7 @@ class WelcomeSection extends StatelessWidget {
                 Text(
                   'إدارة متجرك ومتابعة مبيعاتك ومخزونك من مكان واحد.',
                   style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.85),
+                    color: colors.onPrimary.withValues(alpha: 0.85),
                     fontSize: 12,
                     height: 1.7,
                   ),
@@ -53,7 +51,7 @@ class WelcomeSection extends StatelessWidget {
             width: 65,
             height: 65,
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.14),
+              color: colors.onPrimary.withValues(alpha: 0.14),
               borderRadius: BorderRadius.circular(20),
             ),
             child: ClipRRect(

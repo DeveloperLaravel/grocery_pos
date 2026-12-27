@@ -7,6 +7,7 @@ part 'cashier_shifts_event.freezed.dart';
 
 @freezed
 abstract class CashierShiftsEvent with _$CashierShiftsEvent {
+  const factory CashierShiftsEvent.directory() = LoadShiftDirectory;
   // Load all shifts
   const factory CashierShiftsEvent.load({
     @Default(CashierShiftFilter()) CashierShiftFilter filter,
@@ -21,9 +22,8 @@ abstract class CashierShiftsEvent with _$CashierShiftsEvent {
   const factory CashierShiftsEvent.stopWatching() = StopWatchingCashierShifts;
 
   // Get shift by ID
-  const factory CashierShiftsEvent.getById({
-    required int id,
-  }) = GetCashierShiftByIdEvent;
+  const factory CashierShiftsEvent.getById({required int id}) =
+      GetCashierShiftByIdEvent;
 
   // Get open shift for register
   const factory CashierShiftsEvent.getOpenForRegister({
@@ -35,7 +35,7 @@ abstract class CashierShiftsEvent with _$CashierShiftsEvent {
     required int registerId,
     required int terminalId,
     required int cashierId,
-    required String shiftNumber,
+    @Default('') String shiftNumber,
     required double openingCash,
     int? openedBy,
     String? openingNote,
@@ -44,7 +44,7 @@ abstract class CashierShiftsEvent with _$CashierShiftsEvent {
   // Close shift
   const factory CashierShiftsEvent.close({
     required int shiftId,
-    required double countedCash,
+    required double? countedCash,
     int? closedBy,
     String? closingNote,
   }) = CloseCashierShiftEvent;
@@ -57,10 +57,12 @@ abstract class CashierShiftsEvent with _$CashierShiftsEvent {
 
   // Internal stream events
   const factory CashierShiftsEvent.updated({
+    int? generation,
     required List<CashierShift> shifts,
   }) = CashierShiftsUpdated;
 
   const factory CashierShiftsEvent.watchFailed({
+    int? generation,
     required String message,
   }) = CashierShiftsWatchFailed;
 

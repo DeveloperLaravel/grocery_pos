@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'package:flutter/foundation.dart';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 
@@ -17,6 +17,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     on<HomeRefreshEvent>(_onRefresh);
   }
 
+  int _request = 0;
   StreamSubscription<void>? _changes;
   void watchCatalog(Stream<void> changes) {
     _changes ??= changes.listen((_) {
@@ -42,21 +43,17 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
   }
 
   Future<void> _loadDashboard(Emitter<HomeState> emit) async {
+    final request = ++_request;
     emit(const HomeState.loading());
-
     try {
-      debugPrint('🏠 HOME: Starting dashboard loading...');
-
       final dashboard = await _getHomeDashboard();
-
-      debugPrint('✅ HOME: Dashboard loaded successfully');
-
-      emit(HomeState.loaded(dashboard: dashboard));
-    } catch (error, stackTrace) {
-      debugPrint('❌ HOME BLOC ERROR: $error');
-      debugPrint('📍 HOME STACK TRACE:\n$stackTrace');
-
-      emit(HomeState.error(message: error.toString()));
+      if (request == _request && !emit.isDone && !isClosed) {
+        emit(HomeState.loaded(dashboard: dashboard));
+      }
+    } catch (error) {
+      if (request == _request && !emit.isDone && !isClosed) {
+        emit(HomeState.error(message: error.toString()));
+      }
     }
   }
 }

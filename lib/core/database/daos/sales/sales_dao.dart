@@ -8,12 +8,7 @@ import '../../tables/sales/sales_table.dart';
 
 part 'sales_dao.g.dart';
 
-@DriftAccessor(
-  tables: [
-    Sales,
-    SaleItems,
-  ],
-)
+@DriftAccessor(tables: [Sales, SaleItems])
 @lazySingleton
 class SalesDao extends DatabaseAccessor<AppDatabase> with _$SalesDaoMixin {
   SalesDao(super.db);
@@ -27,11 +22,14 @@ class SalesDao extends DatabaseAccessor<AppDatabase> with _$SalesDaoMixin {
   /// Preserve explicit line totals when they already reconcile. Otherwise
   /// split invoice-level adjustments in stable item order, in millimes.
   Map<int, ({int total, int tax, int discount})> allocatedLines(
-      SaleDb invoice, List<SaleItemDb> rows) {
+    SaleDb invoice,
+    List<SaleItemDb> rows,
+  ) {
     final gross = rows.fold<int>(0, (s, r) => s + millimes(r.subtotal));
     final net = rows.fold<int>(0, (s, r) => s + millimes(r.total));
     final lineTax = rows.fold<int>(0, (s, r) => s + millimes(r.taxAmount));
-    final tax = millimes(invoice.taxAmount) +
+    final tax =
+        millimes(invoice.taxAmount) +
         (net == millimes(invoice.subtotal) &&
                 (gross != net || millimes(invoice.taxAmount) == 0)
             ? lineTax
@@ -46,8 +44,8 @@ class SalesDao extends DatabaseAccessor<AppDatabase> with _$SalesDaoMixin {
           r.id: (
             total: millimes(r.total),
             tax: millimes(r.taxAmount),
-            discount: millimes(r.discountAmount)
-          )
+            discount: millimes(r.discountAmount),
+          ),
       };
     }
     final result = <int, ({int total, int tax, int discount})>{};
@@ -61,8 +59,11 @@ class SalesDao extends DatabaseAccessor<AppDatabase> with _$SalesDaoMixin {
       final nextTax = proportionalUnits(tax, cumulative, gross);
       final base = nextBase - allocatedBase;
       final partTax = nextTax - allocatedTax;
-      result[r.id] =
-          (total: base + partTax, tax: partTax, discount: price - base);
+      result[r.id] = (
+        total: base + partTax,
+        tax: partTax,
+        discount: price - base,
+      );
       allocatedBase = nextBase;
       allocatedTax = nextTax;
     }
@@ -89,6 +90,7 @@ class SalesDao extends DatabaseAccessor<AppDatabase> with _$SalesDaoMixin {
     required SalesCompanion sale,
     required List<SaleItemsCompanion> items,
     int? shiftId,
+    int appliedBalance = 0,
     List<PostingLine> journal = const [],
   }) async {
     if (items.isEmpty) {
@@ -100,11 +102,7 @@ class SalesDao extends DatabaseAccessor<AppDatabase> with _$SalesDaoMixin {
       final saleId = await into(sales).insert(sale);
 
       for (final item in items) {
-        await into(saleItems).insert(
-          item.copyWith(
-            saleId: Value(saleId),
-          ),
-        );
+        await into(saleItems).insert(item.copyWith(saleId: Value(saleId)));
       }
 
       final db = attachedDatabase;
@@ -112,6 +110,42 @@ class SalesDao extends DatabaseAccessor<AppDatabase> with _$SalesDaoMixin {
       final completed = invoice.status == 'completed';
       if (!completed && invoice.status != 'draft') {
         throw ArgumentError('حالة فاتورة جديدة غير صحيحة');
+      }
+      // Recheck inside the posting transaction, including credit and card sales.
+      CashierShiftDb? shift;
+      if (completed && shiftId != null) {
+        final current =
+            await (db.select(
+                  db.cashierShifts,
+                )..where((s) => s.status.equals('open') & s.id.equals(shiftId)))
+                .getSingleOrNull();
+        if (current == null) throw StateError('حدد وردية مفتوحة');
+        final register =
+            await (db.select(db.cashRegisters)..where(
+                  (r) =>
+                      r.id.equals(current.registerId) &
+                      r.terminalId.equals(current.terminalId) &
+                      r.storeId.equals(invoice.storeId) &
+                      r.isActive.equals(true),
+                ))
+                .getSingleOrNull();
+        final terminal =
+            await (db.select(db.posTerminals)..where(
+                  (t) =>
+                      t.id.equals(current.terminalId) &
+                      t.storeId.equals(invoice.storeId) &
+                      t.isActive.equals(true),
+                ))
+                .getSingleOrNull();
+        final store =
+            await (db.select(db.stores)..where(
+                  (t) => t.id.equals(invoice.storeId) & t.isActive.equals(true),
+                ))
+                .getSingleOrNull();
+        if (register == null || terminal == null || store == null) {
+          throw StateError('راجع مخزن الوردية والجهاز والصندوق');
+        }
+        shift = current;
       }
       final total = millimes(invoice.total);
       final paid = millimes(invoice.paidAmount);
@@ -127,11 +161,39 @@ class SalesDao extends DatabaseAccessor<AppDatabase> with _$SalesDaoMixin {
                   (due > 0 && invoice.customerId == null)))) {
         throw ArgumentError('راجع إجمالي الفاتورة والدفعات والعميل');
       }
-      final rows = await (select(saleItems)
-            ..where((t) => t.saleId.equals(saleId)))
-          .get();
-      final gross =
-          rows.fold<int>(0, (sum, row) => sum + millimes(row.subtotal));
+      if (appliedBalance < 0 ||
+          appliedBalance > paid ||
+          (appliedBalance > 0 &&
+              (!completed ||
+                  invoice.customerId == null ||
+                  journal.isNotEmpty))) {
+        throw StateError('رصيد مستخدم غير صالح');
+      }
+      final received = paid - appliedBalance;
+      final debit = due + appliedBalance;
+      if (completed && invoice.customerId != null) {
+        final customer = await (db.select(
+          db.customers,
+        )..where((c) => c.id.equals(invoice.customerId!))).getSingle();
+        if (!customer.isActive) throw StateError('حساب العميل غير نشط');
+        final before = (customer.currentBalance * 1000).round();
+        if (appliedBalance > 0 && appliedBalance > -before) {
+          throw StateError('تغيّر رصيد العميل. راجع الحساب');
+        }
+        if (due > 0 &&
+            before + debit > 0 &&
+            (!customer.allowCredit ||
+                before + debit > millimes(customer.creditLimit))) {
+          throw StateError('البيع الآجل غير مسموح أو تم تجاوز سقف الدين');
+        }
+      }
+      final rows = await (select(
+        saleItems,
+      )..where((t) => t.saleId.equals(saleId))).get();
+      final gross = rows.fold<int>(
+        0,
+        (sum, row) => sum + millimes(row.subtotal),
+      );
       final net = rows.fold<int>(0, (sum, row) => sum + millimes(row.total));
       if (completed &&
           gross != millimes(invoice.subtotal) &&
@@ -157,146 +219,170 @@ class SalesDao extends DatabaseAccessor<AppDatabase> with _$SalesDaoMixin {
           throw ArgumentError('قيمة أو كمية بند غير صحيحة');
         }
         if (completed) {
-          final movementId =
-              await db.stockMovementsDao.recordMovementInTransaction(
-            storeId: invoice.storeId,
-            productId: row.productId,
-            productUnitId: row.productUnitId,
-            movementNumber: 'SALE-$saleId-${row.id}',
-            movementType: 'sale',
-            referenceType: 'sale',
-            referenceId: saleId,
-            enteredQuantity: row.quantity,
-            conversionFactor: row.conversionFactor,
-            unitName: row.unitName,
-            movementDate: invoice.saleDate,
-          );
-          final movement =
-              (await db.stockMovementsDao.getMovementById(movementId))!;
+          final movementId = await db.stockMovementsDao
+              .recordMovementInTransaction(
+                storeId: invoice.storeId,
+                productId: row.productId,
+                productUnitId: row.productUnitId,
+                movementNumber: 'SALE-$saleId-${row.id}',
+                movementType: 'sale',
+                referenceType: 'sale',
+                referenceId: saleId,
+                enteredQuantity: row.quantity,
+                conversionFactor: row.conversionFactor,
+                unitName: row.unitName,
+                movementDate: invoice.saleDate,
+              );
+          final movement = (await db.stockMovementsDao.getMovementById(
+            movementId,
+          ))!;
           cost += inventoryMillimes(movement.totalCost);
           await (update(saleItems)..where((i) => i.id.equals(row.id))).write(
-              SaleItemsCompanion(
-                  baseQuantity: Value(movement.quantity),
-                  costPrice: Value(movement.unitCost * row.conversionFactor)));
+            SaleItemsCompanion(
+              baseQuantity: Value(movement.quantity),
+              costPrice: Value(movement.unitCost * row.conversionFactor),
+            ),
+          );
         }
       }
-      if (completed && paid > 0) {
-        await db.salePaymentsDao.insertPayment(SalePaymentsCompanion.insert(
-          saleId: saleId,
-          paymentMethod: invoice.paymentMethod,
-          amount: Value(paid / 1000),
-          transactionId: Value('SALE-$saleId'),
-          paidAt: Value(invoice.saleDate),
-        ));
+      // Insert the balance portion before recalculating the combined payment.
+      if (appliedBalance > 0) {
+        await db
+            .into(db.salePayments)
+            .insert(
+              SalePaymentsCompanion.insert(
+                saleId: saleId,
+                paymentMethod: 'customer_balance',
+                amount: Value(appliedBalance / 1000),
+                transactionId: Value('BALANCE-$saleId'),
+                paidAt: Value(invoice.saleDate),
+                status: const Value('completed'),
+              ),
+            );
+      }
+      if (completed && received > 0) {
+        await db.salePaymentsDao.insertPayment(
+          SalePaymentsCompanion.insert(
+            saleId: saleId,
+            paymentMethod: invoice.paymentMethod,
+            amount: Value(received / 1000),
+            transactionId: Value('SALE-$saleId'),
+            paidAt: Value(invoice.saleDate),
+          ),
+        );
         if (invoice.paymentMethod == 'cash') {
-          final shift = await (db.select(db.cashierShifts)
-                ..where((s) =>
-                    s.status.equals('open') & s.id.equals(shiftId ?? -1)))
-              .getSingleOrNull();
           if (shift == null) throw StateError('حدد وردية مفتوحة');
-          final register = await (db.select(db.cashRegisters)
-                ..where((r) =>
-                    r.id.equals(shift.registerId) &
-                    r.storeId.equals(invoice.storeId) &
-                    r.isActive.equals(true)))
-              .getSingleOrNull();
-          if (register == null) throw StateError('صندوق غير صالح');
-          await db.cashMovementsDao
-              .insertMovement(CashMovementsCompanion.insert(
-            shiftId: shift.id,
-            registerId: register.id,
-            movementNumber: 'SALE-$saleId',
-            movementType: 'sale',
-            amount: paid / 1000,
-            reason: invoice.invoiceNumber,
-            referenceType: const Value('sale'),
-            referenceId: Value(saleId),
-            movementDate: Value(invoice.saleDate),
-          ));
+          await db.cashMovementsDao.insertMovement(
+            CashMovementsCompanion.insert(
+              shiftId: shift.id,
+              registerId: shift.registerId,
+              movementNumber: 'SALE-$saleId',
+              movementType: 'sale',
+              amount: received / 1000,
+              reason: invoice.invoiceNumber,
+              referenceType: const Value('sale'),
+              referenceId: Value(saleId),
+              movementDate: Value(invoice.saleDate),
+            ),
+          );
         }
       }
       int? entryId;
       if (completed && journal.isEmpty) {
-        final tax = allocatedLines(invoice, rows)
-            .values
-            .fold<int>(0, (sum, line) => sum + line.tax);
+        final tax = allocatedLines(
+          invoice,
+          rows,
+        ).values.fold<int>(0, (sum, line) => sum + line.tax);
         entryId = await db.journalEntriesDao.postTrade(
-            number: 'SALE-$saleId',
-            source: 'sale',
-            sourceId: saleId,
-            description: invoice.invoiceNumber,
-            date: invoice.saleDate,
-            amounts: {
-              if (paid > 0) TradeAccount.payment(invoice.paymentMethod): paid,
-              TradeAccount.customers: due,
-              TradeAccount.sales: -(total - tax),
-              TradeAccount.tax: -tax,
-              TradeAccount.cost: cost,
-              TradeAccount.inventory: -cost,
-            });
+          number: 'SALE-$saleId',
+          source: 'sale',
+          sourceId: saleId,
+          description: invoice.invoiceNumber,
+          date: invoice.saleDate,
+          amounts: {
+            if (received > 0)
+              TradeAccount.payment(invoice.paymentMethod): received,
+            TradeAccount.customers: debit,
+            TradeAccount.sales: -(total - tax),
+            TradeAccount.tax: -tax,
+            TradeAccount.cost: cost,
+            TradeAccount.inventory: -cost,
+          },
+        );
       }
       if (completed && journal.isNotEmpty) {
         final sum = checkJournal(journal);
         entryId = await db
             .into(db.journalEntries)
-            .insert(JournalEntriesCompanion.insert(
-              entryNumber: 'SALE-$saleId',
-              entryDate: invoice.saleDate,
-              description: invoice.invoiceNumber,
-              sourceType: const Value('sale'),
-              sourceId: Value(saleId),
-              status: const Value('posted'),
-              totalDebit: Value(sum),
-              totalCredit: Value(sum),
-              postedAt: Value(DateTime.now().toUtc()),
-            ));
+            .insert(
+              JournalEntriesCompanion.insert(
+                entryNumber: 'SALE-$saleId',
+                entryDate: invoice.saleDate,
+                description: invoice.invoiceNumber,
+                sourceType: const Value('sale'),
+                sourceId: Value(saleId),
+                status: const Value('posted'),
+                totalDebit: Value(sum),
+                totalCredit: Value(sum),
+                postedAt: Value(DateTime.now().toUtc()),
+              ),
+            );
         var number = 0;
         for (final line in journal) {
-          final account = await (db.select(db.accounts)
-                ..where((a) =>
-                    a.id.equals(line.accountId) &
-                    a.isActive.equals(true) &
-                    a.allowPosting.equals(true) &
-                    a.isGroup.equals(false)))
-              .getSingleOrNull();
+          final account =
+              await (db.select(db.accounts)..where(
+                    (a) =>
+                        a.id.equals(line.accountId) &
+                        a.isActive.equals(true) &
+                        a.allowPosting.equals(true) &
+                        a.isGroup.equals(false),
+                  ))
+                  .getSingleOrNull();
           if (account == null) throw StateError('الحساب غير متاح للترحيل');
           await db
               .into(db.journalEntryLines)
-              .insert(JournalEntryLinesCompanion.insert(
-                journalEntryId: entryId,
-                accountId: line.accountId,
-                lineNumber: Value(++number),
-                debitAmount: Value(line.debit),
-                creditAmount: Value(line.credit),
-              ));
+              .insert(
+                JournalEntryLinesCompanion.insert(
+                  journalEntryId: entryId,
+                  accountId: line.accountId,
+                  lineNumber: Value(++number),
+                  debitAmount: Value(line.debit),
+                  creditAmount: Value(line.credit),
+                ),
+              );
         }
       }
-      if (completed && due > 0) {
+      if (completed && debit > 0) {
         final customerId = invoice.customerId!;
-        await db.customerTransactionsDao
-            .insertTransaction(CustomerTransactionsCompanion.insert(
-          transactionNumber: 'SALE-$saleId',
-          customerId: customerId,
-          transactionType: 'sale_invoice',
-          sourceType: const Value('sale'),
-          sourceId: Value(saleId),
-          debitAmount: Value(due),
-          journalEntryId: Value(entryId),
-          transactionDate: invoice.saleDate,
-        ));
-        final customer = await (db.select(db.customers)
-              ..where((c) => c.id.equals(customerId)))
-            .getSingle();
-        final balance = (customer.currentBalance * 1000).round() + due;
+        await db.customerTransactionsDao.insertTransaction(
+          CustomerTransactionsCompanion.insert(
+            transactionNumber: 'SALE-$saleId',
+            customerId: customerId,
+            transactionType: 'sale_invoice',
+            sourceType: const Value('sale'),
+            sourceId: Value(saleId),
+            debitAmount: Value(debit),
+            journalEntryId: Value(entryId),
+            transactionDate: invoice.saleDate,
+          ),
+        );
+        final customer = await (db.select(
+          db.customers,
+        )..where((c) => c.id.equals(customerId))).getSingle();
+        final balance = (customer.currentBalance * 1000).round() + debit;
         await (db.update(db.customers)..where((c) => c.id.equals(customerId)))
             .write(CustomersCompanion(currentBalance: Value(balance / 1000)));
       }
-      await db.into(db.auditLogs).insert(AuditLogsCompanion.insert(
-            action: completed ? 'sale.completed' : 'sale.draft',
-            entityType: 'sale',
-            entityId: Value('$saleId'),
-            entityDisplayName: Value(invoice.invoiceNumber),
-          ));
+      await db
+          .into(db.auditLogs)
+          .insert(
+            AuditLogsCompanion.insert(
+              action: completed ? 'sale.completed' : 'sale.draft',
+              entityType: 'sale',
+              entityId: Value('$saleId'),
+              entityDisplayName: Value(invoice.invoiceNumber),
+            ),
+          );
       await _requireLicense();
       return saleId;
     });
@@ -306,21 +392,16 @@ class SalesDao extends DatabaseAccessor<AppDatabase> with _$SalesDaoMixin {
   // 3. Update Sale
   // =========================================
 
-  Future<bool> updateSale(
-    int saleId,
-    SalesCompanion sale,
-  ) async {
+  Future<bool> updateSale(int saleId, SalesCompanion sale) async {
     if ((sale.status.present && sale.status.value != 'draft') ||
         (sale.id.present && sale.id.value != saleId)) {
       throw StateError('لا يمكن تغيير حالة المسودة أو معرّفها مباشرة');
     }
-    final rows = await (update(sales)
-          ..where((tbl) => tbl.id.equals(saleId) & tbl.status.equals('draft')))
-        .write(
-      sale.copyWith(
-        updatedAt: Value(DateTime.now()),
-      ),
-    );
+    final rows =
+        await (update(sales)..where(
+              (tbl) => tbl.id.equals(saleId) & tbl.status.equals('draft'),
+            ))
+            .write(sale.copyWith(updatedAt: Value(DateTime.now())));
 
     return rows > 0;
   }
@@ -330,21 +411,18 @@ class SalesDao extends DatabaseAccessor<AppDatabase> with _$SalesDaoMixin {
   // =========================================
 
   Future<SaleDb?> getSaleById(int saleId) {
-    return (select(sales)..where((tbl) => tbl.id.equals(saleId)))
-        .getSingleOrNull();
+    return (select(
+      sales,
+    )..where((tbl) => tbl.id.equals(saleId))).getSingleOrNull();
   }
 
   // =========================================
   // 5. Get Sale By Invoice Number
   // =========================================
 
-  Future<SaleDb?> getSaleByInvoiceNumber(
-    String invoiceNumber,
-  ) {
+  Future<SaleDb?> getSaleByInvoiceNumber(String invoiceNumber) {
     return (select(sales)
-          ..where(
-            (tbl) => tbl.invoiceNumber.equals(invoiceNumber),
-          ))
+          ..where((tbl) => tbl.invoiceNumber.equals(invoiceNumber)))
         .getSingleOrNull();
   }
 
@@ -352,10 +430,7 @@ class SalesDao extends DatabaseAccessor<AppDatabase> with _$SalesDaoMixin {
   // 6. Get All Sales
   // =========================================
 
-  Future<List<SaleDb>> getAllSales({
-    int? limit,
-    int? offset,
-  }) {
+  Future<List<SaleDb>> getAllSales({int? limit, int? offset}) {
     final query = select(sales)
       ..orderBy([
         (tbl) => OrderingTerm.desc(tbl.saleDate),
@@ -363,10 +438,7 @@ class SalesDao extends DatabaseAccessor<AppDatabase> with _$SalesDaoMixin {
       ]);
 
     if (limit != null) {
-      query.limit(
-        limit,
-        offset: offset ?? 0,
-      );
+      query.limit(limit, offset: offset ?? 0);
     }
 
     return query.get();
@@ -390,16 +462,10 @@ class SalesDao extends DatabaseAccessor<AppDatabase> with _$SalesDaoMixin {
   // 8. Get Sales By Customer
   // =========================================
 
-  Future<List<SaleDb>> getSalesByCustomer(
-    int customerId,
-  ) {
+  Future<List<SaleDb>> getSalesByCustomer(int customerId) {
     return (select(sales)
-          ..where(
-            (tbl) => tbl.customerId.equals(customerId),
-          )
-          ..orderBy([
-            (tbl) => OrderingTerm.desc(tbl.saleDate),
-          ]))
+          ..where((tbl) => tbl.customerId.equals(customerId))
+          ..orderBy([(tbl) => OrderingTerm.desc(tbl.saleDate)]))
         .get();
   }
 
@@ -407,16 +473,10 @@ class SalesDao extends DatabaseAccessor<AppDatabase> with _$SalesDaoMixin {
   // 9. Watch Sales By Customer
   // =========================================
 
-  Stream<List<SaleDb>> watchSalesByCustomer(
-    int customerId,
-  ) {
+  Stream<List<SaleDb>> watchSalesByCustomer(int customerId) {
     return (select(sales)
-          ..where(
-            (tbl) => tbl.customerId.equals(customerId),
-          )
-          ..orderBy([
-            (tbl) => OrderingTerm.desc(tbl.saleDate),
-          ]))
+          ..where((tbl) => tbl.customerId.equals(customerId))
+          ..orderBy([(tbl) => OrderingTerm.desc(tbl.saleDate)]))
         .watch();
   }
 
@@ -424,16 +484,10 @@ class SalesDao extends DatabaseAccessor<AppDatabase> with _$SalesDaoMixin {
   // 10. Get Sales By Store
   // =========================================
 
-  Future<List<SaleDb>> getSalesByStore(
-    int storeId,
-  ) {
+  Future<List<SaleDb>> getSalesByStore(int storeId) {
     return (select(sales)
-          ..where(
-            (tbl) => tbl.storeId.equals(storeId),
-          )
-          ..orderBy([
-            (tbl) => OrderingTerm.desc(tbl.saleDate),
-          ]))
+          ..where((tbl) => tbl.storeId.equals(storeId))
+          ..orderBy([(tbl) => OrderingTerm.desc(tbl.saleDate)]))
         .get();
   }
 
@@ -449,12 +503,8 @@ class SalesDao extends DatabaseAccessor<AppDatabase> with _$SalesDaoMixin {
     }
 
     return (select(sales)
-          ..where(
-            (tbl) => tbl.invoiceNumber.contains(value),
-          )
-          ..orderBy([
-            (tbl) => OrderingTerm.desc(tbl.saleDate),
-          ]))
+          ..where((tbl) => tbl.invoiceNumber.contains(value))
+          ..orderBy([(tbl) => OrderingTerm.desc(tbl.saleDate)]))
         .get();
   }
 
@@ -472,9 +522,7 @@ class SalesDao extends DatabaseAccessor<AppDatabase> with _$SalesDaoMixin {
                 tbl.saleDate.isBiggerOrEqualValue(startDate) &
                 tbl.saleDate.isSmallerOrEqualValue(endDate),
           )
-          ..orderBy([
-            (tbl) => OrderingTerm.desc(tbl.saleDate),
-          ]))
+          ..orderBy([(tbl) => OrderingTerm.desc(tbl.saleDate)]))
         .get();
   }
 
@@ -492,16 +540,18 @@ class SalesDao extends DatabaseAccessor<AppDatabase> with _$SalesDaoMixin {
     if (status != 'returned' && status != 'partially_returned') {
       throw StateError('تغيير الحالة يتطلب عملية ترحيل');
     }
-    final rows = await (update(sales)
-          ..where((tbl) =>
-              tbl.id.equals(saleId) &
-              tbl.status.isIn(['completed', 'partially_returned'])))
-        .write(
-      SalesCompanion(
-        status: Value(status),
-        updatedAt: Value(DateTime.now()),
-      ),
-    );
+    final rows =
+        await (update(sales)..where(
+              (tbl) =>
+                  tbl.id.equals(saleId) &
+                  tbl.status.isIn(['completed', 'partially_returned']),
+            ))
+            .write(
+              SalesCompanion(
+                status: Value(status),
+                updatedAt: Value(DateTime.now()),
+              ),
+            );
 
     return rows > 0;
   }
@@ -510,10 +560,7 @@ class SalesDao extends DatabaseAccessor<AppDatabase> with _$SalesDaoMixin {
   // 14. Cancel Sale
   // =========================================
 
-  Future<bool> cancelSale({
-    required int saleId,
-    required String reason,
-  }) async {
+  Future<bool> cancelSale({required int saleId, required String reason}) async {
     return transaction(() async {
       final sale = await getSaleById(saleId);
 
@@ -528,14 +575,14 @@ class SalesDao extends DatabaseAccessor<AppDatabase> with _$SalesDaoMixin {
         throw StateError('لا يمكن إلغاء فاتورة مسترجعة');
       }
 
-      final rows =
-          await (update(sales)..where((tbl) => tbl.id.equals(saleId))).write(
-        SalesCompanion(
-          status: const Value('cancelled'),
-          cancellationReason: Value(reason),
-          updatedAt: Value(DateTime.now()),
-        ),
-      );
+      final rows = await (update(sales)..where((tbl) => tbl.id.equals(saleId)))
+          .write(
+            SalesCompanion(
+              status: const Value('cancelled'),
+              cancellationReason: Value(reason),
+              updatedAt: Value(DateTime.now()),
+            ),
+          );
 
       return rows > 0;
     });
@@ -555,8 +602,9 @@ class SalesDao extends DatabaseAccessor<AppDatabase> with _$SalesDaoMixin {
         return false;
       }
 
-      final rows =
-          await (delete(sales)..where((tbl) => tbl.id.equals(saleId))).go();
+      final rows = await (delete(
+        sales,
+      )..where((tbl) => tbl.id.equals(saleId))).go();
 
       return rows > 0;
     });

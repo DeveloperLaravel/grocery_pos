@@ -1,3 +1,4 @@
+import 'customer_editor.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -268,17 +269,11 @@ class _CustomerPageState extends State<CustomerPage> {
   }
 
   void _openAddCustomer(BuildContext context) {
-    // اربط هذه الدالة بصفحة إضافة العميل عند إنشائها.
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('اربط هنا صفحة إضافة عميل جديدة')),
-    );
+    editCustomer(context);
   }
 
   void _openCustomerDetails(BuildContext context, Customer customer) {
-    // اربط هذه الدالة بصفحة تفاصيل العميل.
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text('العميل: ${customer.name}')));
+    editCustomer(context, customer);
   }
 
   void _toggleCustomerStatus(BuildContext context, Customer customer) {
@@ -451,7 +446,7 @@ class _CustomerCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      'الرصيد: ${customer.currentBalance.toStringAsFixed(2)} د.ل',
+                      'الرصيد: ${customer.currentBalance.toStringAsFixed(3)} د.ل',
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,

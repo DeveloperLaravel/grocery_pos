@@ -324,7 +324,7 @@ class ExpensesBloc extends Bloc<ExpensesEvent, ExpensesState> {
         emit(
           state.copyWith(
             isSaving: false,
-            successMessage: 'Expense created successfully.',
+            successMessage: 'تم إضافة المصروف بنجاح.',
           ),
         );
 
@@ -382,7 +382,7 @@ class ExpensesBloc extends Bloc<ExpensesEvent, ExpensesState> {
           state.copyWith(
             isSaving: false,
             selectedExpense: event.expense,
-            successMessage: 'Expense updated successfully.',
+            successMessage: 'تم تعديل المصروف بنجاح.',
           ),
         );
 
@@ -729,7 +729,7 @@ class ExpensesBloc extends Bloc<ExpensesEvent, ExpensesState> {
         emit(
           state.copyWith(
             isCancelling: false,
-            successMessage: 'Expense cancelled successfully.',
+            successMessage: 'تم إلغاء المصروف بنجاح.',
             selectedExpense: state.selectedExpense?.id == event.id
                 ? state.selectedExpense!.copyWith(
                     status: 'cancelled',

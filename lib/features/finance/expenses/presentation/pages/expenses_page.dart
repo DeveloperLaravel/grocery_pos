@@ -1,4 +1,5 @@
 import 'dart:ui' as ui;
+import 'expense_editor.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -449,7 +450,7 @@ class _ExpensesPageState extends State<ExpensesPage> {
         ),
         floatingActionButton: FloatingActionButton.extended(
           heroTag: 'expenses-add',
-          onPressed: widget.onAddExpense,
+          onPressed: widget.onAddExpense ?? () => editExpense(context, widget.currentUserId),
           backgroundColor: _primary,
           foregroundColor: Colors.white,
           icon: const Icon(Icons.add_rounded),
@@ -923,7 +924,7 @@ class _ExpensesPageState extends State<ExpensesPage> {
                       tooltip: 'تعديل',
                       visualDensity: VisualDensity.compact,
                       onPressed: widget.onEditExpense == null
-                          ? null
+                          ? () => editExpense(context, widget.currentUserId, expense)
                           : () => widget.onEditExpense!(expense),
                       icon: const Icon(
                         Icons.edit_outlined,
@@ -1050,7 +1051,7 @@ class _ExpensesPageState extends State<ExpensesPage> {
               )
             else
               FilledButton.icon(
-                onPressed: widget.onAddExpense,
+                onPressed: widget.onAddExpense ?? () => editExpense(context, widget.currentUserId),
                 icon: const Icon(Icons.add),
                 label: const Text('إضافة مصروف'),
               ),

@@ -6,11 +6,17 @@ import 'app_theme_extensions.dart';
 class DarkTheme {
   const DarkTheme._();
 
-  static ThemeData get theme {
-    const colorScheme = ColorScheme(
+  static ThemeData get theme => build(const Color(0xFF00883D));
+  static ThemeData build(Color accent) {
+    final palette = ColorScheme.fromSeed(
+      seedColor: accent,
       brightness: Brightness.dark,
-      primary: Color(0xFF43C99A),
-      onPrimary: Color(0xFF003826),
+    );
+    final selected = palette.primary;
+    final colorScheme = ColorScheme(
+      brightness: Brightness.dark,
+      primary: selected,
+      onPrimary: palette.onPrimary,
       secondary: Color(0xFF72CFC2),
       onSecondary: Color(0xFF003731),
       error: Color(0xFFFF7777),
@@ -25,9 +31,9 @@ class DarkTheme {
       scrim: Colors.black87,
       inverseSurface: Color(0xFFE8F2EC),
       onInverseSurface: Color(0xFF18251F),
-      inversePrimary: AppColors.primary,
-      primaryContainer: Color(0xFF075C43),
-      onPrimaryContainer: Color(0xFFB5F1D5),
+      inversePrimary: palette.inversePrimary,
+      primaryContainer: palette.primaryContainer,
+      onPrimaryContainer: palette.onPrimaryContainer,
       secondaryContainer: Color(0xFF164E48),
       onSecondaryContainer: Color(0xFFC0F1E9),
       tertiary: Color(0xFFF2C66D),
@@ -46,7 +52,12 @@ class DarkTheme {
       useMaterial3: true,
       brightness: Brightness.dark,
       colorScheme: colorScheme,
-      extensions: const [AppThemeExtension.dark],
+      extensions: [
+        AppThemeExtension.dark.copyWith(
+          selected: palette.primaryContainer,
+          sidebar: Color.lerp(accent, Colors.black, .35),
+        ),
+      ],
 
       fontFamily: 'Cairo',
 
@@ -113,7 +124,7 @@ class DarkTheme {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: Color(0xFF43C99A), width: 1.5),
+          borderSide: BorderSide(color: selected, width: 1.5),
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
@@ -126,8 +137,8 @@ class DarkTheme {
       // ======================================
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: const Color(0xFF43C99A),
-          foregroundColor: const Color(0xFF003826),
+          backgroundColor: selected,
+          foregroundColor: palette.onPrimary,
           elevation: 0,
           padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 15),
           shape: RoundedRectangleBorder(
@@ -143,8 +154,8 @@ class DarkTheme {
 
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          backgroundColor: const Color(0xFF43C99A),
-          foregroundColor: const Color(0xFF003826),
+          backgroundColor: selected,
+          foregroundColor: palette.onPrimary,
           elevation: 0,
           padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 15),
           shape: RoundedRectangleBorder(
@@ -160,7 +171,7 @@ class DarkTheme {
 
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          foregroundColor: const Color(0xFF43C99A),
+          foregroundColor: selected,
           side: const BorderSide(color: AppColors.darkBorder),
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
           shape: RoundedRectangleBorder(
@@ -171,7 +182,7 @@ class DarkTheme {
 
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
-          foregroundColor: const Color(0xFF43C99A),
+          foregroundColor: selected,
           textStyle: const TextStyle(
             fontFamily: 'Cairo',
             fontWeight: FontWeight.bold,
@@ -185,18 +196,15 @@ class DarkTheme {
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: AppColors.darkSurface,
         elevation: 0,
-        indicatorColor: const Color(0xFF244D3C),
+        indicatorColor: palette.primaryContainer,
         height: 72,
         labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
         iconTheme: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
-            return const IconThemeData(color: Color(0xFF43C99A), size: 24);
+            return IconThemeData(color: selected, size: 24);
           }
 
-          return const IconThemeData(
-            color: AppColors.darkSecondaryText,
-            size: 22,
-          );
+          return IconThemeData(color: AppColors.darkSecondaryText, size: 22);
         }),
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           return TextStyle(
@@ -206,7 +214,7 @@ class DarkTheme {
                 ? FontWeight.bold
                 : FontWeight.normal,
             color: states.contains(WidgetState.selected)
-                ? const Color(0xFF43C99A)
+                ? selected
                 : AppColors.darkSecondaryText,
           );
         }),
@@ -236,8 +244,8 @@ class DarkTheme {
       // ======================================
       // List Tiles
       // ======================================
-      listTileTheme: const ListTileThemeData(
-        iconColor: Color(0xFF43C99A),
+      listTileTheme: ListTileThemeData(
+        iconColor: selected,
         textColor: AppColors.darkText,
         contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       ),
@@ -269,7 +277,7 @@ class DarkTheme {
       // ======================================
       chipTheme: ChipThemeData(
         backgroundColor: AppColors.darkSurfaceVariant,
-        selectedColor: const Color(0xFF244D3C),
+        selectedColor: palette.primaryContainer,
         side: BorderSide.none,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
         labelStyle: const TextStyle(
@@ -281,8 +289,8 @@ class DarkTheme {
       // ======================================
       // Progress
       // ======================================
-      progressIndicatorTheme: const ProgressIndicatorThemeData(
-        color: Color(0xFF43C99A),
+      progressIndicatorTheme: ProgressIndicatorThemeData(
+        color: selected,
         linearTrackColor: AppColors.darkSurfaceVariant,
       ),
 
@@ -297,7 +305,7 @@ class DarkTheme {
         }),
         trackColor: WidgetStateProperty.resolveWith((states) {
           return states.contains(WidgetState.selected)
-              ? const Color(0xFF43C99A)
+              ? selected
               : AppColors.darkSurfaceVariant;
         }),
       ),
@@ -305,9 +313,9 @@ class DarkTheme {
       // ======================================
       // Floating Action Button
       // ======================================
-      floatingActionButtonTheme: const FloatingActionButtonThemeData(
-        backgroundColor: Color(0xFF43C99A),
-        foregroundColor: Color(0xFF003826),
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
+        backgroundColor: selected,
+        foregroundColor: palette.onPrimary,
         elevation: 3,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.all(Radius.circular(16)),

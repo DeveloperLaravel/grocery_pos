@@ -54,6 +54,14 @@ class Expense {
   });
 
   Expense copyWith({
+    int? expenseCategoryId,
+    int? paymentMethodId,
+    String? title,
+    double? amount,
+    double? totalAmount,
+    int? updatedBy,
+    DateTime? updatedAt,
+    DateTime? paidAt,
     String? status,
     int? cancelledBy,
     DateTime? cancelledAt,
@@ -61,30 +69,30 @@ class Expense {
   }) {
     return Expense(
       id: id,
-      expenseCategoryId: expenseCategoryId,
-      paymentMethodId: paymentMethodId,
+      expenseCategoryId: expenseCategoryId ?? this.expenseCategoryId,
+      paymentMethodId: paymentMethodId ?? this.paymentMethodId,
       expenseNumber: expenseNumber,
-      title: title,
+      title: title ?? this.title,
       description: description,
-      amount: amount,
+      amount: amount ?? this.amount,
       taxAmount: taxAmount,
       discountAmount: discountAmount,
-      totalAmount: totalAmount,
+      totalAmount: totalAmount ?? this.totalAmount,
       status: status ?? this.status,
       expenseDate: expenseDate,
-      paidAt: paidAt,
+      paidAt: paidAt ?? this.paidAt,
       referenceNumber: referenceNumber,
       recipientName: recipientName,
       recipientPhone: recipientPhone,
       attachmentPath: attachmentPath,
       notes: notes,
       createdBy: createdBy,
-      updatedBy: updatedBy,
+      updatedBy: updatedBy ?? this.updatedBy,
       cancelledBy: cancelledBy ?? this.cancelledBy,
       cancelledAt: cancelledAt ?? this.cancelledAt,
       cancellationReason: cancellationReason ?? this.cancellationReason,
       createdAt: createdAt,
-      updatedAt: updatedAt,
+      updatedAt: updatedAt ?? this.updatedAt,
     );
   }
 }

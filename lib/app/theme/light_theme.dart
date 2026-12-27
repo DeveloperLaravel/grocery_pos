@@ -6,10 +6,16 @@ import 'app_theme_extensions.dart';
 class LightTheme {
   const LightTheme._();
 
-  static ThemeData get theme {
-    const colorScheme = ColorScheme(
+  static ThemeData get theme => build(AppColors.primary);
+  static ThemeData build(Color accent) {
+    final palette = ColorScheme.fromSeed(
+      seedColor: accent,
       brightness: Brightness.light,
-      primary: AppColors.primary,
+    );
+    final selected = accent;
+    final colorScheme = ColorScheme(
+      brightness: Brightness.light,
+      primary: selected,
       onPrimary: Colors.white,
       secondary: AppColors.secondary,
       onSecondary: Colors.white,
@@ -25,9 +31,9 @@ class LightTheme {
       scrim: Colors.black54,
       inverseSurface: Color(0xFF263B31),
       onInverseSurface: Colors.white,
-      inversePrimary: Color(0xFF8AD9B7),
-      primaryContainer: Color(0xFFD5F2E4),
-      onPrimaryContainer: Color(0xFF064D36),
+      inversePrimary: palette.inversePrimary,
+      primaryContainer: palette.primaryContainer,
+      onPrimaryContainer: palette.onPrimaryContainer,
       secondaryContainer: Color(0xFFD5EEEA),
       onSecondaryContainer: Color(0xFF124D47),
       tertiary: AppColors.accent,
@@ -46,7 +52,12 @@ class LightTheme {
       useMaterial3: true,
       brightness: Brightness.light,
       colorScheme: colorScheme,
-      extensions: const [AppThemeExtension.light],
+      extensions: [
+        AppThemeExtension.light.copyWith(
+          selected: palette.primaryContainer,
+          sidebar: Color.lerp(accent, Colors.black, .35),
+        ),
+      ],
 
       fontFamily: 'Cairo',
 
@@ -113,7 +124,7 @@ class LightTheme {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
+          borderSide: BorderSide(color: selected, width: 1.5),
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
@@ -126,7 +137,7 @@ class LightTheme {
       // ======================================
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.primary,
+          backgroundColor: selected,
           foregroundColor: Colors.white,
           elevation: 0,
           padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 15),
@@ -146,7 +157,7 @@ class LightTheme {
       // ======================================
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          backgroundColor: AppColors.primary,
+          backgroundColor: selected,
           foregroundColor: Colors.white,
           elevation: 0,
           padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 15),
@@ -166,7 +177,7 @@ class LightTheme {
       // ======================================
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          foregroundColor: AppColors.primary,
+          foregroundColor: selected,
           side: const BorderSide(color: AppColors.lightBorder),
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
           shape: RoundedRectangleBorder(
@@ -180,7 +191,7 @@ class LightTheme {
       // ======================================
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
-          foregroundColor: AppColors.primary,
+          foregroundColor: selected,
           textStyle: const TextStyle(
             fontFamily: 'Cairo',
             fontWeight: FontWeight.bold,
@@ -194,18 +205,15 @@ class LightTheme {
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: AppColors.lightSurface,
         elevation: 0,
-        indicatorColor: const Color(0xFFDDF3E8),
+        indicatorColor: palette.primaryContainer,
         height: 72,
         labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
         iconTheme: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
-            return const IconThemeData(color: AppColors.primary, size: 24);
+            return IconThemeData(color: selected, size: 24);
           }
 
-          return const IconThemeData(
-            color: AppColors.lightSecondaryText,
-            size: 22,
-          );
+          return IconThemeData(color: AppColors.lightSecondaryText, size: 22);
         }),
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           return TextStyle(
@@ -215,7 +223,7 @@ class LightTheme {
                 ? FontWeight.bold
                 : FontWeight.normal,
             color: states.contains(WidgetState.selected)
-                ? AppColors.primary
+                ? selected
                 : AppColors.lightSecondaryText,
           );
         }),
@@ -245,8 +253,8 @@ class LightTheme {
       // ======================================
       // List Tiles
       // ======================================
-      listTileTheme: const ListTileThemeData(
-        iconColor: AppColors.primary,
+      listTileTheme: ListTileThemeData(
+        iconColor: selected,
         textColor: AppColors.lightText,
         contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       ),
@@ -278,7 +286,7 @@ class LightTheme {
       // ======================================
       chipTheme: ChipThemeData(
         backgroundColor: AppColors.lightSurfaceVariant,
-        selectedColor: const Color(0xFFD5F2E4),
+        selectedColor: palette.primaryContainer,
         side: BorderSide.none,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
         labelStyle: const TextStyle(
@@ -290,8 +298,8 @@ class LightTheme {
       // ======================================
       // Progress
       // ======================================
-      progressIndicatorTheme: const ProgressIndicatorThemeData(
-        color: AppColors.primary,
+      progressIndicatorTheme: ProgressIndicatorThemeData(
+        color: selected,
         linearTrackColor: AppColors.lightSurfaceVariant,
       ),
 
@@ -306,7 +314,7 @@ class LightTheme {
         }),
         trackColor: WidgetStateProperty.resolveWith((states) {
           return states.contains(WidgetState.selected)
-              ? AppColors.primary
+              ? selected
               : AppColors.lightSurfaceVariant;
         }),
       ),
@@ -314,8 +322,8 @@ class LightTheme {
       // ======================================
       // Floating Action Button
       // ======================================
-      floatingActionButtonTheme: const FloatingActionButtonThemeData(
-        backgroundColor: AppColors.primary,
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
+        backgroundColor: selected,
         foregroundColor: Colors.white,
         elevation: 3,
         shape: RoundedRectangleBorder(

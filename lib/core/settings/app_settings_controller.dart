@@ -1,162 +1,102 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:injectable/injectable.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'appearance.dart';
+
 @singleton
-class AppSettingsController extends ChangeNotifier {
-  AppSettingsController(this._preferences) {
-    _loadFromPreferences();
+class AppSettingsController extends ChangeNotifier implements AppearanceStore {
+  AppSettingsController(this._prefs) {
+    _load();
   }
+  final SharedPreferences _prefs;
+  static const _key = 'appearance_v1';
+  static const _compact = 'compact_mode';
+  static const _photos = 'counter_product_photos';
+  late Appearance _current;
+  bool _busy = false;
+  bool get isSaving => _busy;
+  @override
+  Appearance get appearance => _current;
+  ThemeMode get themeMode => _current.mode;
+  bool get counterMotion => _current.motion;
+  bool get counterPhotos => _prefs.getBool(_photos) ?? true;
+  bool get compactMode => _prefs.getBool(_compact) ?? false;
 
-  final SharedPreferences _preferences;
-
-  static const String _themeKey = 'app_theme_mode';
-  static const String _compactModeKey = 'compact_mode';
-  static const String _confirmBeforeSaleKey = 'confirm_before_sale';
-
-  static const ThemeMode _defaultThemeMode = ThemeMode.system;
-  static const bool _defaultCompactMode = false;
-  static const bool _defaultConfirmBeforeSale = true;
-
-  late ThemeMode _themeMode;
-  late bool _compactMode;
-  late bool _confirmBeforeSale;
-
-  bool _isSaving = false;
-
-  ThemeMode get themeMode => _themeMode;
-  bool get compactMode => _compactMode;
-  bool get confirmBeforeSale => _confirmBeforeSale;
-  bool get isSaving => _isSaving;
-
-  void _loadFromPreferences() {
-    final savedTheme = _preferences.getString(_themeKey);
-
-    _themeMode = ThemeMode.values.firstWhere(
-      (mode) => mode.name == savedTheme,
-      orElse: () => _defaultThemeMode,
+  void _load() {
+    Map<String, dynamic> saved = {};
+    try {
+      final data = jsonDecode(_prefs.getString(_key) ?? '{}');
+      if (data is Map<String, dynamic>) saved = data;
+    } on FormatException {
+      /* Read the original preferences below. */
+    }
+    final mode = saved['mode'] ?? _prefs.getString('app_theme_mode');
+    _current = (
+      mode: ThemeMode.values.firstWhere(
+        (v) => v.name == mode,
+        orElse: () => ThemeMode.system,
+      ),
+      accent: Accent.values.firstWhere(
+        (v) => v.name == saved['accent'],
+        orElse: () => Accent.green,
+      ),
+      language: saved['language'] == 'en' ? 'en' : 'ar',
+      motion: saved['motion'] is bool
+          ? saved['motion'] as bool
+          : _prefs.getBool('counter_cart_motion') ?? true,
     );
-
-    _compactMode = _preferences.getBool(_compactModeKey) ?? _defaultCompactMode;
-
-    _confirmBeforeSale = _preferences.getBool(_confirmBeforeSaleKey) ??
-        _defaultConfirmBeforeSale;
   }
 
-  Future<void> _save(Future<bool> Function() action) async {
-    if (_isSaving) {
-      throw StateError('Another settings operation is already in progress.');
-    }
-
-    _isSaving = true;
+  Future<void> _write(Future<bool> Function() action) async {
+    if (_busy) throw StateError('Settings save in progress');
+    _busy = true;
     notifyListeners();
-
     try {
-      final success = await action();
-
-      if (!success) {
-        throw Exception('Failed to save application settings.');
-      }
+      if (!await action()) throw StateError('Preferences write failed');
+      _load();
+    } catch (_) {
+      await _prefs.reload();
+      rethrow;
     } finally {
-      _isSaving = false;
+      _busy = false;
       notifyListeners();
     }
   }
 
-  Future<void> setThemeMode(ThemeMode value) async {
-    if (_themeMode == value) return;
-
-    final previous = _themeMode;
-
-    _themeMode = value;
-    notifyListeners();
-
-    try {
-      await _save(
-        () => _preferences.setString(_themeKey, value.name),
-      );
-    } catch (_) {
-      _themeMode = previous;
-      notifyListeners();
-      rethrow;
-    }
-  }
-
-  Future<void> setCompactMode(bool value) async {
-    if (_compactMode == value) return;
-
-    final previous = _compactMode;
-
-    _compactMode = value;
-    notifyListeners();
-
-    try {
-      await _save(
-        () => _preferences.setBool(_compactModeKey, value),
-      );
-    } catch (_) {
-      _compactMode = previous;
-      notifyListeners();
-      rethrow;
-    }
-  }
-
-  Future<void> setConfirmBeforeSale(bool value) async {
-    if (_confirmBeforeSale == value) return;
-
-    final previous = _confirmBeforeSale;
-
-    _confirmBeforeSale = value;
-    notifyListeners();
-
-    try {
-      await _save(
-        () => _preferences.setBool(_confirmBeforeSaleKey, value),
-      );
-    } catch (_) {
-      _confirmBeforeSale = previous;
-      notifyListeners();
-      rethrow;
-    }
-  }
-
-  Future<void> resetDefaults() async {
-    final oldTheme = _themeMode;
-    final oldCompact = _compactMode;
-    final oldConfirm = _confirmBeforeSale;
-
-    _themeMode = _defaultThemeMode;
-    _compactMode = _defaultCompactMode;
-    _confirmBeforeSale = _defaultConfirmBeforeSale;
-
-    notifyListeners();
-
-    try {
-      await _save(() async {
-        final results = await Future.wait([
-          _preferences.setString(
-            _themeKey,
-            _defaultThemeMode.name,
-          ),
-          _preferences.setBool(
-            _compactModeKey,
-            _defaultCompactMode,
-          ),
-          _preferences.setBool(
-            _confirmBeforeSaleKey,
-            _defaultConfirmBeforeSale,
-          ),
-        ]);
-
-        return results.every((success) => success);
-      });
-    } catch (_) {
-      _themeMode = oldTheme;
-      _compactMode = oldCompact;
-      _confirmBeforeSale = oldConfirm;
-
-      notifyListeners();
-      rethrow;
-    }
-  }
+  Future<bool> _store(Appearance a) => _prefs.setString(
+    _key,
+    jsonEncode({
+      'mode': a.mode.name,
+      'motion': a.motion,
+      'accent': a.accent.name,
+      'language': a.language,
+    }),
+  );
+  @override
+  Future<void> saveAppearance(Appearance value) => _write(() => _store(value));
+  Future<void> setThemeMode(ThemeMode value) => saveAppearance((
+    mode: value,
+    accent: _current.accent,
+    motion: counterMotion,
+    language: _current.language,
+  ));
+  Future<void> setCounterMotion(bool value) => saveAppearance((
+    mode: themeMode,
+    accent: _current.accent,
+    motion: value,
+    language: _current.language,
+  ));
+  Future<void> setCounterPhotos(bool value) =>
+      _write(() => _prefs.setBool(_photos, value));
+  Future<void> setCompactMode(bool value) =>
+      _write(() => _prefs.setBool(_compact, value));
+  Future<void> resetDefaults() => _write(
+    () async =>
+        await _prefs.setBool(_compact, false) &&
+        await _prefs.setBool(_photos, true) &&
+        await _store(defaultAppearance),
+  );
 }

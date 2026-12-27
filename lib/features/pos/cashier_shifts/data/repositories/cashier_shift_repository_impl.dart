@@ -12,16 +12,12 @@ class CashierShiftsRepositoryImpl implements CashierShiftsRepository {
   CashierShiftsRepositoryImpl(this.localDataSource);
 
   @override
-  Future<List<CashierShift>> getShifts(
-    CashierShiftFilter filter,
-  ) {
+  Future<List<CashierShift>> getShifts(CashierShiftFilter filter) {
     return localDataSource.getShifts(filter);
   }
 
   @override
-  Stream<List<CashierShift>> watchShifts(
-    CashierShiftFilter filter,
-  ) {
+  Stream<List<CashierShift>> watchShifts(CashierShiftFilter filter) {
     return localDataSource.watchShifts(filter);
   }
 
@@ -31,9 +27,7 @@ class CashierShiftsRepositoryImpl implements CashierShiftsRepository {
   }
 
   @override
-  Future<CashierShift?> getOpenShiftForRegister(
-    int registerId,
-  ) {
+  Future<CashierShift?> getOpenShiftForRegister(int registerId) {
     return localDataSource.getOpenShiftForRegister(registerId);
   }
 
@@ -61,7 +55,7 @@ class CashierShiftsRepositoryImpl implements CashierShiftsRepository {
   @override
   Future<CashierShift> closeShift({
     required int shiftId,
-    required double countedCash,
+    required double? countedCash,
     int? closedBy,
     String? closingNote,
   }) {
@@ -74,13 +68,7 @@ class CashierShiftsRepositoryImpl implements CashierShiftsRepository {
   }
 
   @override
-  Future<int> cancelShift({
-    required int shiftId,
-    required String reason,
-  }) {
-    return localDataSource.cancelShift(
-      shiftId: shiftId,
-      reason: reason,
-    );
+  Future<int> cancelShift({required int shiftId, required String reason}) {
+    return localDataSource.cancelShift(shiftId: shiftId, reason: reason);
   }
 }

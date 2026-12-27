@@ -1,0 +1,12 @@
+[
+  "lib/app/di/injection.dart",
+  "lib/features/home/presentation/bloc/home_bloc.dart",
+  "lib/features/home/presentation/pages/home_page.dart",
+  "lib/features/home/presentation/widgets/dashboard_card.dart",
+  "lib/features/home/presentation/widgets/header/dashboard_header.dart",
+  "lib/features/home/presentation/widgets/header/theme_toggle_button.dart",
+  "lib/features/home/presentation/widgets/motion.dart",
+  "lib/features/home/presentation/widgets/sales_plot.dart",
+  "test/home_modern_test.dart",
+  "test/home_refresh_test.dart"
+]

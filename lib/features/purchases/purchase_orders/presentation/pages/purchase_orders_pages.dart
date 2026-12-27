@@ -685,6 +685,16 @@ class _PurchaseOrdersPageState extends State<PurchaseOrdersPage> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       IconButton(
+                        tooltip: 'سندات الاستلام',
+                        onPressed: () => AppNavigation.purchaseReceipts(context, order.id),
+                        icon: const Icon(Icons.move_to_inbox_outlined),
+                      ),
+                      IconButton(
+                        tooltip: 'الدفعات',
+                        onPressed: () => AppNavigation.purchasePayments(context, order.id),
+                        icon: const Icon(Icons.payments_outlined),
+                      ),
+                      IconButton(
                         tooltip: 'التفاصيل',
                         onPressed: () => _openDetails(order),
                         icon: const Icon(Icons.visibility_outlined),
@@ -1015,6 +1025,21 @@ class _PurchaseOrderCard extends StatelessWidget {
                         color: colors.error,
                       ),
                     ),
+                ],
+              ),
+              Wrap(
+                spacing: 8,
+                children: [
+                  TextButton.icon(
+                    onPressed: () => AppNavigation.purchaseReceipts(context, order.id),
+                    icon: const Icon(Icons.move_to_inbox_outlined),
+                    label: const Text('الاستلام'),
+                  ),
+                  TextButton.icon(
+                    onPressed: () => AppNavigation.purchasePayments(context, order.id),
+                    icon: const Icon(Icons.payments_outlined),
+                    label: const Text('الدفعات'),
+                  ),
                 ],
               ),
             ],

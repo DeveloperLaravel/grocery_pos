@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
@@ -69,11 +70,8 @@ class _GroceryAppState extends State<GroceryApp> with WidgetsBindingObserver {
           title: 'نقطة البيع',
 
           // Localization
-          locale: const Locale('ar'),
-          supportedLocales: const [
-            Locale('ar'),
-            Locale('en'),
-          ],
+          locale: Locale(settings.appearance.language),
+          supportedLocales: const [Locale('ar'), Locale('en')],
           localizationsDelegates: const [
             GlobalMaterialLocalizations.delegate,
             GlobalWidgetsLocalizations.delegate,
@@ -81,9 +79,19 @@ class _GroceryAppState extends State<GroceryApp> with WidgetsBindingObserver {
           ],
 
           // Theme
-          theme: AppTheme.light,
-          darkTheme: AppTheme.dark,
+          theme: AppTheme.tinted(
+            settings.appearance.accent.ink,
+            Brightness.light,
+          ),
+          darkTheme: AppTheme.tinted(
+            settings.appearance.accent.ink,
+            Brightness.dark,
+          ),
           themeMode: settings.themeMode,
+          themeAnimationDuration:
+              settings.counterMotion && !MediaQuery.disableAnimationsOf(context)
+              ? const Duration(milliseconds: 220)
+              : Duration.zero,
 
           // Router
           routerConfig: AppRouter.router,
@@ -91,7 +99,14 @@ class _GroceryAppState extends State<GroceryApp> with WidgetsBindingObserver {
           builder: (context, child) {
             return AppSettingsScope(
               controller: settings,
-              child: child ?? const SizedBox.shrink(),
+              child: MediaQuery(
+                data: MediaQuery.of(context).copyWith(
+                  disableAnimations:
+                      !settings.counterMotion ||
+                      MediaQuery.disableAnimationsOf(context),
+                ),
+                child: child ?? const SizedBox.shrink(),
+              ),
             );
           },
         );

@@ -112,9 +112,13 @@ class _CashMovementsPageState extends State<CashMovementsPage> {
       ),
       floatingActionButton: FloatingActionButton.extended(
         heroTag: 'cash-movements-add',
-        onPressed: _openAddPage,
-        icon: const Icon(Icons.add_rounded),
-        label: const Text('حركة جديدة'),
+        onPressed: widget.shiftId == null || widget.registerId == null
+            ? () => AppNavigation.cashierShifts(context)
+            : _openAddPage,
+        icon: Icon(widget.shiftId == null || widget.registerId == null
+            ? Icons.schedule : Icons.add_rounded),
+        label: Text(widget.shiftId == null || widget.registerId == null
+            ? 'اختر وردية لإضافة حركة' : 'حركة جديدة'),
       ),
       body: BlocConsumer<CashMovementsBloc, CashMovementsState>(
         listenWhen: (previous, current) =>

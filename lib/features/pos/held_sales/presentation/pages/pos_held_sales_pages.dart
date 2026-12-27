@@ -1,3 +1,4 @@
+import '../../../shared/presentation/pos_surface.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
@@ -143,7 +144,7 @@ class _PosHeldSalesPageState extends State<PosHeldSalesPage> {
 
           return Column(
             children: [
-              _buildHeader(context, state.sales.length),
+              if (MediaQuery.viewInsetsOf(context).bottom == 0 && MediaQuery.sizeOf(context).height > 550) _buildHeader(context, sales.length),
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
                 child: TextField(
@@ -179,45 +180,12 @@ class _PosHeldSalesPageState extends State<PosHeldSalesPage> {
   }
 
   Widget _buildHeader(BuildContext context, int count) {
-    final colors = Theme.of(context).colorScheme;
-
-    return Container(
-      margin: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: colors.primaryContainer,
-        borderRadius: BorderRadius.circular(18),
-      ),
-      child: Row(
-        children: [
-          Icon(
-            Icons.pause_circle_outline_rounded,
-            size: 38,
-            color: colors.primary,
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'إدارة الفواتير المعلّقة',
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: colors.onPrimaryContainer,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  '$count فاتورة محمّلة',
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: colors.onPrimaryContainer,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+      child: PosBanner(
+        title: 'الفواتير المعلّقة',
+        subtitle: 'عدد الفواتير المعروضة: $count',
+        icon: Icons.pause_circle_outline_rounded,
       ),
     );
   }
@@ -296,7 +264,10 @@ class _PosHeldSalesPageState extends State<PosHeldSalesPage> {
       separatorBuilder: (_, _) => const SizedBox(height: 10),
       itemBuilder: (context, index) {
         final sale = sales[index];
-        return _HeldSaleCard(sale: sale, onTap: () => _openDetails(sale.id));
+        return PosEntrance(
+          order: index, key: ValueKey(sale.id),
+          child: _HeldSaleCard(sale: sale, onTap: () => _openDetails(sale.id)),
+        );
       },
     );
   }

@@ -84,6 +84,8 @@ class PdfReceiptService {
                 ),
               ],
             ),
+            if (sale.note?.startsWith('POS_ACCOUNT\n') == true)
+              ...sale.note!.split('\n').skip(1).map((line) => pw.Text(line)),
           ],
         ),
       ),

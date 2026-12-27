@@ -710,7 +710,7 @@ class _SupplierPageState extends State<SupplierPage> {
               ),
               DataCell(_rating(supplier.rating)),
               DataCell(_status(supplier.isActive)),
-              DataCell(_actions(supplier)),
+              DataCell(Row(mainAxisSize: MainAxisSize.min, children: [_products(supplier), _actions(supplier)])),
             ],
           );
         }).toList(),
@@ -807,6 +807,7 @@ class _SupplierPageState extends State<SupplierPage> {
                 ),
               ),
               Expanded(child: _rating(supplier.rating)),
+              _products(supplier),
               _actions(supplier),
             ],
           ),
@@ -892,6 +893,12 @@ class _SupplierPageState extends State<SupplierPage> {
   // =========================================================
   // Actions
   // =========================================================
+
+  Widget _products(Supplier supplier) => IconButton(
+    tooltip: 'منتجات المورد',
+    onPressed: () => AppNavigation.supplierProducts(context, supplier.id),
+    icon: Icon(Icons.inventory_2_outlined, color: _colors.primary),
+  );
 
   Widget _actions(Supplier supplier) {
     return PopupMenuButton<String>(

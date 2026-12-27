@@ -105,20 +105,20 @@ class _SaleItem extends StatelessWidget {
                             color: colors.onSurfaceVariant,
                           ),
                           const SizedBox(width: 5),
-                          Text(
-                            _formatTime(sale.createdAt),
+                          Flexible(child: Text(
+                            _formatTime(sale.createdAt), maxLines: 1, overflow: TextOverflow.ellipsis,
                             style: theme.textTheme.bodySmall?.copyWith(
                               color: colors.onSurfaceVariant,
                               fontSize: 11,
                             ),
-                          ),
+                          )),
                         ],
                       ),
                     ],
                   ),
                 ),
                 const SizedBox(width: 8),
-                Column(
+                Flexible(child: FittedBox(fit: BoxFit.scaleDown, child: Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
                     Text(
@@ -161,7 +161,7 @@ class _SaleItem extends StatelessWidget {
                       ),
                     ),
                   ],
-                ),
+                ))),
               ],
             ),
           ),

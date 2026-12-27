@@ -219,8 +219,13 @@ class AppNavigation {
   // POS - Cashier Shifts
   // =====================================================
 
-  static void cashierShifts(BuildContext context) {
-    context.pushNamed(AppRoutes.cashierShifts);
+  static void cashierShifts(BuildContext context, {int? terminalId}) {
+    context.pushNamed(
+      AppRoutes.cashierShifts,
+      queryParameters: {
+        if (terminalId != null) 'terminal': terminalId.toString(),
+      },
+    );
   }
 
   // =====================================================

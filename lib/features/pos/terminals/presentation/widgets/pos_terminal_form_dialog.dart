@@ -1,3 +1,9 @@
+import 'package:grocery_pos/app/di/injection.dart';
+
+import '../bloc/terminal_device_bloc.dart';
+import '../bloc/terminal_device_state.dart';
+import '../bloc/pos_terminals_state.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -9,11 +15,7 @@ class PosTerminalFormDialog extends StatefulWidget {
   final int? storeId;
   final PosTerminal? terminal;
 
-  const PosTerminalFormDialog({
-    super.key,
-    this.storeId,
-    this.terminal,
-  });
+  const PosTerminalFormDialog({super.key, this.storeId, this.terminal});
 
   @override
   State<PosTerminalFormDialog> createState() => _PosTerminalFormDialogState();
@@ -35,6 +37,77 @@ class _PosTerminalFormDialogState extends State<PosTerminalFormDialog> {
   late bool _isActive;
   late bool _isDefault;
 
+  late final TerminalDeviceBloc _device;
+  bool _manual = false;
+  bool _saving = false;
+  bool _pending = true;
+  bool _blocked = false;
+  bool _applied = false;
+  String? _status;
+  final _suggested = <TextEditingController, String>{};
+  void _detect() {
+    _pending = true;
+    _blocked = false;
+    _status = null;
+    _device.add(
+      DetectTerminalDevice(
+        editingId: widget.terminal?.id,
+        savedId: widget.terminal?.deviceId,
+      ),
+    );
+  }
+
+  void _detected(BuildContext context, TerminalDeviceState state) {
+    if (_manual || state.loading) return;
+    setState(() {
+      _pending = false;
+      _blocked = state.blocked;
+      _status = state.message;
+      final d = state.device;
+      if (d == null) return;
+      _applied = true;
+      void fill(
+        TextEditingController field,
+        String value, {
+        bool refresh = false,
+      }) {
+        if (value.isEmpty) return;
+        if (field.text.trim().isEmpty ||
+            field.text == _suggested[field] ||
+            refresh) {
+          field.text = value;
+          _suggested[field] = value;
+        }
+      }
+
+      fill(_deviceIdController, d.id);
+      fill(_deviceNameController, d.name, refresh: _isEditing);
+      fill(_osController, d.system, refresh: _isEditing);
+      fill(_versionController, d.version, refresh: _isEditing);
+      if (!_isEditing) {
+        fill(_nameController, String.fromCharCodes(d.name.runes.take(100)));
+        if (d.id.startsWith('POS-') && d.id.length >= 16) {
+          fill(_codeController, d.id.substring(0, 16).toUpperCase());
+        }
+      }
+    });
+  }
+
+  void _manualEntry() {
+    setState(() {
+      _manual = true;
+      _pending = false;
+      _blocked = false;
+      _status = null;
+      if (!_isEditing) {
+        for (final entry in _suggested.entries) {
+          if (entry.key.text == entry.value) entry.key.clear();
+        }
+        _suggested.clear();
+      }
+    });
+  }
+
   bool get _isEditing => widget.terminal != null;
 
   @override
@@ -47,17 +120,11 @@ class _PosTerminalFormDialogState extends State<PosTerminalFormDialog> {
       text: (terminal?.storeId ?? widget.storeId)?.toString() ?? '',
     );
 
-    _codeController = TextEditingController(
-      text: terminal?.terminalCode ?? '',
-    );
+    _codeController = TextEditingController(text: terminal?.terminalCode ?? '');
 
-    _nameController = TextEditingController(
-      text: terminal?.name ?? '',
-    );
+    _nameController = TextEditingController(text: terminal?.name ?? '');
 
-    _deviceIdController = TextEditingController(
-      text: terminal?.deviceId ?? '',
-    );
+    _deviceIdController = TextEditingController(text: terminal?.deviceId ?? '');
 
     _deviceNameController = TextEditingController(
       text: terminal?.deviceName ?? '',
@@ -75,16 +142,17 @@ class _PosTerminalFormDialogState extends State<PosTerminalFormDialog> {
       text: terminal?.appVersion ?? '',
     );
 
-    _notesController = TextEditingController(
-      text: terminal?.notes ?? '',
-    );
+    _notesController = TextEditingController(text: terminal?.notes ?? '');
 
     _isActive = terminal?.isActive ?? true;
     _isDefault = terminal?.isDefault ?? false;
+    _device = getIt<TerminalDeviceBloc>();
+    _detect();
   }
 
   @override
   void dispose() {
+    _device.close();
     _storeIdController.dispose();
     _codeController.dispose();
     _nameController.dispose();
@@ -107,20 +175,17 @@ class _PosTerminalFormDialogState extends State<PosTerminalFormDialog> {
   void _save() {
     if (!_formKey.currentState!.validate()) return;
 
-    final storeId = int.tryParse(
-      _storeIdController.text.trim(),
-    );
+    final storeId = int.tryParse(_storeIdController.text.trim());
 
     if (storeId == null || storeId <= 0) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('رقم المتجر غير صحيح'),
-        ),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('رقم المتجر غير صحيح')));
       return;
     }
 
     final bloc = context.read<PosTerminalsBloc>();
+    if (_saving || _blocked || _pending || bloc.state.isSaving) return;
+    setState(() => _saving = true);
 
     if (_isEditing) {
       final terminal = widget.terminal!;
@@ -160,8 +225,6 @@ class _PosTerminalFormDialogState extends State<PosTerminalFormDialog> {
         ),
       );
     }
-
-    Navigator.pop(context);
   }
 
   String? _nullable(String value) {
@@ -173,176 +236,273 @@ class _PosTerminalFormDialogState extends State<PosTerminalFormDialog> {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
 
-    return Dialog(
-      insetPadding: const EdgeInsets.all(16),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(
-          maxWidth: 650,
-          maxHeight: 850,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                22,
-                18,
-                12,
-                14,
-              ),
-              child: Row(
+    return BlocListener<TerminalDeviceBloc, TerminalDeviceState>(
+      bloc: _device,
+      listener: _detected,
+      child: BlocListener<PosTerminalsBloc, PosTerminalsState>(
+        listenWhen: (a, b) => a.isSaving && !b.isSaving,
+        listener: (context, state) {
+          if (!_saving) return;
+          if (state.successMessage != null) {
+            Navigator.pop(context);
+            return;
+          }
+          setState(() {
+            _saving = false;
+            _status = 'تعذر الحفظ. راجع المخزن وكود نقطة البيع ومعرّف الجهاز.';
+          });
+        },
+        child: PopScope(
+          canPop: !_saving,
+          child: Dialog(
+            insetPadding: const EdgeInsets.all(16),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 650, maxHeight: 850),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(
-                    _isEditing
-                        ? Icons.edit_rounded
-                        : Icons.add_business_rounded,
-                    color: colors.primary,
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(22, 18, 12, 14),
+                    child: Row(
+                      children: [
+                        Icon(
+                          _isEditing
+                              ? Icons.edit_rounded
+                              : Icons.add_business_rounded,
+                          color: colors.primary,
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Text(
+                            _isEditing
+                                ? 'تعديل نقطة البيع'
+                                : 'إضافة نقطة بيع جديدة',
+                            style: const TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 17,
+                            ),
+                          ),
+                        ),
+                        IconButton(
+                          onPressed: _saving
+                              ? null
+                              : () => Navigator.pop(context),
+                          icon: const Icon(Icons.close),
+                        ),
+                      ],
+                    ),
                   ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      _isEditing ? 'تعديل نقطة البيع' : 'إضافة نقطة بيع جديدة',
-                      style: const TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 17,
+                  const Divider(height: 1),
+                  Flexible(
+                    child: Form(
+                      key: _formKey,
+                      child: SingleChildScrollView(
+                        padding: const EdgeInsets.all(22),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(12),
+                              decoration: BoxDecoration(
+                                color: colors.surfaceContainerHigh,
+                                borderRadius: BorderRadius.circular(16),
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  if (_pending) const LinearProgressIndicator(),
+                                  Text(
+                                    _pending
+                                        ? 'جارٍ قراءة إعدادات الجهاز…'
+                                        : _manual
+                                        ? 'إدخال يدوي'
+                                        : _applied
+                                        ? 'بيانات هذا الجهاز'
+                                        : 'بيانات الجهاز المسجّل',
+                                    style: TextStyle(
+                                      color: colors.primary,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                  if (_status != null)
+                                    Text(
+                                      _status!,
+                                      style: TextStyle(
+                                        color: _blocked
+                                            ? colors.error
+                                            : colors.onSurface,
+                                      ),
+                                    ),
+                                  if (!_pending && !_saving)
+                                    Wrap(
+                                      children: [
+                                        if (!_manual && _blocked)
+                                          TextButton(
+                                            onPressed: () => setState(_detect),
+                                            child: const Text('إعادة المحاولة'),
+                                          ),
+                                        if (!_manual &&
+                                            (!_isEditing || _blocked))
+                                          TextButton(
+                                            onPressed: _manualEntry,
+                                            child: Text(
+                                              _isEditing
+                                                  ? 'إدخال يدوي'
+                                                  : 'تسجيل جهاز آخر يدويًا',
+                                            ),
+                                          ),
+                                        if (_manual && !_isEditing)
+                                          TextButton(
+                                            onPressed: () => setState(() {
+                                              _manual = false;
+                                              for (final field in [
+                                                _deviceIdController,
+                                                _deviceNameController,
+                                                _osController,
+                                                _versionController,
+                                              ]) {
+                                                field.clear();
+                                              }
+                                              _detect();
+                                            }),
+                                            child: const Text(
+                                              'استخدام هذا الجهاز',
+                                            ),
+                                          ),
+                                      ],
+                                    ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(height: 16),
+                            _sectionTitle('المعلومات الأساسية'),
+                            const SizedBox(height: 14),
+                            _field(
+                              controller: _storeIdController,
+                              label: 'رقم المتجر',
+                              icon: Icons.store_rounded,
+                              required: true,
+                              keyboardType: TextInputType.number,
+                            ),
+                            const SizedBox(height: 14),
+                            _field(
+                              controller: _codeController,
+                              label: 'كود نقطة البيع',
+                              icon: Icons.qr_code_rounded,
+                              required: true,
+                              enabled: !_isEditing,
+                            ),
+                            const SizedBox(height: 14),
+                            _field(
+                              controller: _nameController,
+                              label: 'اسم نقطة البيع',
+                              icon: Icons.point_of_sale_rounded,
+                              required: true,
+                            ),
+                            const SizedBox(height: 24),
+                            _sectionTitle('معلومات الجهاز'),
+                            const SizedBox(height: 14),
+                            _field(
+                              controller: _deviceIdController,
+                              enabled: !_pending && (_manual || !_applied),
+                              label: 'معرّف الجهاز',
+                              icon: Icons.fingerprint_rounded,
+                            ),
+                            const SizedBox(height: 14),
+                            _field(
+                              controller: _deviceNameController,
+                              enabled: !_pending,
+                              label: 'اسم الجهاز',
+                              icon: Icons.devices_rounded,
+                            ),
+                            const SizedBox(height: 14),
+                            _field(
+                              controller: _osController,
+                              enabled: !_pending,
+                              label: 'نظام التشغيل',
+                              icon: Icons.computer_rounded,
+                            ),
+                            const SizedBox(height: 14),
+                            _field(
+                              controller: _versionController,
+                              enabled: !_pending,
+                              label: 'إصدار التطبيق',
+                              icon: Icons.info_outline_rounded,
+                            ),
+                            const SizedBox(height: 24),
+                            _sectionTitle('معلومات إضافية'),
+                            const SizedBox(height: 14),
+                            _field(
+                              controller: _descriptionController,
+                              label: 'الوصف',
+                              icon: Icons.description_outlined,
+                              maxLines: 2,
+                            ),
+                            const SizedBox(height: 14),
+                            _field(
+                              controller: _notesController,
+                              label: 'ملاحظات',
+                              icon: Icons.notes_rounded,
+                              maxLines: 3,
+                            ),
+                            const SizedBox(height: 22),
+                            SwitchListTile(
+                              contentPadding: EdgeInsets.zero,
+                              title: const Text('نقطة البيع نشطة'),
+                              subtitle: const Text(
+                                'السماح باستخدام نقطة البيع',
+                              ),
+                              value: _isActive,
+                              onChanged: (value) {
+                                setState(() => _isActive = value);
+                              },
+                            ),
+                            SwitchListTile(
+                              contentPadding: EdgeInsets.zero,
+                              title: const Text('نقطة البيع الافتراضية'),
+                              subtitle: const Text(
+                                'تعيين هذه النقطة كافتراضية للمتجر',
+                              ),
+                              value: _isDefault,
+                              onChanged: (value) {
+                                setState(() => _isDefault = value);
+                              },
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
-                  IconButton(
-                    onPressed: () => Navigator.pop(context),
-                    icon: const Icon(Icons.close),
+                  const Divider(height: 1),
+                  Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: OutlinedButton(
+                            onPressed: _saving
+                                ? null
+                                : () => Navigator.pop(context),
+                            child: const Text('إلغاء'),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: FilledButton.icon(
+                            onPressed: _saving || _pending || _blocked
+                                ? null
+                                : _save,
+                            icon: const Icon(Icons.save_rounded),
+                            label: Text(_isEditing ? 'حفظ التعديلات' : 'إضافة'),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ],
               ),
             ),
-            const Divider(height: 1),
-            Flexible(
-              child: Form(
-                key: _formKey,
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.all(22),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _sectionTitle('المعلومات الأساسية'),
-                      const SizedBox(height: 14),
-                      _field(
-                        controller: _storeIdController,
-                        label: 'رقم المتجر',
-                        icon: Icons.store_rounded,
-                        required: true,
-                        keyboardType: TextInputType.number,
-                      ),
-                      const SizedBox(height: 14),
-                      _field(
-                        controller: _codeController,
-                        label: 'كود نقطة البيع',
-                        icon: Icons.qr_code_rounded,
-                        required: true,
-                        enabled: !_isEditing,
-                      ),
-                      const SizedBox(height: 14),
-                      _field(
-                        controller: _nameController,
-                        label: 'اسم نقطة البيع',
-                        icon: Icons.point_of_sale_rounded,
-                        required: true,
-                      ),
-                      const SizedBox(height: 24),
-                      _sectionTitle('معلومات الجهاز'),
-                      const SizedBox(height: 14),
-                      _field(
-                        controller: _deviceIdController,
-                        label: 'معرف الجهاز Device ID',
-                        icon: Icons.fingerprint_rounded,
-                      ),
-                      const SizedBox(height: 14),
-                      _field(
-                        controller: _deviceNameController,
-                        label: 'اسم الجهاز',
-                        icon: Icons.devices_rounded,
-                      ),
-                      const SizedBox(height: 14),
-                      _field(
-                        controller: _osController,
-                        label: 'نظام التشغيل',
-                        icon: Icons.computer_rounded,
-                      ),
-                      const SizedBox(height: 14),
-                      _field(
-                        controller: _versionController,
-                        label: 'إصدار التطبيق',
-                        icon: Icons.info_outline_rounded,
-                      ),
-                      const SizedBox(height: 24),
-                      _sectionTitle('معلومات إضافية'),
-                      const SizedBox(height: 14),
-                      _field(
-                        controller: _descriptionController,
-                        label: 'الوصف',
-                        icon: Icons.description_outlined,
-                        maxLines: 2,
-                      ),
-                      const SizedBox(height: 14),
-                      _field(
-                        controller: _notesController,
-                        label: 'ملاحظات',
-                        icon: Icons.notes_rounded,
-                        maxLines: 3,
-                      ),
-                      const SizedBox(height: 22),
-                      SwitchListTile(
-                        contentPadding: EdgeInsets.zero,
-                        title: const Text('نقطة البيع نشطة'),
-                        subtitle: const Text(
-                          'السماح باستخدام نقطة البيع',
-                        ),
-                        value: _isActive,
-                        onChanged: (value) {
-                          setState(() => _isActive = value);
-                        },
-                      ),
-                      SwitchListTile(
-                        contentPadding: EdgeInsets.zero,
-                        title: const Text('نقطة البيع الافتراضية'),
-                        subtitle: const Text(
-                          'تعيين هذه النقطة كافتراضية للمتجر',
-                        ),
-                        value: _isDefault,
-                        onChanged: (value) {
-                          setState(() => _isDefault = value);
-                        },
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-            const Divider(height: 1),
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton(
-                      onPressed: () => Navigator.pop(context),
-                      child: const Text('إلغاء'),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: FilledButton.icon(
-                      onPressed: _save,
-                      icon: const Icon(Icons.save_rounded),
-                      label: Text(
-                        _isEditing ? 'حفظ التعديلات' : 'إضافة',
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );
@@ -370,14 +530,11 @@ class _PosTerminalFormDialogState extends State<PosTerminalFormDialog> {
   }) {
     return TextFormField(
       controller: controller,
-      enabled: enabled,
+      enabled: enabled && !_saving,
       maxLines: maxLines,
       keyboardType: keyboardType,
       validator: required ? _requiredValidator : null,
-      decoration: InputDecoration(
-        labelText: label,
-        prefixIcon: Icon(icon),
-      ),
+      decoration: InputDecoration(labelText: label, prefixIcon: Icon(icon)),
     );
   }
 }

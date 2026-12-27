@@ -13,9 +13,7 @@ class CashierShiftsLocalDataSourceImpl implements CashierShiftsLocalDataSource {
   CashierShiftsLocalDataSourceImpl(this.dao);
 
   @override
-  Future<List<CashierShift>> getShifts(
-    CashierShiftFilter filter,
-  ) async {
+  Future<List<CashierShift>> getShifts(CashierShiftFilter filter) async {
     final result = await dao.getShifts(
       registerId: filter.registerId,
       terminalId: filter.terminalId,
@@ -29,15 +27,15 @@ class CashierShiftsLocalDataSourceImpl implements CashierShiftsLocalDataSource {
   }
 
   @override
-  Stream<List<CashierShift>> watchShifts(
-    CashierShiftFilter filter,
-  ) {
+  Stream<List<CashierShift>> watchShifts(CashierShiftFilter filter) {
     return dao
         .watchShifts(
           registerId: filter.registerId,
           terminalId: filter.terminalId,
           cashierId: filter.cashierId,
           status: filter.status,
+          from: filter.from,
+          to: filter.to,
         )
         .map(CashierShiftMapper.toEntityList);
   }
@@ -52,9 +50,7 @@ class CashierShiftsLocalDataSourceImpl implements CashierShiftsLocalDataSource {
   }
 
   @override
-  Future<CashierShift?> getOpenShiftForRegister(
-    int registerId,
-  ) async {
+  Future<CashierShift?> getOpenShiftForRegister(int registerId) async {
     final result = await dao.getOpenShiftForRegister(registerId);
 
     if (result == null) return null;
@@ -86,7 +82,7 @@ class CashierShiftsLocalDataSourceImpl implements CashierShiftsLocalDataSource {
   @override
   Future<CashierShift> closeShift({
     required int shiftId,
-    required double countedCash,
+    required double? countedCash,
     int? closedBy,
     String? closingNote,
   }) async {
@@ -101,13 +97,7 @@ class CashierShiftsLocalDataSourceImpl implements CashierShiftsLocalDataSource {
   }
 
   @override
-  Future<int> cancelShift({
-    required int shiftId,
-    required String reason,
-  }) {
-    return dao.cancelShift(
-      shiftId: shiftId,
-      reason: reason,
-    );
+  Future<int> cancelShift({required int shiftId, required String reason}) {
+    return dao.cancelShift(shiftId: shiftId, reason: reason);
   }
 }

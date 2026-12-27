@@ -1,13 +1,16 @@
+import '../../features/pos/cashier_shifts/domain/entities/cashier_shift_filter.dart';
 import '../../features/developer/presentation/developer_activation_page.dart';
 import '../../features/developer/presentation/developer_dashboard_page.dart';
 import '../../features/developer/presentation/developer_cubit.dart';
 import '../settings_page.dart';
+import '../../features/pricing/taxes/presentation/pages/taxe_page.dart';
 import '../../features/accounting/presentation/pages/accounts_page.dart';
 import '../../features/accounting/presentation/pages/journal_entries_pages.dart';
 import '../../features/accounting/presentation/pages/journal_entry_lines_page.dart';
 import '../../features/reports/presentation/reports_page.dart';
 import '../../features/pricing/price_lists/presentation/pages/price_lists_pages.dart';
 import '../../features/pricing/sale_taxes/presentation/pages/sale_taxes_pages.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -160,7 +163,10 @@ class AppRouter {
       // =========================================
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {
-          return MainShellPage(navigationShell: navigationShell);
+          return MainShellPage(
+            navigationShell: navigationShell,
+            path: state.uri.path,
+          );
         },
         branches: [
           // =====================================
@@ -200,6 +206,15 @@ class AppRouter {
 
           _branchExpenses(),
           _branchExpenseCategories(),
+          _workspaceBranch('/manage/returns', const ReturnsPage()),
+          _workspaceBranch('/manage/prices', const PriceListsScreen()),
+          _workspaceBranch('/manage/taxes', const TaxesPage()),
+          _workspaceBranch('/manage/reports', const ReportsPage()),
+          _workspaceBranch('/manage/accounts', const AccountsPage()),
+          _workspaceBranch('/manage/journal', const JournalEntriesPage()),
+          _workspaceBranch('/manage/settings', const SettingsPage()),
+          _workspaceBranch('/manage/backup', const BackupPage()),
+          _workspaceBranch('/manage/license', const LicenseStatusPage()),
         ],
       ),
 
@@ -316,6 +331,11 @@ class AppRouter {
     },
   );
 }
+
+StatefulShellBranch _workspaceBranch(String path, Widget child) =>
+    StatefulShellBranch(
+      routes: [GoRoute(path: path, builder: (_, _) => child)],
+    );
 
 class _InvalidRouteParameterPage extends StatelessWidget {
   const _InvalidRouteParameterPage();

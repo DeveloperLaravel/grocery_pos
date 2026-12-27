@@ -18,10 +18,18 @@ class ThemeToggleButton extends StatelessWidget {
         return HeaderIconButton(
           icon: isDark ? Icons.light_mode_rounded : Icons.dark_mode_rounded,
           tooltip: isDark ? 'الوضع الفاتح' : 'الوضع الداكن',
-          onTap: () {
-            controller.setThemeMode(
+          onTap: () async {
+            if (controller.isSaving) return;
+            try {
+              await controller.setThemeMode(
               isDark ? ThemeMode.light : ThemeMode.dark,
-            );
+              );
+            } catch (_) {
+              if (!context.mounted) return;
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('تعذر حفظ المظهر. أعد المحاولة.')),
+              );
+            }
           },
         );
       },

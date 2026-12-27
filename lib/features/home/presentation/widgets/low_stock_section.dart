@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'motion.dart';
 
 import 'package:flutter/material.dart';
 
@@ -89,6 +90,18 @@ class LowStockSection extends StatelessWidget {
                             fontWeight: FontWeight.bold,
                           ),
                         ),
+                        const SizedBox(height: 6),
+                        TweenAnimationBuilder<double>(
+                          duration: motionTime(context, 950),
+                          curve: Curves.easeOutCubic,
+                          tween: Tween(begin: 0.0, end: product.minStock <= 0
+                              ? 0.0 : (product.quantity / product.minStock).clamp(0.0, 1.0).toDouble()),
+                          builder: (_, v, child) => LinearProgressIndicator(
+                            value: v, minHeight: 6, color: indicatorColor,
+                            backgroundColor: colors.surfaceContainerHighest,
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                        ),
                         if (product.barcode.isNotEmpty) ...[
                           const SizedBox(height: 4),
                           Text(
@@ -105,12 +118,12 @@ class LowStockSection extends StatelessWidget {
                   ),
                   const SizedBox(width: 12),
                   SizedBox(
-                    width: 110,
+                    width: MediaQuery.sizeOf(context).width < 420 ? 78 : 110,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
                         Text(
-                          _formatQuantity(product.quantity),
+                          isOutOfStock ? 'نفد' : _formatQuantity(product.quantity),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: theme.textTheme.titleSmall?.copyWith(

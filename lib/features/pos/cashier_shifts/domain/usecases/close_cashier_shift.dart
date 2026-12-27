@@ -11,7 +11,7 @@ class CloseCashierShift {
 
   Future<CashierShift> run({
     required int shiftId,
-    required double countedCash,
+    required double? countedCash,
     int? closedBy,
     String? closingNote,
   }) {

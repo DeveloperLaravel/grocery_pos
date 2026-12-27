@@ -1,3 +1,4 @@
+import '../../../shared/presentation/pos_surface.dart';
 import 'package:grocery_pos/app/di/injection.dart';
 import 'package:grocery_pos/features/master_data/products/presentation/pages/products_page.dart';
 import 'package:grocery_pos/features/master_data/products/presentation/bloc/products_bloc.dart';
@@ -158,7 +159,8 @@ class _PosTerminalsPageState extends State<PosTerminalsPage> {
       appBar: AppBar(
         title: const Text('نقاط البيع'),
         actions: [
-          TextButton.icon(
+          IconButton(
+            tooltip: 'منتجات نقطة البيع',
             onPressed: () => showDialog<void>(
               context: context,
               builder: (_) => Dialog.fullscreen(
@@ -169,7 +171,6 @@ class _PosTerminalsPageState extends State<PosTerminalsPage> {
               ),
             ),
             icon: const Icon(Icons.inventory_2_outlined),
-            label: const Text('منتجات نقطة البيع'),
           ),
           IconButton(
             tooltip: 'تحديث',
@@ -292,13 +293,21 @@ class _PosTerminalsPageState extends State<PosTerminalsPage> {
                           else if (state.errorMessage != null &&
                               state.terminals.isEmpty)
                             _buildError(state.errorMessage!)
+                          else if (terminals.isEmpty && state.terminals.isNotEmpty)
+                            Center(child: TextButton.icon(
+                              icon: const Icon(Icons.filter_alt_off_outlined),
+                              onPressed: () => setState(() {
+                                _activeFilter = null;
+                                _searchController.clear();
+                              }),
+                              label: const Text('لا توجد نتائج · مسح البحث والتصفية'),
+                            ))
                           else if (terminals.isEmpty)
                             _EmptyStateSection(this)._buildEmptyState(context)
                           else
                             _buildTerminalGrid(
                               context,
                               terminals,
-                              constraints.maxWidth,
                             ),
                         ]),
                       ),
@@ -320,94 +329,13 @@ class _PosTerminalsPageState extends State<PosTerminalsPage> {
     required int inactive,
     required int defaults,
   }) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final columns = constraints.maxWidth >= 850
-            ? 4
-            : constraints.maxWidth >= 480
-            ? 2
-            : 2;
-
-        final items = [
-          _StatData(
-            'إجمالي النقاط',
-            total,
-            Icons.point_of_sale_rounded,
-            Colors.blue,
-          ),
-          _StatData(
-            'النقاط النشطة',
-            active,
-            Icons.check_circle_outline_rounded,
-            Colors.green,
-          ),
-          _StatData(
-            'غير النشطة',
-            inactive,
-            Icons.pause_circle_outline_rounded,
-            Colors.orange,
-          ),
-          _StatData('الافتراضية', defaults, Icons.star_rounded, Colors.amber),
-        ];
-
-        return GridView.builder(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          itemCount: items.length,
-          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: columns,
-            mainAxisSpacing: 12,
-            crossAxisSpacing: 12,
-            mainAxisExtent: 100,
-          ),
-          itemBuilder: (context, index) {
-            final item = items[index];
-
-            return Card(
-              child: Padding(
-                padding: const EdgeInsets.all(14),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 42,
-                      height: 42,
-                      decoration: BoxDecoration(
-                        color: item.color.withValues(alpha: 0.12),
-                        borderRadius: BorderRadius.circular(13),
-                      ),
-                      child: Icon(item.icon, color: item.color),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            item.title,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: Theme.of(context).textTheme.bodySmall,
-                          ),
-                          const SizedBox(height: 5),
-                          Text(
-                            item.value.toString(),
-                            style: const TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 20,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            );
-          },
-        );
-      },
-    );
+    final c = Theme.of(context).colorScheme;
+    return PosMetrics([
+      (title: 'إجمالي النقاط', value: total, icon: Icons.point_of_sale_rounded, color: c.primary),
+      (title: 'نشطة', value: active, icon: Icons.check_circle_outline, color: c.secondary),
+      (title: 'غير نشطة', value: inactive, icon: Icons.pause_circle_outline, color: c.error),
+      (title: 'الافتراضية', value: defaults, icon: Icons.star_rounded, color: c.tertiary),
+    ]);
   }
 
   Widget _buildSearch(BuildContext context) {
@@ -459,30 +387,24 @@ class _PosTerminalsPageState extends State<PosTerminalsPage> {
   Widget _buildTerminalGrid(
     BuildContext context,
     List<PosTerminal> terminals,
-    double width,
   ) {
-    final columns = width >= 1200
-        ? 3
-        : width >= 750
-        ? 2
-        : 1;
-
-    return GridView.builder(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      itemCount: terminals.length,
-      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: columns,
-        mainAxisSpacing: 14,
-        crossAxisSpacing: 14,
-        mainAxisExtent: 240,
-      ),
-      itemBuilder: (context, index) {
-        return _TerminalCardSection(
-          this,
-        )._buildTerminalCard(context, terminals[index]);
-      },
-    );
+    return LayoutBuilder(builder: (context, box) {
+      final textSize = MediaQuery.textScalerOf(context).scale(14);
+      final count = (box.maxWidth / (340 * (textSize / 14).clamp(1, 2)))
+          .floor().clamp(1, 3).toInt();
+      final tileWidth = (box.maxWidth - (count - 1) * 14) / count;
+      return Wrap(spacing: 14, runSpacing: 14, children: [
+        for (var i = 0; i < terminals.length; i++)
+          SizedBox(
+            key: ValueKey(terminals[i].id),
+            width: tileWidth,
+            child: PosEntrance(
+              order: i,
+              child: _TerminalCardSection(this)._buildTerminalCard(context, terminals[i]),
+            ),
+          ),
+      ]);
+    });
   }
 
   Widget _buildError(String error) {
@@ -491,10 +413,10 @@ class _PosTerminalsPageState extends State<PosTerminalsPage> {
       child: Center(
         child: Column(
           children: [
-            const Icon(
+            Icon(
               Icons.error_outline_rounded,
               size: 45,
-              color: Colors.red,
+              color: Theme.of(context).colorScheme.error,
             ),
             const SizedBox(height: 12),
             Text(error, textAlign: TextAlign.center),
@@ -513,13 +435,4 @@ class _PosTerminalsPageState extends State<PosTerminalsPage> {
       ),
     );
   }
-}
-
-class _StatData {
-  final String title;
-  final int value;
-  final IconData icon;
-  final Color color;
-
-  const _StatData(this.title, this.value, this.icon, this.color);
 }

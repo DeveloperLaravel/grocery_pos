@@ -282,11 +282,19 @@ import '../../features/finance/payment_methods/presentation/bloc/payment_methods
 import '../../features/home/data/database/home_local_data_source.dart' as _i735;
 import '../../features/home/data/database/home_local_data_source_impl.dart'
     as _i139;
+import '../../features/home/data/repositories/catalog_home_changes.dart'
+    as _i1025;
+import '../../features/home/data/repositories/drift_sales_history.dart'
+    as _i824;
 import '../../features/home/data/repositories/home_repository_impl.dart'
     as _i76;
+import '../../features/home/domain/repositories/home_changes.dart' as _i16;
 import '../../features/home/domain/repositories/home_repository.dart' as _i0;
+import '../../features/home/domain/repositories/sales_history.dart' as _i829;
 import '../../features/home/domain/usecases/get_home_dashboard_usecase.dart'
     as _i871;
+import '../../features/home/domain/usecases/get_sales_history.dart' as _i820;
+import '../../features/home/presentation/bloc/history_cubit.dart' as _i446;
 import '../../features/home/presentation/bloc/home_bloc.dart' as _i202;
 import '../../features/inventory/product_stocks/data/database/product_stocks_local_data_source.dart'
     as _i986;
@@ -710,8 +718,12 @@ import '../../features/pos/cashier_shifts/data/database/cashier_shifts_local_dat
     as _i945;
 import '../../features/pos/cashier_shifts/data/repositories/cashier_shift_repository_impl.dart'
     as _i87;
+import '../../features/pos/cashier_shifts/data/repositories/drift_shift_directory.dart'
+    as _i991;
 import '../../features/pos/cashier_shifts/domain/repositories/cashier_shift_repository.dart'
     as _i753;
+import '../../features/pos/cashier_shifts/domain/repositories/shift_directory.dart'
+    as _i372;
 import '../../features/pos/cashier_shifts/domain/usecases/cancel_cashier_shift.dart'
     as _i953;
 import '../../features/pos/cashier_shifts/domain/usecases/close_cashier_shift.dart'
@@ -790,8 +802,12 @@ import '../../features/pos/terminals/data/database/pos_terminals_local_data_sour
     as _i797;
 import '../../features/pos/terminals/data/repositories/pos_terminal_repository_impl.dart'
     as _i486;
+import '../../features/pos/terminals/data/repositories/system_terminal_device.dart'
+    as _i527;
 import '../../features/pos/terminals/domain/repositories/pos_terminal_repository.dart'
     as _i793;
+import '../../features/pos/terminals/domain/repositories/terminal_device.dart'
+    as _i201;
 import '../../features/pos/terminals/domain/usecases/create_terminal.dart'
     as _i781;
 import '../../features/pos/terminals/domain/usecases/delete_terminal.dart'
@@ -814,6 +830,8 @@ import '../../features/pos/terminals/domain/usecases/watch_all_terminals.dart'
     as _i547;
 import '../../features/pos/terminals/presentation/bloc/pos_terminals_bloc.dart'
     as _i499;
+import '../../features/pos/terminals/presentation/bloc/terminal_device_bloc.dart'
+    as _i405;
 import '../../features/pricing/coupon_usages/data/database/coupon_usages_local_datasource.dart'
     as _i576;
 import '../../features/pricing/coupon_usages/data/database/coupon_usages_local_datasource_impl.dart'
@@ -1057,16 +1075,30 @@ import '../../features/sales/data/database/sales_local_data_source.dart'
     as _i1035;
 import '../../features/sales/data/database/sales_local_data_source_impl.dart'
     as _i1012;
+import '../../features/sales/data/repositories/drift_checkout_repository.dart'
+    as _i1036;
+import '../../features/sales/data/repositories/drift_counter_catalog.dart'
+    as _i899;
 import '../../features/sales/data/repositories/sales_repository_impl.dart'
     as _i779;
+import '../../features/sales/domain/repositories/checkout_repository.dart'
+    as _i998;
+import '../../features/sales/domain/repositories/counter_catalog.dart' as _i1;
 import '../../features/sales/domain/repositories/sales_repository.dart'
     as _i434;
 import '../../features/sales/domain/usecases/add_sale_payment.dart' as _i747;
 import '../../features/sales/domain/usecases/cancel_sale.dart' as _i934;
+import '../../features/sales/domain/usecases/counter_checkout.dart' as _i40;
 import '../../features/sales/domain/usecases/create_sale.dart' as _i102;
 import '../../features/sales/domain/usecases/get_all_sales.dart' as _i276;
+import '../../features/sales/domain/usecases/get_sale_by_id.dart' as _i294;
 import '../../features/sales/domain/usecases/get_sale_by_id.dart.dart' as _i90;
 import '../../features/sales/domain/usecases/get_sale_items.dart' as _i101;
+import '../../features/sales/domain/usecases/load_counter_catalog.dart'
+    as _i465;
+import '../../features/sales/presentation/bloc/checkout_bloc.dart' as _i858;
+import '../../features/sales/presentation/bloc/counter_catalog_cubit.dart'
+    as _i585;
 import '../../features/sales/presentation/bloc/sales_bloc.dart' as _i249;
 import '../../features/system/audit_logs/data/database/audit_logs_local_datasource.dart'
     as _i662;
@@ -1124,6 +1156,8 @@ import '../../features/system/synchronization/domain/repositories/system_reposit
     as _i609;
 import '../../features/system/synchronization/domain/usecases/sync_queue_usecases.dart'
     as _i289;
+import '../../features/system/synchronization/presentation/bloc/queue_summary_bloc.dart'
+    as _i939;
 import '../../features/transactions/customer_transactions/data/database/customer_transactions_local_datasource.dart'
     as _i1018;
 import '../../features/transactions/customer_transactions/data/database/customer_transactions_local_datasource_impl.dart'
@@ -1379,6 +1413,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i703.ImageStorageService>(
       () => _i731.ImageStorageServiceImpl(),
     );
+    gh.lazySingleton<_i998.CheckoutRepository>(
+      () => _i1036.DriftCheckoutRepository(gh<_i50.AppDatabase>()),
+    );
     gh.lazySingleton<_i233.SaleTaxLocalDataSource>(
       () => _i931.SaleTaxLocalDataSourceImpl(gh<_i187.SaleTaxesDao>()),
     );
@@ -1389,6 +1426,9 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i576.ProductImageLocalRepository>(
       () => _i13.ProductImageLocalRepositoryImpl(gh<_i897.ProductImagesDao>()),
+    );
+    gh.lazySingleton<_i201.TerminalDeviceSource>(
+      () => _i527.SystemTerminalDevice(gh<_i460.SharedPreferences>()),
     );
     gh.lazySingleton<_i402.ExpensesLocalDataSource>(
       () => _i525.ExpensesLocalDataSourceImpl(gh<_i788.ExpensesDao>()),
@@ -1403,18 +1443,24 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i576.ProductImageLocalRepository>(),
       ),
     );
+    gh.lazySingleton<_i1.CounterCatalog>(
+      () => _i899.DriftCounterCatalog(gh<_i50.AppDatabase>()),
+    );
     gh.lazySingleton<_i463.PosHeldSalesLocalDataSource>(
       () => _i731.PosHeldSalesLocalDataSourceImpl(
         gh<_i451.PosHeldSalesDao>(),
         gh<_i533.PosHeldSaleItemsDao>(),
       ),
     );
+    gh.lazySingleton<_i829.SalesHistory>(
+      () => _i824.DriftSalesHistory(gh<_i50.AppDatabase>()),
+    );
     gh.lazySingleton<_i433.StockTransfersLocalDataSource>(
       () =>
           _i270.StockTransfersLocalDataSourceImpl(gh<_i85.StockTransfersDao>()),
     );
-    gh.singleton<_i315.AppSettingsController>(
-      () => _i315.AppSettingsController(gh<_i460.SharedPreferences>()),
+    gh.lazySingleton<_i16.HomeChanges>(
+      () => _i1025.CatalogHomeChanges(gh<_i494.CatalogRepository>()),
     );
     gh.lazySingleton<_i832.PurchaseReceiptsLocalDataSource>(
       () => _i832.PurchaseReceiptsLocalDataSourceImpl(
@@ -1422,6 +1468,9 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i961.PurchaseReceiptsDao>(),
         gh<_i816.PurchaseReceiptItemsDao>(),
       ),
+    );
+    gh.lazySingleton<_i372.ShiftDirectory>(
+      () => _i991.DriftShiftDirectory(gh<_i50.AppDatabase>()),
     );
     gh.lazySingleton<_i958.GoogleDriveDataSource>(
       () => _i958.GoogleDriveDataSource(gh<_i85.GoogleAuthDataSource>()),
@@ -1446,6 +1495,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i151.StockMovementsLocalDataSource>(
       () =>
           _i178.StockMovementsLocalDataSourceImpl(gh<_i74.StockMovementsDao>()),
+    );
+    gh.lazySingleton<_i820.GetSalesHistory>(
+      () => _i820.GetSalesHistory(gh<_i829.SalesHistory>()),
     );
     gh.lazySingleton<_i211.SaleTaxRepository>(
       () => _i159.SaleTaxRepositoryImpl(gh<_i233.SaleTaxLocalDataSource>()),
@@ -1533,11 +1585,17 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i986.ProductStocksLocalDataSource>(
       () => _i119.ProductStocksLocalDataSourceImpl(gh<_i50.AppDatabase>()),
     );
+    gh.singleton<_i315.AppSettingsController>(
+      () => _i315.AppSettingsController(gh<_i460.SharedPreferences>()),
+    );
     gh.lazySingleton<_i1035.SalesLocalDataSource>(
       () => _i1012.SalesLocalDataSourceImpl(gh<_i50.AppDatabase>()),
     );
     gh.lazySingleton<_i272.StoresLocalDataSource>(
       () => _i655.StoresLocalDataSourceImpl(gh<_i880.StoresDao>()),
+    );
+    gh.lazySingleton<_i40.CounterCheckout>(
+      () => _i40.CounterCheckout(gh<_i998.CheckoutRepository>()),
     );
     gh.lazySingleton<_i910.ReturnsLocalDataSource>(
       () => _i124.ReturnsLocalDataSourceImpl(
@@ -1698,6 +1756,9 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i897.StoresRepository>(
       () => _i211.StoresRepositoryImpl(gh<_i272.StoresLocalDataSource>()),
+    );
+    gh.factory<_i446.HistoryCubit>(
+      () => _i446.HistoryCubit(gh<_i820.GetSalesHistory>()),
     );
     gh.lazySingleton<_i624.CashierShiftsLocalDataSource>(
       () => _i945.CashierShiftsLocalDataSourceImpl(gh<_i62.CashierShiftsDao>()),
@@ -2022,8 +2083,14 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i90.GetSaleById>(
       () => _i90.GetSaleById(gh<_i434.SalesRepository>()),
     );
+    gh.lazySingleton<_i294.GetSaleById>(
+      () => _i294.GetSaleById(gh<_i434.SalesRepository>()),
+    );
     gh.lazySingleton<_i266.BrandRepository>(
       () => _i631.BrandRepositoryImpl(gh<_i154.BrandLocalRepository>()),
+    );
+    gh.lazySingleton<_i465.LoadCounterCatalog>(
+      () => _i465.LoadCounterCatalog(gh<_i1.CounterCatalog>()),
     );
     gh.factory<_i105.ConnectGoogleDrive>(
       () => _i105.ConnectGoogleDrive(gh<_i979.BackupRepository>()),
@@ -2353,6 +2420,9 @@ extension GetItInjectableX on _i174.GetIt {
       () =>
           _i212.GetActiveDeviceCount(gh<_i127.DeviceRegistrationsRepository>()),
     );
+    gh.factory<_i585.CounterCatalogCubit>(
+      () => _i585.CounterCatalogCubit(gh<_i465.LoadCounterCatalog>()),
+    );
     gh.factory<_i835.ProductImagesBloc>(
       () => _i835.ProductImagesBloc(
         gh<_i435.GetProductImages>(),
@@ -2534,6 +2604,9 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i996.WatchCustomersUseCase>(
       () => _i996.WatchCustomersUseCase(gh<_i874.CustomerRepository>()),
+    );
+    gh.factory<_i858.CheckoutBloc>(
+      () => _i858.CheckoutBloc(gh<_i40.CounterCheckout>()),
     );
     gh.lazySingleton<_i793.PosTerminalsRepository>(
       () => _i486.PosTerminalsRepositoryImpl(
@@ -2844,17 +2917,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i1063.GetTotalByPaymentMethod>(),
         gh<_i811.CountExpenses>(),
         gh<_i361.CountExpensesByStatus>(),
-      ),
-    );
-    gh.factory<_i156.CashierShiftsBloc>(
-      () => _i156.CashierShiftsBloc(
-        gh<_i769.GetCashierShifts>(),
-        gh<_i813.WatchCashierShifts>(),
-        gh<_i691.GetCashierShiftById>(),
-        gh<_i7.GetOpenShiftForRegister>(),
-        gh<_i471.OpenCashierShift>(),
-        gh<_i941.CloseCashierShift>(),
-        gh<_i953.CancelCashierShift>(),
       ),
     );
     gh.lazySingleton<_i804.StockAdjustmentsRepository>(
@@ -3316,6 +3378,18 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i215.UpdateTax>(),
         gh<_i215.SetTaxActive>(),
         gh<_i215.DeleteTax>(),
+      ),
+    );
+    gh.factory<_i156.CashierShiftsBloc>(
+      () => _i156.CashierShiftsBloc(
+        gh<_i769.GetCashierShifts>(),
+        gh<_i813.WatchCashierShifts>(),
+        gh<_i691.GetCashierShiftById>(),
+        gh<_i7.GetOpenShiftForRegister>(),
+        gh<_i471.OpenCashierShift>(),
+        gh<_i941.CloseCashierShift>(),
+        gh<_i953.CancelCashierShift>(),
+        gh<_i372.ShiftDirectory>(),
       ),
     );
     gh.factory<_i469.DeletePurchaseOrderItem>(
@@ -3972,6 +4046,9 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i534.SupplierValidationUseCases>(),
       ),
     );
+    gh.factory<_i939.QueueSummaryBloc>(
+      () => _i939.QueueSummaryBloc(gh<_i289.ReadQueueSummary>()),
+    );
     gh.factory<_i229.PriceListsBloc>(
       () => _i229.PriceListsBloc(
         getPriceLists: gh<_i558.GetPriceLists>(),
@@ -4007,6 +4084,20 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i167.CountPaymentMethods>(),
       ),
     );
+    gh.factory<_i405.TerminalDeviceBloc>(
+      () => _i405.TerminalDeviceBloc(
+        gh<_i201.TerminalDeviceSource>(),
+        gh<_i674.GetTerminalByDeviceId>(),
+      ),
+    );
+    gh.factory<_i249.SalesBloc>(
+      () => _i249.SalesBloc(
+        gh<_i276.GetAllSales>(),
+        gh<_i294.GetSaleById>(),
+        gh<_i934.CancelSale>(),
+        gh<_i101.GetSaleItems>(),
+      ),
+    );
     gh.factory<_i66.DiscountRulesBloc>(
       () => _i66.DiscountRulesBloc(
         gh<_i80.GetDiscountRules>(),
@@ -4021,14 +4112,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i82.UpdateDiscountRule>(),
         gh<_i522.SetDiscountRuleActive>(),
         gh<_i332.DeleteDiscountRule>(),
-      ),
-    );
-    gh.factory<_i249.SalesBloc>(
-      () => _i249.SalesBloc(
-        gh<_i276.GetAllSales>(),
-        gh<_i90.GetSaleById>(),
-        gh<_i934.CancelSale>(),
-        gh<_i101.GetSaleItems>(),
       ),
     );
     gh.factory<_i533.StockAdjustmentsBloc>(

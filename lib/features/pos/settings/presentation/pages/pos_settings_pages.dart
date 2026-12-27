@@ -47,6 +47,7 @@ class _PosSettingsView extends StatefulWidget {
 class _PosSettingsViewState extends State<_PosSettingsView>
     with SingleTickerProviderStateMixin {
   late PosSetting _draft;
+  PosSetting? _lastSynced;
 
   late final TextEditingController _currencyCodeController;
   late final TextEditingController _currencySymbolController;
@@ -143,7 +144,7 @@ class _PosSettingsViewState extends State<_PosSettingsView>
       _maxDiscountController.text.trim(),
     );
 
-    if (discount == null || discount < 0 || discount > 100) {
+    if (discount == null || !discount.isFinite || discount < 0 || discount > 100) {
       _showMessage(
         'نسبة الخصم يجب أن تكون بين 0 و100.',
         isError: true,
@@ -203,7 +204,7 @@ class _PosSettingsViewState extends State<_PosSettingsView>
           ),
           backgroundColor: isError
               ? Theme.of(context).colorScheme.error
-              : const Color(0xFF087F5B),
+              : Theme.of(context).colorScheme.primary,
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -218,8 +219,15 @@ class _PosSettingsViewState extends State<_PosSettingsView>
     // final colors = Theme.of(context).colorScheme;
 
     return BlocConsumer<PosSettingsBloc, PosSettingsState>(
+      listenWhen: (before, after) =>
+          before.settings != after.settings ||
+          before.successMessage != after.successMessage ||
+          before.errorMessage != after.errorMessage,
       listener: (context, state) {
-        if (state.settings != null) {
+        if (state.settings != null && !state.isSaving &&
+            !state.isUpdating && state.errorMessage == null &&
+            (_lastSynced != state.settings || state.successMessage != null)) {
+          _lastSynced = state.settings;
           _draft = state.settings!;
           _syncControllers(_draft);
         }
@@ -253,7 +261,7 @@ class _PosSettingsViewState extends State<_PosSettingsView>
             actions: [
               IconButton(
                 tooltip: 'تحديث الإعدادات',
-                onPressed: state.isLoading
+                onPressed: state.isLoading || isBusy
                     ? null
                     : () {
                         context.read<PosSettingsBloc>().add(
@@ -276,7 +284,7 @@ class _PosSettingsViewState extends State<_PosSettingsView>
               _buildHeader(state),
               if (state.isLoading) const LinearProgressIndicator(minHeight: 2),
               Expanded(
-                child: TabBarView(
+                child: AbsorbPointer(absorbing: isBusy || state.isLoading, child: TabBarView(
                   controller: _tabController,
                   children: [
                     _buildGeneralTab(),
@@ -286,7 +294,7 @@ class _PosSettingsViewState extends State<_PosSettingsView>
                     _buildPaymentsTab(),
                     _buildBarcodeTab(),
                   ],
-                ),
+                )),
               ),
             ],
           ),
@@ -412,7 +420,7 @@ class _PosSettingsViewState extends State<_PosSettingsView>
             ),
             decoration: BoxDecoration(
               color: state.settings != null
-                  ? const Color(0xFFE5F5ED)
+                  ? colors.primaryContainer
                   : colors.surfaceContainerHighest,
               borderRadius: BorderRadius.circular(20),
             ),
@@ -423,7 +431,7 @@ class _PosSettingsViewState extends State<_PosSettingsView>
                 fontWeight: FontWeight.bold,
                 fontFamily: 'Cairo',
                 color: state.settings != null
-                    ? const Color(0xFF159B68)
+                    ? colors.onPrimaryContainer
                     : colors.onSurfaceVariant,
               ),
             ),
@@ -475,8 +483,8 @@ class _PosSettingsViewState extends State<_PosSettingsView>
           icon: Icons.settings_suggest_rounded,
           children: [
             _switchTile(
-              title: 'تأكيد العمليات قبل التنفيذ',
-              subtitle: 'عرض تأكيد قبل إتمام عملية البيع',
+              title: 'مراجعة البيع النقدي المباشر',
+              subtitle: 'عند الإيقاف يتطلب الدفع النقدي المطابق ضغطة اعتماد واحدة. تبقى المراجعة عند اختيار عميل أو وجود باقي أو خصم أو ضريبة.',
               value: _draft.confirmBeforeSale,
               onChanged: (value) {
                 _updateDraft(
@@ -832,8 +840,8 @@ class _PosSettingsViewState extends State<_PosSettingsView>
           icon: Icons.qr_code_scanner_rounded,
           children: [
             _switchTile(
-              title: 'البحث التلقائي بالباركود',
-              subtitle: 'البحث عن المنتج فور قراءة الباركود',
+              title: 'الإضافة بالباركود عند الضغط على Enter',
+              subtitle: 'عند الإيقاف تظهر نتيجة البحث وتضيف المنتج بالضغط عليه.',
               value: _draft.autoSearchBarcode,
               onChanged: (value) {
                 _updateDraft(
@@ -1129,7 +1137,7 @@ class _PosSettingsViewState extends State<_PosSettingsView>
                             height: 18,
                             child: CircularProgressIndicator(
                               strokeWidth: 2,
-                              color: Colors.white,
+                              
                             ),
                           )
                         : const Icon(Icons.save_rounded),

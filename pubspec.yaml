@@ -47,6 +47,7 @@ dependencies:
   image: 4.9.1
   archive: 4.0.9
   desktop_drop: ^0.8.4
+  device_info_plus: ^12.4.0
 
 dev_dependencies:
   flutter_test:

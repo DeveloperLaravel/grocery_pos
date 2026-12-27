@@ -1,3 +1,4 @@
+import 'package:grocery_pos/app/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../../app/router/app_navigation.dart';
@@ -22,7 +23,8 @@ class PosTerminalDetailsPage extends StatelessWidget {
         title: const Text('تفاصيل نقطة البيع'),
         actions: [
           IconButton(
-            onPressed: () => AppNavigation.cashierShifts(context),
+            onPressed: () =>
+                AppNavigation.cashierShifts(context, terminalId: terminal.id),
             tooltip: 'ورديات الكاشير',
             icon: const Icon(Icons.schedule_rounded),
           ),
@@ -56,9 +58,7 @@ class PosTerminalDetailsPage extends StatelessWidget {
         padding: const EdgeInsets.all(20),
         child: Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(
-              maxWidth: 850,
-            ),
+            constraints: const BoxConstraints(maxWidth: 850),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -87,9 +87,7 @@ class PosTerminalDetailsPage extends StatelessWidget {
                         const SizedBox(height: 5),
                         Text(
                           terminal.terminalCode,
-                          style: TextStyle(
-                            color: colors.onSurfaceVariant,
-                          ),
+                          style: TextStyle(color: colors.onSurfaceVariant),
                         ),
                         const SizedBox(height: 15),
                         Wrap(
@@ -104,17 +102,14 @@ class PosTerminalDetailsPage extends StatelessWidget {
                                     ? Icons.check_circle
                                     : Icons.pause_circle,
                                 color: terminal.isActive
-                                    ? Colors.green
-                                    : Colors.orange,
+                                    ? AppColors.success
+                                    : AppColors.warning,
                                 size: 18,
                               ),
                             ),
                             if (terminal.isDefault)
                               const Chip(
-                                avatar: Icon(
-                                  Icons.star_rounded,
-                                  size: 18,
-                                ),
+                                avatar: Icon(Icons.star_rounded, size: 18),
                                 label: Text('افتراضية'),
                               ),
                           ],
@@ -124,40 +119,28 @@ class PosTerminalDetailsPage extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 18),
-                _detailsSection(
-                  context,
-                  'المعلومات الأساسية',
-                  [
-                    _detail('رقم نقطة البيع', terminal.id.toString()),
-                    _detail('رقم المتجر', terminal.storeId.toString()),
-                    _detail('الكود', terminal.terminalCode),
-                    _detail('الاسم', terminal.name),
-                    _detail('الوصف', terminal.description),
-                  ],
-                ),
+                _detailsSection(context, 'المعلومات الأساسية', [
+                  _detail('رقم نقطة البيع', terminal.id.toString()),
+                  _detail('رقم المتجر', terminal.storeId.toString()),
+                  _detail('الكود', terminal.terminalCode),
+                  _detail('الاسم', terminal.name),
+                  _detail('الوصف', terminal.description),
+                ]),
                 const SizedBox(height: 18),
-                _detailsSection(
-                  context,
-                  'معلومات الجهاز',
-                  [
-                    _detail('معرف الجهاز', terminal.deviceId),
-                    _detail('اسم الجهاز', terminal.deviceName),
-                    _detail('نظام التشغيل', terminal.operatingSystem),
-                    _detail('إصدار التطبيق', terminal.appVersion),
-                  ],
-                ),
+                _detailsSection(context, 'معلومات الجهاز', [
+                  _detail('معرف الجهاز', terminal.deviceId),
+                  _detail('اسم الجهاز', terminal.deviceName),
+                  _detail('نظام التشغيل', terminal.operatingSystem),
+                  _detail('إصدار التطبيق', terminal.appVersion),
+                ]),
                 const SizedBox(height: 18),
-                _detailsSection(
-                  context,
-                  'معلومات التسجيل',
-                  [
-                    _detail('أنشئ بواسطة', terminal.createdBy?.toString()),
-                    _detail('عُدل بواسطة', terminal.updatedBy?.toString()),
-                    _detail('تاريخ الإنشاء', _formatDate(terminal.createdAt)),
-                    _detail('آخر تعديل', _formatDate(terminal.updatedAt)),
-                    _detail('ملاحظات', terminal.notes),
-                  ],
-                ),
+                _detailsSection(context, 'معلومات التسجيل', [
+                  _detail('أنشئ بواسطة', terminal.createdBy?.toString()),
+                  _detail('عُدل بواسطة', terminal.updatedBy?.toString()),
+                  _detail('تاريخ الإنشاء', _formatDate(terminal.createdAt)),
+                  _detail('آخر تعديل', _formatDate(terminal.updatedAt)),
+                  _detail('ملاحظات', terminal.notes),
+                ]),
               ],
             ),
           ),
@@ -203,19 +186,13 @@ class PosTerminalDetailsPage extends StatelessWidget {
             width: 140,
             child: Text(
               label,
-              style: const TextStyle(
-                fontSize: 12,
-                color: Colors.grey,
-              ),
+              style: const TextStyle(fontSize: 12, color: Colors.grey),
             ),
           ),
           Expanded(
             child: Text(
               value == null || value.isEmpty ? '—' : value,
-              style: const TextStyle(
-                fontWeight: FontWeight.w600,
-                fontSize: 13,
-              ),
+              style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
             ),
           ),
         ],

@@ -1,5 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
+import '../../domain/repositories/shift_directory.dart';
+
 import '../../domain/entities/cashier_shift.dart';
 import '../../domain/entities/cashier_shift_filter.dart';
 
@@ -8,6 +10,9 @@ part 'cashier_shifts_state.freezed.dart';
 @freezed
 abstract class CashierShiftsState with _$CashierShiftsState {
   const factory CashierShiftsState({
+    @Default(<ShiftDesk>[]) List<ShiftDesk> desks,
+    @Default(false) bool directoryLoading,
+    String? directoryError,
     // Main list
     @Default([]) List<CashierShift> shifts,
 

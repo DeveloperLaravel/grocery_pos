@@ -2,13 +2,12 @@ import 'package:go_router/go_router.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
-import '../../../../app/di/injection.dart';
+import '../widgets/invoice_scope.dart';
 import '../../../../app/router/app_navigation.dart';
 import '../../domain/entities/sale.dart';
 import '../../domain/entities/sale_item.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../bloc/sales_bloc.dart';
-import '../bloc/sales_event.dart';
 import '../bloc/sales_state.dart';
 
 class SaleDetailsPage extends StatelessWidget {
@@ -16,37 +15,31 @@ class SaleDetailsPage extends StatelessWidget {
   const SaleDetailsPage({super.key, required this.saleId});
 
   @override
-  Widget build(BuildContext context) => BlocProvider(
-        key: ValueKey(saleId),
-        create: (_) =>
-            getIt<SalesBloc>()..add(SalesEvent.detailsRequested(saleId)),
-        child: _InvoiceView(saleId),
-      );
+  Widget build(BuildContext context) => InvoiceScope(
+    saleId: saleId,
+    child: BlocBuilder<SalesBloc, SalesState>(
+      builder: (context, state) => _InvoiceView(
+        state: state,
+        refresh: () => InvoiceScope.refresh(context, saleId),
+        openTaxes: () => context.push('/sale-taxes/$saleId'),
+        printSale: () => AppNavigation.salePrint(context, saleId),
+      ),
+    ),
+  );
 }
 
-class _InvoiceView extends StatefulWidget {
-  final int saleId;
-  const _InvoiceView(this.saleId);
+class _InvoiceView extends StatelessWidget {
+  final SalesState state;
+  final Future<void> Function() refresh;
+  final VoidCallback openTaxes, printSale;
+  const _InvoiceView({
+    required this.state, required this.refresh,
+    required this.openTaxes, required this.printSale,
+  });
 
-  @override
-  State<_InvoiceView> createState() => _InvoiceViewState();
-}
-
-class _InvoiceViewState extends State<_InvoiceView> {
-  SalesState get _state => context.read<SalesBloc>().state;
-  Sale? get _sale => _state.selectedSale;
-  List<SaleItem> get _items => _state.selectedItems;
-  bool get _loading =>
-      _state.isLoadingDetails || (_sale == null && _error == null);
-  String? get _error => _state.errorMessage;
-
-  Future<void> _loadSale() async {
-    final bloc = context.read<SalesBloc>();
-    final done = bloc.stream
-        .firstWhere((s) => !s.isLoadingDetails, orElse: () => bloc.state);
-    bloc.add(SalesEvent.detailsRequested(widget.saleId));
-    await done;
-  }
+  Sale? get _sale => state.selectedSale;
+  List<SaleItem> get _items => state.selectedItems;
+  String? get _error => state.errorMessage;
 
   String _money(num value) => '${value.toStringAsFixed(3)} د.ل';
 
@@ -56,7 +49,6 @@ class _InvoiceViewState extends State<_InvoiceView> {
 
   @override
   Widget build(BuildContext context) {
-    context.watch<SalesBloc>();
     final colors = Theme.of(context).colorScheme;
 
     return Scaffold(
@@ -68,22 +60,22 @@ class _InvoiceViewState extends State<_InvoiceView> {
             IconButton(
                 icon: const Icon(Icons.percent),
                 tooltip: 'ضرائب الفاتورة',
-                onPressed: () => context.push('/sale-taxes/${widget.saleId}')),
+                onPressed: openTaxes),
           if (_sale != null)
             IconButton(
               tooltip: 'طباعة الفاتورة',
-              onPressed: _openPrintPreview,
+              onPressed: printSale,
               icon: const Icon(Icons.print_outlined),
             ),
         ],
       ),
-      body: _loading
+      body: state.awaitingInvoice
           ? const Center(child: CircularProgressIndicator())
           : _error != null
               ? _buildError(colors)
               : _sale == null
                   ? const Center(child: Text('الفاتورة غير موجودة'))
-                  : _buildContent(colors),
+                  : _buildContent(context, colors),
     );
   }
 
@@ -106,7 +98,7 @@ class _InvoiceViewState extends State<_InvoiceView> {
             ),
             const SizedBox(height: 16),
             FilledButton.icon(
-              onPressed: _loadSale,
+              onPressed: refresh,
               icon: const Icon(Icons.refresh),
               label: const Text('إعادة المحاولة'),
             ),
@@ -116,22 +108,22 @@ class _InvoiceViewState extends State<_InvoiceView> {
     );
   }
 
-  Widget _buildContent(ColorScheme colors) {
+  Widget _buildContent(BuildContext context, ColorScheme colors) {
     final sale = _sale!;
 
     return RefreshIndicator(
-      onRefresh: _loadSale,
+      onRefresh: refresh,
       child: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          _buildInvoiceHeader(colors, sale),
+          _buildInvoiceHeader(context, colors, sale),
           const SizedBox(height: 16),
-          _buildItemsCard(colors),
+          _buildItemsCard(context, colors),
           const SizedBox(height: 16),
-          _buildTotalCard(colors, sale),
+          _buildTotalCard(context, colors, sale),
           const SizedBox(height: 24),
           FilledButton.icon(
-            onPressed: _openPrintPreview,
+            onPressed: printSale,
             icon: const Icon(Icons.print_outlined),
             label: const Text('معاينة وطباعة الفاتورة'),
             style: FilledButton.styleFrom(
@@ -147,7 +139,7 @@ class _InvoiceViewState extends State<_InvoiceView> {
     );
   }
 
-  Widget _buildInvoiceHeader(ColorScheme colors, Sale sale) {
+  Widget _buildInvoiceHeader(BuildContext context, ColorScheme colors, Sale sale) {
     return Card(
       elevation: 0,
       color: colors.primaryContainer,
@@ -209,7 +201,7 @@ class _InvoiceViewState extends State<_InvoiceView> {
     );
   }
 
-  Widget _buildItemsCard(ColorScheme colors) {
+  Widget _buildItemsCard(BuildContext context, ColorScheme colors) {
     return Card(
       elevation: 0,
       shape: RoundedRectangleBorder(
@@ -249,14 +241,14 @@ class _InvoiceViewState extends State<_InvoiceView> {
                 ),
               )
             else
-              ..._items.map(_buildItem),
+              ..._items.map((item) => _buildItem(context, item)),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildItem(SaleItem item) {
+  Widget _buildItem(BuildContext context, SaleItem item) {
     final colors = Theme.of(context).colorScheme;
 
     return Padding(
@@ -303,7 +295,7 @@ class _InvoiceViewState extends State<_InvoiceView> {
     );
   }
 
-  Widget _buildTotalCard(ColorScheme colors, Sale sale) {
+  Widget _buildTotalCard(BuildContext context, ColorScheme colors, Sale sale) {
     return Card(
       elevation: 0,
       color: colors.surfaceContainerHighest,
@@ -348,8 +340,4 @@ class _InvoiceViewState extends State<_InvoiceView> {
     );
   }
 
-  void _openPrintPreview() {
-    if (_sale == null) return;
-    AppNavigation.salePrint(context, _sale!.id);
-  }
 }

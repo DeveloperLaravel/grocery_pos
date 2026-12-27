@@ -44,6 +44,7 @@ extension _TerminalCardSection on _PosTerminalsPageState {
                       ),
                       Text(
                         terminal.terminalCode,
+                        maxLines: 1, overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           color: colors.onSurfaceVariant,
                           fontSize: 12,
@@ -103,15 +104,16 @@ extension _TerminalCardSection on _PosTerminalsPageState {
               Icons.memory_rounded,
               terminal.operatingSystem ?? 'نظام التشغيل غير محدد',
             ),
-            const Spacer(),
-            const Divider(height: 20),
-            Row(
+            const Divider(height: 24),
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 _statusBadge(
                   context,
                   terminal.isActive,
                 ),
-                const SizedBox(width: 6),
                 if (terminal.isDefault)
                   Container(
                     padding: const EdgeInsets.symmetric(
@@ -127,7 +129,10 @@ extension _TerminalCardSection on _PosTerminalsPageState {
                       style: TextStyle(fontSize: 10),
                     ),
                   ),
-                const Spacer(),
+                TextButton(
+                  onPressed: () => _showDetails(terminal),
+                  child: const Text('التفاصيل'),
+                ),
                 Switch(
                   value: terminal.isActive,
                   onChanged: (value) => _setActive(terminal, value),
@@ -169,7 +174,8 @@ extension _TerminalCardSection on _PosTerminalsPageState {
     BuildContext context,
     bool active,
   ) {
-    final color = active ? Colors.green : Colors.orange;
+    final palette = Theme.of(context).colorScheme;
+    final color = active ? palette.primary : palette.error;
 
     return Container(
       padding: const EdgeInsets.symmetric(

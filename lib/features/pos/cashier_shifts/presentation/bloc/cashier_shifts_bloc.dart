@@ -1,3 +1,5 @@
+import '../../domain/repositories/shift_directory.dart';
+
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -26,6 +28,9 @@ class CashierShiftsBloc extends Bloc<CashierShiftsEvent, CashierShiftsState> {
   final CloseCashierShift _closeCashierShift;
   final CancelCashierShift _cancelCashierShift;
 
+  final ShiftDirectory _directory;
+  int _generation = 0;
+  bool get _busy => state.isOpening || state.isClosing || state.isCancelling;
   StreamSubscription<List<CashierShift>>? _subscription;
 
   CashierShiftsBloc(
@@ -36,7 +41,23 @@ class CashierShiftsBloc extends Bloc<CashierShiftsEvent, CashierShiftsState> {
     this._openCashierShift,
     this._closeCashierShift,
     this._cancelCashierShift,
+    this._directory,
   ) : super(const CashierShiftsState()) {
+    on<LoadShiftDirectory>((event, emit) async {
+      if (state.directoryLoading) return;
+      emit(state.copyWith(directoryLoading: true, directoryError: null));
+      try {
+        final items = await _directory.read();
+        emit(state.copyWith(directoryLoading: false, desks: items));
+      } catch (_) {
+        emit(
+          state.copyWith(
+            directoryLoading: false,
+            directoryError: 'تعذر تحميل الأجهزة والصناديق',
+          ),
+        );
+      }
+    });
     on<LoadCashierShifts>(_onLoad);
     on<WatchCashierShifts>(_onWatch);
     on<StopWatchingCashierShifts>(_onStopWatching);
@@ -62,27 +83,18 @@ class CashierShiftsBloc extends Bloc<CashierShiftsEvent, CashierShiftsState> {
     LoadCashierShifts event,
     Emitter<CashierShiftsState> emit,
   ) async {
-    emit(state.copyWith(
-      isLoading: true,
-      filter: event.filter,
-      errorMessage: null,
-    ));
+    emit(
+      state.copyWith(isLoading: true, filter: event.filter, errorMessage: null),
+    );
 
     try {
-      final shifts = await _getCashierShifts.run(
-        filter: event.filter,
-      );
+      final shifts = await _getCashierShifts.run(filter: event.filter);
 
-      emit(state.copyWith(
-        shifts: shifts,
-        isLoading: false,
-        errorMessage: null,
-      ));
+      emit(
+        state.copyWith(shifts: shifts, isLoading: false, errorMessage: null),
+      );
     } catch (e) {
-      emit(state.copyWith(
-        isLoading: false,
-        errorMessage: _errorMessage(e),
-      ));
+      emit(state.copyWith(isLoading: false, errorMessage: _errorMessage(e)));
     }
   }
 
@@ -94,39 +106,53 @@ class CashierShiftsBloc extends Bloc<CashierShiftsEvent, CashierShiftsState> {
     WatchCashierShifts event,
     Emitter<CashierShiftsState> emit,
   ) async {
-    await _subscription?.cancel();
+    final generation = ++_generation;
+    final previous = _subscription;
     _subscription = null;
+    await previous?.cancel();
+    if (generation != _generation || isClosed) return;
 
-    emit(state.copyWith(
-      isWatching: true,
-      isLoading: true,
-      filter: event.filter,
-      errorMessage: null,
-    ));
+    emit(
+      state.copyWith(
+        isWatching: true,
+        isLoading: true,
+        filter: event.filter,
+        errorMessage: null,
+      ),
+    );
 
     try {
       _subscription = _watchCashierShifts
-          .run(
-        filter: event.filter,
-      )
+          .run(filter: event.filter)
           .listen(
-        (shifts) {
-          add(CashierShiftsEvent.updated(shifts: shifts));
-        },
-        onError: (Object error) {
-          add(
-            CashierShiftsEvent.watchFailed(
-              message: _errorMessage(error),
-            ),
+            (shifts) {
+              if (!isClosed && generation == _generation) {
+                add(
+                  CashierShiftsEvent.updated(
+                    shifts: shifts,
+                    generation: generation,
+                  ),
+                );
+              }
+            },
+            onError: (Object error) {
+              if (isClosed || generation != _generation) return;
+              add(
+                CashierShiftsEvent.watchFailed(
+                  generation: generation,
+                  message: _errorMessage(error),
+                ),
+              );
+            },
           );
-        },
-      );
     } catch (e) {
-      emit(state.copyWith(
-        isWatching: false,
-        isLoading: false,
-        errorMessage: _errorMessage(e),
-      ));
+      emit(
+        state.copyWith(
+          isWatching: false,
+          isLoading: false,
+          errorMessage: _errorMessage(e),
+        ),
+      );
     }
   }
 
@@ -134,22 +160,32 @@ class CashierShiftsBloc extends Bloc<CashierShiftsEvent, CashierShiftsState> {
     CashierShiftsUpdated event,
     Emitter<CashierShiftsState> emit,
   ) async {
-    emit(state.copyWith(
-      shifts: event.shifts,
-      isLoading: false,
-      isWatching: true,
-      errorMessage: null,
-    ));
+    if (event.generation != null && event.generation != _generation) return;
+    emit(
+      state.copyWith(
+        shifts: event.shifts,
+        openShift:
+            event.shifts
+                .where(
+                  (s) => s.id == state.lastCreatedShiftId && s.status == 'open',
+                )
+                .firstOrNull ??
+            event.shifts
+                .where((s) => s.id == state.openShift?.id && s.status == 'open')
+                .firstOrNull,
+        isLoading: false,
+        isWatching: true,
+        errorMessage: null,
+      ),
+    );
   }
 
   Future<void> _onWatchFailed(
     CashierShiftsWatchFailed event,
     Emitter<CashierShiftsState> emit,
   ) async {
-    emit(state.copyWith(
-      isLoading: false,
-      errorMessage: event.message,
-    ));
+    if (event.generation != null && event.generation != _generation) return;
+    emit(state.copyWith(isLoading: false, errorMessage: event.message));
   }
 
   // ==========================================
@@ -160,12 +196,13 @@ class CashierShiftsBloc extends Bloc<CashierShiftsEvent, CashierShiftsState> {
     StopWatchingCashierShifts event,
     Emitter<CashierShiftsState> emit,
   ) async {
-    await _subscription?.cancel();
+    final generation = ++_generation;
+    final previous = _subscription;
     _subscription = null;
+    await previous?.cancel();
+    if (generation != _generation || isClosed) return;
 
-    emit(state.copyWith(
-      isWatching: false,
-    ));
+    emit(state.copyWith(isWatching: false));
   }
 
   // ==========================================
@@ -176,33 +213,33 @@ class CashierShiftsBloc extends Bloc<CashierShiftsEvent, CashierShiftsState> {
     GetCashierShiftByIdEvent event,
     Emitter<CashierShiftsState> emit,
   ) async {
-    emit(state.copyWith(
-      isLoadingDetails: true,
-      errorMessage: null,
-    ));
+    emit(state.copyWith(isLoadingDetails: true, errorMessage: null));
 
     try {
       final shift = await _getCashierShiftById.run(event.id);
 
       if (shift == null) {
-        emit(state.copyWith(
-          selectedShift: null,
-          isLoadingDetails: false,
-          errorMessage: 'الوردية غير موجودة.',
-        ));
+        emit(
+          state.copyWith(
+            selectedShift: null,
+            isLoadingDetails: false,
+            errorMessage: 'الوردية غير موجودة.',
+          ),
+        );
         return;
       }
 
-      emit(state.copyWith(
-        selectedShift: shift,
-        isLoadingDetails: false,
-        errorMessage: null,
-      ));
+      emit(
+        state.copyWith(
+          selectedShift: shift,
+          isLoadingDetails: false,
+          errorMessage: null,
+        ),
+      );
     } catch (e) {
-      emit(state.copyWith(
-        isLoadingDetails: false,
-        errorMessage: _errorMessage(e),
-      ));
+      emit(
+        state.copyWith(isLoadingDetails: false, errorMessage: _errorMessage(e)),
+      );
     }
   }
 
@@ -214,26 +251,25 @@ class CashierShiftsBloc extends Bloc<CashierShiftsEvent, CashierShiftsState> {
     GetOpenShiftForRegisterEvent event,
     Emitter<CashierShiftsState> emit,
   ) async {
-    emit(state.copyWith(
-      isLoadingOpenShift: true,
-      errorMessage: null,
-    ));
+    emit(state.copyWith(isLoadingOpenShift: true, errorMessage: null));
 
     try {
-      final shift = await _getOpenShiftForRegister.run(
-        event.registerId,
-      );
+      final shift = await _getOpenShiftForRegister.run(event.registerId);
 
-      emit(state.copyWith(
-        openShift: shift,
-        isLoadingOpenShift: false,
-        errorMessage: null,
-      ));
+      emit(
+        state.copyWith(
+          openShift: shift,
+          isLoadingOpenShift: false,
+          errorMessage: null,
+        ),
+      );
     } catch (e) {
-      emit(state.copyWith(
-        isLoadingOpenShift: false,
-        errorMessage: _errorMessage(e),
-      ));
+      emit(
+        state.copyWith(
+          isLoadingOpenShift: false,
+          errorMessage: _errorMessage(e),
+        ),
+      );
     }
   }
 
@@ -245,11 +281,15 @@ class CashierShiftsBloc extends Bloc<CashierShiftsEvent, CashierShiftsState> {
     OpenCashierShiftEvent event,
     Emitter<CashierShiftsState> emit,
   ) async {
-    emit(state.copyWith(
-      isOpening: true,
-      errorMessage: null,
-      successMessage: null,
-    ));
+    if (_busy) return;
+    emit(
+      state.copyWith(
+        isOpening: true,
+        lastCreatedShiftId: null,
+        errorMessage: null,
+        successMessage: null,
+      ),
+    );
 
     try {
       final id = await _openCashierShift.run(
@@ -262,26 +302,20 @@ class CashierShiftsBloc extends Bloc<CashierShiftsEvent, CashierShiftsState> {
         openingNote: event.openingNote,
       );
 
-      final shift = await _getCashierShiftById.run(id);
-
-      final shifts = await _getCashierShifts.run(
-        filter: state.filter,
+      // A committed write stays successful even if a later refresh fails.
+      emit(
+        state.copyWith(
+          lastCreatedShiftId: id,
+          isOpening: false,
+          successMessage: 'تم فتح الوردية بنجاح.',
+          errorMessage: null,
+        ),
       );
-
-      emit(state.copyWith(
-        shifts: shifts,
-        selectedShift: shift,
-        openShift: shift,
-        lastCreatedShiftId: id,
-        isOpening: false,
-        successMessage: 'تم فتح الوردية بنجاح.',
-        errorMessage: null,
-      ));
+      if (!isClosed && !state.isWatching) {
+        add(CashierShiftsEvent.load(filter: state.filter));
+      }
     } catch (e) {
-      emit(state.copyWith(
-        isOpening: false,
-        errorMessage: _errorMessage(e),
-      ));
+      emit(state.copyWith(isOpening: false, errorMessage: _errorMessage(e)));
     }
   }
 
@@ -293,11 +327,10 @@ class CashierShiftsBloc extends Bloc<CashierShiftsEvent, CashierShiftsState> {
     CloseCashierShiftEvent event,
     Emitter<CashierShiftsState> emit,
   ) async {
-    emit(state.copyWith(
-      isClosing: true,
-      errorMessage: null,
-      successMessage: null,
-    ));
+    if (_busy) return;
+    emit(
+      state.copyWith(isClosing: true, errorMessage: null, successMessage: null),
+    );
 
     try {
       final shift = await _closeCashierShift.run(
@@ -307,24 +340,22 @@ class CashierShiftsBloc extends Bloc<CashierShiftsEvent, CashierShiftsState> {
         closingNote: event.closingNote,
       );
 
-      final shifts = await _getCashierShifts.run(
-        filter: state.filter,
+      emit(
+        state.copyWith(
+          selectedShift: shift,
+          openShift: state.openShift?.id == event.shiftId
+              ? null
+              : state.openShift,
+          isClosing: false,
+          successMessage: 'تم إغلاق الوردية بنجاح.',
+          errorMessage: null,
+        ),
       );
-
-      emit(state.copyWith(
-        shifts: shifts,
-        selectedShift: shift,
-        openShift:
-            state.openShift?.id == event.shiftId ? null : state.openShift,
-        isClosing: false,
-        successMessage: 'تم إغلاق الوردية بنجاح.',
-        errorMessage: null,
-      ));
+      if (!isClosed && !state.isWatching) {
+        add(CashierShiftsEvent.load(filter: state.filter));
+      }
     } catch (e) {
-      emit(state.copyWith(
-        isClosing: false,
-        errorMessage: _errorMessage(e),
-      ));
+      emit(state.copyWith(isClosing: false, errorMessage: _errorMessage(e)));
     }
   }
 
@@ -336,11 +367,14 @@ class CashierShiftsBloc extends Bloc<CashierShiftsEvent, CashierShiftsState> {
     CancelCashierShiftEvent event,
     Emitter<CashierShiftsState> emit,
   ) async {
-    emit(state.copyWith(
-      isCancelling: true,
-      errorMessage: null,
-      successMessage: null,
-    ));
+    if (_busy) return;
+    emit(
+      state.copyWith(
+        isCancelling: true,
+        errorMessage: null,
+        successMessage: null,
+      ),
+    );
 
     try {
       await _cancelCashierShift.run(
@@ -348,26 +382,24 @@ class CashierShiftsBloc extends Bloc<CashierShiftsEvent, CashierShiftsState> {
         reason: event.reason,
       );
 
-      final shifts = await _getCashierShifts.run(
-        filter: state.filter,
+      emit(
+        state.copyWith(
+          selectedShift: state.selectedShift?.id == event.shiftId
+              ? null
+              : state.selectedShift,
+          openShift: state.openShift?.id == event.shiftId
+              ? null
+              : state.openShift,
+          isCancelling: false,
+          successMessage: 'تم إلغاء الوردية بنجاح.',
+          errorMessage: null,
+        ),
       );
-
-      emit(state.copyWith(
-        shifts: shifts,
-        selectedShift: state.selectedShift?.id == event.shiftId
-            ? null
-            : state.selectedShift,
-        openShift:
-            state.openShift?.id == event.shiftId ? null : state.openShift,
-        isCancelling: false,
-        successMessage: 'تم إلغاء الوردية بنجاح.',
-        errorMessage: null,
-      ));
+      if (!isClosed && !state.isWatching) {
+        add(CashierShiftsEvent.load(filter: state.filter));
+      }
     } catch (e) {
-      emit(state.copyWith(
-        isCancelling: false,
-        errorMessage: _errorMessage(e),
-      ));
+      emit(state.copyWith(isCancelling: false, errorMessage: _errorMessage(e)));
     }
   }
 
@@ -379,10 +411,7 @@ class CashierShiftsBloc extends Bloc<CashierShiftsEvent, CashierShiftsState> {
     ClearCashierShiftsMessage event,
     Emitter<CashierShiftsState> emit,
   ) {
-    emit(state.copyWith(
-      errorMessage: null,
-      successMessage: null,
-    ));
+    emit(state.copyWith(errorMessage: null, successMessage: null));
   }
 
   // ==========================================
@@ -400,7 +429,7 @@ class CashierShiftsBloc extends Bloc<CashierShiftsEvent, CashierShiftsState> {
       return message.replaceFirst('Invalid argument(s): ', '');
     }
 
-    return message;
+    return 'تعذرت العملية. راجع بيانات الوردية واتصال قاعدة البيانات.';
   }
 
   // ==========================================
@@ -409,6 +438,7 @@ class CashierShiftsBloc extends Bloc<CashierShiftsEvent, CashierShiftsState> {
 
   @override
   Future<void> close() async {
+    ++_generation;
     await _subscription?.cancel();
     _subscription = null;
     await super.close();

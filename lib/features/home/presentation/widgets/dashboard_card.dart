@@ -1,218 +1,113 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-
 import '../../../../app/router/app_navigation.dart';
-import '../../../../app/theme/app_colors.dart';
-
 import '../../domain/entities/home_dashboard.dart';
+import '../bloc/history_cubit.dart';
 import '../bloc/home_bloc.dart';
 import '../bloc/home_event.dart';
-
 import '../bloc/home_state.dart';
 import 'header/dashboard_header.dart';
-import 'sections/welcome_section.dart';
-import 'sections/section_header.dart';
-import 'cards/stat_card.dart';
-import 'quick_actions.dart';
-
-import 'recent_sales.dart';
 import 'low_stock_section.dart';
+import 'motion.dart';
+import 'recent_sales.dart';
+import 'sales_plot.dart';
 
 class DashboardView extends StatelessWidget {
   final HomeDashboard dashboard;
-
-  const DashboardView({
-    super.key,
-    required this.dashboard,
-  });
-
-  int _getGridColumns(double width) {
-    if (width >= 850) return 4;
-    return 2;
-  }
-
-  double _getHorizontalPadding(double width) {
-    if (width >= 1100) return 32;
-    if (width >= 800) return 24;
-    if (width >= 600) return 20;
-    return 14;
-  }
-
-  double _getSectionSpacing(double width) {
-    if (width >= 1000) return 32;
-    if (width >= 600) return 26;
-    return 22;
-  }
+  const DashboardView({super.key, required this.dashboard});
 
   Future<void> _refresh(BuildContext context) async {
     final bloc = context.read<HomeBloc>();
-    final refreshComplete = bloc.stream.firstWhere(
-      (state) => state.maybeMap(
-        loaded: (_) => true,
-        error: (_) => true,
-        orElse: () => false,
-      ),
-    );
+    final done = bloc.stream
+        .where((s) => s is HomeLoaded || s is HomeError)
+        .take(1)
+        .drain<void>();
     bloc.add(const HomeEvent.refresh());
-    await refreshComplete;
+    await done;
   }
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final width = constraints.maxWidth;
-
-        final horizontalPadding = _getHorizontalPadding(width);
-        final sectionSpacing = _getSectionSpacing(width);
-        final columns = _getGridColumns(width);
-
-        final statCards = [
-          StatCard(
-            title: 'مبيعات اليوم',
-            value: dashboard.todaySalesTotal.toStringAsFixed(2),
-            subtitle: 'إجمالي المبيعات',
-            icon: Icons.account_balance_wallet_rounded,
-            color: AppColors.revenue,
-            currency: 'د.ل',
-            badgeText: 'اليوم',
-          ),
-          StatCard(
-            title: 'فواتير اليوم',
-            value: '${dashboard.todaySalesCount}',
-            subtitle: 'عمليات البيع',
-            icon: Icons.receipt_long_rounded,
-            color: AppColors.info,
-            badgeText: 'اليوم',
-          ),
-          StatCard(
-            title: 'المنتجات',
-            value: '${dashboard.productsCount}',
-            subtitle: 'إجمالي الأصناف',
-            icon: Icons.inventory_2_rounded,
-            color: const Color(0xFF8B65BE),
-            badgeText: 'المخزون',
-          ),
-          StatCard(
-            title: 'مخزون منخفض',
-            value: '${dashboard.lowStockCount}',
-            subtitle: 'تحتاج إلى متابعة',
-            icon: Icons.warning_amber_rounded,
-            color: AppColors.warning,
-            badgeText: 'تنبيه',
-          ),
-        ];
-
-        return RefreshIndicator(
-          color: colors.primary,
-          backgroundColor: colors.surface,
-          onRefresh: () => _refresh(context),
-          child: Align(
-            alignment: Alignment.topCenter,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 1440),
-              child: ListView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                padding: EdgeInsets.fromLTRB(
-                  horizontalPadding,
-                  width >= 900 ? 24 : 16,
-                  horizontalPadding,
-                  30,
-                ),
-                children: [
-                  const DashboardHeader(),
-                  SizedBox(height: sectionSpacing),
-                  const WelcomeSection(),
-                  SizedBox(height: sectionSpacing),
-                  const SectionHeader(
-                    title: 'نظرة عامة',
-                    subtitle: 'ملخص نشاط المتجر',
-                    icon: Icons.analytics_outlined,
-                  ),
-                  const SizedBox(height: 16),
-                  _ResponsiveGrid(
-                    columns: columns,
-                    aspectRatio: width >= 1400
-                        ? 1.05
-                        : width >= 600
-                            ? 1.12
-                            : 1.02,
-                    spacing: width >= 600 ? 14 : 10,
-                    children: statCards,
-                  ),
-                  SizedBox(height: sectionSpacing),
-                  const SectionHeader(
-                    title: 'الوصول السريع',
-                    subtitle: 'اختصارات المهام اليومية',
-                    icon: Icons.bolt_rounded,
-                  ),
-                  const SizedBox(height: 16),
-                  QuickActions(
-                    onNewSale: () => AppNavigation.pos(context),
-                    onProducts: () => AppNavigation.products(context),
-                    onInventory: () => AppNavigation.inventory(context),
-                    onReports: () => AppNavigation.reports(context),
-                  ),
-                  SizedBox(height: sectionSpacing),
-                  SectionHeader(
-                    title: 'آخر المبيعات',
-                    subtitle: 'أحدث عمليات البيع في المتجر',
-                    icon: Icons.receipt_long_rounded,
-                    actionText: 'عرض الكل',
-                    onAction: () => AppNavigation.sales(context),
-                  ),
-                  const SizedBox(height: 14),
-                  RecentSales(sales: dashboard.recentSales),
-                  SizedBox(height: sectionSpacing),
-                  SectionHeader(
-                    title: 'تنبيهات المخزون',
-                    subtitle: 'المنتجات التي تحتاج إلى إعادة طلب',
-                    icon: Icons.notifications_active_rounded,
-                    actionText: 'عرض الكل',
-                    onAction: () => AppNavigation.lowStock(context),
-                  ),
-                  const SizedBox(height: 14),
-                  LowStockSection(products: dashboard.lowStockProducts),
-                  const SizedBox(height: 20),
-                ],
-              ),
-            ),
-          ),
-        );
-      },
+    final data = context.watch<HistoryCubit>().state;
+    final values = data == null || data.failed ? const <double>[] : data.values;
+    final trend = values.length < 7 ? const <double>[] : values.sublist(values.length - 7);
+    final text = Theme.of(context).textTheme;
+    final yesterday = values.length < 2 ? 0.0 : values[values.length - 2];
+    final delta = yesterday > 0 ? (dashboard.todaySalesTotal / yesterday - 1) * 100 : null;
+    final metric = Enter(0, Metric('مبيعات اليوم', dashboard.todaySalesTotal,
+        Icons.trending_up_rounded, money: true, trend: trend,
+        change: delta == null ? null : '${delta == 0 ? '−' : delta > 0 ? '↑' : '↓'} ${delta.abs().toStringAsFixed(1)}% مقارنة بأمس'));
+    final products = Enter(1, Metric('المنتجات', dashboard.productsCount, Icons.inventory_2_outlined));
+    final bills = Enter(2, Metric('فواتير اليوم', dashboard.todaySalesCount, Icons.receipt_long_outlined));
+    final chart = Enter(3, RepaintBoundary(child: SalesPlot(data)));
+    final sale = SaleAction(FilledButton.icon(
+      onPressed: () => AppNavigation.pos(context),
+      icon: const Icon(Icons.add_rounded),
+      label: const Text('بيع جديد', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
+      style: FilledButton.styleFrom(minimumSize: const Size(0, 52)),
+    ));
+    Widget link(String title, IconData icon, VoidCallback onTap) =>
+        FilledButton.tonalIcon(onPressed: onTap, icon: Icon(icon), label: Text(title));
+    Widget heading(String title, VoidCallback onTap) => Wrap(
+      alignment: WrapAlignment.spaceBetween, crossAxisAlignment: WrapCrossAlignment.center,
+      children: [Text(title, style: text.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+        TextButton(onPressed: onTap, child: const Text('عرض الكل'))],
     );
-  }
-}
-
-class _ResponsiveGrid extends StatelessWidget {
-  final int columns;
-  final double aspectRatio;
-  final double spacing;
-  final List<Widget> children;
-
-  const _ResponsiveGrid({
-    required this.columns,
-    required this.aspectRatio,
-    required this.spacing,
-    required this.children,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return GridView.builder(
-      itemCount: children.length,
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: columns,
-        crossAxisSpacing: spacing,
-        mainAxisSpacing: spacing,
-        childAspectRatio: aspectRatio,
-      ),
-      itemBuilder: (context, index) => children[index],
-    );
+    const gap = SizedBox(height: 12, width: 12);
+    return LayoutBuilder(builder: (context, box) {
+      final wide = box.maxWidth >= 780 && MediaQuery.textScalerOf(context).scale(14) <= 22;
+      final narrow = box.maxWidth < 340 || MediaQuery.textScalerOf(context).scale(14) > 22;
+      final actions = Enter(4, Panel(Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Text('إجراءات سريعة', style: text.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+          gap,
+          if (wide) ...[sale, gap],
+          link('إضافة منتج', Icons.add_box_outlined, () => AppNavigation.productAdd(context)),
+          gap,
+          link('طلبات الشراء', Icons.shopping_bag_outlined, () => AppNavigation.purchaseOrders(context)),
+          Wrap(alignment: WrapAlignment.spaceEvenly, children: [
+            TextButton(onPressed: () => AppNavigation.inventory(context), child: const Text('المخزون')),
+            TextButton(onPressed: () => AppNavigation.reports(context), child: const Text('التقارير')),
+            TextButton(onPressed: () => AppNavigation.products(context), child: const Text('المنتجات')),
+          ]),
+        ],
+      )));
+      final stock = Enter(5, Panel(Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        heading('تنبيهات المخزون  (${dashboard.lowStockCount})', () => AppNavigation.lowStock(context)),
+        LowStockSection(products: dashboard.lowStockProducts),
+      ])));
+      return RefreshIndicator(
+        onRefresh: () => _refresh(context),
+        child: SingleChildScrollView(
+          key: const PageStorageKey('home-dashboard'),
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: EdgeInsets.all(wide ? 20 : 12),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            DashboardHeader(lowStock: dashboard.lowStockCount, onRefresh: () => _refresh(context)),
+            const SizedBox(height: 12),
+            if (wide) ...[
+              IntrinsicHeight(child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                Expanded(flex: 4, child: metric), gap, Expanded(flex: 3, child: products),
+                gap, Expanded(flex: 3, child: bills),
+              ])),
+              gap,
+              Row(crossAxisAlignment: CrossAxisAlignment.start,
+                children: [Expanded(child: chart), gap, SizedBox(width: 264, child: actions)]),
+              gap, stock,
+            ] else ...[
+              metric, gap,
+              if (narrow) ...[products, gap, bills] else
+                Row(children: [Expanded(child: products), gap, Expanded(child: bills)]),
+              gap, sale, gap, chart, gap, stock, gap, actions,
+            ],
+            gap,
+            Enter(6, Panel(Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              heading('آخر المبيعات', () => AppNavigation.sales(context)),
+              RecentSales(sales: dashboard.recentSales),
+            ]))),
+          ]),
+        ),
+      );
+    });
   }
 }

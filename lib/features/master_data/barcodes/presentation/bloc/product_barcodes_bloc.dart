@@ -44,6 +44,7 @@ class ProductBarcodesBloc
     required this.setDefaultBarcode,
     required this.toggleProductBarcode,
   }) : super(const ProductBarcodesState()) {
+    on<FilterBarcodeList>((event, emit) => emit(state.copyWith(query: event.query)));
     on<LoadProductBarcodes>(_onLoad);
     on<WatchProductBarcodes>(_onWatch);
     on<ProductBarcodesDataChanged>(_onDataChanged);

@@ -128,7 +128,7 @@ return confirm(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( int shiftId)?  load,TResult Function( int id,  int delta)?  change,TResult Function( int? id,  bool refresh)?  select,TResult Function( String? discount,  String? tax,  String? tender)?  amounts,TResult Function( Checkout reviewed)?  confirm,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( int shiftId)?  load,TResult Function( int id,  num delta)?  change,TResult Function( int? id,  bool refresh)?  select,TResult Function( String? discount,  String? tax,  String? tender)?  amounts,TResult Function( Checkout reviewed)?  confirm,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case LoadCounter() when load != null:
 return load(_that.shiftId);case ChangeQuantity() when change != null:
@@ -153,7 +153,7 @@ return confirm(_that.reviewed);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( int shiftId)  load,required TResult Function( int id,  int delta)  change,required TResult Function( int? id,  bool refresh)  select,required TResult Function( String? discount,  String? tax,  String? tender)  amounts,required TResult Function( Checkout reviewed)  confirm,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( int shiftId)  load,required TResult Function( int id,  num delta)  change,required TResult Function( int? id,  bool refresh)  select,required TResult Function( String? discount,  String? tax,  String? tender)  amounts,required TResult Function( Checkout reviewed)  confirm,}) {final _that = this;
 switch (_that) {
 case LoadCounter():
 return load(_that.shiftId);case ChangeQuantity():
@@ -174,7 +174,7 @@ return confirm(_that.reviewed);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( int shiftId)?  load,TResult? Function( int id,  int delta)?  change,TResult? Function( int? id,  bool refresh)?  select,TResult? Function( String? discount,  String? tax,  String? tender)?  amounts,TResult? Function( Checkout reviewed)?  confirm,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( int shiftId)?  load,TResult? Function( int id,  num delta)?  change,TResult? Function( int? id,  bool refresh)?  select,TResult? Function( String? discount,  String? tax,  String? tender)?  amounts,TResult? Function( Checkout reviewed)?  confirm,}) {final _that = this;
 switch (_that) {
 case LoadCounter() when load != null:
 return load(_that.shiftId);case ChangeQuantity() when change != null:
@@ -263,7 +263,7 @@ class ChangeQuantity implements CheckoutEvent {
   
 
  final  int id;
- final  int delta;
+ final  num delta;
 
 /// Create a copy of CheckoutEvent
 /// with the given fields replaced by the non-null parameter values.
@@ -295,7 +295,7 @@ abstract mixin class $ChangeQuantityCopyWith<$Res> implements $CheckoutEventCopy
   factory $ChangeQuantityCopyWith(ChangeQuantity value, $Res Function(ChangeQuantity) _then) = _$ChangeQuantityCopyWithImpl;
 @useResult
 $Res call({
- int id, int delta
+ int id, num delta
 });
 
 
@@ -316,7 +316,7 @@ class _$ChangeQuantityCopyWithImpl<$Res>
   return _then(ChangeQuantity(
 null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,null == delta ? _self.delta : delta // ignore: cast_nullable_to_non_nullable
-as int,
+as num,
   ));
 }
 

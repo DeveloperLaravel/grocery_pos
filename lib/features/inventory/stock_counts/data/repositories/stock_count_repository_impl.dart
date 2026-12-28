@@ -5,7 +5,7 @@ import '../../domain/entities/stock_count.dart';
 import '../../domain/entities/stock_count_item.dart';
 import '../../domain/repositories/stock_counts_repository.dart';
 
-import '../database/stock_counts_local_data_source.dart';
+import '../datasources/stock_counts_local_data_source.dart';
 import '../mappers/stock_count_mapper.dart';
 import '../models/stock_count_item_model.dart';
 import '../models/stock_count_model.dart';

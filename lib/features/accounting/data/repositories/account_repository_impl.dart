@@ -5,7 +5,7 @@ import 'package:injectable/injectable.dart';
 
 import '../../domain/entities/account.dart';
 import '../../domain/repositories/account_repository.dart';
-import '../database/account_local_datasource.dart';
+import '../datasources/account_local_datasource.dart';
 import '../mappers/account_mapper.dart';
 
 @LazySingleton(as: AccountRepository)

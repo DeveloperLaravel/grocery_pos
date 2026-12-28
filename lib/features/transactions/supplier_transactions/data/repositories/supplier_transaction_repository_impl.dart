@@ -3,7 +3,7 @@ import 'package:injectable/injectable.dart';
 
 import '../../domain/entities/supplier_transaction.dart';
 import '../../domain/repositories/supplier_transaction_repository.dart';
-import '../database/supplier_transactions_local_datasource.dart';
+import '../datasources/supplier_transactions_local_datasource.dart';
 import '../mappers/supplier_transaction_mapper.dart';
 
 @LazySingleton(as: SupplierTransactionRepository)

@@ -1,10 +1,15 @@
+import 'package:grocery_pos/app/di/injection.dart';
+import 'package:grocery_pos/features/master_data/products/presentation/bloc/products_bloc.dart';
+import 'package:grocery_pos/features/master_data/products/presentation/bloc/products_event.dart';
+import 'package:grocery_pos/features/master_data/products/presentation/bloc/products_state.dart';
+import 'package:grocery_pos/features/master_data/products/domain/entities/catalog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../../app/router/app_navigation.dart';
+import '../../domain/entities/purchase_item.dart';
 import '../../domain/entities/purchase_order.dart';
-import '../../domain/enums/purchase_order.dart';
 import '../bloc/purchase_order_bloc.dart';
 import '../bloc/purchase_order_event.dart';
 import '../bloc/purchase_order_state.dart';
@@ -36,8 +41,8 @@ class _PurchaseOrdersPageState extends State<PurchaseOrdersPage> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
         context.read<PurchaseOrderBloc>().add(
-              const PurchaseOrderEvent.watchRequested(),
-            );
+          const PurchaseOrderEvent.watchRequested(),
+        );
       }
     });
   }
@@ -48,13 +53,12 @@ class _PurchaseOrdersPageState extends State<PurchaseOrdersPage> {
     super.dispose();
   }
 
-  List<PurchaseOrder> _filterOrders(
-    List<PurchaseOrder> orders,
-  ) {
+  List<PurchaseOrder> _filterOrders(List<PurchaseOrder> orders) {
     return orders.where((order) {
       final query = _searchQuery.trim().toLowerCase();
 
-      final matchesSearch = query.isEmpty ||
+      final matchesSearch =
+          query.isEmpty ||
           order.invoiceNumber.toLowerCase().contains(query) ||
           (order.supplierInvoiceNumber ?? '').toLowerCase().contains(query) ||
           order.supplierId.toString().contains(query);
@@ -90,9 +94,7 @@ class _PurchaseOrdersPageState extends State<PurchaseOrdersPage> {
       barrierDismissible: false,
       builder: (_) => BlocProvider.value(
         value: bloc,
-        child: PurchaseOrderFormDialog(
-          order: order,
-        ),
+        child: PurchaseOrderFormDialog(order: order),
       ),
     );
   }
@@ -107,10 +109,7 @@ class _PurchaseOrdersPageState extends State<PurchaseOrdersPage> {
 
   Future<void> _confirmDelete(PurchaseOrder order) async {
     if (!order.canEdit) {
-      _showMessage(
-        'لا يمكن حذف أمر شراء غير مسودة.',
-        isError: true,
-      );
+      _showMessage('لا يمكن حذف أمر شراء غير مسودة.', isError: true);
       return;
     }
 
@@ -118,9 +117,7 @@ class _PurchaseOrdersPageState extends State<PurchaseOrdersPage> {
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: const Text('حذف أمر الشراء'),
-        content: Text(
-          'هل أنت متأكد من حذف أمر الشراء ${order.invoiceNumber}؟',
-        ),
+        content: Text('هل أنت متأكد من حذف أمر الشراء ${order.invoiceNumber}؟'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
@@ -139,15 +136,12 @@ class _PurchaseOrdersPageState extends State<PurchaseOrdersPage> {
 
     if (confirmed == true && mounted) {
       context.read<PurchaseOrderBloc>().add(
-            PurchaseOrderEvent.deleteRequested(id: order.id),
-          );
+        PurchaseOrderEvent.deleteRequested(id: order.id),
+      );
     }
   }
 
-  void _showMessage(
-    String message, {
-    bool isError = false,
-  }) {
+  void _showMessage(String message, {bool isError = false}) {
     if (!mounted) return;
 
     final messenger = ScaffoldMessenger.of(context);
@@ -179,10 +173,7 @@ class _PurchaseOrdersPageState extends State<PurchaseOrdersPage> {
             }
 
             if (state.errorMessage != null) {
-              _showMessage(
-                state.errorMessage!,
-                isError: true,
-              );
+              _showMessage(state.errorMessage!, isError: true);
             }
           },
           builder: (context, state) {
@@ -196,15 +187,10 @@ class _PurchaseOrdersPageState extends State<PurchaseOrdersPage> {
                 return CustomScrollView(
                   slivers: [
                     SliverPadding(
-                      padding: EdgeInsets.all(
-                        isMobile ? 14 : 24,
-                      ),
+                      padding: EdgeInsets.all(isMobile ? 14 : 24),
                       sliver: SliverList(
                         delegate: SliverChildListDelegate([
-                          _buildHeader(
-                            context,
-                            isMobile,
-                          ),
+                          _buildHeader(context, isMobile),
                           const SizedBox(height: 22),
                           _buildStatistics(
                             context,
@@ -213,23 +199,15 @@ class _PurchaseOrdersPageState extends State<PurchaseOrdersPage> {
                             isTablet,
                           ),
                           const SizedBox(height: 24),
-                          _buildSearchAndFilters(
-                            context,
-                            isMobile,
-                          ),
+                          _buildSearchAndFilters(context, isMobile),
                           const SizedBox(height: 20),
-                          _buildSectionHeader(
-                            context,
-                            orders.length,
-                          ),
+                          _buildSectionHeader(context, orders.length),
                           const SizedBox(height: 14),
                           if (state.status == PurchaseOrderStatusView.loading &&
                               state.orders.isEmpty)
                             const Padding(
                               padding: EdgeInsets.all(60),
-                              child: Center(
-                                child: CircularProgressIndicator(),
-                              ),
+                              child: Center(child: CircularProgressIndicator()),
                             )
                           else if (state.status ==
                                   PurchaseOrderStatusView.failure &&
@@ -240,11 +218,7 @@ class _PurchaseOrdersPageState extends State<PurchaseOrdersPage> {
                           else if (isMobile)
                             _buildMobileOrders(context, orders)
                           else
-                            _buildDesktopOrders(
-                              context,
-                              orders,
-                              isTablet,
-                            ),
+                            _buildDesktopOrders(context, orders, isTablet),
                           const SizedBox(height: 30),
                         ]),
                       ),
@@ -269,10 +243,7 @@ class _PurchaseOrdersPageState extends State<PurchaseOrdersPage> {
   // HEADER
   // =====================================================
 
-  Widget _buildHeader(
-    BuildContext context,
-    bool isMobile,
-  ) {
+  Widget _buildHeader(BuildContext context, bool isMobile) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
 
@@ -317,8 +288,8 @@ class _PurchaseOrdersPageState extends State<PurchaseOrdersPage> {
           tooltip: 'تحديث',
           onPressed: () {
             context.read<PurchaseOrderBloc>().add(
-                  const PurchaseOrderEvent.loadRequested(),
-                );
+              const PurchaseOrderEvent.loadRequested(),
+            );
           },
           icon: const Icon(Icons.refresh_rounded),
         ),
@@ -346,16 +317,20 @@ class _PurchaseOrdersPageState extends State<PurchaseOrdersPage> {
   ) {
     final total = orders.length;
 
-    final drafts =
-        orders.where((e) => e.status == PurchaseOrderStatus.draft).length;
+    final drafts = orders
+        .where((e) => e.status == PurchaseOrderStatus.draft)
+        .length;
 
-    final confirmed =
-        orders.where((e) => e.status == PurchaseOrderStatus.confirmed).length;
+    final confirmed = orders
+        .where((e) => e.status == PurchaseOrderStatus.confirmed)
+        .length;
 
     final received = orders
-        .where((e) =>
-            e.status == PurchaseOrderStatus.received ||
-            e.status == PurchaseOrderStatus.partiallyReceived)
+        .where(
+          (e) =>
+              e.status == PurchaseOrderStatus.received ||
+              e.status == PurchaseOrderStatus.partiallyReceived,
+        )
         .length;
 
     final totalValue = orders.fold<double>(
@@ -429,10 +404,7 @@ class _PurchaseOrdersPageState extends State<PurchaseOrdersPage> {
   // SEARCH AND FILTERS
   // =====================================================
 
-  Widget _buildSearchAndFilters(
-    BuildContext context,
-    bool isMobile,
-  ) {
+  Widget _buildSearchAndFilters(BuildContext context, bool isMobile) {
     final search = TextField(
       controller: _searchController,
       onChanged: (value) {
@@ -461,30 +433,15 @@ class _PurchaseOrdersPageState extends State<PurchaseOrdersPage> {
         prefixIcon: Icon(Icons.filter_list_rounded),
       ),
       items: const [
-        DropdownMenuItem(
-          value: 'all',
-          child: Text('جميع الحالات'),
-        ),
-        DropdownMenuItem(
-          value: 'draft',
-          child: Text('مسودة'),
-        ),
-        DropdownMenuItem(
-          value: 'confirmed',
-          child: Text('مؤكد'),
-        ),
+        DropdownMenuItem(value: 'all', child: Text('جميع الحالات')),
+        DropdownMenuItem(value: 'draft', child: Text('مسودة')),
+        DropdownMenuItem(value: 'confirmed', child: Text('مؤكد')),
         DropdownMenuItem(
           value: 'partiallyReceived',
           child: Text('مستلم جزئياً'),
         ),
-        DropdownMenuItem(
-          value: 'received',
-          child: Text('مستلم بالكامل'),
-        ),
-        DropdownMenuItem(
-          value: 'cancelled',
-          child: Text('ملغي'),
-        ),
+        DropdownMenuItem(value: 'received', child: Text('مستلم بالكامل')),
+        DropdownMenuItem(value: 'cancelled', child: Text('ملغي')),
       ],
       onChanged: (value) {
         setState(() => _statusFilter = value ?? 'all');
@@ -499,22 +456,10 @@ class _PurchaseOrdersPageState extends State<PurchaseOrdersPage> {
         prefixIcon: Icon(Icons.payments_outlined),
       ),
       items: const [
-        DropdownMenuItem(
-          value: 'all',
-          child: Text('جميع حالات الدفع'),
-        ),
-        DropdownMenuItem(
-          value: 'unpaid',
-          child: Text('غير مدفوع'),
-        ),
-        DropdownMenuItem(
-          value: 'partiallyPaid',
-          child: Text('مدفوع جزئياً'),
-        ),
-        DropdownMenuItem(
-          value: 'paid',
-          child: Text('مدفوع بالكامل'),
-        ),
+        DropdownMenuItem(value: 'all', child: Text('جميع حالات الدفع')),
+        DropdownMenuItem(value: 'unpaid', child: Text('غير مدفوع')),
+        DropdownMenuItem(value: 'partiallyPaid', child: Text('مدفوع جزئياً')),
+        DropdownMenuItem(value: 'paid', child: Text('مدفوع بالكامل')),
       ],
       onChanged: (value) {
         setState(() => _paymentFilter = value ?? 'all');
@@ -548,10 +493,7 @@ class _PurchaseOrdersPageState extends State<PurchaseOrdersPage> {
   // SECTION HEADER
   // =====================================================
 
-  Widget _buildSectionHeader(
-    BuildContext context,
-    int count,
-  ) {
+  Widget _buildSectionHeader(BuildContext context, int count) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
 
@@ -566,10 +508,7 @@ class _PurchaseOrdersPageState extends State<PurchaseOrdersPage> {
           ),
         ),
         Container(
-          padding: const EdgeInsets.symmetric(
-            horizontal: 12,
-            vertical: 6,
-          ),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
           decoration: BoxDecoration(
             color: colors.primaryContainer,
             borderRadius: BorderRadius.circular(20),
@@ -591,10 +530,7 @@ class _PurchaseOrdersPageState extends State<PurchaseOrdersPage> {
   // MOBILE ORDERS
   // =====================================================
 
-  Widget _buildMobileOrders(
-    BuildContext context,
-    List<PurchaseOrder> orders,
-  ) {
+  Widget _buildMobileOrders(BuildContext context, List<PurchaseOrder> orders) {
     return Column(
       children: orders.map((order) {
         return Padding(
@@ -653,9 +589,7 @@ class _PurchaseOrdersPageState extends State<PurchaseOrdersPage> {
                 DataCell(
                   Text(
                     order.invoiceNumber,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: const TextStyle(fontWeight: FontWeight.bold),
                   ),
                   onTap: () => _openDetails(order),
                 ),
@@ -675,23 +609,21 @@ class _PurchaseOrdersPageState extends State<PurchaseOrdersPage> {
                   ),
                 ),
                 DataCell(_OrderStatusBadge(status: order.status)),
-                DataCell(
-                  _PaymentStatusBadge(
-                    status: order.paymentStatus,
-                  ),
-                ),
+                DataCell(_PaymentStatusBadge(status: order.paymentStatus)),
                 DataCell(
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       IconButton(
                         tooltip: 'سندات الاستلام',
-                        onPressed: () => AppNavigation.purchaseReceipts(context, order.id),
+                        onPressed: () =>
+                            AppNavigation.purchaseReceipts(context, order.id),
                         icon: const Icon(Icons.move_to_inbox_outlined),
                       ),
                       IconButton(
                         tooltip: 'الدفعات',
-                        onPressed: () => AppNavigation.purchasePayments(context, order.id),
+                        onPressed: () =>
+                            AppNavigation.purchasePayments(context, order.id),
                         icon: const Icon(Icons.payments_outlined),
                       ),
                       IconButton(
@@ -709,10 +641,7 @@ class _PurchaseOrdersPageState extends State<PurchaseOrdersPage> {
                         IconButton(
                           tooltip: 'حذف',
                           onPressed: () => _confirmDelete(order),
-                          icon: Icon(
-                            Icons.delete_outline,
-                            color: colors.error,
-                          ),
+                          icon: Icon(Icons.delete_outline, color: colors.error),
                         ),
                     ],
                   ),
@@ -732,7 +661,8 @@ class _PurchaseOrdersPageState extends State<PurchaseOrdersPage> {
   Widget _buildEmptyState(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
 
-    final hasFilter = _searchQuery.isNotEmpty ||
+    final hasFilter =
+        _searchQuery.isNotEmpty ||
         _statusFilter != 'all' ||
         _paymentFilter != 'all';
 
@@ -753,9 +683,9 @@ class _PurchaseOrdersPageState extends State<PurchaseOrdersPage> {
               hasFilter
                   ? 'لا توجد نتائج مطابقة'
                   : 'لا توجد أوامر شراء حتى الآن',
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
+              style: Theme.of(
+                context,
+              ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
             Text(
@@ -809,8 +739,8 @@ class _PurchaseOrdersPageState extends State<PurchaseOrdersPage> {
             FilledButton.icon(
               onPressed: () {
                 context.read<PurchaseOrderBloc>().add(
-                      const PurchaseOrderEvent.loadRequested(),
-                    );
+                  const PurchaseOrderEvent.loadRequested(),
+                );
               },
               icon: const Icon(Icons.refresh),
               label: const Text('إعادة المحاولة'),
@@ -843,9 +773,7 @@ class _StatisticData {
 class _StatisticCard extends StatelessWidget {
   final _StatisticData data;
 
-  const _StatisticCard({
-    required this.data,
-  });
+  const _StatisticCard({required this.data});
 
   @override
   Widget build(BuildContext context) {
@@ -882,9 +810,9 @@ class _StatisticCard extends StatelessWidget {
             fit: BoxFit.scaleDown,
             child: Text(
               data.value,
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
+              style: Theme.of(
+                context,
+              ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
             ),
           ),
         ],
@@ -966,14 +894,8 @@ class _PurchaseOrderCard extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  _CardInfo(
-                    label: 'التاريخ',
-                    value: _date(order.purchaseDate),
-                  ),
-                  _CardInfo(
-                    label: 'الأصناف',
-                    value: '${order.itemsCount}',
-                  ),
+                  _CardInfo(label: 'التاريخ', value: _date(order.purchaseDate)),
+                  _CardInfo(label: 'الأصناف', value: '${order.itemsCount}'),
                   _CardInfo(
                     label: 'الإجمالي',
                     value: _money(order.total),
@@ -984,14 +906,10 @@ class _PurchaseOrderCard extends StatelessWidget {
               const SizedBox(height: 14),
               Row(
                 children: [
-                  Expanded(
-                    child: _OrderStatusBadge(status: order.status),
-                  ),
+                  Expanded(child: _OrderStatusBadge(status: order.status)),
                   const SizedBox(width: 8),
                   Expanded(
-                    child: _PaymentStatusBadge(
-                      status: order.paymentStatus,
-                    ),
+                    child: _PaymentStatusBadge(status: order.paymentStatus),
                   ),
                 ],
               ),
@@ -1020,10 +938,7 @@ class _PurchaseOrderCard extends StatelessWidget {
                     IconButton(
                       tooltip: 'حذف',
                       onPressed: onDelete,
-                      icon: Icon(
-                        Icons.delete_outline,
-                        color: colors.error,
-                      ),
+                      icon: Icon(Icons.delete_outline, color: colors.error),
                     ),
                 ],
               ),
@@ -1031,12 +946,14 @@ class _PurchaseOrderCard extends StatelessWidget {
                 spacing: 8,
                 children: [
                   TextButton.icon(
-                    onPressed: () => AppNavigation.purchaseReceipts(context, order.id),
+                    onPressed: () =>
+                        AppNavigation.purchaseReceipts(context, order.id),
                     icon: const Icon(Icons.move_to_inbox_outlined),
                     label: const Text('الاستلام'),
                   ),
                   TextButton.icon(
-                    onPressed: () => AppNavigation.purchasePayments(context, order.id),
+                    onPressed: () =>
+                        AppNavigation.purchasePayments(context, order.id),
                     icon: const Icon(Icons.payments_outlined),
                     label: const Text('الدفعات'),
                   ),
@@ -1070,10 +987,7 @@ class _CardInfo extends StatelessWidget {
       children: [
         Text(
           label,
-          style: TextStyle(
-            color: colors.onSurfaceVariant,
-            fontSize: 11,
-          ),
+          style: TextStyle(color: colors.onSurfaceVariant, fontSize: 11),
         ),
         const SizedBox(height: 4),
         Text(
@@ -1096,9 +1010,7 @@ class _CardInfo extends StatelessWidget {
 class _OrderStatusBadge extends StatelessWidget {
   final PurchaseOrderStatus status;
 
-  const _OrderStatusBadge({
-    required this.status,
-  });
+  const _OrderStatusBadge({required this.status});
 
   @override
   Widget build(BuildContext context) {
@@ -1108,17 +1020,14 @@ class _OrderStatusBadge extends StatelessWidget {
       PurchaseOrderStatus.draft => ('مسودة', Colors.orange),
       PurchaseOrderStatus.confirmed => ('مؤكد', Colors.blue),
       PurchaseOrderStatus.partiallyReceived => (
-          'مستلم جزئياً',
-          Colors.deepPurple
-        ),
+        'مستلم جزئياً',
+        Colors.deepPurple,
+      ),
       PurchaseOrderStatus.received => ('مستلم بالكامل', Colors.green),
       PurchaseOrderStatus.cancelled => ('ملغي', colors.error),
     };
 
-    return _StatusContainer(
-      label: data.$1,
-      color: data.$2,
-    );
+    return _StatusContainer(label: data.$1, color: data.$2);
   }
 }
 
@@ -1129,9 +1038,7 @@ class _OrderStatusBadge extends StatelessWidget {
 class _PaymentStatusBadge extends StatelessWidget {
   final PurchasePaymentStatus status;
 
-  const _PaymentStatusBadge({
-    required this.status,
-  });
+  const _PaymentStatusBadge({required this.status});
 
   @override
   Widget build(BuildContext context) {
@@ -1143,10 +1050,7 @@ class _PaymentStatusBadge extends StatelessWidget {
       PurchasePaymentStatus.paid => ('مدفوع', colors.primary),
     };
 
-    return _StatusContainer(
-      label: data.$1,
-      color: data.$2,
-    );
+    return _StatusContainer(label: data.$1, color: data.$2);
   }
 }
 
@@ -1154,18 +1058,12 @@ class _StatusContainer extends StatelessWidget {
   final String label;
   final Color color;
 
-  const _StatusContainer({
-    required this.label,
-    required this.color,
-  });
+  const _StatusContainer({required this.label, required this.color});
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 9,
-        vertical: 6,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.11),
         borderRadius: BorderRadius.circular(9),
@@ -1193,10 +1091,7 @@ class _StatusContainer extends StatelessWidget {
 class PurchaseOrderFormDialog extends StatefulWidget {
   final PurchaseOrder? order;
 
-  const PurchaseOrderFormDialog({
-    super.key,
-    this.order,
-  });
+  const PurchaseOrderFormDialog({super.key, this.order});
 
   @override
   State<PurchaseOrderFormDialog> createState() =>
@@ -1236,21 +1131,15 @@ class _PurchaseOrderFormDialogState extends State<PurchaseOrderFormDialog> {
       text: order?.supplierId.toString() ?? '',
     );
 
-    _invoiceNumber = TextEditingController(
-      text: order?.invoiceNumber ?? '',
-    );
+    _invoiceNumber = TextEditingController(text: order?.invoiceNumber ?? '');
 
     _supplierInvoice = TextEditingController(
       text: order?.supplierInvoiceNumber ?? '',
     );
 
-    _discount = TextEditingController(
-      text: order?.discount.toString() ?? '0',
-    );
+    _discount = TextEditingController(text: order?.discount.toString() ?? '0');
 
-    _tax = TextEditingController(
-      text: order?.tax.toString() ?? '0',
-    );
+    _tax = TextEditingController(text: order?.tax.toString() ?? '0');
 
     _shipping = TextEditingController(
       text: order?.shippingCost.toString() ?? '0',
@@ -1260,17 +1149,11 @@ class _PurchaseOrderFormDialogState extends State<PurchaseOrderFormDialog> {
       text: order?.additionalCost.toString() ?? '0',
     );
 
-    _paid = TextEditingController(
-      text: order?.paidAmount.toString() ?? '0',
-    );
+    _paid = TextEditingController(text: order?.paidAmount.toString() ?? '0');
 
-    _notes = TextEditingController(
-      text: order?.notes ?? '',
-    );
+    _notes = TextEditingController(text: order?.notes ?? '');
 
-    _internalNotes = TextEditingController(
-      text: order?.internalNotes ?? '',
-    );
+    _internalNotes = TextEditingController(text: order?.internalNotes ?? '');
 
     _purchaseDate = order?.purchaseDate ?? DateTime.now();
     _expectedDate = order?.expectedDeliveryDate;
@@ -1298,10 +1181,7 @@ class _PurchaseOrderFormDialogState extends State<PurchaseOrderFormDialog> {
   }
 
   double get _subtotal {
-    return _items.fold<double>(
-      0,
-      (sum, item) => sum + item.total,
-    );
+    return _items.fold<double>(0, (sum, item) => sum + item.total);
   }
 
   double get _total {
@@ -1312,11 +1192,10 @@ class _PurchaseOrderFormDialogState extends State<PurchaseOrderFormDialog> {
         _number(_additional);
   }
 
-  Future<void> _selectDate({
-    required bool expected,
-  }) async {
-    final initial =
-        expected ? (_expectedDate ?? DateTime.now()) : _purchaseDate;
+  Future<void> _selectDate({required bool expected}) async {
+    final initial = expected
+        ? (_expectedDate ?? DateTime.now())
+        : _purchaseDate;
 
     final result = await showDatePicker(
       context: context,
@@ -1350,9 +1229,7 @@ class _PurchaseOrderFormDialogState extends State<PurchaseOrderFormDialog> {
   Future<void> _editItem(int index) async {
     final item = await showDialog<PurchaseItem>(
       context: context,
-      builder: (_) => PurchaseItemFormDialog(
-        item: _items[index],
-      ),
+      builder: (_) => PurchaseItemFormDialog(item: _items[index]),
     );
 
     if (item != null && mounted) {
@@ -1400,13 +1277,11 @@ class _PurchaseOrderFormDialogState extends State<PurchaseOrderFormDialog> {
     final paymentStatus = remaining <= 0
         ? PurchasePaymentStatus.paid
         : paid > 0
-            ? PurchasePaymentStatus.partiallyPaid
-            : PurchasePaymentStatus.unpaid;
+        ? PurchasePaymentStatus.partiallyPaid
+        : PurchasePaymentStatus.unpaid;
 
     final updatedItems = _items.map((item) {
-      return item.copyWith(
-        purchaseOrderId: order?.id ?? 0,
-      );
+      return item.copyWith(purchaseOrderId: order?.id ?? 0);
     }).toList();
 
     final newOrder = PurchaseOrder(
@@ -1452,9 +1327,9 @@ class _PurchaseOrderFormDialogState extends State<PurchaseOrderFormDialog> {
   }
 
   void _showFormMessage(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
   }
 
   @override
@@ -1464,10 +1339,7 @@ class _PurchaseOrderFormDialogState extends State<PurchaseOrderFormDialog> {
     return Dialog(
       insetPadding: const EdgeInsets.all(16),
       child: ConstrainedBox(
-        constraints: const BoxConstraints(
-          maxWidth: 850,
-          maxHeight: 850,
-        ),
+        constraints: const BoxConstraints(maxWidth: 850, maxHeight: 850),
         child: Column(
           children: [
             _DialogHeader(
@@ -1537,9 +1409,7 @@ class _PurchaseOrderFormDialogState extends State<PurchaseOrderFormDialog> {
                               child: _dateField(
                                 label: 'تاريخ الشراء',
                                 date: _purchaseDate,
-                                onTap: () => _selectDate(
-                                  expected: false,
-                                ),
+                                onTap: () => _selectDate(expected: false),
                               ),
                             ),
                             _FormFieldBox(
@@ -1549,9 +1419,7 @@ class _PurchaseOrderFormDialogState extends State<PurchaseOrderFormDialog> {
                               child: _dateField(
                                 label: 'موعد التسليم المتوقع',
                                 date: _expectedDate,
-                                onTap: () => _selectDate(
-                                  expected: true,
-                                ),
+                                onTap: () => _selectDate(expected: true),
                                 optional: true,
                               ),
                             ),
@@ -1706,9 +1574,7 @@ class _PurchaseOrderFormDialogState extends State<PurchaseOrderFormDialog> {
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                border: Border(
-                  top: BorderSide(color: colors.outlineVariant),
-                ),
+                border: Border(top: BorderSide(color: colors.outlineVariant)),
               ),
               child: Row(
                 children: [
@@ -1727,14 +1593,10 @@ class _PurchaseOrderFormDialogState extends State<PurchaseOrderFormDialog> {
                           ? const SizedBox(
                               width: 17,
                               height: 17,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                              ),
+                              child: CircularProgressIndicator(strokeWidth: 2),
                             )
                           : const Icon(Icons.save_outlined),
-                      label: Text(
-                        _isEditing ? 'حفظ التعديلات' : 'إنشاء الأمر',
-                      ),
+                      label: Text(_isEditing ? 'حفظ التعديلات' : 'إنشاء الأمر'),
                     ),
                   ),
                 ],
@@ -1758,9 +1620,7 @@ class _PurchaseOrderFormDialogState extends State<PurchaseOrderFormDialog> {
       controller: controller,
       keyboardType: text
           ? TextInputType.text
-          : const TextInputType.numberWithOptions(
-              decimal: true,
-            ),
+          : const TextInputType.numberWithOptions(decimal: true),
       inputFormatters: text
           ? []
           : [
@@ -1768,10 +1628,7 @@ class _PurchaseOrderFormDialogState extends State<PurchaseOrderFormDialog> {
                 RegExp(integer ? r'[0-9]' : r'[0-9.]'),
               ),
             ],
-      decoration: InputDecoration(
-        labelText: label,
-        prefixIcon: Icon(icon),
-      ),
+      decoration: InputDecoration(labelText: label, prefixIcon: Icon(icon)),
       validator: (value) {
         if (!required && (value == null || value.trim().isEmpty)) {
           return null;
@@ -1784,7 +1641,7 @@ class _PurchaseOrderFormDialogState extends State<PurchaseOrderFormDialog> {
         if (!text) {
           final number = double.tryParse(value);
 
-          if (number == null || number < 0) {
+          if (number == null || !number.isFinite || number < 0) {
             return 'أدخل قيمة صحيحة';
           }
 
@@ -1820,9 +1677,7 @@ class _PurchaseOrderFormDialogState extends State<PurchaseOrderFormDialog> {
                 )
               : null,
         ),
-        child: Text(
-          date == null ? 'غير محدد' : _date(date),
-        ),
+        child: Text(date == null ? 'غير محدد' : _date(date)),
       ),
     );
   }
@@ -1835,10 +1690,7 @@ class _PurchaseOrderFormDialogState extends State<PurchaseOrderFormDialog> {
 class PurchaseItemFormDialog extends StatefulWidget {
   final PurchaseItem? item;
 
-  const PurchaseItemFormDialog({
-    super.key,
-    this.item,
-  });
+  const PurchaseItemFormDialog({super.key, this.item});
 
   @override
   State<PurchaseItemFormDialog> createState() => _PurchaseItemFormDialogState();
@@ -1856,6 +1708,102 @@ class _PurchaseItemFormDialogState extends State<PurchaseItemFormDialog> {
   late final TextEditingController _notes;
 
   int? _unitId;
+  bool _decimal = true;
+  final _catalog = getIt<ProductsBloc>()..add(const WatchProducts());
+  void _chooseUnit(PackDraft u) {
+    _unitId = u.id == 0 ? null : u.id;
+    _unitName.text = u.name;
+    _conversion.text = u.factor.toString();
+    _unitPrice.text = u.cost.toStringAsFixed(3);
+  }
+
+  Widget _chooseProduct() => BlocBuilder<ProductsBloc, ProductsState>(
+    bloc: _catalog,
+    builder: (context, state) {
+      final id = int.tryParse(_productId.text);
+      final products = state.products.where((p) => p.isActive || p.id == id);
+      final selected = products.where((p) => p.id == id).firstOrNull;
+      final units = state.index?.units[id] ?? <PackDraft>[];
+      final options = units.isNotEmpty
+          ? units
+          : <PackDraft>[
+              if (selected != null)
+                PackDraft(
+                  name: selected.baseUnit,
+                  cost: selected.costPrice,
+                  base: true,
+                ),
+            ];
+      return Column(
+        children: [
+          DropdownButtonFormField<int>(
+            isExpanded: true,
+            initialValue: selected?.id,
+            decoration: const InputDecoration(labelText: 'المنتج'),
+            items: [
+              for (final p in products)
+                DropdownMenuItem(
+                  value: p.id,
+                  child: Text(p.name, overflow: TextOverflow.ellipsis),
+                ),
+            ],
+            validator: (_) => selected == null ? 'اختر المنتج' : null,
+            onChanged: state.index == null
+                ? null
+                : (value) {
+                    if (value == null) return;
+                    final p = products.firstWhere((p) => p.id == value);
+                    final packs = state.index!.units[value] ?? [];
+                    setState(() {
+                      _productId.text = p.id.toString();
+                      _productName.text = p.name;
+                      _decimal = p.allowDecimalQuantity;
+                      _chooseUnit(
+                        packs.where((u) => u.base).firstOrNull ??
+                            packs.firstOrNull ??
+                            PackDraft(
+                              name: p.baseUnit,
+                              cost: p.costPrice,
+                              base: true,
+                            ),
+                      );
+                    });
+                  },
+          ),
+          const SizedBox(height: 12),
+          DropdownButtonFormField<int>(
+            key: ValueKey((id, _unitId)),
+            isExpanded: true,
+            initialValue: options.any((u) => u.id == (_unitId ?? 0))
+                ? (_unitId ?? 0)
+                : null,
+            decoration: const InputDecoration(labelText: 'وحدة الشراء'),
+            hint: Text(_unitName.text),
+            items: [
+              for (final u in options)
+                DropdownMenuItem(
+                  value: u.id,
+                  child: Text(
+                    u.equivalent(selected?.baseUnit ?? ''),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+            ],
+            onChanged: (v) {
+              if (v != null) {
+                setState(
+                  () => _chooseUnit(options.firstWhere((u) => u.id == v)),
+                );
+              }
+            },
+            validator: (_) => _unitName.text.isEmpty ? 'اختر الوحدة' : null,
+          ),
+          if (selected != null)
+            Text('معامل التحويل ${_conversion.text} • ${selected.baseUnit}'),
+        ],
+      );
+    },
+  );
 
   bool get _editing => widget.item != null;
 
@@ -1865,33 +1813,22 @@ class _PurchaseItemFormDialogState extends State<PurchaseItemFormDialog> {
 
     final item = widget.item;
 
-    _productId = TextEditingController(
-      text: item?.productId.toString() ?? '',
-    );
-    _productName = TextEditingController(
-      text: item?.productName ?? '',
-    );
-    _unitName = TextEditingController(
-      text: item?.unitName ?? '',
-    );
-    _quantity = TextEditingController(
-      text: item?.quantity.toString() ?? '1',
-    );
+    _productId = TextEditingController(text: item?.productId.toString() ?? '');
+    _productName = TextEditingController(text: item?.productName ?? '');
+    _unitName = TextEditingController(text: item?.unitName ?? '');
+    _quantity = TextEditingController(text: item?.quantity.toString() ?? '1');
     _conversion = TextEditingController(
       text: item?.conversionFactor.toString() ?? '1',
     );
-    _unitPrice = TextEditingController(
-      text: item?.unitPrice.toString() ?? '0',
-    );
-    _notes = TextEditingController(
-      text: item?.notes ?? '',
-    );
+    _unitPrice = TextEditingController(text: item?.unitPrice.toString() ?? '0');
+    _notes = TextEditingController(text: item?.notes ?? '');
 
     _unitId = item?.productUnitId;
   }
 
   @override
   void dispose() {
+    _catalog.close();
     _productId.dispose();
     _productName.dispose();
     _unitName.dispose();
@@ -1934,34 +1871,11 @@ class _PurchaseItemFormDialogState extends State<PurchaseItemFormDialog> {
                     onClose: () => Navigator.pop(context),
                   ),
                   const SizedBox(height: 18),
-                  _itemField(
-                    controller: _productId,
-                    label: 'رقم المنتج *',
-                    integer: true,
-                  ),
-                  const SizedBox(height: 12),
-                  _itemField(
-                    controller: _productName,
-                    label: 'اسم المنتج *',
-                    text: true,
-                  ),
-                  const SizedBox(height: 12),
-                  _itemField(
-                    controller: _unitName,
-                    label: 'اسم الوحدة *',
-                    text: true,
-                  ),
+                  _chooseProduct(),
                   const SizedBox(height: 12),
                   _itemField(
                     controller: _quantity,
                     label: 'الكمية *',
-                    decimal: true,
-                    onChanged: (_) => setState(() {}),
-                  ),
-                  const SizedBox(height: 12),
-                  _itemField(
-                    controller: _conversion,
-                    label: 'معامل التحويل *',
                     decimal: true,
                     onChanged: (_) => setState(() {}),
                   ),
@@ -2000,9 +1914,7 @@ class _PurchaseItemFormDialogState extends State<PurchaseItemFormDialog> {
                         child: FilledButton.icon(
                           onPressed: _save,
                           icon: const Icon(Icons.check),
-                          label: Text(
-                            _editing ? 'حفظ' : 'إضافة',
-                          ),
+                          label: Text(_editing ? 'حفظ' : 'إضافة'),
                         ),
                       ),
                     ],
@@ -2028,9 +1940,7 @@ class _PurchaseItemFormDialogState extends State<PurchaseItemFormDialog> {
       controller: controller,
       keyboardType: text
           ? TextInputType.text
-          : const TextInputType.numberWithOptions(
-              decimal: true,
-            ),
+          : const TextInputType.numberWithOptions(decimal: true),
       inputFormatters: text
           ? []
           : [
@@ -2039,9 +1949,7 @@ class _PurchaseItemFormDialogState extends State<PurchaseItemFormDialog> {
               ),
             ],
       onChanged: onChanged,
-      decoration: InputDecoration(
-        labelText: label,
-      ),
+      decoration: InputDecoration(labelText: label),
       validator: (value) {
         if (value == null || value.trim().isEmpty) {
           return 'هذا الحقل مطلوب';
@@ -2050,7 +1958,14 @@ class _PurchaseItemFormDialogState extends State<PurchaseItemFormDialog> {
         if (!text) {
           final number = double.tryParse(value);
 
-          if (number == null || number < 0) {
+          if (label.contains('الكمية') &&
+              !_decimal &&
+              number != null &&
+              number.isFinite &&
+              number != number.truncate()) {
+            return 'هذا المنتج لا يقبل كميات كسرية';
+          }
+          if (number == null || !number.isFinite || number < 0) {
             return 'قيمة غير صحيحة';
           }
 
@@ -2105,10 +2020,7 @@ class _PurchaseItemFormDialogState extends State<PurchaseItemFormDialog> {
 class PurchaseOrderDetailsPage extends StatefulWidget {
   final PurchaseOrder order;
 
-  const PurchaseOrderDetailsPage({
-    super.key,
-    required this.order,
-  });
+  const PurchaseOrderDetailsPage({super.key, required this.order});
 
   @override
   State<PurchaseOrderDetailsPage> createState() =>
@@ -2126,21 +2038,15 @@ class _PurchaseOrderDetailsPageState extends State<PurchaseOrderDetailsPage> {
       final bloc = context.read<PurchaseOrderBloc>();
 
       bloc.add(
-        PurchaseOrderEvent.watchItemsRequested(
-          orderId: widget.order.id,
-        ),
+        PurchaseOrderEvent.watchItemsRequested(orderId: widget.order.id),
       );
 
       bloc.add(
-        PurchaseOrderEvent.loadItemsCountRequested(
-          orderId: widget.order.id,
-        ),
+        PurchaseOrderEvent.loadItemsCountRequested(orderId: widget.order.id),
       );
 
       bloc.add(
-        PurchaseOrderEvent.loadItemsTotalRequested(
-          orderId: widget.order.id,
-        ),
+        PurchaseOrderEvent.loadItemsTotalRequested(orderId: widget.order.id),
       );
     });
   }
@@ -2148,9 +2054,7 @@ class _PurchaseOrderDetailsPageState extends State<PurchaseOrderDetailsPage> {
   void _editOrder() {
     showDialog(
       context: context,
-      builder: (_) => PurchaseOrderFormDialog(
-        order: widget.order,
-      ),
+      builder: (_) => PurchaseOrderFormDialog(order: widget.order),
     );
   }
 
@@ -2167,10 +2071,8 @@ class _PurchaseOrderDetailsPageState extends State<PurchaseOrderDetailsPage> {
 
     if (confirmed && mounted) {
       context.read<PurchaseOrderBloc>().add(
-            PurchaseOrderEvent.deleteItemRequested(
-              id: item.id,
-            ),
-          );
+        PurchaseOrderEvent.deleteItemRequested(id: item.id),
+      );
 
       _refreshStatistics();
     }
@@ -2190,11 +2092,8 @@ class _PurchaseOrderDetailsPageState extends State<PurchaseOrderDetailsPage> {
     if (updated == null || !mounted) return;
 
     context.read<PurchaseOrderBloc>().add(
-          PurchaseOrderEvent.updateItemRequested(
-            id: item.id,
-            item: updated,
-          ),
-        );
+      PurchaseOrderEvent.updateItemRequested(id: item.id, item: updated),
+    );
 
     _refreshStatistics();
   }
@@ -2213,32 +2112,23 @@ class _PurchaseOrderDetailsPageState extends State<PurchaseOrderDetailsPage> {
     if (!confirmed || !mounted) return;
 
     context.read<PurchaseOrderBloc>().add(
-          PurchaseOrderEvent.deleteItemsRequested(
-            orderId: widget.order.id,
-          ),
-        );
+      PurchaseOrderEvent.deleteItemsRequested(orderId: widget.order.id),
+    );
   }
 
   void _refreshStatistics() {
     final bloc = context.read<PurchaseOrderBloc>();
 
     bloc.add(
-      PurchaseOrderEvent.loadItemsCountRequested(
-        orderId: widget.order.id,
-      ),
+      PurchaseOrderEvent.loadItemsCountRequested(orderId: widget.order.id),
     );
 
     bloc.add(
-      PurchaseOrderEvent.loadItemsTotalRequested(
-        orderId: widget.order.id,
-      ),
+      PurchaseOrderEvent.loadItemsTotalRequested(orderId: widget.order.id),
     );
   }
 
-  Future<bool> _confirm(
-    String title,
-    String message,
-  ) async {
+  Future<bool> _confirm(String title, String message) async {
     final result = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
@@ -2261,9 +2151,9 @@ class _PurchaseOrderDetailsPageState extends State<PurchaseOrderDetailsPage> {
   }
 
   void _message(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
   }
 
   @override
@@ -2285,10 +2175,8 @@ class _PurchaseOrderDetailsPageState extends State<PurchaseOrderDetailsPage> {
             tooltip: 'تحديث الأصناف',
             onPressed: () {
               context.read<PurchaseOrderBloc>().add(
-                    PurchaseOrderEvent.loadItemsRequested(
-                      orderId: order.id,
-                    ),
-                  );
+                PurchaseOrderEvent.loadItemsRequested(orderId: order.id),
+              );
             },
             icon: const Icon(Icons.refresh),
           ),
@@ -2313,18 +2201,14 @@ class _PurchaseOrderDetailsPageState extends State<PurchaseOrderDetailsPage> {
                       runSpacing: 10,
                       children: [
                         FilledButton.tonalIcon(
-                          onPressed: () => AppNavigation.purchaseReceipts(
-                            context,
-                            order.id,
-                          ),
+                          onPressed: () =>
+                              AppNavigation.purchaseReceipts(context, order.id),
                           icon: const Icon(Icons.receipt_long_outlined),
                           label: const Text('سندات الاستلام'),
                         ),
                         OutlinedButton.icon(
-                          onPressed: () => AppNavigation.purchasePayments(
-                            context,
-                            order.id,
-                          ),
+                          onPressed: () =>
+                              AppNavigation.purchasePayments(context, order.id),
                           icon: const Icon(Icons.payments_outlined),
                           label: const Text('الدفعات'),
                         ),
@@ -2342,12 +2226,8 @@ class _PurchaseOrderDetailsPageState extends State<PurchaseOrderDetailsPage> {
                         Expanded(
                           child: Text(
                             'أصناف أمر الشراء',
-                            style: Theme.of(context)
-                                .textTheme
-                                .titleMedium
-                                ?.copyWith(
-                                  fontWeight: FontWeight.bold,
-                                ),
+                            style: Theme.of(context).textTheme.titleMedium
+                                ?.copyWith(fontWeight: FontWeight.bold),
                           ),
                         ),
                         if (order.canEdit && state.items.isNotEmpty)
@@ -2425,9 +2305,7 @@ class _PurchaseOrderDetailsPageState extends State<PurchaseOrderDetailsPage> {
 class _DetailsHeader extends StatelessWidget {
   final PurchaseOrder order;
 
-  const _DetailsHeader({
-    required this.order,
-  });
+  const _DetailsHeader({required this.order});
 
   @override
   Widget build(BuildContext context) {
@@ -2462,15 +2340,13 @@ class _DetailsHeader extends StatelessWidget {
               children: [
                 Text(
                   order.invoiceNumber,
-                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
                 ),
                 Text(
                   'المورد رقم ${order.supplierId}',
-                  style: TextStyle(
-                    color: colors.onSurfaceVariant,
-                  ),
+                  style: TextStyle(color: colors.onSurfaceVariant),
                 ),
               ],
             ),
@@ -2495,9 +2371,7 @@ class _DetailsHeader extends StatelessWidget {
 class _OrderInformationCard extends StatelessWidget {
   final PurchaseOrder order;
 
-  const _OrderInformationCard({
-    required this.order,
-  });
+  const _OrderInformationCard({required this.order});
 
   @override
   Widget build(BuildContext context) {
@@ -2508,32 +2382,20 @@ class _OrderInformationCard extends StatelessWidget {
         spacing: 30,
         runSpacing: 20,
         children: [
-          _DetailValue(
-            label: 'رقم الفاتورة',
-            value: order.invoiceNumber,
-          ),
+          _DetailValue(label: 'رقم الفاتورة', value: order.invoiceNumber),
           _DetailValue(
             label: 'فاتورة المورد',
             value: order.supplierInvoiceNumber ?? '-',
           ),
-          _DetailValue(
-            label: 'رقم المورد',
-            value: '${order.supplierId}',
-          ),
-          _DetailValue(
-            label: 'تاريخ الشراء',
-            value: _date(order.purchaseDate),
-          ),
+          _DetailValue(label: 'رقم المورد', value: '${order.supplierId}'),
+          _DetailValue(label: 'تاريخ الشراء', value: _date(order.purchaseDate)),
           _DetailValue(
             label: 'التسليم المتوقع',
             value: order.expectedDeliveryDate == null
                 ? '-'
                 : _date(order.expectedDeliveryDate!),
           ),
-          _DetailValue(
-            label: 'تاريخ الإنشاء',
-            value: _date(order.createdAt),
-          ),
+          _DetailValue(label: 'تاريخ الإنشاء', value: _date(order.createdAt)),
         ],
       ),
     );
@@ -2580,11 +2442,7 @@ class _DetailsStatistics extends StatelessWidget {
           itemBuilder: (context, index) {
             final item = values[index];
 
-            return _DetailMetric(
-              title: item.$1,
-              value: item.$2,
-              icon: item.$3,
-            );
+            return _DetailMetric(title: item.$1, value: item.$2, icon: item.$3);
           },
         );
       },
@@ -2624,9 +2482,7 @@ class _DetailsItemCard extends StatelessWidget {
                 Expanded(
                   child: Text(
                     item.productName,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: const TextStyle(fontWeight: FontWeight.bold),
                   ),
                 ),
                 if (canEdit) ...[
@@ -2636,10 +2492,7 @@ class _DetailsItemCard extends StatelessWidget {
                   ),
                   IconButton(
                     onPressed: onDelete,
-                    icon: Icon(
-                      Icons.delete_outline,
-                      color: colors.error,
-                    ),
+                    icon: Icon(Icons.delete_outline, color: colors.error),
                   ),
                 ],
               ],
@@ -2647,16 +2500,10 @@ class _DetailsItemCard extends StatelessWidget {
             const SizedBox(height: 8),
             Text(
               'المنتج #${item.productId}  •  ${item.unitName}',
-              style: TextStyle(
-                color: colors.onSurfaceVariant,
-                fontSize: 12,
-              ),
+              style: TextStyle(color: colors.onSurfaceVariant, fontSize: 12),
             ),
             const Divider(height: 22),
-            _ItemDetailRow(
-              label: 'الكمية',
-              value: _numberText(item.quantity),
-            ),
+            _ItemDetailRow(label: 'الكمية', value: _numberText(item.quantity)),
             _ItemDetailRow(
               label: 'معامل التحويل',
               value: _numberText(item.conversionFactor),
@@ -2665,10 +2512,7 @@ class _DetailsItemCard extends StatelessWidget {
               label: 'الكمية الأساسية',
               value: _numberText(item.baseQuantity),
             ),
-            _ItemDetailRow(
-              label: 'سعر الوحدة',
-              value: _money(item.unitPrice),
-            ),
+            _ItemDetailRow(label: 'سعر الوحدة', value: _money(item.unitPrice)),
             _ItemDetailRow(
               label: 'تكلفة الوحدة الأساسية',
               value: _money(item.baseUnitCost),
@@ -2743,9 +2587,7 @@ class _DetailsItemsTable extends StatelessWidget {
                 DataCell(
                   Text(
                     _money(item.total),
-                    style: const TextStyle(
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: const TextStyle(fontWeight: FontWeight.bold),
                   ),
                 ),
                 if (canEdit)
@@ -2758,10 +2600,7 @@ class _DetailsItemsTable extends StatelessWidget {
                         ),
                         IconButton(
                           onPressed: () => onDelete(item),
-                          icon: Icon(
-                            Icons.delete_outline,
-                            color: colors.error,
-                          ),
+                          icon: Icon(Icons.delete_outline, color: colors.error),
                         ),
                       ],
                     ),
@@ -2782,9 +2621,7 @@ class _DetailsItemsTable extends StatelessWidget {
 class _NotesCard extends StatelessWidget {
   final PurchaseOrder order;
 
-  const _NotesCard({
-    required this.order,
-  });
+  const _NotesCard({required this.order});
 
   @override
   Widget build(BuildContext context) {
@@ -2845,25 +2682,19 @@ class _DialogHeader extends StatelessWidget {
             children: [
               Text(
                 title,
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
+                style: Theme.of(
+                  context,
+                ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 4),
               Text(
                 subtitle,
-                style: TextStyle(
-                  color: colors.onSurfaceVariant,
-                  fontSize: 12,
-                ),
+                style: TextStyle(color: colors.onSurfaceVariant, fontSize: 12),
               ),
             ],
           ),
         ),
-        IconButton(
-          onPressed: onClose,
-          icon: const Icon(Icons.close_rounded),
-        ),
+        IconButton(onPressed: onClose, icon: const Icon(Icons.close_rounded)),
       ],
     );
   }
@@ -2873,10 +2704,7 @@ class _FormSectionTitle extends StatelessWidget {
   final String title;
   final IconData icon;
 
-  const _FormSectionTitle({
-    required this.title,
-    required this.icon,
-  });
+  const _FormSectionTitle({required this.title, required this.icon});
 
   @override
   Widget build(BuildContext context) {
@@ -2888,10 +2716,7 @@ class _FormSectionTitle extends StatelessWidget {
         const SizedBox(width: 9),
         Text(
           title,
-          style: const TextStyle(
-            fontWeight: FontWeight.bold,
-            fontSize: 15,
-          ),
+          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
         ),
       ],
     );
@@ -2902,26 +2727,18 @@ class _FormFieldBox extends StatelessWidget {
   final double width;
   final Widget child;
 
-  const _FormFieldBox({
-    required this.width,
-    required this.child,
-  });
+  const _FormFieldBox({required this.width, required this.child});
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: width,
-      child: child,
-    );
+    return SizedBox(width: width, child: child);
   }
 }
 
 class _EmptyItems extends StatelessWidget {
   final VoidCallback? onAdd;
 
-  const _EmptyItems({
-    this.onAdd,
-  });
+  const _EmptyItems({this.onAdd});
 
   @override
   Widget build(BuildContext context) {
@@ -2933,9 +2750,7 @@ class _EmptyItems extends StatelessWidget {
       decoration: BoxDecoration(
         color: colors.surfaceContainerLow,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: colors.outlineVariant,
-        ),
+        border: Border.all(color: colors.outlineVariant),
       ),
       child: Column(
         children: [
@@ -3038,22 +2853,10 @@ class _OrderTotalsPanel extends StatelessWidget {
             label: 'الإجمالي قبل التكاليف',
             value: _money(subtotal),
           ),
-          _ItemDetailRow(
-            label: 'الخصم',
-            value: _money(discount),
-          ),
-          _ItemDetailRow(
-            label: 'الضريبة',
-            value: _money(tax),
-          ),
-          _ItemDetailRow(
-            label: 'الشحن',
-            value: _money(shipping),
-          ),
-          _ItemDetailRow(
-            label: 'تكاليف إضافية',
-            value: _money(additional),
-          ),
+          _ItemDetailRow(label: 'الخصم', value: _money(discount)),
+          _ItemDetailRow(label: 'الضريبة', value: _money(tax)),
+          _ItemDetailRow(label: 'الشحن', value: _money(shipping)),
+          _ItemDetailRow(label: 'تكاليف إضافية', value: _money(additional)),
           const Divider(height: 25),
           _ItemDetailRow(
             label: 'الإجمالي النهائي',
@@ -3063,10 +2866,7 @@ class _OrderTotalsPanel extends StatelessWidget {
           ),
           if (paid != null) ...[
             const SizedBox(height: 8),
-            _ItemDetailRow(
-              label: 'المبلغ المدفوع',
-              value: _money(paid!),
-            ),
+            _ItemDetailRow(label: 'المبلغ المدفوع', value: _money(paid!)),
           ],
           const SizedBox(height: 8),
           _ItemDetailRow(
@@ -3106,10 +2906,7 @@ class _DetailsSection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _FormSectionTitle(
-            title: title,
-            icon: icon,
-          ),
+          _FormSectionTitle(title: title, icon: icon),
           const SizedBox(height: 20),
           child,
         ],
@@ -3122,10 +2919,7 @@ class _DetailValue extends StatelessWidget {
   final String label;
   final String value;
 
-  const _DetailValue({
-    required this.label,
-    required this.value,
-  });
+  const _DetailValue({required this.label, required this.value});
 
   @override
   Widget build(BuildContext context) {
@@ -3142,12 +2936,7 @@ class _DetailValue extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 5),
-          Text(
-            value,
-            style: const TextStyle(
-              fontWeight: FontWeight.bold,
-            ),
-          ),
+          Text(value, style: const TextStyle(fontWeight: FontWeight.bold)),
         ],
       ),
     );
@@ -3195,9 +2984,7 @@ class _DetailMetric extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   value,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
               ],
             ),

@@ -8,7 +8,7 @@ import '../../domain/entities/sale_item.dart';
 import '../../domain/entities/sale_payment.dart';
 import '../../domain/repositories/sales_repository.dart';
 
-import '../database/sales_local_data_source.dart';
+import '../datasources/sales_local_data_source.dart';
 import '../mappers/sale_mapper.dart';
 import '../mappers/sale_item_mapper.dart';
 import '../mappers/sale_payment_mapper.dart';

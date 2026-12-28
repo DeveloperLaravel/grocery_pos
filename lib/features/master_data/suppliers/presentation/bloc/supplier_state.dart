@@ -21,6 +21,7 @@ abstract class SupplierState with _$SupplierState {
     // =========================================================
 
     SupplierListQuery? currentQuery,
+    String? typeFilter,
     SupplierWatchQuery? currentWatchQuery,
     @Default('') String currentSearchQuery,
 

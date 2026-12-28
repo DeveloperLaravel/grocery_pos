@@ -45,13 +45,14 @@ class _PosTerminalFormDialogState extends State<PosTerminalFormDialog> {
   bool _applied = false;
   String? _status;
   final _suggested = <TextEditingController, String>{};
+  bool _link = false;
   void _detect() {
     _pending = true;
     _blocked = false;
     _status = null;
     _device.add(
       DetectTerminalDevice(
-        editingId: widget.terminal?.id,
+        editingId: _link ? null : widget.terminal?.id,
         savedId: widget.terminal?.deviceId,
       ),
     );
@@ -63,6 +64,13 @@ class _PosTerminalFormDialogState extends State<PosTerminalFormDialog> {
       _pending = false;
       _blocked = state.blocked;
       _status = state.message;
+      if (_storeIdController.text.isEmpty && state.stores.length == 1) {
+        _storeIdController.text = state.stores.single.id.toString();
+      }
+      if (_link && state.blocked) {
+        _link = false;
+        return;
+      }
       final d = state.device;
       if (d == null) return;
       _applied = true;
@@ -177,9 +185,9 @@ class _PosTerminalFormDialogState extends State<PosTerminalFormDialog> {
 
     final storeId = int.tryParse(_storeIdController.text.trim());
 
-    if (storeId == null || storeId <= 0) {
+    if (storeId == null || !_device.state.stores.any((s) => s.id == storeId)) {
       ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('رقم المتجر غير صحيح')));
+          .showSnackBar(const SnackBar(content: Text('اختر مخزنًا نشطًا')));
       return;
     }
 
@@ -336,6 +344,21 @@ class _PosTerminalFormDialogState extends State<PosTerminalFormDialog> {
                                   if (!_pending && !_saving)
                                     Wrap(
                                       children: [
+                                        if (_isEditing &&
+                                            !_applied &&
+                                            !_manual &&
+                                            (widget.terminal?.deviceId ?? '')
+                                                .trim()
+                                                .isEmpty)
+                                          TextButton(
+                                            onPressed: () => setState(() {
+                                              _link = true;
+                                              _detect();
+                                            }),
+                                            child: const Text(
+                                              'ربط بهذا الجهاز عند الحفظ',
+                                            ),
+                                          ),
                                         if (!_manual && _blocked)
                                           TextButton(
                                             onPressed: () => setState(_detect),
@@ -377,12 +400,53 @@ class _PosTerminalFormDialogState extends State<PosTerminalFormDialog> {
                             const SizedBox(height: 16),
                             _sectionTitle('المعلومات الأساسية'),
                             const SizedBox(height: 14),
-                            _field(
-                              controller: _storeIdController,
-                              label: 'رقم المتجر',
-                              icon: Icons.store_rounded,
-                              required: true,
-                              keyboardType: TextInputType.number,
+                            BlocBuilder<
+                              TerminalDeviceBloc,
+                              TerminalDeviceState
+                            >(
+                              bloc: _device,
+                              builder: (context, state) {
+                                if (state.loading) {
+                                  return const LinearProgressIndicator();
+                                }
+                                final value = int.tryParse(
+                                  _storeIdController.text,
+                                );
+                                final valid = state.stores.any(
+                                  (s) => s.id == value,
+                                );
+                                if (state.stores.isEmpty) {
+                                  return Text(
+                                    'لا يوجد مخزن متاح. راجع المخازن النشطة ثم أعد فتح النموذج.',
+                                    style: TextStyle(color: colors.error),
+                                  );
+                                }
+                                return DropdownButtonFormField<int>(
+                                  key: ValueKey((value, state.stores.length)),
+                                  initialValue: valid ? value : null,
+                                  isExpanded: true,
+                                  decoration: const InputDecoration(
+                                    labelText: 'المخزن النشط',
+                                    prefixIcon: Icon(Icons.store_rounded),
+                                  ),
+                                  items: [
+                                    for (final store in state.stores)
+                                      DropdownMenuItem(
+                                        value: store.id,
+                                        child: Text(
+                                          store.label,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ),
+                                  ],
+                                  validator: (id) =>
+                                      id == null ? 'اختر مخزنًا نشطًا' : null,
+                                  onChanged: _saving
+                                      ? null
+                                      : (id) => _storeIdController.text =
+                                            id?.toString() ?? '',
+                                );
+                              },
                             ),
                             const SizedBox(height: 14),
                             _field(
@@ -404,7 +468,9 @@ class _PosTerminalFormDialogState extends State<PosTerminalFormDialog> {
                             const SizedBox(height: 14),
                             _field(
                               controller: _deviceIdController,
-                              enabled: !_pending && (_manual || !_applied),
+                              enabled:
+                                  !_pending &&
+                                  (_manual || (!_applied && !_isEditing)),
                               label: 'معرّف الجهاز',
                               icon: Icons.fingerprint_rounded,
                             ),

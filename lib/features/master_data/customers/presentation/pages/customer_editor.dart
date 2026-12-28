@@ -1,6 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import '../customer/editor_models.dart';
-import '../customer/customer_editor_bloc.dart';
+import '../bloc/editor_models.dart';
+import '../bloc/customer_editor_bloc.dart';
 import 'package:flutter/material.dart';
 import 'package:grocery_pos/app/di/injection.dart';
 

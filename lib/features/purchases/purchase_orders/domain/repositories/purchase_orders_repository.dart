@@ -1,7 +1,7 @@
 import 'package:fpdart/fpdart.dart';
 
+import '../entities/purchase_item.dart';
 import '../entities/purchase_order.dart';
-import '../enums/purchase_order.dart';
 
 abstract class PurchaseOrderRepository {
   // Orders

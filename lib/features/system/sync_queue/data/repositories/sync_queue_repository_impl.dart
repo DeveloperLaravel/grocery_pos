@@ -3,7 +3,7 @@ import 'package:injectable/injectable.dart';
 
 import '../../domain/entities/sync_queue.dart';
 import '../../domain/repositories/sync_queue_repository.dart';
-import '../database/sync_queue_local_datasource_impl.dart';
+import '../datasources/sync_queue_local_datasource_impl.dart';
 import '../mappers/sync_queue_mapper.dart';
 
 @LazySingleton(as: SyncQueueRepository)

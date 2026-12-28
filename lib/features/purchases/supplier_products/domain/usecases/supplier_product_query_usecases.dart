@@ -1,8 +1,8 @@
 import 'package:fpdart/fpdart.dart';
 import 'package:injectable/injectable.dart';
 
-import '../../domain/entities/supplier_product.dart';
-import '../../domain/repositories/supplier_products_repository.dart';
+import '../entities/supplier_product.dart';
+import '../repositories/supplier_products_repository.dart';
 
 @lazySingleton
 class SupplierProductQueryUseCases {

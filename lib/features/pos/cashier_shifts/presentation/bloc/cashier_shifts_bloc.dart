@@ -1,4 +1,7 @@
+import '../../domain/entities/shift_input.dart';
 import '../../domain/repositories/shift_directory.dart';
+import '../../domain/usecases/resolve_shift_desk.dart';
+import '../../domain/usecases/read_shift_directory.dart';
 
 import 'dart:async';
 
@@ -28,9 +31,74 @@ class CashierShiftsBloc extends Bloc<CashierShiftsEvent, CashierShiftsState> {
   final CloseCashierShift _closeCashierShift;
   final CancelCashierShift _cancelCashierShift;
 
-  final ShiftDirectory _directory;
+  ShiftSelection selection({int? terminalId}) => resolveShiftDesk(
+    state.desks,
+    terminalId: terminalId,
+    registerId: state.selectedRegisterId,
+  );
+
+  bool submitInput(
+    ShiftInput input, {
+    CashierShift? shift,
+    ShiftDesk? desk,
+    bool cancel = false,
+  }) {
+    if (_busy || isClosed) return false;
+    if (shift == null) {
+      final employee = ShiftInput.employee(input.cashier);
+      final cash = input.cash;
+      if (employee == null ||
+          cash == null ||
+          desk == null ||
+          !desk.active ||
+          state.directoryLoading ||
+          state.directoryError != null) {
+        return false;
+      }
+      add(
+        CashierShiftsEvent.open(
+          registerId: desk.registerId,
+          terminalId: desk.terminalId,
+          cashierId: employee,
+          openedBy: employee,
+          openingCash: cash,
+          openingNote: input.memo,
+        ),
+      );
+    } else if (cancel) {
+      final reason = input.memo;
+      if (reason == null) return false;
+      add(CashierShiftsEvent.cancel(shiftId: shift.id, reason: reason));
+    } else {
+      if (!ShiftInput.validMoney(
+        input.amount,
+        optional: !requiresCount(shift.registerId),
+      )) {
+        return false;
+      }
+      add(
+        CashierShiftsEvent.close(
+          shiftId: shift.id,
+          countedCash: input.cash,
+          closedBy: shift.cashierId,
+          closingNote: input.memo,
+        ),
+      );
+    }
+    return true;
+  }
+
+  bool requiresCount(int? registerId) =>
+      state.desks
+          .where((d) => d.registerId == registerId)
+          .firstOrNull
+          ?.requireCount ??
+      true;
+
+  final ReadShiftDirectory _directory;
+  final ResolveShiftDesk resolveShiftDesk;
   int _generation = 0;
-  bool get _busy => state.isOpening || state.isClosing || state.isCancelling;
+  bool get _busy => state.mutating;
   StreamSubscription<List<CashierShift>>? _subscription;
 
   CashierShiftsBloc(
@@ -42,13 +110,23 @@ class CashierShiftsBloc extends Bloc<CashierShiftsEvent, CashierShiftsState> {
     this._closeCashierShift,
     this._cancelCashierShift,
     this._directory,
+    this.resolveShiftDesk,
   ) : super(const CashierShiftsState()) {
+    on<SelectShiftRegister>((event, emit) {
+      if (!_busy) emit(state.copyWith(selectedRegisterId: event.id));
+    });
     on<LoadShiftDirectory>((event, emit) async {
       if (state.directoryLoading) return;
       emit(state.copyWith(directoryLoading: true, directoryError: null));
       try {
-        final items = await _directory.read();
-        emit(state.copyWith(directoryLoading: false, desks: items));
+        final items = await _directory();
+        emit(
+          state.copyWith(
+            directoryLoading: false,
+            desks: items.desks,
+            setup: items.setup,
+          ),
+        );
       } catch (_) {
         emit(
           state.copyWith(

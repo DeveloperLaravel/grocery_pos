@@ -2,8 +2,8 @@ import 'package:grocery_pos/features/sales/presentation/bloc/checkout_bloc.dart'
 import 'package:grocery_pos/features/sales/presentation/bloc/checkout_models.dart';
 import 'package:grocery_pos/features/sales/domain/usecases/counter_checkout.dart';
 import 'package:grocery_pos/features/sales/data/repositories/drift_checkout_repository.dart';
-import 'package:grocery_pos/features/master_data/customers/presentation/customer/editor_models.dart';
-import 'package:grocery_pos/features/master_data/customers/presentation/customer/customer_editor_bloc.dart';
+import 'package:grocery_pos/features/master_data/customers/presentation/bloc/editor_models.dart';
+import 'package:grocery_pos/features/master_data/customers/presentation/bloc/customer_editor_bloc.dart';
 import 'package:grocery_pos/features/master_data/customers/domain/usecases/save_profile.dart';
 import 'package:grocery_pos/features/master_data/customers/data/repositories/drift_customer_profile.dart';
 import 'dart:async';
@@ -15,7 +15,7 @@ import 'package:grocery_pos/core/database/app_database.dart';
 import 'package:grocery_pos/core/printer/pdf_receipt_service.dart';
 import 'package:grocery_pos/features/sales/data/mappers/sale_mapper.dart';
 import 'package:grocery_pos/features/sales/data/mappers/sale_item_mapper.dart';
-
+import 'package:grocery_pos/features/master_data/customers/data/datasources/profile_source.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   Timer.periodic(const Duration(milliseconds: 50), (_) {});
@@ -155,8 +155,13 @@ Future<void> checkSale() async {
         'stock rollback',
       );
     }
-
-    final editor = CustomerEditorBloc(SaveProfile(DriftCustomerProfile(db)));
+final editor = CustomerEditorBloc(
+  SaveProfile(
+    DriftCustomerProfile(
+      ProfileSource(db),
+    ),
+  ),
+);
     editor.add(
       SaveCustomerProfile(
         id: c,

@@ -6,7 +6,6 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../data/models/product_image_model.dart';
 import '../../domain/entities/product_image.dart';
 import '../bloc/product_images_bloc.dart';
 import '../bloc/product_images_event.dart';
@@ -348,7 +347,7 @@ class _ProductImagesViewState extends State<_ProductImagesView> {
 
         final now = DateTime.now();
 
-        final image = ProductImageModel(
+        final image = ProductImageDraft(
           id: 0,
           productId: widget.productId,
           imagePath: path,
@@ -382,7 +381,7 @@ class _ProductImagesViewState extends State<_ProductImagesView> {
   // =====================================================
 
   Future<void> _editImage(ProductImage image) async {
-    final result = await showDialog<ProductImageModel>(
+    final result = await showDialog<ProductImageDraft>(
       context: context,
       builder: (_) => _EditProductImageDialog(image: image),
     );
@@ -742,7 +741,7 @@ class _EditProductImageDialogState extends State<_EditProductImageDialog> {
       return;
     }
 
-    final updated = ProductImageModel(
+    final updated = ProductImageDraft(
       id: widget.image.id,
       productId: widget.image.productId,
       imagePath: replacement ?? widget.image.imagePath,

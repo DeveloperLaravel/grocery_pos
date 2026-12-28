@@ -3,7 +3,7 @@ import 'package:injectable/injectable.dart';
 import '../../domain/entities/coupon_usage.dart';
 import '../../domain/entities/coupon_usage_input.dart';
 import '../../domain/repositories/coupon_usage_repository.dart';
-import '../database/coupon_usages_local_datasource.dart';
+import '../datasources/coupon_usages_local_datasource.dart';
 import '../mappers/coupon_usage_mapper.dart';
 import '../models/coupon_usage_model.dart';
 

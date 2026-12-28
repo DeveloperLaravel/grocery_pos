@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../domain/entities/purchase_payment.dart';
-import '../../presentation/bloc/purchase_payment_bloc.dart';
-import '../../presentation/bloc/purchase_payment_event.dart';
+import '../bloc/purchase_payment_bloc.dart';
+import '../bloc/purchase_payment_event.dart';
 import '../bloc/purchase_payment_state.dart';
 
 class PurchasePaymentPage extends StatelessWidget {

@@ -1,7 +1,7 @@
 import 'package:fpdart/fpdart.dart';
 import 'package:injectable/injectable.dart';
 
-import '../enums/purchase_order.dart';
+import '../entities/purchase_order.dart';
 import '../repositories/purchase_orders_repository.dart';
 
 @lazySingleton

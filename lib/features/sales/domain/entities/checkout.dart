@@ -17,6 +17,13 @@ typedef CounterItem = ({
   String baseUnit,
   double salePrice,
 });
+typedef SalePack = ({
+  int product,
+  int? unit,
+  double factor,
+  bool decimal,
+  bool preferred,
+});
 typedef RegisterRules = ({
   bool allowCreditSales,
   bool allowDiscount,
@@ -42,7 +49,8 @@ abstract class Checkout with _$Checkout {
     required Map<int, CounterItem> products,
     required Map<String, int> codes,
     required Map<int, double> stocks,
-    @Default({}) Map<int, int> basket,
+    @Default({}) Map<int, num> basket,
+    @Default({}) Map<int, SalePack> packs,
     int? client,
     @Default('0') String discount,
     @Default('0') String tax,
@@ -51,22 +59,40 @@ abstract class Checkout with _$Checkout {
     @Default(true) bool autoSearchBarcode,
   }) = _Checkout;
   RegisterRules? get settings => session.settings;
-  int lineTotal(int id) => millimes(products[id]!.salePrice) * basket[id]!;
-  int get itemCount => basket.values.fold<int>(0, (sum, qty) => sum + qty);
-  double available(int id) => (stocks[id] ?? 0) - (basket[id] ?? 0);
-  bool canAdd(int id) => products.containsKey(id) && available(id) >= 1;
-  bool get hasValidAmounts => readMoney(discount) != null &&
-      readMoney(tax) != null && readMoney(tender) != null;
-  bool get needsReview => confirmBeforeSale || client != null ||
-      calc.due != 0 || calc.change != 0 || readMoney(discount) != 0 ||
+  int productOf(int id) => packs[id]?.product ?? id;
+  double factor(int id) => packs[id]?.factor ?? 1;
+  double requiredBase(int product) => basket.entries
+      .where((e) => productOf(e.key) == product)
+      .fold<double>(0, (sum, e) => sum + factor(e.key) * e.value);
+  int lineTotal(int id) =>
+      (millimes(products[id]!.salePrice) * basket[id]!).round();
+  num get itemCount => basket.values.fold<num>(0, (sum, qty) => sum + qty);
+  double available(int id) =>
+      ((stocks[productOf(id)] ?? 0) - requiredBase(productOf(id))) / factor(id);
+  bool canAdd(int id) =>
+      products.containsKey(id) &&
+      (packs[id]?.decimal == true ? available(id) > 0 : available(id) >= 1);
+  bool get hasValidAmounts =>
+      readMoney(discount) != null &&
+      readMoney(tax) != null &&
+      readMoney(tender) != null;
+  bool get needsReview =>
+      confirmBeforeSale ||
+      client != null ||
+      calc.due != 0 ||
+      calc.change != 0 ||
+      readMoney(discount) != 0 ||
       readMoney(tax) != 0;
-  Checkout change(int id, int delta) {
+  Checkout change(int id, num delta) {
     if (!products.containsKey(id)) throw StateError('المنتج غير متاح');
     final n = (basket[id] ?? 0) + delta;
-    if (n > (stocks[id] ?? 0)) {
+    if (!n.isFinite || (packs[id]?.decimal != true && n != n.truncate())) {
+      throw StateError('هذه الوحدة لا تقبل الكسور');
+    }
+    if (delta > available(id) + 1e-9) {
       throw StateError('الكمية تتجاوز المتاح في المخزن');
     }
-    final items = Map<int, int>.of(basket);
+    final items = Map<int, num>.of(basket);
     if (n <= 0) {
       items.remove(id);
     } else {
@@ -76,10 +102,7 @@ abstract class Checkout with _$Checkout {
   }
 
   Buyer? get buyer => people[client];
-  int get gross => basket.entries.fold<int>(
-    0,
-    (s, e) => s + millimes(products[e.key]!.salePrice) * e.value,
-  );
+  int get gross => basket.entries.fold<int>(0, (s, e) => s + lineTotal(e.key));
   int get total => gross - (readMoney(discount) ?? 0) + (readMoney(tax) ?? 0);
   CheckoutTotals get calc => CheckoutTotals(
     total: total < 0 ? 0 : total,

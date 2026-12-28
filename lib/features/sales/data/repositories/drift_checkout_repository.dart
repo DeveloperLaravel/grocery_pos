@@ -26,8 +26,9 @@ class DriftCheckoutRepository implements CheckoutRepository {
     for (final c in await db.select(db.customers).get())
       if (c.isActive) c.id: _buyer(c),
   };
-  Future<({CheckoutSession session, bool confirm, bool barcode})>
-      _session(int shiftId) async {
+  Future<({CheckoutSession session, bool confirm, bool barcode})> _session(
+    int shiftId,
+  ) async {
     final s = await (db.select(
       db.cashierShifts,
     )..where((r) => r.id.equals(shiftId))).getSingle();
@@ -84,24 +85,65 @@ class DriftCheckoutRepository implements CheckoutRepository {
         if (r.isActive && r.availableQuantity > 0)
           r.productId: r.availableQuantity,
     };
-    final products = {
-      for (final p in await db.select(db.products).get())
-        if (p.isActive && stocks.containsKey(p.id) && p.salePrice > 0)
-          p.id: _item(p),
-    };
-    final base = {
-      for (final u in await db.select(db.productUnits).get())
-        if (u.isActive && u.isBaseUnit && u.conversionFactor == 1) u.id,
-    };
-    final codes = {
-      for (final b in await db.select(db.productBarcodes).get())
-        if (b.isActive &&
-            products.containsKey(b.productId) &&
-            (b.productUnitId == null || base.contains(b.productUnitId)))
-          b.barcode: b.productId,
-    };
-
+    final products = <int, CounterItem>{};
+    final packs = <int, SalePack>{};
+    final byProduct = <int, List<ProductUnitDb>>{};
+    final unitKeys = <int, int>{}, defaults = <int, int>{};
+    for (final u in await db.select(db.productUnits).get()) {
+      (byProduct[u.productId] ??= []).add(u);
+    }
+    for (final p in await db.select(db.products).get()) {
+      if (!p.isActive || !stocks.containsKey(p.id)) continue;
+      final units = byProduct[p.id] ?? [];
+      final sellable = units.where(
+        (u) => u.isActive && u.salePrice > 0 && u.conversionFactor > 0,
+      );
+      if (units.isEmpty && p.salePrice > 0) {
+        products[p.id] = _item(p);
+        defaults[p.id] = p.id;
+        packs[p.id] = (
+          product: p.id,
+          unit: null,
+          factor: 1.0,
+          decimal: p.allowDecimalQuantity,
+          preferred: true,
+        );
+      }
+      final preferred =
+          sellable.where((u) => u.isDefault).firstOrNull ??
+          sellable.where((u) => u.isBaseUnit).firstOrNull ??
+          sellable.firstOrNull;
+      for (final u in sellable) {
+        // Product keys are positive. Alternate units use a separate key space.
+        final key = u == preferred ? p.id : -u.id;
+        if (u == preferred) defaults[p.id] = key;
+        unitKeys[u.id] = key;
+        products[key] = (
+          id: key,
+          name: p.name,
+          baseUnit: u.unitName,
+          salePrice: u.salePrice,
+        );
+        packs[key] = (
+          product: p.id,
+          unit: u.id,
+          factor: u.conversionFactor,
+          decimal: p.allowDecimalQuantity,
+          preferred: u == preferred,
+        );
+      }
+    }
+    final codes = <String, int>{};
+    for (final b in await db.select(db.productBarcodes).get()) {
+      final key = b.productUnitId == null
+          ? defaults[b.productId]
+          : unitKeys[b.productUnitId];
+      if (b.isActive && key != null && packs[key]?.product == b.productId) {
+        codes[b.barcode] = key;
+      }
+    }
     return Checkout(
+      packs: packs,
       session: session,
       confirmBeforeSale: policy.confirm,
       autoSearchBarcode: policy.barcode,
@@ -116,7 +158,8 @@ class DriftCheckoutRepository implements CheckoutRepository {
   Future<int> post(Checkout draft) => db.transaction(() async {
     final shift = draft.session;
     final policy = await _session(shift.id);
-    if (policy.session != shift || policy.confirm != draft.confirmBeforeSale ||
+    if (policy.session != shift ||
+        policy.confirm != draft.confirmBeforeSale ||
         policy.barcode != draft.autoSearchBarcode) {
       throw StateError('تغيّرت إعدادات الوردية. أعد فتح البيع');
     }
@@ -138,32 +181,27 @@ class DriftCheckoutRepository implements CheckoutRepository {
       }
     }
     final lines = <SaleItemsCompanion>[];
+    final live = await load(shift.id);
     for (final entry in basket.entries) {
       final p = products[entry.key]!;
-      final liveProduct = await (db.select(
-        db.products,
-      )..where((r) => r.id.equals(p.id))).getSingle();
-      if (!liveProduct.isActive || p != _item(liveProduct)) {
+      final pack = draft.packs[p.id];
+      final product = draft.productOf(p.id);
+      if (live.products[p.id] != p || live.packs[p.id] != pack) {
         throw StateError('تغيّرت بيانات ${p.name}. أعد فتح البيع');
       }
-      final stock =
-          await (db.select(db.productStocks)..where(
-                (r) =>
-                    r.productId.equals(p.id) & r.storeId.equals(shift.storeId),
-              ))
-              .getSingle();
-      if (!stock.isActive || stock.availableQuantity < entry.value) {
-        throw StateError('لم تعد الكمية متاحة من ${p.name}');
+      if (draft.requiredBase(product) > (live.stocks[product] ?? 0) + 1e-9) {
+        throw StateError('الكمية المطلوبة تتجاوز المخزون');
       }
       final sum = draft.lineTotal(p.id) / 1000;
       lines.add(
         SaleItemsCompanion.insert(
           saleId: 0,
-          productId: p.id,
+          productId: product,
+          productUnitId: Value(pack?.unit),
           productName: p.name,
           unitName: p.baseUnit,
           quantity: Value(entry.value.toDouble()),
-          conversionFactor: const Value(1.0),
+          conversionFactor: Value(draft.factor(p.id)),
           unitPrice: Value(p.salePrice),
           subtotal: Value(sum),
           total: Value(sum),

@@ -9,7 +9,13 @@ part 'cashier_shifts_state.freezed.dart';
 
 @freezed
 abstract class CashierShiftsState with _$CashierShiftsState {
+  const CashierShiftsState._();
+  bool get mutating => isOpening || isClosing || isCancelling;
+  int count(String status) => shifts.where((s) => s.status == status).length;
+
   const factory CashierShiftsState({
+    ShiftSetup? setup,
+    int? selectedRegisterId,
     @Default(<ShiftDesk>[]) List<ShiftDesk> desks,
     @Default(false) bool directoryLoading,
     String? directoryError,

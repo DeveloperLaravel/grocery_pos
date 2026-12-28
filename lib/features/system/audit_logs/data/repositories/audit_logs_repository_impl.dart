@@ -3,7 +3,7 @@ import 'package:injectable/injectable.dart';
 
 import '../../domain/entities/audit_log.dart';
 import '../../domain/repositories/audit_logs_repository.dart';
-import '../database/audit_logs_local_datasource.dart';
+import '../datasources/audit_logs_local_datasource.dart';
 import '../mappers/audit_log_mapper.dart';
 
 @LazySingleton(as: AuditLogsRepository)

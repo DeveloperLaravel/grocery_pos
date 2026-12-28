@@ -55,10 +55,11 @@ extension PosTerminalsEventPatterns on PosTerminalsEvent {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( _Load value)?  load,TResult Function( _Watch value)?  watch,TResult Function( _StopWatching value)?  stopWatching,TResult Function( _GetById value)?  getById,TResult Function( _GetByCode value)?  getByCode,TResult Function( _GetByDeviceId value)?  getByDeviceId,TResult Function( _Create value)?  create,TResult Function( _Update value)?  update,TResult Function( _SetActive value)?  setActive,TResult Function( _SetDefault value)?  setDefault,TResult Function( _Delete value)?  delete,TResult Function( _WatchData value)?  watchData,TResult Function( _WatchError value)?  watchError,TResult Function( _ClearMessages value)?  clearMessages,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( _Filter value)?  filter,TResult Function( _Load value)?  load,TResult Function( _Watch value)?  watch,TResult Function( _StopWatching value)?  stopWatching,TResult Function( _GetById value)?  getById,TResult Function( _GetByCode value)?  getByCode,TResult Function( _GetByDeviceId value)?  getByDeviceId,TResult Function( _Create value)?  create,TResult Function( _Update value)?  update,TResult Function( _SetActive value)?  setActive,TResult Function( _SetDefault value)?  setDefault,TResult Function( _Delete value)?  delete,TResult Function( _WatchData value)?  watchData,TResult Function( _WatchError value)?  watchError,TResult Function( _ClearMessages value)?  clearMessages,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
-case _Load() when load != null:
+case _Filter() when filter != null:
+return filter(_that);case _Load() when load != null:
 return load(_that);case _Watch() when watch != null:
 return watch(_that);case _StopWatching() when stopWatching != null:
 return stopWatching(_that);case _GetById() when getById != null:
@@ -90,10 +91,11 @@ return clearMessages(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( _Load value)  load,required TResult Function( _Watch value)  watch,required TResult Function( _StopWatching value)  stopWatching,required TResult Function( _GetById value)  getById,required TResult Function( _GetByCode value)  getByCode,required TResult Function( _GetByDeviceId value)  getByDeviceId,required TResult Function( _Create value)  create,required TResult Function( _Update value)  update,required TResult Function( _SetActive value)  setActive,required TResult Function( _SetDefault value)  setDefault,required TResult Function( _Delete value)  delete,required TResult Function( _WatchData value)  watchData,required TResult Function( _WatchError value)  watchError,required TResult Function( _ClearMessages value)  clearMessages,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( _Filter value)  filter,required TResult Function( _Load value)  load,required TResult Function( _Watch value)  watch,required TResult Function( _StopWatching value)  stopWatching,required TResult Function( _GetById value)  getById,required TResult Function( _GetByCode value)  getByCode,required TResult Function( _GetByDeviceId value)  getByDeviceId,required TResult Function( _Create value)  create,required TResult Function( _Update value)  update,required TResult Function( _SetActive value)  setActive,required TResult Function( _SetDefault value)  setDefault,required TResult Function( _Delete value)  delete,required TResult Function( _WatchData value)  watchData,required TResult Function( _WatchError value)  watchError,required TResult Function( _ClearMessages value)  clearMessages,}){
 final _that = this;
 switch (_that) {
-case _Load():
+case _Filter():
+return filter(_that);case _Load():
 return load(_that);case _Watch():
 return watch(_that);case _StopWatching():
 return stopWatching(_that);case _GetById():
@@ -124,10 +126,11 @@ return clearMessages(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( _Load value)?  load,TResult? Function( _Watch value)?  watch,TResult? Function( _StopWatching value)?  stopWatching,TResult? Function( _GetById value)?  getById,TResult? Function( _GetByCode value)?  getByCode,TResult? Function( _GetByDeviceId value)?  getByDeviceId,TResult? Function( _Create value)?  create,TResult? Function( _Update value)?  update,TResult? Function( _SetActive value)?  setActive,TResult? Function( _SetDefault value)?  setDefault,TResult? Function( _Delete value)?  delete,TResult? Function( _WatchData value)?  watchData,TResult? Function( _WatchError value)?  watchError,TResult? Function( _ClearMessages value)?  clearMessages,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( _Filter value)?  filter,TResult? Function( _Load value)?  load,TResult? Function( _Watch value)?  watch,TResult? Function( _StopWatching value)?  stopWatching,TResult? Function( _GetById value)?  getById,TResult? Function( _GetByCode value)?  getByCode,TResult? Function( _GetByDeviceId value)?  getByDeviceId,TResult? Function( _Create value)?  create,TResult? Function( _Update value)?  update,TResult? Function( _SetActive value)?  setActive,TResult? Function( _SetDefault value)?  setDefault,TResult? Function( _Delete value)?  delete,TResult? Function( _WatchData value)?  watchData,TResult? Function( _WatchError value)?  watchError,TResult? Function( _ClearMessages value)?  clearMessages,}){
 final _that = this;
 switch (_that) {
-case _Load() when load != null:
+case _Filter() when filter != null:
+return filter(_that);case _Load() when load != null:
 return load(_that);case _Watch() when watch != null:
 return watch(_that);case _StopWatching() when stopWatching != null:
 return stopWatching(_that);case _GetById() when getById != null:
@@ -158,9 +161,10 @@ return clearMessages(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( int? storeId,  bool activeOnly)?  load,TResult Function( int? storeId,  bool activeOnly)?  watch,TResult Function()?  stopWatching,TResult Function( int id)?  getById,TResult Function( String code)?  getByCode,TResult Function( String deviceId)?  getByDeviceId,TResult Function( int storeId,  String terminalCode,  String name,  String? deviceId,  String? description,  String? deviceName,  String? operatingSystem,  String? appVersion,  bool isActive,  bool isDefault,  int? createdBy,  String? notes)?  create,TResult Function( PosTerminal terminal)?  update,TResult Function( int id,  bool isActive)?  setActive,TResult Function( int storeId,  int terminalId)?  setDefault,TResult Function( int id)?  delete,TResult Function( List<PosTerminal> terminals)?  watchData,TResult Function( String message)?  watchError,TResult Function()?  clearMessages,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String query,  bool? active)?  filter,TResult Function( int? storeId,  bool activeOnly)?  load,TResult Function( int? storeId,  bool activeOnly)?  watch,TResult Function()?  stopWatching,TResult Function( int id)?  getById,TResult Function( String code)?  getByCode,TResult Function( String deviceId)?  getByDeviceId,TResult Function( int storeId,  String terminalCode,  String name,  String? deviceId,  String? description,  String? deviceName,  String? operatingSystem,  String? appVersion,  bool isActive,  bool isDefault,  int? createdBy,  String? notes)?  create,TResult Function( PosTerminal terminal)?  update,TResult Function( int id,  bool isActive)?  setActive,TResult Function( int storeId,  int terminalId)?  setDefault,TResult Function( int id)?  delete,TResult Function( List<PosTerminal> terminals)?  watchData,TResult Function( String message)?  watchError,TResult Function()?  clearMessages,required TResult orElse(),}) {final _that = this;
 switch (_that) {
-case _Load() when load != null:
+case _Filter() when filter != null:
+return filter(_that.query,_that.active);case _Load() when load != null:
 return load(_that.storeId,_that.activeOnly);case _Watch() when watch != null:
 return watch(_that.storeId,_that.activeOnly);case _StopWatching() when stopWatching != null:
 return stopWatching();case _GetById() when getById != null:
@@ -192,9 +196,10 @@ return clearMessages();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( int? storeId,  bool activeOnly)  load,required TResult Function( int? storeId,  bool activeOnly)  watch,required TResult Function()  stopWatching,required TResult Function( int id)  getById,required TResult Function( String code)  getByCode,required TResult Function( String deviceId)  getByDeviceId,required TResult Function( int storeId,  String terminalCode,  String name,  String? deviceId,  String? description,  String? deviceName,  String? operatingSystem,  String? appVersion,  bool isActive,  bool isDefault,  int? createdBy,  String? notes)  create,required TResult Function( PosTerminal terminal)  update,required TResult Function( int id,  bool isActive)  setActive,required TResult Function( int storeId,  int terminalId)  setDefault,required TResult Function( int id)  delete,required TResult Function( List<PosTerminal> terminals)  watchData,required TResult Function( String message)  watchError,required TResult Function()  clearMessages,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String query,  bool? active)  filter,required TResult Function( int? storeId,  bool activeOnly)  load,required TResult Function( int? storeId,  bool activeOnly)  watch,required TResult Function()  stopWatching,required TResult Function( int id)  getById,required TResult Function( String code)  getByCode,required TResult Function( String deviceId)  getByDeviceId,required TResult Function( int storeId,  String terminalCode,  String name,  String? deviceId,  String? description,  String? deviceName,  String? operatingSystem,  String? appVersion,  bool isActive,  bool isDefault,  int? createdBy,  String? notes)  create,required TResult Function( PosTerminal terminal)  update,required TResult Function( int id,  bool isActive)  setActive,required TResult Function( int storeId,  int terminalId)  setDefault,required TResult Function( int id)  delete,required TResult Function( List<PosTerminal> terminals)  watchData,required TResult Function( String message)  watchError,required TResult Function()  clearMessages,}) {final _that = this;
 switch (_that) {
-case _Load():
+case _Filter():
+return filter(_that.query,_that.active);case _Load():
 return load(_that.storeId,_that.activeOnly);case _Watch():
 return watch(_that.storeId,_that.activeOnly);case _StopWatching():
 return stopWatching();case _GetById():
@@ -225,9 +230,10 @@ return clearMessages();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( int? storeId,  bool activeOnly)?  load,TResult? Function( int? storeId,  bool activeOnly)?  watch,TResult? Function()?  stopWatching,TResult? Function( int id)?  getById,TResult? Function( String code)?  getByCode,TResult? Function( String deviceId)?  getByDeviceId,TResult? Function( int storeId,  String terminalCode,  String name,  String? deviceId,  String? description,  String? deviceName,  String? operatingSystem,  String? appVersion,  bool isActive,  bool isDefault,  int? createdBy,  String? notes)?  create,TResult? Function( PosTerminal terminal)?  update,TResult? Function( int id,  bool isActive)?  setActive,TResult? Function( int storeId,  int terminalId)?  setDefault,TResult? Function( int id)?  delete,TResult? Function( List<PosTerminal> terminals)?  watchData,TResult? Function( String message)?  watchError,TResult? Function()?  clearMessages,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String query,  bool? active)?  filter,TResult? Function( int? storeId,  bool activeOnly)?  load,TResult? Function( int? storeId,  bool activeOnly)?  watch,TResult? Function()?  stopWatching,TResult? Function( int id)?  getById,TResult? Function( String code)?  getByCode,TResult? Function( String deviceId)?  getByDeviceId,TResult? Function( int storeId,  String terminalCode,  String name,  String? deviceId,  String? description,  String? deviceName,  String? operatingSystem,  String? appVersion,  bool isActive,  bool isDefault,  int? createdBy,  String? notes)?  create,TResult? Function( PosTerminal terminal)?  update,TResult? Function( int id,  bool isActive)?  setActive,TResult? Function( int storeId,  int terminalId)?  setDefault,TResult? Function( int id)?  delete,TResult? Function( List<PosTerminal> terminals)?  watchData,TResult? Function( String message)?  watchError,TResult? Function()?  clearMessages,}) {final _that = this;
 switch (_that) {
-case _Load() when load != null:
+case _Filter() when filter != null:
+return filter(_that.query,_that.active);case _Load() when load != null:
 return load(_that.storeId,_that.activeOnly);case _Watch() when watch != null:
 return watch(_that.storeId,_that.activeOnly);case _StopWatching() when stopWatching != null:
 return stopWatching();case _GetById() when getById != null:
@@ -246,6 +252,74 @@ return clearMessages();case _:
 
 }
 }
+
+}
+
+/// @nodoc
+
+
+class _Filter implements PosTerminalsEvent {
+  const _Filter({required this.query, this.active});
+  
+
+ final  String query;
+ final  bool? active;
+
+/// Create a copy of PosTerminalsEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$FilterCopyWith<_Filter> get copyWith => __$FilterCopyWithImpl<_Filter>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Filter&&(identical(other.query, query) || other.query == query)&&(identical(other.active, active) || other.active == active));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,query,active);
+
+@override
+String toString() {
+  return 'PosTerminalsEvent.filter(query: $query, active: $active)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$FilterCopyWith<$Res> implements $PosTerminalsEventCopyWith<$Res> {
+  factory _$FilterCopyWith(_Filter value, $Res Function(_Filter) _then) = __$FilterCopyWithImpl;
+@useResult
+$Res call({
+ String query, bool? active
+});
+
+
+
+
+}
+/// @nodoc
+class __$FilterCopyWithImpl<$Res>
+    implements _$FilterCopyWith<$Res> {
+  __$FilterCopyWithImpl(this._self, this._then);
+
+  final _Filter _self;
+  final $Res Function(_Filter) _then;
+
+/// Create a copy of PosTerminalsEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? query = null,Object? active = freezed,}) {
+  return _then(_Filter(
+query: null == query ? _self.query : query // ignore: cast_nullable_to_non_nullable
+as String,active: freezed == active ? _self.active : active // ignore: cast_nullable_to_non_nullable
+as bool?,
+  ));
+}
+
 
 }
 

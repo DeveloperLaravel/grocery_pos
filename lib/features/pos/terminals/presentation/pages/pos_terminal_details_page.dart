@@ -1,4 +1,3 @@
-import 'package:grocery_pos/app/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../../app/router/app_navigation.dart';
@@ -102,8 +101,8 @@ class PosTerminalDetailsPage extends StatelessWidget {
                                     ? Icons.check_circle
                                     : Icons.pause_circle,
                                 color: terminal.isActive
-                                    ? AppColors.success
-                                    : AppColors.warning,
+                                    ? colors.primary
+                                    : colors.error,
                                 size: 18,
                               ),
                             ),
@@ -120,26 +119,42 @@ class PosTerminalDetailsPage extends StatelessWidget {
                 ),
                 const SizedBox(height: 18),
                 _detailsSection(context, 'المعلومات الأساسية', [
-                  _detail('رقم نقطة البيع', terminal.id.toString()),
-                  _detail('رقم المتجر', terminal.storeId.toString()),
-                  _detail('الكود', terminal.terminalCode),
-                  _detail('الاسم', terminal.name),
-                  _detail('الوصف', terminal.description),
+                  _detail(context, 'رقم نقطة البيع', terminal.id.toString()),
+                  _detail(context, 'رقم المتجر', terminal.storeId.toString()),
+                  _detail(context, 'الكود', terminal.terminalCode),
+                  _detail(context, 'الاسم', terminal.name),
+                  _detail(context, 'الوصف', terminal.description),
                 ]),
                 const SizedBox(height: 18),
                 _detailsSection(context, 'معلومات الجهاز', [
-                  _detail('معرف الجهاز', terminal.deviceId),
-                  _detail('اسم الجهاز', terminal.deviceName),
-                  _detail('نظام التشغيل', terminal.operatingSystem),
-                  _detail('إصدار التطبيق', terminal.appVersion),
+                  _detail(context, 'معرف الجهاز', terminal.deviceId),
+                  _detail(context, 'اسم الجهاز', terminal.deviceName),
+                  _detail(context, 'نظام التشغيل', terminal.operatingSystem),
+                  _detail(context, 'إصدار التطبيق', terminal.appVersion),
                 ]),
                 const SizedBox(height: 18),
                 _detailsSection(context, 'معلومات التسجيل', [
-                  _detail('أنشئ بواسطة', terminal.createdBy?.toString()),
-                  _detail('عُدل بواسطة', terminal.updatedBy?.toString()),
-                  _detail('تاريخ الإنشاء', _formatDate(terminal.createdAt)),
-                  _detail('آخر تعديل', _formatDate(terminal.updatedAt)),
-                  _detail('ملاحظات', terminal.notes),
+                  _detail(
+                    context,
+                    'أنشئ بواسطة',
+                    terminal.createdBy?.toString(),
+                  ),
+                  _detail(
+                    context,
+                    'عُدل بواسطة',
+                    terminal.updatedBy?.toString(),
+                  ),
+                  _detail(
+                    context,
+                    'تاريخ الإنشاء',
+                    _formatDate(terminal.createdAt),
+                  ),
+                  _detail(
+                    context,
+                    'آخر تعديل',
+                    _formatDate(terminal.updatedAt),
+                  ),
+                  _detail(context, 'ملاحظات', terminal.notes),
                 ]),
               ],
             ),
@@ -176,7 +191,7 @@ class PosTerminalDetailsPage extends StatelessWidget {
     );
   }
 
-  Widget _detail(String label, String? value) {
+  Widget _detail(BuildContext context, String label, String? value) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(
@@ -186,7 +201,10 @@ class PosTerminalDetailsPage extends StatelessWidget {
             width: 140,
             child: Text(
               label,
-              style: const TextStyle(fontSize: 12, color: Colors.grey),
+              style: TextStyle(
+                fontSize: 12,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
             ),
           ),
           Expanded(

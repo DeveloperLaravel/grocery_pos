@@ -5,7 +5,7 @@ part 'checkout_models.freezed.dart';
 @freezed
 sealed class CheckoutEvent with _$CheckoutEvent {
   const factory CheckoutEvent.load(int shiftId) = LoadCounter;
-  const factory CheckoutEvent.change(int id, int delta) = ChangeQuantity;
+  const factory CheckoutEvent.change(int id, num delta) = ChangeQuantity;
   const factory CheckoutEvent.select(int? id, {@Default(false) bool refresh}) =
       SelectBuyer;
   const factory CheckoutEvent.amounts({

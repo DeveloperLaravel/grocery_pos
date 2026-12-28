@@ -2,8 +2,8 @@ import 'package:drift/drift.dart';
 
 import '../../../../../core/database/app_database.dart';
 import '../../domain/entities/store.dart';
-import '../../domain/params/create_store_params.dart';
-import '../../domain/params/update_store_params.dart';
+import '../../domain/entities/create_store_params.dart';
+import '../../domain/entities/update_store_params.dart';
 import '../models/store_model.dart';
 
 class StoreMapper {

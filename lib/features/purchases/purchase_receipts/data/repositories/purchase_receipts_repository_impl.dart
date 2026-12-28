@@ -4,7 +4,7 @@ import 'package:injectable/injectable.dart';
 import '../../domain/entities/purchase_receipt.dart';
 import '../../domain/entities/purchase_receipt_item.dart';
 import '../../domain/repositories/purchase_receipts_repository.dart';
-import '../database/purchase_receipts_local_datasource.dart';
+import '../datasources/purchase_receipts_local_datasource.dart';
 import '../mappers/purchase_receipt_mapper.dart';
 
 @LazySingleton(as: PurchaseReceiptRepository)

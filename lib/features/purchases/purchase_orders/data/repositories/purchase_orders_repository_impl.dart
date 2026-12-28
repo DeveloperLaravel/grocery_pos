@@ -4,12 +4,12 @@ import 'package:injectable/injectable.dart';
 
 import '../../../../../core/database/app_database.dart';
 
+import '../../domain/entities/purchase_item.dart';
+
 import '../../domain/entities/purchase_order.dart';
 
-import '../../domain/enums/purchase_order.dart';
-
 import '../../domain/repositories/purchase_orders_repository.dart';
-import '../database/purchase_orders_local_datasource.dart';
+import '../datasources/purchase_orders_local_datasource.dart';
 import '../mappers/purchase_order_mapper.dart';
 
 @LazySingleton(as: PurchaseOrderRepository)

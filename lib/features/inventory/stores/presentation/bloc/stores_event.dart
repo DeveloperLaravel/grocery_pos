@@ -1,8 +1,8 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import '../../domain/entities/store.dart';
-import '../../domain/params/create_store_params.dart';
-import '../../domain/params/update_store_params.dart';
+import '../../domain/entities/create_store_params.dart';
+import '../../domain/entities/update_store_params.dart';
 
 part 'stores_event.freezed.dart';
 

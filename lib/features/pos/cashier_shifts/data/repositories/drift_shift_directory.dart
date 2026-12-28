@@ -1,45 +1,32 @@
 import 'package:injectable/injectable.dart';
-import 'package:grocery_pos/core/database/app_database.dart';
 
 import '../../domain/repositories/shift_directory.dart';
+import '../datasources/shift_directory_source.dart';
+import '../mappers/shift_desk_mapper.dart';
 
 @LazySingleton(as: ShiftDirectory)
 class DriftShiftDirectory implements ShiftDirectory {
-  final AppDatabase db;
-  DriftShiftDirectory(this.db);
-
+  final ShiftDirectorySource source;
+  DriftShiftDirectory(this.source);
   @override
-  Future<List<ShiftDesk>> read() => db.transaction(() async {
-    final stores = {for (final x in await db.select(db.stores).get()) x.id: x};
-    final devices = {
-      for (final x in await db.select(db.posTerminals).get()) x.id: x,
-    };
-    final rules = {
-      for (final x in await db.select(db.posSettings).get())
-        (x.terminalId, x.storeId): x,
-    };
-    final desks = <ShiftDesk>[];
-    for (final box in await db.select(db.cashRegisters).get()) {
-      final device = devices[box.terminalId];
-      final store = stores[box.storeId];
-      if (device == null || store == null) continue;
-      desks.add((
-        registerId: box.id,
-        register: '${box.name} · ${box.registerCode}',
-        terminalId: device.id,
-        terminal: '${device.name} · ${device.terminalCode}',
-        storeId: store.id,
-        store: store.name,
-        preferred: box.isDefault,
-        active:
-            box.isActive &&
-            store.isActive &&
-            device.isActive &&
-            store.id == device.storeId,
-        requireCount: rules[(device.id, store.id)]?.requireClosingCount ?? true,
-      ));
-    }
-    desks.sort((a, b) => a.registerId.compareTo(b.registerId));
-    return desks;
-  });
+  Future<ShiftFacts> inspect() async {
+    final facts = await source.inspect();
+    final all = List<ShiftDesk>.unmodifiable(
+      facts.rows.map((m) => m.toEntity()),
+    );
+    final local = all.where((e) => e.terminalId == facts.terminalId);
+    return (
+      desks: all,
+      hasStore: facts.hasStore,
+      hasTerminal: facts.hasTerminal,
+      terminalId: facts.terminalId,
+      terminal: facts.terminal,
+      terminalActive: facts.terminalActive,
+      storeId: facts.storeId,
+      store: facts.store,
+      storeActive: facts.storeActive,
+      hasDrawer: local.isNotEmpty,
+      linkedDrawer: local.any((e) => e.storeId == facts.storeId),
+    );
+  }
 }

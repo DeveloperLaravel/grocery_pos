@@ -7,6 +7,8 @@ part 'cashier_shifts_event.freezed.dart';
 
 @freezed
 abstract class CashierShiftsEvent with _$CashierShiftsEvent {
+  const factory CashierShiftsEvent.selectRegister(int? id) =
+      SelectShiftRegister;
   const factory CashierShiftsEvent.directory() = LoadShiftDirectory;
   // Load all shifts
   const factory CashierShiftsEvent.load({

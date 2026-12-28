@@ -3,7 +3,7 @@ import 'package:injectable/injectable.dart';
 import '../../domain/entities/customer.dart';
 import '../../domain/repositories/customer_repository.dart';
 
-import '../database/customer_local_data_source.dart';
+import '../datasources/customer_local_data_source.dart';
 import '../mappers/customer_mapper.dart';
 
 @LazySingleton(as: CustomerRepository)

@@ -1,9 +1,11 @@
+import 'pack_editor.dart';
+import 'package:grocery_pos/app/theme/app_colors.dart';
+import '../../domain/entities/catalog_filter.dart';
 import 'package:flutter/material.dart';
 import 'package:grocery_pos/features/master_data/products/domain/entities/product/product.dart';
-import 'package:grocery_pos/features/master_data/products/data/catalog_repository.dart';
+import 'package:grocery_pos/features/master_data/products/domain/entities/catalog.dart';
 import 'package:grocery_pos/features/master_data/products/presentation/widgets/product_photo.dart';
 
-bool low(Product p) => p.quantity > 0 && p.quantity <= p.minStock;
 String money(double value) => '${value.toStringAsFixed(3)} د.ل';
 
 class CatalogResults extends StatelessWidget {
@@ -20,21 +22,34 @@ class CatalogResults extends StatelessWidget {
     required this.open,
     this.more,
   });
-  Widget status(Product p) => Text(
-    '${p.isActive ? "" : 'معطّل • '}${p.quantity <= 0
+  Widget status(BuildContext context, Product p) {
+    final theme = Theme.of(context);
+    final empty = p.quantity <= 0;
+    final warning = theme.brightness == Brightness.dark
+        ? AppColors.accentLight
+        : AppColors.accentDark;
+    final label = empty
         ? 'نافد'
         : low(p)
         ? 'منخفض'
-        : 'متوفر'}',
-    style: TextStyle(
-      fontWeight: FontWeight.bold,
-      color: p.quantity <= 0
-          ? Colors.red.shade800
-          : low(p)
-          ? Colors.orange.shade900
-          : const Color(0xff087f5b),
-    ),
-  );
+        : 'متوفر';
+    return AnimatedSwitcher(
+      duration: motion(context),
+      child: Text(
+        p.isActive ? label : 'معطّل • $label',
+        key: ValueKey((label, p.isActive)),
+        style: TextStyle(
+          fontWeight: FontWeight.bold,
+          color: empty
+              ? theme.colorScheme.error
+              : low(p)
+              ? warning
+              : theme.colorScheme.primary,
+        ),
+      ),
+    );
+  }
+
   Widget actions(Product p) => IconButton(
     tooltip: 'إجراءات',
     icon: const Icon(Icons.more_vert),
@@ -95,7 +110,7 @@ class CatalogResults extends StatelessWidget {
                       p.quantity.toString(),
                     ])
                       DataCell(Text(text)),
-                    DataCell(status(p)),
+                    DataCell(status(context, p)),
                     if (more != null) DataCell(actions(p)),
                   ],
                 ),
@@ -105,9 +120,14 @@ class CatalogResults extends StatelessWidget {
       );
     }
     return SliverGrid.builder(
-      gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+      gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
         maxCrossAxisExtent: 320,
-        mainAxisExtent: 275,
+        mainAxisExtent:
+            330 +
+            (MediaQuery.textScalerOf(context).scale(16) - 16)
+                    .clamp(0, 60)
+                    .toDouble() *
+                6,
         crossAxisSpacing: 10,
         mainAxisSpacing: 10,
       ),
@@ -146,21 +166,37 @@ class CatalogResults extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                       ),
                       Text(
-                        money(p.salePrice),
+                        '${money(p.salePrice)} / ${p.baseUnit}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                           fontWeight: FontWeight.bold,
                           fontSize: 17,
                         ),
                       ),
+                      Text(
+                        'وحدات البيع • ${index.units[p.id]?.where((u) => u.sale > 0).length ?? 0}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      for (final u
+                          in (index.units[p.id] ?? <PackDraft>[])
+                              .where((u) => !u.base)
+                              .take(1))
+                        Text(
+                          'يعادل ${quantityText(p.quantity / u.factor)} ${u.name}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       Row(
                         children: [
                           Expanded(
                             child: Text(
-                              '${p.quantity} ${p.baseUnit}',
+                              'المتاح ${quantityText(p.quantity)} ${p.baseUnit}',
                               overflow: TextOverflow.ellipsis,
                             ),
                           ),
-                          status(p),
+                          status(context, p),
                         ],
                       ),
                     ],

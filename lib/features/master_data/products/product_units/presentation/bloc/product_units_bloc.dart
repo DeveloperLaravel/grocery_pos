@@ -1,3 +1,5 @@
+import '../../../domain/usecases/manage_catalog.dart';
+import '../../../domain/entities/catalog.dart';
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -31,7 +33,13 @@ class ProductUnitsBloc extends Bloc<ProductUnitsEvent, ProductUnitsState> {
   StreamSubscription<List<ProductUnit>>? _subscription;
   int _watchGeneration = 0;
 
+  final ManageCatalog _catalog;
+  Future<ProductOptions> options(int id) => _catalog.options(id);
+  Future<void> savePacks(int id, List<PackDraft> units) => _catalog.applyEdits([
+    (product: id, units: units, stock: null, active: null),
+  ]);
   ProductUnitsBloc(
+    this._catalog,
     this._getProductUnits,
     this._watchProductUnits,
     this._getProductUnitById,
@@ -90,30 +98,29 @@ class ProductUnitsBloc extends Bloc<ProductUnitsEvent, ProductUnitsState> {
     LoadProductUnits event,
     Emitter<ProductUnitsState> emit,
   ) async {
-    emit(state.copyWith(
-      isLoading: true,
-      productId: event.productId,
-      errorMessage: null,
-    ));
+    emit(
+      state.copyWith(
+        isLoading: true,
+        productId: event.productId,
+        errorMessage: null,
+      ),
+    );
 
-    final result = await _getProductUnits(
-      event.productId,
-    ).run();
+    final result = await _getProductUnits(event.productId).run();
 
     result.fold(
       (error) {
-        emit(state.copyWith(
-          isLoading: false,
-          errorMessage: error.toString(),
-        ));
+        emit(state.copyWith(isLoading: false, errorMessage: error.toString()));
       },
       (units) {
-        emit(state.copyWith(
-          isLoading: false,
-          units: units,
-          productId: event.productId,
-          errorMessage: null,
-        ));
+        emit(
+          state.copyWith(
+            isLoading: false,
+            units: units,
+            productId: event.productId,
+            errorMessage: null,
+          ),
+        );
       },
     );
   }
@@ -132,17 +139,17 @@ class ProductUnitsBloc extends Bloc<ProductUnitsEvent, ProductUnitsState> {
 
     if (isClosed || generation != _watchGeneration) return;
 
-    emit(state.copyWith(
-      isWatching: true,
-      isLoading: true,
-      productId: event.productId,
-      errorMessage: null,
-    ));
+    emit(
+      state.copyWith(
+        isWatching: true,
+        isLoading: true,
+        productId: event.productId,
+        errorMessage: null,
+      ),
+    );
 
     try {
-      _subscription = _watchProductUnits(
-        event.productId,
-      ).listen(
+      _subscription = _watchProductUnits(event.productId).listen(
         (units) {
           if (!isClosed && generation == _watchGeneration) {
             add(ProductUnitsEvent.unitsReceived(units));
@@ -155,11 +162,13 @@ class ProductUnitsBloc extends Bloc<ProductUnitsEvent, ProductUnitsState> {
         },
       );
     } catch (error) {
-      emit(state.copyWith(
-        isWatching: false,
-        isLoading: false,
-        errorMessage: error.toString(),
-      ));
+      emit(
+        state.copyWith(
+          isWatching: false,
+          isLoading: false,
+          errorMessage: error.toString(),
+        ),
+      );
     }
   }
 
@@ -175,10 +184,7 @@ class ProductUnitsBloc extends Bloc<ProductUnitsEvent, ProductUnitsState> {
     await _subscription?.cancel();
     _subscription = null;
 
-    emit(state.copyWith(
-      isWatching: false,
-      isLoading: false,
-    ));
+    emit(state.copyWith(isWatching: false, isLoading: false));
   }
 
   // =====================================================
@@ -189,11 +195,9 @@ class ProductUnitsBloc extends Bloc<ProductUnitsEvent, ProductUnitsState> {
     ProductUnitsReceived event,
     Emitter<ProductUnitsState> emit,
   ) {
-    emit(state.copyWith(
-      units: event.units,
-      isLoading: false,
-      errorMessage: null,
-    ));
+    emit(
+      state.copyWith(units: event.units, isLoading: false, errorMessage: null),
+    );
   }
 
   // =====================================================
@@ -208,11 +212,13 @@ class ProductUnitsBloc extends Bloc<ProductUnitsEvent, ProductUnitsState> {
     await _subscription?.cancel();
     _subscription = null;
 
-    emit(state.copyWith(
-      isLoading: false,
-      isWatching: false,
-      errorMessage: event.message,
-    ));
+    emit(
+      state.copyWith(
+        isLoading: false,
+        isWatching: false,
+        errorMessage: event.message,
+      ),
+    );
   }
 
   // =====================================================
@@ -223,29 +229,24 @@ class ProductUnitsBloc extends Bloc<ProductUnitsEvent, ProductUnitsState> {
     GetProductUnitByIdEvent event,
     Emitter<ProductUnitsState> emit,
   ) async {
-    emit(state.copyWith(
-      isLoading: true,
-      errorMessage: null,
-      selectedUnit: null,
-    ));
+    emit(
+      state.copyWith(isLoading: true, errorMessage: null, selectedUnit: null),
+    );
 
-    final result = await _getProductUnitById(
-      event.id,
-    ).run();
+    final result = await _getProductUnitById(event.id).run();
 
     result.fold(
       (error) {
-        emit(state.copyWith(
-          isLoading: false,
-          errorMessage: error.toString(),
-        ));
+        emit(state.copyWith(isLoading: false, errorMessage: error.toString()));
       },
       (unit) {
-        emit(state.copyWith(
-          isLoading: false,
-          selectedUnit: unit,
-          errorMessage: unit == null ? 'الوحدة غير موجودة' : null,
-        ));
+        emit(
+          state.copyWith(
+            isLoading: false,
+            selectedUnit: unit,
+            errorMessage: unit == null ? 'الوحدة غير موجودة' : null,
+          ),
+        );
       },
     );
   }
@@ -258,28 +259,23 @@ class ProductUnitsBloc extends Bloc<ProductUnitsEvent, ProductUnitsState> {
     InsertProductUnitEvent event,
     Emitter<ProductUnitsState> emit,
   ) async {
-    emit(state.copyWith(
-      isSaving: true,
-      errorMessage: null,
-      successMessage: null,
-    ));
+    emit(
+      state.copyWith(isSaving: true, errorMessage: null, successMessage: null),
+    );
 
-    final result = await _insertProductUnit(
-      event.unit,
-    ).run();
+    final result = await _insertProductUnit(event.unit).run();
 
     await result.match(
       (error) async {
-        emit(state.copyWith(
-          isSaving: false,
-          errorMessage: error.toString(),
-        ));
+        emit(state.copyWith(isSaving: false, errorMessage: error.toString()));
       },
       (id) async {
-        emit(state.copyWith(
-          isSaving: false,
-          successMessage: 'تمت إضافة وحدة المنتج بنجاح',
-        ));
+        emit(
+          state.copyWith(
+            isSaving: false,
+            successMessage: 'تمت إضافة وحدة المنتج بنجاح',
+          ),
+        );
 
         await _refreshUnits(event.unit.productId, emit);
       },
@@ -294,36 +290,33 @@ class ProductUnitsBloc extends Bloc<ProductUnitsEvent, ProductUnitsState> {
     UpdateProductUnitEvent event,
     Emitter<ProductUnitsState> emit,
   ) async {
-    emit(state.copyWith(
-      isSaving: true,
-      errorMessage: null,
-      successMessage: null,
-    ));
+    emit(
+      state.copyWith(isSaving: true, errorMessage: null, successMessage: null),
+    );
 
-    final result = await _updateProductUnit(
-      event.unit,
-    ).run();
+    final result = await _updateProductUnit(event.unit).run();
 
     await result.match(
       (error) async {
-        emit(state.copyWith(
-          isSaving: false,
-          errorMessage: error.toString(),
-        ));
+        emit(state.copyWith(isSaving: false, errorMessage: error.toString()));
       },
       (success) async {
         if (!success) {
-          emit(state.copyWith(
-            isSaving: false,
-            errorMessage: 'تعذر تحديث وحدة المنتج',
-          ));
+          emit(
+            state.copyWith(
+              isSaving: false,
+              errorMessage: 'تعذر تحديث وحدة المنتج',
+            ),
+          );
           return;
         }
 
-        emit(state.copyWith(
-          isSaving: false,
-          successMessage: 'تم تحديث وحدة المنتج بنجاح',
-        ));
+        emit(
+          state.copyWith(
+            isSaving: false,
+            successMessage: 'تم تحديث وحدة المنتج بنجاح',
+          ),
+        );
 
         await _refreshUnits(event.unit.productId, emit);
       },
@@ -338,11 +331,9 @@ class ProductUnitsBloc extends Bloc<ProductUnitsEvent, ProductUnitsState> {
     SetBaseProductUnitEvent event,
     Emitter<ProductUnitsState> emit,
   ) async {
-    emit(state.copyWith(
-      isSaving: true,
-      errorMessage: null,
-      successMessage: null,
-    ));
+    emit(
+      state.copyWith(isSaving: true, errorMessage: null, successMessage: null),
+    );
 
     final result = await _setBaseProductUnit(
       productId: event.productId,
@@ -351,16 +342,15 @@ class ProductUnitsBloc extends Bloc<ProductUnitsEvent, ProductUnitsState> {
 
     await result.match(
       (error) async {
-        emit(state.copyWith(
-          isSaving: false,
-          errorMessage: error.toString(),
-        ));
+        emit(state.copyWith(isSaving: false, errorMessage: error.toString()));
       },
       (_) async {
-        emit(state.copyWith(
-          isSaving: false,
-          successMessage: 'تم تحديد الوحدة الأساسية بنجاح',
-        ));
+        emit(
+          state.copyWith(
+            isSaving: false,
+            successMessage: 'تم تحديد الوحدة الأساسية بنجاح',
+          ),
+        );
 
         await _refreshUnits(event.productId, emit);
       },
@@ -375,11 +365,9 @@ class ProductUnitsBloc extends Bloc<ProductUnitsEvent, ProductUnitsState> {
     SetDefaultProductUnitEvent event,
     Emitter<ProductUnitsState> emit,
   ) async {
-    emit(state.copyWith(
-      isSaving: true,
-      errorMessage: null,
-      successMessage: null,
-    ));
+    emit(
+      state.copyWith(isSaving: true, errorMessage: null, successMessage: null),
+    );
 
     final result = await _setDefaultProductUnit(
       productId: event.productId,
@@ -388,16 +376,15 @@ class ProductUnitsBloc extends Bloc<ProductUnitsEvent, ProductUnitsState> {
 
     await result.match(
       (error) async {
-        emit(state.copyWith(
-          isSaving: false,
-          errorMessage: error.toString(),
-        ));
+        emit(state.copyWith(isSaving: false, errorMessage: error.toString()));
       },
       (_) async {
-        emit(state.copyWith(
-          isSaving: false,
-          successMessage: 'تم تحديد الوحدة الافتراضية بنجاح',
-        ));
+        emit(
+          state.copyWith(
+            isSaving: false,
+            successMessage: 'تم تحديد الوحدة الافتراضية بنجاح',
+          ),
+        );
 
         await _refreshUnits(event.productId, emit);
       },
@@ -412,39 +399,40 @@ class ProductUnitsBloc extends Bloc<ProductUnitsEvent, ProductUnitsState> {
     DeleteProductUnitEvent event,
     Emitter<ProductUnitsState> emit,
   ) async {
-    emit(state.copyWith(
-      isDeleting: true,
-      errorMessage: null,
-      successMessage: null,
-    ));
+    emit(
+      state.copyWith(
+        isDeleting: true,
+        errorMessage: null,
+        successMessage: null,
+      ),
+    );
 
     final productId = state.productId;
 
-    final result = await _deleteProductUnit(
-      event.id,
-    ).run();
+    final result = await _deleteProductUnit(event.id).run();
 
     await result.match(
       (error) async {
-        emit(state.copyWith(
-          isDeleting: false,
-          errorMessage: error.toString(),
-        ));
+        emit(state.copyWith(isDeleting: false, errorMessage: error.toString()));
       },
       (success) async {
         if (!success) {
-          emit(state.copyWith(
-            isDeleting: false,
-            errorMessage: 'تعذر حذف وحدة المنتج',
-          ));
+          emit(
+            state.copyWith(
+              isDeleting: false,
+              errorMessage: 'تعذر حذف وحدة المنتج',
+            ),
+          );
           return;
         }
 
-        emit(state.copyWith(
-          isDeleting: false,
-          selectedUnit: null,
-          successMessage: 'تم حذف وحدة المنتج بنجاح',
-        ));
+        emit(
+          state.copyWith(
+            isDeleting: false,
+            selectedUnit: null,
+            successMessage: 'تم حذف وحدة المنتج بنجاح',
+          ),
+        );
 
         if (productId != null) {
           await _refreshUnits(productId, emit);
@@ -461,11 +449,9 @@ class ProductUnitsBloc extends Bloc<ProductUnitsEvent, ProductUnitsState> {
     ToggleProductUnitEvent event,
     Emitter<ProductUnitsState> emit,
   ) async {
-    emit(state.copyWith(
-      isSaving: true,
-      errorMessage: null,
-      successMessage: null,
-    ));
+    emit(
+      state.copyWith(isSaving: true, errorMessage: null, successMessage: null),
+    );
 
     final result = await _toggleProductUnit(
       id: event.id,
@@ -474,26 +460,27 @@ class ProductUnitsBloc extends Bloc<ProductUnitsEvent, ProductUnitsState> {
 
     await result.match(
       (error) async {
-        emit(state.copyWith(
-          isSaving: false,
-          errorMessage: error.toString(),
-        ));
+        emit(state.copyWith(isSaving: false, errorMessage: error.toString()));
       },
       (success) async {
         if (!success) {
-          emit(state.copyWith(
-            isSaving: false,
-            errorMessage: 'تعذر تغيير حالة وحدة المنتج',
-          ));
+          emit(
+            state.copyWith(
+              isSaving: false,
+              errorMessage: 'تعذر تغيير حالة وحدة المنتج',
+            ),
+          );
           return;
         }
 
-        emit(state.copyWith(
-          isSaving: false,
-          successMessage: event.isActive
-              ? 'تم تفعيل الوحدة بنجاح'
-              : 'تم إيقاف الوحدة بنجاح',
-        ));
+        emit(
+          state.copyWith(
+            isSaving: false,
+            successMessage: event.isActive
+                ? 'تم تفعيل الوحدة بنجاح'
+                : 'تم إيقاف الوحدة بنجاح',
+          ),
+        );
 
         final productId = state.productId;
 
@@ -516,15 +503,10 @@ class ProductUnitsBloc extends Bloc<ProductUnitsEvent, ProductUnitsState> {
 
     result.fold(
       (error) {
-        emit(state.copyWith(
-          errorMessage: error.toString(),
-        ));
+        emit(state.copyWith(errorMessage: error.toString()));
       },
       (units) {
-        emit(state.copyWith(
-          units: units,
-          productId: productId,
-        ));
+        emit(state.copyWith(units: units, productId: productId));
       },
     );
   }
@@ -537,10 +519,7 @@ class ProductUnitsBloc extends Bloc<ProductUnitsEvent, ProductUnitsState> {
     ClearProductUnitsMessages event,
     Emitter<ProductUnitsState> emit,
   ) {
-    emit(state.copyWith(
-      errorMessage: null,
-      successMessage: null,
-    ));
+    emit(state.copyWith(errorMessage: null, successMessage: null));
   }
 
   // =====================================================

@@ -1,20 +1,71 @@
+import 'package:fpdart/fpdart.dart' show Either;
+
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 
 import '../../domain/entities/pos_terminal.dart';
-import '../../domain/repositories/pos_terminal_repository.dart';
+import '../../domain/usecases/create_terminal.dart';
+import '../../domain/usecases/delete_terminal.dart';
+import '../../domain/usecases/get_all_terminals.dart';
+import '../../domain/usecases/get_terminal_by_code.dart';
+import '../../domain/usecases/get_terminal_by_device_id.dart';
+import '../../domain/usecases/get_terminal_by_id.dart';
+import '../../domain/usecases/set_default_terminal.dart';
+import '../../domain/usecases/set_terminal_active.dart';
+import '../../domain/usecases/update_terminal.dart';
+import '../../domain/usecases/watch_all_terminals.dart';
+
 import 'pos_terminals_event.dart';
 import 'pos_terminals_state.dart';
 
 @injectable
 class PosTerminalsBloc extends Bloc<PosTerminalsEvent, PosTerminalsState> {
-  final PosTerminalsRepository _repository;
+  final CreateTerminal createTerminal;
+  final DeleteTerminal deleteTerminal;
+  final GetAllTerminals getAllTerminals;
+  final GetTerminalByCode getTerminalByCode;
+  final GetTerminalByDeviceId getTerminalByDeviceId;
+  final GetTerminalById getTerminalById;
+  final SetDefaultTerminal setDefaultTerminal;
+  final SetTerminalActive setTerminalActive;
+  final UpdateTerminal updateTerminal;
+  final WatchAllTerminals watchAllTerminals;
 
+  List<PosTerminal> visible(PosTerminalsState state) {
+    final query = state.query.trim().toLowerCase();
+    return state.terminals
+        .where(
+          (item) =>
+              (state.activeFilter == null ||
+                  item.isActive == state.activeFilter) &&
+              (query.isEmpty ||
+                  [
+                    item.name,
+                    item.terminalCode,
+                    item.deviceName,
+                    item.deviceId,
+                  ].any((v) => v?.toLowerCase().contains(query) ?? false)),
+        )
+        .toList(growable: false);
+  }
+
+  int _generation = 0;
   StreamSubscription? _subscription;
 
-  PosTerminalsBloc(this._repository) : super(PosTerminalsState.initial()) {
+  PosTerminalsBloc({
+    required this.createTerminal,
+    required this.deleteTerminal,
+    required this.getAllTerminals,
+    required this.getTerminalByCode,
+    required this.getTerminalByDeviceId,
+    required this.getTerminalById,
+    required this.setDefaultTerminal,
+    required this.setTerminalActive,
+    required this.updateTerminal,
+    required this.watchAllTerminals,
+  }) : super(PosTerminalsState.initial()) {
     on<PosTerminalsEvent>(_onEvent);
   }
 
@@ -27,66 +78,66 @@ class PosTerminalsBloc extends Bloc<PosTerminalsEvent, PosTerminalsState> {
     Emitter<PosTerminalsState> emit,
   ) async {
     await event.when(
+      filter: (query, active) {
+        emit(state.copyWith(query: query, activeFilter: active));
+      },
       load: (storeId, activeOnly) => _loadTerminals(storeId, activeOnly, emit),
       watch: (storeId, activeOnly) =>
           _watchTerminals(storeId, activeOnly, emit),
       stopWatching: () => _stopWatching(emit),
-      getById: (id) => _getTerminalById(id, emit),
-      getByCode: (code) => _getTerminalByCode(code, emit),
-      getByDeviceId: (deviceId) => _getTerminalByDeviceId(deviceId, emit),
+      getById: (id) => _lookup(() => getTerminalById(id), emit),
+      getByCode: (code) => _lookup(() => getTerminalByCode(code), emit),
+      getByDeviceId: (deviceId) =>
+          _lookup(() => getTerminalByDeviceId(deviceId), emit),
       watchData: (terminals) {
-        emit(state.copyWith(
-          terminals: terminals,
-          isLoading: false,
-          isWatching: true,
-          errorMessage: null,
-        ));
+        emit(
+          state.copyWith(
+            terminals: terminals,
+            isLoading: false,
+            isWatching: true,
+            errorMessage: null,
+          ),
+        );
       },
       watchError: (message) {
-        emit(state.copyWith(
-          isLoading: false,
-          errorMessage: message,
-        ));
+        emit(state.copyWith(isLoading: false, errorMessage: message));
       },
-      create: (
-        storeId,
-        terminalCode,
-        name,
-        deviceId,
-        description,
-        deviceName,
-        operatingSystem,
-        appVersion,
-        isActive,
-        isDefault,
-        createdBy,
-        notes,
-      ) =>
-          _createTerminal(
-        storeId: storeId,
-        terminalCode: terminalCode,
-        name: name,
-        deviceId: deviceId,
-        description: description,
-        deviceName: deviceName,
-        operatingSystem: operatingSystem,
-        appVersion: appVersion,
-        isActive: isActive,
-        isDefault: isDefault,
-        createdBy: createdBy,
-        notes: notes,
-        emit: emit,
-      ),
+      create:
+          (
+            storeId,
+            terminalCode,
+            name,
+            deviceId,
+            description,
+            deviceName,
+            operatingSystem,
+            appVersion,
+            isActive,
+            isDefault,
+            createdBy,
+            notes,
+          ) => _createTerminal(
+            storeId: storeId,
+            terminalCode: terminalCode,
+            name: name,
+            deviceId: deviceId,
+            description: description,
+            deviceName: deviceName,
+            operatingSystem: operatingSystem,
+            appVersion: appVersion,
+            isActive: isActive,
+            isDefault: isDefault,
+            createdBy: createdBy,
+            notes: notes,
+            emit: emit,
+          ),
       update: (terminal) => _updateTerminal(terminal, emit),
       setActive: (id, isActive) => _setTerminalActive(id, isActive, emit),
       setDefault: (storeId, terminalId) =>
           _setDefaultTerminal(storeId, terminalId, emit),
       delete: (id) => _deleteTerminal(id, emit),
       clearMessages: () {
-        emit(state.copyWith(
-          errorMessage: null,
-          successMessage: null,
-        ));
+        emit(state.copyWith(errorMessage: null, successMessage: null));
       },
     );
   }
@@ -100,32 +151,33 @@ class PosTerminalsBloc extends Bloc<PosTerminalsEvent, PosTerminalsState> {
     bool activeOnly,
     Emitter<PosTerminalsState> emit,
   ) async {
-    emit(state.copyWith(
-      isLoading: true,
-      errorMessage: null,
-      successMessage: null,
-      storeId: storeId,
-      activeOnly: activeOnly,
-    ));
+    emit(
+      state.copyWith(
+        isLoading: true,
+        errorMessage: null,
+        successMessage: null,
+        storeId: storeId,
+        activeOnly: activeOnly,
+      ),
+    );
 
-    final result = await _repository.getAllTerminals(
+    final result = await getAllTerminals(
       storeId: storeId,
       activeOnly: activeOnly,
     );
 
     result.fold(
       (error) {
-        emit(state.copyWith(
-          isLoading: false,
-          errorMessage: error.toString(),
-        ));
+        emit(state.copyWith(isLoading: false, errorMessage: error.toString()));
       },
       (terminals) {
-        emit(state.copyWith(
-          isLoading: false,
-          terminals: terminals,
-          errorMessage: null,
-        ));
+        emit(
+          state.copyWith(
+            isLoading: false,
+            terminals: terminals,
+            errorMessage: null,
+          ),
+        );
       },
     );
   }
@@ -139,153 +191,72 @@ class PosTerminalsBloc extends Bloc<PosTerminalsEvent, PosTerminalsState> {
     bool activeOnly,
     Emitter<PosTerminalsState> emit,
   ) async {
+    final generation = ++_generation;
     await _subscription?.cancel();
+    if (generation != _generation || isClosed) return;
 
-    emit(state.copyWith(
-      isWatching: true,
-      isLoading: true,
-      storeId: storeId,
-      activeOnly: activeOnly,
-      errorMessage: null,
-    ));
+    emit(
+      state.copyWith(
+        isWatching: true,
+        isLoading: true,
+        storeId: storeId,
+        activeOnly: activeOnly,
+        errorMessage: null,
+      ),
+    );
 
-    _subscription = _repository
-        .watchAllTerminals(
-      storeId: storeId,
-      activeOnly: activeOnly,
-    )
+    _subscription = watchAllTerminals(storeId: storeId, activeOnly: activeOnly)
         .listen(
-      (result) {
-        result.fold(
-          (error) {
-            add(PosTerminalsEvent.watchError(
-              message: error.toString(),
-            ));
+          (result) {
+            if (isClosed || generation != _generation) return;
+            result.fold(
+              (error) {
+                add(PosTerminalsEvent.watchError(message: error.toString()));
+              },
+              (terminals) {
+                add(PosTerminalsEvent.watchData(terminals: terminals));
+              },
+            );
           },
-          (terminals) {
-            add(PosTerminalsEvent.watchData(
-              terminals: terminals,
-            ));
+          onError: (Object error) {
+            if (isClosed || generation != _generation) return;
+            add(PosTerminalsEvent.watchError(message: error.toString()));
           },
         );
-      },
-      onError: (Object error) {
-        add(PosTerminalsEvent.watchError(
-          message: error.toString(),
-        ));
-      },
-    );
   }
 
   // =====================================================
   // Stop Watching
   // =====================================================
 
-  Future<void> _stopWatching(
-    Emitter<PosTerminalsState> emit,
-  ) async {
+  Future<void> _stopWatching(Emitter<PosTerminalsState> emit) async {
+    ++_generation;
     await _subscription?.cancel();
     _subscription = null;
 
-    emit(state.copyWith(
-      isWatching: false,
-    ));
+    emit(state.copyWith(isWatching: false));
   }
 
   // =====================================================
-  // Get Terminal By ID
-  // =====================================================
-
-  Future<void> _getTerminalById(
-    int id,
+  // A late response must not replace a newer selection.
+  int _lookupRevision = 0;
+  Future<void> _lookup(
+    Future<Either<Exception, PosTerminal?>> Function() fetch,
     Emitter<PosTerminalsState> emit,
   ) async {
-    emit(state.copyWith(
-      isLoading: true,
-      errorMessage: null,
-    ));
-
-    final result = await _repository.getTerminalById(id);
-
+    final revision = ++_lookupRevision;
+    emit(state.copyWith(isLoading: true, errorMessage: null));
+    final result = await fetch();
+    if (revision != _lookupRevision || emit.isDone) return;
     result.fold(
-      (error) {
-        emit(state.copyWith(
-          isLoading: false,
-          errorMessage: error.toString(),
-        ));
-      },
-      (terminal) {
-        emit(state.copyWith(
-          isLoading: false,
-          selectedTerminal: terminal,
-        ));
-      },
+      (error) => emit(
+        state.copyWith(isLoading: false, errorMessage: error.toString()),
+      ),
+      (terminal) =>
+          emit(state.copyWith(isLoading: false, selectedTerminal: terminal)),
     );
   }
 
-  // =====================================================
-  // Get Terminal By Code
-  // =====================================================
-
-  Future<void> _getTerminalByCode(
-    String code,
-    Emitter<PosTerminalsState> emit,
-  ) async {
-    emit(state.copyWith(
-      isLoading: true,
-      errorMessage: null,
-    ));
-
-    final result = await _repository.getTerminalByCode(code);
-
-    result.fold(
-      (error) {
-        emit(state.copyWith(
-          isLoading: false,
-          errorMessage: error.toString(),
-        ));
-      },
-      (terminal) {
-        emit(state.copyWith(
-          isLoading: false,
-          selectedTerminal: terminal,
-        ));
-      },
-    );
-  }
-
-  // =====================================================
-  // Get Terminal By Device ID
-  // =====================================================
-
-  Future<void> _getTerminalByDeviceId(
-    String deviceId,
-    Emitter<PosTerminalsState> emit,
-  ) async {
-    emit(state.copyWith(
-      isLoading: true,
-      errorMessage: null,
-    ));
-
-    final result = await _repository.getTerminalByDeviceId(deviceId);
-
-    result.fold(
-      (error) {
-        emit(state.copyWith(
-          isLoading: false,
-          errorMessage: error.toString(),
-        ));
-      },
-      (terminal) {
-        emit(state.copyWith(
-          isLoading: false,
-          selectedTerminal: terminal,
-        ));
-      },
-    );
-  }
-
-  // =====================================================
   // Create Terminal
   // =====================================================
 
@@ -304,13 +275,11 @@ class PosTerminalsBloc extends Bloc<PosTerminalsEvent, PosTerminalsState> {
     String? notes,
     required Emitter<PosTerminalsState> emit,
   }) async {
-    emit(state.copyWith(
-      isSaving: true,
-      errorMessage: null,
-      successMessage: null,
-    ));
+    emit(
+      state.copyWith(isSaving: true, errorMessage: null, successMessage: null),
+    );
 
-    final result = await _repository.createTerminal(
+    final result = await createTerminal(
       storeId: storeId,
       terminalCode: terminalCode,
       name: name,
@@ -327,21 +296,22 @@ class PosTerminalsBloc extends Bloc<PosTerminalsEvent, PosTerminalsState> {
 
     await result.fold(
       (error) async {
-        emit(state.copyWith(
-          isSaving: false,
-          errorMessage: error.toString(),
-        ));
+        emit(state.copyWith(isSaving: false, errorMessage: error.toString()));
       },
       (id) async {
-        emit(state.copyWith(
-          isSaving: false,
-          successMessage: 'تم إنشاء نقطة البيع بنجاح',
-        ));
+        emit(
+          state.copyWith(
+            isSaving: false,
+            successMessage: 'تم إنشاء نقطة البيع بنجاح',
+          ),
+        );
 
-        add(PosTerminalsEvent.load(
-          storeId: state.storeId ?? storeId,
-          activeOnly: state.activeOnly,
-        ));
+        add(
+          PosTerminalsEvent.load(
+            storeId: state.storeId ?? storeId,
+            activeOnly: state.activeOnly,
+          ),
+        );
       },
     );
   }
@@ -354,40 +324,41 @@ class PosTerminalsBloc extends Bloc<PosTerminalsEvent, PosTerminalsState> {
     PosTerminal terminal,
     Emitter<PosTerminalsState> emit,
   ) async {
-    emit(state.copyWith(
-      isSaving: true,
-      errorMessage: null,
-      successMessage: null,
-    ));
+    emit(
+      state.copyWith(isSaving: true, errorMessage: null, successMessage: null),
+    );
 
-    final result = await _repository.updateTerminal(terminal);
+    final result = await updateTerminal(terminal);
 
     result.fold(
       (error) {
-        emit(state.copyWith(
-          isSaving: false,
-          errorMessage: error.toString(),
-        ));
+        emit(state.copyWith(isSaving: false, errorMessage: error.toString()));
       },
       (success) {
         if (!success) {
-          emit(state.copyWith(
-            isSaving: false,
-            errorMessage: 'لم يتم العثور على نقطة البيع لتحديثها',
-          ));
+          emit(
+            state.copyWith(
+              isSaving: false,
+              errorMessage: 'لم يتم العثور على نقطة البيع لتحديثها',
+            ),
+          );
           return;
         }
 
-        emit(state.copyWith(
-          isSaving: false,
-          selectedTerminal: terminal,
-          successMessage: 'تم تحديث نقطة البيع بنجاح',
-        ));
+        emit(
+          state.copyWith(
+            isSaving: false,
+            selectedTerminal: terminal,
+            successMessage: 'تم تحديث نقطة البيع بنجاح',
+          ),
+        );
 
-        add(PosTerminalsEvent.load(
-          storeId: state.storeId,
-          activeOnly: state.activeOnly,
-        ));
+        add(
+          PosTerminalsEvent.load(
+            storeId: state.storeId,
+            activeOnly: state.activeOnly,
+          ),
+        );
       },
     );
   }
@@ -401,43 +372,42 @@ class PosTerminalsBloc extends Bloc<PosTerminalsEvent, PosTerminalsState> {
     bool isActive,
     Emitter<PosTerminalsState> emit,
   ) async {
-    emit(state.copyWith(
-      isSaving: true,
-      errorMessage: null,
-      successMessage: null,
-    ));
-
-    final result = await _repository.setTerminalActive(
-      id: id,
-      isActive: isActive,
+    emit(
+      state.copyWith(isSaving: true, errorMessage: null, successMessage: null),
     );
+
+    final result = await setTerminalActive(id: id, isActive: isActive);
 
     result.fold(
       (error) {
-        emit(state.copyWith(
-          isSaving: false,
-          errorMessage: error.toString(),
-        ));
+        emit(state.copyWith(isSaving: false, errorMessage: error.toString()));
       },
       (count) {
         if (count == 0) {
-          emit(state.copyWith(
-            isSaving: false,
-            errorMessage: 'لم يتم العثور على نقطة البيع',
-          ));
+          emit(
+            state.copyWith(
+              isSaving: false,
+              errorMessage: 'لم يتم العثور على نقطة البيع',
+            ),
+          );
           return;
         }
 
-        emit(state.copyWith(
-          isSaving: false,
-          successMessage:
-              isActive ? 'تم تفعيل نقطة البيع' : 'تم إيقاف نقطة البيع',
-        ));
+        emit(
+          state.copyWith(
+            isSaving: false,
+            successMessage: isActive
+                ? 'تم تفعيل نقطة البيع'
+                : 'تم إيقاف نقطة البيع',
+          ),
+        );
 
-        add(PosTerminalsEvent.load(
-          storeId: state.storeId,
-          activeOnly: state.activeOnly,
-        ));
+        add(
+          PosTerminalsEvent.load(
+            storeId: state.storeId,
+            activeOnly: state.activeOnly,
+          ),
+        );
       },
     );
   }
@@ -451,42 +421,43 @@ class PosTerminalsBloc extends Bloc<PosTerminalsEvent, PosTerminalsState> {
     int terminalId,
     Emitter<PosTerminalsState> emit,
   ) async {
-    emit(state.copyWith(
-      isSaving: true,
-      errorMessage: null,
-      successMessage: null,
-    ));
+    emit(
+      state.copyWith(isSaving: true, errorMessage: null, successMessage: null),
+    );
 
-    final result = await _repository.setDefaultTerminal(
+    final result = await setDefaultTerminal(
       storeId: storeId,
       terminalId: terminalId,
     );
 
     result.fold(
       (error) {
-        emit(state.copyWith(
-          isSaving: false,
-          errorMessage: error.toString(),
-        ));
+        emit(state.copyWith(isSaving: false, errorMessage: error.toString()));
       },
       (count) {
         if (count == 0) {
-          emit(state.copyWith(
-            isSaving: false,
-            errorMessage: 'تعذر تعيين نقطة البيع الافتراضية',
-          ));
+          emit(
+            state.copyWith(
+              isSaving: false,
+              errorMessage: 'تعذر تعيين نقطة البيع الافتراضية',
+            ),
+          );
           return;
         }
 
-        emit(state.copyWith(
-          isSaving: false,
-          successMessage: 'تم تعيين نقطة البيع الافتراضية بنجاح',
-        ));
+        emit(
+          state.copyWith(
+            isSaving: false,
+            successMessage: 'تم تعيين نقطة البيع الافتراضية بنجاح',
+          ),
+        );
 
-        add(PosTerminalsEvent.load(
-          storeId: storeId,
-          activeOnly: state.activeOnly,
-        ));
+        add(
+          PosTerminalsEvent.load(
+            storeId: storeId,
+            activeOnly: state.activeOnly,
+          ),
+        );
       },
     );
   }
@@ -495,45 +466,48 @@ class PosTerminalsBloc extends Bloc<PosTerminalsEvent, PosTerminalsState> {
   // Delete Terminal
   // =====================================================
 
-  Future<void> _deleteTerminal(
-    int id,
-    Emitter<PosTerminalsState> emit,
-  ) async {
-    emit(state.copyWith(
-      isDeleting: true,
-      errorMessage: null,
-      successMessage: null,
-    ));
+  Future<void> _deleteTerminal(int id, Emitter<PosTerminalsState> emit) async {
+    emit(
+      state.copyWith(
+        isDeleting: true,
+        errorMessage: null,
+        successMessage: null,
+      ),
+    );
 
-    final result = await _repository.deleteTerminal(id);
+    final result = await deleteTerminal(id);
 
     result.fold(
       (error) {
-        emit(state.copyWith(
-          isDeleting: false,
-          errorMessage: error.toString(),
-        ));
+        emit(state.copyWith(isDeleting: false, errorMessage: error.toString()));
       },
       (count) {
         if (count == 0) {
-          emit(state.copyWith(
-            isDeleting: false,
-            errorMessage: 'لم يتم العثور على نقطة البيع لحذفها',
-          ));
+          emit(
+            state.copyWith(
+              isDeleting: false,
+              errorMessage: 'لم يتم العثور على نقطة البيع لحذفها',
+            ),
+          );
           return;
         }
 
-        emit(state.copyWith(
-          isDeleting: false,
-          selectedTerminal:
-              state.selectedTerminal?.id == id ? null : state.selectedTerminal,
-          successMessage: 'تم حذف نقطة البيع بنجاح',
-        ));
+        emit(
+          state.copyWith(
+            isDeleting: false,
+            selectedTerminal: state.selectedTerminal?.id == id
+                ? null
+                : state.selectedTerminal,
+            successMessage: 'تم حذف نقطة البيع بنجاح',
+          ),
+        );
 
-        add(PosTerminalsEvent.load(
-          storeId: state.storeId,
-          activeOnly: state.activeOnly,
-        ));
+        add(
+          PosTerminalsEvent.load(
+            storeId: state.storeId,
+            activeOnly: state.activeOnly,
+          ),
+        );
       },
     );
   }
@@ -544,6 +518,7 @@ class PosTerminalsBloc extends Bloc<PosTerminalsEvent, PosTerminalsState> {
 
   @override
   Future<void> close() async {
+    ++_generation;
     await _subscription?.cancel();
     _subscription = null;
     return super.close();

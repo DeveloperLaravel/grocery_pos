@@ -68,10 +68,9 @@ class ProductDetailsPage extends StatelessWidget {
             children: [
               SizedBox(
                 height: 170,
-                child: StreamBuilder(
-                  stream: context.read<ProductsBloc>().catalog.watch(),
-                  builder: (_, s) =>
-                      ProductPhoto(s.data?.photos[productId], preview: true),
+                child: BlocSelector<ProductsBloc, ProductsState, String?>(
+                  selector: (s) => s.index?.photos[productId],
+                  builder: (_, path) => ProductPhoto(path, preview: true),
                 ),
               ),
               _ProductInfoCard(

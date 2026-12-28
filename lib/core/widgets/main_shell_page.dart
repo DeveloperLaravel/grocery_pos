@@ -4,8 +4,8 @@ import 'package:go_router/go_router.dart';
 
 import '../../app/di/injection.dart';
 import '../../app/navigation/sections.dart';
-import '../../app/theme/app_colors.dart';
-import '../../features/developer/domain/developer.dart';
+
+import '../../features/developer/domain/repositories/developer.dart';
 
 class MainShellPage extends StatelessWidget {
   final StatefulNavigationShell navigationShell;
@@ -18,9 +18,7 @@ class MainShellPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (path == '/manage/settings') {
-      return navigationShell;
-    }
+    final settings = path == '/manage/settings';
     // Longer paths identify a tab before its parent (e.g. /products/barcodes).
     var group = sections.first;
     var selected = group.items.first;
@@ -41,7 +39,9 @@ class MainShellPage extends StatelessWidget {
       textDirection: TextDirection.rtl,
       child: Scaffold(
         resizeToAvoidBottomInset: false,
-        drawer: Drawer(child: SafeArea(child: _Menu(group, true))),
+        drawer: settings
+            ? null
+            : Drawer(child: SafeArea(child: _Menu(group, true))),
         body: SafeArea(
           child: LayoutBuilder(
             builder: (context, size) {
@@ -50,7 +50,7 @@ class MainShellPage extends StatelessWidget {
               final compact = size.maxWidth < 760;
               return Row(
                 children: [
-                  if (wide) ...[
+                  if (!settings && wide) ...[
                     if (home)
                       SizedBox(width: 164, child: _HomeRail())
                     else
@@ -58,85 +58,98 @@ class MainShellPage extends StatelessWidget {
                     const VerticalDivider(width: 1),
                   ],
                   Expanded(
+                    key: const ValueKey('shell-body'),
                     child: Column(
                       children: [
-                        if (const bool.fromEnvironment('DEVELOPER_BUILD'))
-                          FutureBuilder<bool>(
-                            future: getIt<DeveloperGuard>().allows(
-                              Permission.dashboard,
+                        if (!settings) ...[
+                          if (const bool.fromEnvironment('DEVELOPER_BUILD'))
+                            FutureBuilder<bool>(
+                              future: getIt<DeveloperGuard>().allows(
+                                Permission.dashboard,
+                              ),
+                              builder: (context, result) => result.data == true
+                                  ? TextButton.icon(
+                                      onPressed: () => context.go('/developer'),
+                                      icon: const Icon(Icons.developer_mode),
+                                      label: const Text(
+                                        'العودة إلى لوحة المطور',
+                                      ),
+                                    )
+                                  : const SizedBox.shrink(),
                             ),
-                            builder: (context, result) => result.data == true
-                                ? TextButton.icon(
-                                    onPressed: () => context.go('/developer'),
-                                    icon: const Icon(Icons.developer_mode),
-                                    label: const Text('العودة إلى لوحة المطور'),
-                                  )
-                                : const SizedBox.shrink(),
-                          ),
-                        Material(
-                          color: colors.surface,
-                          child: Row(
-                            children: [
-                              if (!wide)
-                                IconButton(
-                                  tooltip: 'الأقسام',
-                                  onPressed: () =>
-                                      Scaffold.of(context).openDrawer(),
-                                  icon: const Icon(Icons.menu_rounded),
-                                )
-                              else
-                                const SizedBox(width: 16),
-                              if (detail)
-                                IconButton(
-                                  tooltip: 'رجوع',
-                                  onPressed: () {
-                                    if (context.canPop()) {
-                                      context.pop();
-                                    } else {
-                                      context.go(selected.path);
-                                    }
-                                  },
-                                  icon: const Icon(Icons.arrow_back),
-                                ),
-                              if (compact || group.items.length == 1 || detail)
-                                Expanded(
-                                  child: Text(
-                                    group.title,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.w800,
-                                      fontSize: 17,
-                                    ),
-                                  ),
-                                )
-                              else
-                                Expanded(child: _Tabs(group, selected)),
-                              IconButton(
-                                tooltip: 'ابحث عن أمر أو قسم',
-                                icon: const Icon(Icons.search_rounded),
-                                onPressed: () => _guide(context),
-                              ),
-                              IconButton(
-                                tooltip: 'دليل ${group.title}',
-                                icon: const Icon(
-                                  Icons.lightbulb_outline_rounded,
-                                  color: AppColors.accentDark,
-                                ),
-                                onPressed: () =>
-                                    _guide(context, group, selected),
-                              ),
-                              const SizedBox(width: 4),
-                            ],
-                          ),
-                        ),
-                        if (compact && group.items.length > 1 && !detail)
                           Material(
                             color: colors.surface,
-                            child: _Tabs(group, selected),
+                            child: Row(
+                              children: [
+                                if (!wide)
+                                  IconButton(
+                                    tooltip: 'الأقسام',
+                                    onPressed: () =>
+                                        Scaffold.of(context).openDrawer(),
+                                    icon: const Icon(Icons.menu_rounded),
+                                  )
+                                else
+                                  const SizedBox(width: 16),
+                                if (detail)
+                                  IconButton(
+                                    tooltip: 'رجوع',
+                                    onPressed: () {
+                                      if (context.canPop()) {
+                                        context.pop();
+                                      } else {
+                                        context.go(selected.path);
+                                      }
+                                    },
+                                    icon: const Icon(Icons.arrow_back),
+                                  ),
+                                if (compact ||
+                                    group.items.length == 1 ||
+                                    detail)
+                                  Expanded(
+                                    child: Text(
+                                      group.title,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.w800,
+                                        fontSize: 17,
+                                      ),
+                                    ),
+                                  )
+                                else
+                                  Expanded(child: _Tabs(group, selected)),
+                                IconButton(
+                                  tooltip: 'ابحث عن أمر أو قسم',
+                                  icon: const Icon(Icons.search_rounded),
+                                  onPressed: () => _guide(context),
+                                ),
+                                IconButton(
+                                  tooltip: 'دليل ${group.title}',
+                                  icon: Icon(
+                                    Icons.lightbulb_outline_rounded,
+                                    color: colors.tertiary,
+                                  ),
+                                  onPressed: () =>
+                                      _guide(context, group, selected),
+                                ),
+                                const SizedBox(width: 4),
+                              ],
+                            ),
                           ),
-                        const Divider(height: 1),
-                        Expanded(child: navigationShell),
+                          if (compact && group.items.length > 1 && !detail)
+                            Material(
+                              color: colors.surface,
+                              child: _Tabs(group, selected),
+                            ),
+                          const Divider(height: 1),
+                        ],
+                        Expanded(
+                          key: const ValueKey('shell-navigation'),
+                          child: KeyedSubtree(
+                            key: const ValueKey('branch-host'),
+                            child: navigationShell,
+                          ),
+                        ),
                         if (home && !wide)
                           NavigationBar(
                             height: 68,
@@ -193,7 +206,7 @@ class _Tabs extends StatelessWidget {
         isScrollable: true,
         tabAlignment: TabAlignment.start,
         labelColor: ink,
-        dividerColor: Colors.transparent,
+        dividerColor: ink.withAlpha(0),
         indicatorSize: TabBarIndicatorSize.tab,
         indicator: BoxDecoration(
           borderRadius: BorderRadius.circular(14),
@@ -355,9 +368,9 @@ Future<void> _guide(
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                     child: Row(
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.tips_and_updates_outlined,
-                          color: AppColors.accentDark,
+                          color: Theme.of(context).colorScheme.tertiary,
                         ),
                         const SizedBox(width: 10),
                         Expanded(

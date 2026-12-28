@@ -2,7 +2,7 @@ import 'package:injectable/injectable.dart';
 
 import '../../domain/entities/sale_tax.dart';
 import '../../domain/repositories/sale_tax_repository.dart';
-import '../database/sale_tax_local_data_source.dart';
+import '../datasources/sale_tax_local_data_source.dart';
 import '../models/sale_tax_model.dart';
 
 @LazySingleton(as: SaleTaxRepository)

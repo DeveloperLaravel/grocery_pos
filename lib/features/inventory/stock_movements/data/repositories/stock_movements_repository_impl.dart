@@ -3,7 +3,7 @@ import 'package:injectable/injectable.dart';
 
 import '../../domain/entities/stock_movement.dart';
 import '../../domain/repositories/stock_movements_repository.dart';
-import '../database/stock_movements_local_datasource.dart';
+import '../datasources/stock_movements_local_datasource.dart';
 import '../mappers/stock_movement_mapper.dart';
 
 @LazySingleton(as: StockMovementsRepository)

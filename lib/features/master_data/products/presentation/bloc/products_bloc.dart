@@ -1,5 +1,10 @@
+import '../../domain/usecases/manage_groups.dart';
+import 'package:grocery_pos/core/services/image_storage_service.dart';
+import 'package:grocery_pos/features/master_data/brands/domain/entities/brand.dart';
+import 'package:grocery_pos/features/master_data/categories/domain/entities/category.dart';
+import '../../domain/usecases/manage_catalog.dart';
 import 'package:grocery_pos/features/master_data/products/domain/entities/product/product.dart';
-import '../../data/catalog_repository.dart';
+import '../../domain/entities/catalog.dart';
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -24,9 +29,25 @@ class ProductsBloc extends Bloc<ProductsEvent, ProductsState> {
 
   StreamSubscription? _productsSubscription;
 
-  final CatalogRepository catalog;
+  final ManageGroups groups;
+  final ImageStorageService imageStorageService;
+  Future<List<Brand>> brands() => groups.brands();
+  Future<List<Category>> categories() => groups.categories();
+  Stream<List<Brand>> watchBrands() => groups.watchBrands();
+  Stream<List<Category>> watchCategories() => groups.watchCategories();
+  Future<int> saveBrand(int? id, Brand brand) => groups.saveBrand(id, brand);
+  Future<int> saveCategory(int? id, Category value) =>
+      groups.saveCategory(id, value);
+  final ManageCatalog catalog;
+  Future<ProductOptions> optionsFor(int id) => catalog.options(id);
+  Future<void> applyEdits(List<CatalogEdit> edits) => catalog.applyEdits(edits);
+  StreamSubscription<CatalogIndex>? _index;
+  bool _starting = false;
+  int _revision = 0;
   ProductsBloc({
     required this.catalog,
+    required this.groups,
+    required this.imageStorageService,
     required this.getAllProducts,
     required this.watchAllProducts,
     required this.getProductById,
@@ -38,6 +59,85 @@ class ProductsBloc extends Bloc<ProductsEvent, ProductsState> {
     required this.updateProduct,
     required this.deleteProduct,
   }) : super(const ProductsState()) {
+    on<ImportDraftPhotos>((event, emit) async {
+      if (state.importing || state.isSubmitting) return;
+      emit(state.copyWith(importing: true, errorMessage: null));
+      final photos = [...state.draftPhotos];
+      try {
+        for (final path in event.paths) {
+          if (emit.isDone || isClosed) return;
+          photos.add(await catalog.storePhoto(path));
+        }
+        if (!emit.isDone) {
+          emit(state.copyWith(importing: false, draftPhotos: photos));
+        }
+      } catch (_) {
+        if (!emit.isDone) {
+          emit(
+            state.copyWith(
+              importing: false,
+              draftPhotos: photos,
+              errorMessage: 'تعذر استيراد إحدى الصور. راجع الملفات المختارة.',
+            ),
+          );
+        }
+      }
+    });
+    on<ChooseDraftPhoto>((event, emit) {
+      if (state.importing ||
+          state.isSubmitting ||
+          !state.draftPhotos.contains(event.path)) {
+        return;
+      }
+      emit(
+        state.copyWith(
+          draftPhotos: [
+            event.path,
+            ...state.draftPhotos.where((p) => p != event.path),
+          ],
+        ),
+      );
+    });
+    on<RemoveDraftPhoto>((event, emit) {
+      if (state.importing || state.isSubmitting) return;
+      emit(
+        state.copyWith(draftPhotos: [...state.draftPhotos]..remove(event.path)),
+      );
+    });
+    on<IndexChanged>(
+      (event, emit) =>
+          emit(state.copyWith(index: event.index, indexError: null)),
+    );
+    on<IndexFailed>(
+      (event, emit) => emit(state.copyWith(indexError: event.message)),
+    );
+    on<CatalogFilterChanged>(
+      (event, emit) => emit(state.copyWith(filter: event.filter)),
+    );
+    on<LoadCatalogOptions>((event, emit) async {
+      final version = ++_revision;
+      try {
+        final data = await catalog.options(event.productId);
+        if (version == _revision && !emit.isDone) {
+          emit(
+            state.copyWith(
+              options: data,
+              optionsError: null,
+              optionsRevision: version,
+            ),
+          );
+        }
+      } catch (error) {
+        if (version == _revision && !emit.isDone) {
+          emit(
+            state.copyWith(
+              optionsError: error.toString(),
+              optionsRevision: version,
+            ),
+          );
+        }
+      }
+    });
     on<LoadProducts>(_onLoad);
     on<WatchProducts>(_onWatch);
     on<GetProductByIdEvent>(_onGetById);
@@ -95,11 +195,38 @@ class ProductsBloc extends Bloc<ProductsEvent, ProductsState> {
   // WATCH PRODUCTS
   // =========================================================
 
+  Future<void> _watchIndex(
+    Emitter<ProductsState> emit, {
+    bool restart = false,
+  }) async {
+    if (_index != null && !restart) return;
+    if (_starting) return;
+    _starting = true;
+    try {
+      await _index?.cancel();
+      if (isClosed || emit.isDone) return;
+      _index = catalog.watch().listen(
+        (index) {
+          if (!isClosed) add(ProductsEvent.indexChanged(index));
+        },
+        onError: (Object e) {
+          if (!isClosed) add(ProductsEvent.indexFailed(e.toString()));
+        },
+      );
+    } catch (error) {
+      if (!emit.isDone) emit(state.copyWith(indexError: error.toString()));
+    } finally {
+      _starting = false;
+    }
+  }
+
   Future<void> _onWatch(
     WatchProducts event,
     Emitter<ProductsState> emit,
   ) async {
+    await _watchIndex(emit, restart: true);
     await _productsSubscription?.cancel();
+    if (isClosed || emit.isDone) return;
 
     emit(state.copyWith(isWatching: true, errorMessage: null));
 
@@ -130,6 +257,7 @@ class ProductsBloc extends Bloc<ProductsEvent, ProductsState> {
     );
 
     try {
+      await _watchIndex(emit);
       final product = await getProductById(event.id);
 
       emit(
@@ -252,7 +380,14 @@ class ProductsBloc extends Bloc<ProductsEvent, ProductsState> {
     InsertProductEvent event,
     Emitter<ProductsState> emit,
   ) async {
-    emit(state.copyWith(isSubmitting: true, errorMessage: null));
+    if (state.isSubmitting || state.importing) return;
+    emit(
+      state.copyWith(
+        isSubmitting: true,
+        errorMessage: null,
+        successMessage: null,
+      ),
+    );
 
     try {
       final id = await insertProduct(event.product);
@@ -278,7 +413,14 @@ class ProductsBloc extends Bloc<ProductsEvent, ProductsState> {
     CreateProductWithBaseUnitEvent event,
     Emitter<ProductsState> emit,
   ) async {
-    emit(state.copyWith(isSubmitting: true, errorMessage: null));
+    if (state.isSubmitting || state.importing) return;
+    emit(
+      state.copyWith(
+        isSubmitting: true,
+        errorMessage: null,
+        successMessage: null,
+      ),
+    );
 
     try {
       Future<int> persist() => createProductWithBaseUnit(
@@ -310,7 +452,14 @@ class ProductsBloc extends Bloc<ProductsEvent, ProductsState> {
     UpdateProductEvent event,
     Emitter<ProductsState> emit,
   ) async {
-    emit(state.copyWith(isSubmitting: true, errorMessage: null));
+    if (state.isSubmitting || state.importing) return;
+    emit(
+      state.copyWith(
+        isSubmitting: true,
+        errorMessage: null,
+        successMessage: null,
+      ),
+    );
 
     try {
       late Product updated;
@@ -346,7 +495,14 @@ class ProductsBloc extends Bloc<ProductsEvent, ProductsState> {
     DeleteProductEvent event,
     Emitter<ProductsState> emit,
   ) async {
-    emit(state.copyWith(isSubmitting: true, errorMessage: null));
+    if (state.isSubmitting || state.importing) return;
+    emit(
+      state.copyWith(
+        isSubmitting: true,
+        errorMessage: null,
+        successMessage: null,
+      ),
+    );
 
     try {
       await deleteProduct(event.id);
@@ -422,6 +578,8 @@ class ProductsBloc extends Bloc<ProductsEvent, ProductsState> {
 
   @override
   Future<void> close() async {
+    ++_revision;
+    await _index?.cancel();
     await _productsSubscription?.cancel();
     return super.close();
   }

@@ -24,7 +24,7 @@ class BarcodeProductsPage extends StatefulWidget {
 }
 
 class _BarcodeProductsPageState extends State<BarcodeProductsPage> {
-  String query = '';
+
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: const Text('اختر منتجاً لإدارة الباركود والطباعة')),
@@ -38,7 +38,8 @@ class _BarcodeProductsPageState extends State<BarcodeProductsPage> {
               prefixIcon: Icon(Icons.search),
             ),
             onChanged: (text) =>
-                setState(() => query = text.trim().toLowerCase()),
+                context.read<ProductsBloc>().add(ProductsEvent.filterChanged(
+                    context.read<ProductsBloc>().state.filter.copyWith(query: text))),
           ),
         ),
         Expanded(
@@ -56,6 +57,7 @@ class _BarcodeProductsPageState extends State<BarcodeProductsPage> {
                   ),
                 );
               }
+              final query = state.filter.query.trim().toLowerCase();
               final products = state.products
                   .where((p) => p.name.toLowerCase().contains(query))
                   .toList();
@@ -152,7 +154,7 @@ class ProductBarcodesPage extends StatefulWidget {
 class _ProductBarcodesPageState extends State<ProductBarcodesPage> {
   final TextEditingController _searchController = TextEditingController();
 
-  String _searchQuery = '';
+  String get _searchQuery => context.read<ProductBarcodesBloc>().state.query;
 
   @override
   void initState() {
@@ -171,20 +173,6 @@ class _ProductBarcodesPageState extends State<ProductBarcodesPage> {
   void dispose() {
     _searchController.dispose();
     super.dispose();
-  }
-
-  List<ProductBarcode> _filterBarcodes(List<ProductBarcode> barcodes) {
-    if (_searchQuery.trim().isEmpty) {
-      return barcodes;
-    }
-
-    final query = _searchQuery.trim().toLowerCase();
-
-    return barcodes.where((barcode) {
-      return barcode.barcode.toLowerCase().contains(query) ||
-          barcode.barcodeType.toLowerCase().contains(query) ||
-          (barcode.source ?? '').toLowerCase().contains(query);
-    }).toList();
   }
 
   Future<void> _printLabel(ProductBarcode item) async {
@@ -322,7 +310,7 @@ class _ProductBarcodesPageState extends State<ProductBarcodesPage> {
         }
       },
       builder: (context, state) {
-        final barcodes = _filterBarcodes(state.barcodes);
+        final barcodes = state.visible;
 
         final total = state.barcodes.length;
 
@@ -534,7 +522,7 @@ class _ProductBarcodesPageState extends State<ProductBarcodesPage> {
     return TextField(
       controller: _searchController,
       onChanged: (value) {
-        setState(() => _searchQuery = value);
+        context.read<ProductBarcodesBloc>().add(ProductBarcodesEvent.filter(value));
       },
       decoration: InputDecoration(
         hintText: 'ابحث برقم الباركود أو المصدر...',
@@ -543,7 +531,7 @@ class _ProductBarcodesPageState extends State<ProductBarcodesPage> {
             ? IconButton(
                 onPressed: () {
                   _searchController.clear();
-                  setState(() => _searchQuery = '');
+                  context.read<ProductBarcodesBloc>().add(ProductBarcodesEvent.filter(''));
                 },
                 icon: const Icon(Icons.close_rounded),
               )

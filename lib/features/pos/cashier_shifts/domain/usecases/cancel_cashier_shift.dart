@@ -8,13 +8,7 @@ class CancelCashierShift {
 
   const CancelCashierShift(this.repository);
 
-  Future<int> run({
-    required int shiftId,
-    required String reason,
-  }) {
-    return repository.cancelShift(
-      shiftId: shiftId,
-      reason: reason,
-    );
+  Future<int> run({required int shiftId, required String reason}) {
+    return repository.cancelShift(shiftId: shiftId, reason: reason);
   }
 }

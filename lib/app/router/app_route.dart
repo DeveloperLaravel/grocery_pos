@@ -1,13 +1,13 @@
 import '../../features/pos/cashier_shifts/domain/entities/cashier_shift_filter.dart';
-import '../../features/developer/presentation/developer_activation_page.dart';
-import '../../features/developer/presentation/developer_dashboard_page.dart';
-import '../../features/developer/presentation/developer_cubit.dart';
+import '../../features/developer/presentation/pages/developer_activation_page.dart';
+import '../../features/developer/presentation/pages/developer_dashboard_page.dart';
+import '../../features/developer/presentation/bloc/developer_cubit.dart';
 import '../settings_page.dart';
 import '../../features/pricing/taxes/presentation/pages/taxe_page.dart';
 import '../../features/accounting/presentation/pages/accounts_page.dart';
 import '../../features/accounting/presentation/pages/journal_entries_pages.dart';
 import '../../features/accounting/presentation/pages/journal_entry_lines_page.dart';
-import '../../features/reports/presentation/reports_page.dart';
+import '../../features/reports/presentation/pages/reports_page.dart';
 import '../../features/pricing/price_lists/presentation/pages/price_lists_pages.dart';
 import '../../features/pricing/sale_taxes/presentation/pages/sale_taxes_pages.dart';
 
@@ -46,11 +46,11 @@ import '../../features/pos/cashier_shifts/presentation/pages/cashier_shifts_page
 import '../../features/pos/held_sales/presentation/bloc/pos_held_sales_bloc.dart';
 import '../../features/pos/held_sales/presentation/pages/pos_held_sale_details_page.dart';
 import '../../features/pos/held_sales/presentation/pages/pos_held_sales_pages.dart';
-import '../../features/master_data/brands/presentation/brand/brand_bloc.dart';
+import '../../features/master_data/brands/presentation/bloc/brand_bloc.dart';
 import '../../features/master_data/brands/presentation/pages/brand_page.dart';
 import '../../features/master_data/categories/presentation/bloc/category_bloc.dart';
 import '../../features/master_data/categories/presentation/pages/category_page.dart';
-import '../../features/master_data/customers/presentation/customer/customer_bloc.dart';
+import '../../features/master_data/customers/presentation/bloc/customer_bloc.dart';
 import '../../features/master_data/customers/presentation/pages/customer_page.dart';
 import '../../features/master_data/products/presentation/bloc/products_bloc.dart';
 import '../../features/master_data/products/presentation/bloc/products_event.dart';
@@ -65,7 +65,7 @@ import '../../features/pos/terminals/presentation/pages/pos_terminals_pages.dart
 import '../../features/pos/terminals/domain/entities/pos_terminal.dart';
 import '../../features/pos/terminals/presentation/pages/pos_terminal_details_page.dart';
 import '../../features/pos/settings/presentation/pages/pos_settings_pages.dart';
-import '../../features/purchases/purchase_orders/domain/enums/purchase_order.dart';
+import '../../features/purchases/purchase_orders/domain/entities/purchase_order.dart';
 import '../../features/purchases/supplier_products/domain/entities/supplier_product.dart';
 import '../../features/purchases/supplier_products/presentation/bloc/supplier_products_bloc.dart';
 import '../../features/purchases/supplier_products/presentation/pages/supplier_product_details_page.dart';

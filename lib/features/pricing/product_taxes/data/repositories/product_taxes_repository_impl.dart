@@ -3,7 +3,7 @@ import 'package:injectable/injectable.dart';
 
 import '../../domain/entities/product_tax.dart';
 import '../../domain/repositories/product_taxes_repository.dart';
-import '../database/product_taxes_local_data_source.dart';
+import '../datasources/product_taxes_local_data_source.dart';
 
 @LazySingleton(as: ProductTaxesRepository)
 class ProductTaxesRepositoryImpl implements ProductTaxesRepository {

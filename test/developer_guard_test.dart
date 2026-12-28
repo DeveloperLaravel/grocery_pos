@@ -1,3 +1,5 @@
+import 'package:grocery_pos/features/home/presentation/bloc/history_cubit.dart';
+import 'package:grocery_pos/features/home/domain/usecases/get_sales_history.dart';
 import 'package:grocery_pos/app/app.dart';
 import 'package:grocery_pos/core/settings/app_settings_controller.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -5,7 +7,6 @@ import 'package:grocery_pos/features/home/presentation/pages/home_page.dart';
 import 'package:grocery_pos/features/home/presentation/bloc/home_bloc.dart';
 import 'package:grocery_pos/features/home/domain/usecases/get_home_dashboard_usecase.dart';
 import 'package:grocery_pos/features/home/domain/entities/home_dashboard.dart';
-import 'package:grocery_pos/core/widgets/navigation_drawer_widget.dart';
 import 'package:grocery_pos/core/constants/app_constants.dart';
 import 'package:grocery_pos/features/backup/data/datasources/local_backup_datasource.dart';
 import 'package:flutter/material.dart';
@@ -13,16 +14,16 @@ import 'package:fpdart/fpdart.dart' show TaskEither;
 import 'package:grocery_pos/core/error/failure.dart';
 import 'package:grocery_pos/core/licensing/license_guard.dart';
 import 'package:grocery_pos/features/licensing/domain/repositories/license_repository.dart';
-import 'package:grocery_pos/features/developer/presentation/developer_cubit.dart';
-import 'package:grocery_pos/features/developer/presentation/developer_dashboard_page.dart';
+import 'package:grocery_pos/features/developer/presentation/bloc/developer_cubit.dart';
+import 'package:grocery_pos/features/developer/presentation/pages/developer_dashboard_page.dart';
 import 'package:grocery_pos/app/di/injection.dart';
 import 'package:grocery_pos/app/router/app_route.dart';
 import 'package:grocery_pos/core/widgets/main_shell_page.dart';
 import 'dart:convert';
 import 'package:cryptography/cryptography.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:grocery_pos/features/developer/data/local_developer_repository.dart';
-import 'package:grocery_pos/features/developer/domain/developer.dart';
+import 'package:grocery_pos/features/developer/data/repositories/local_developer_repository.dart';
+import 'package:grocery_pos/features/developer/domain/repositories/developer.dart';
 
 class _Source implements DeveloperRepository {
   @override
@@ -47,9 +48,22 @@ class _Customer extends Fake implements LicenseRepository {
   TaskEither<Failure, bool> validate() => TaskEither.right(active);
 }
 
+class _History extends Fake implements GetSalesHistory {
+  @override
+  Future<List<double>> call(DateTime now) async => List.filled(60, 0.0);
+}
+
 class _Dashboard extends Fake implements GetHomeDashboardUseCase {
   @override
   Future<HomeDashboard> call() async => const HomeDashboard();
+}
+
+void _expectHomeNavigation(WidgetTester tester) {
+  expect(find.byType(MainShellPage), findsOneWidget);
+  expect(find.byType(HomePage), findsOneWidget);
+  final home = find.widgetWithText(ListTile, 'الرئيسية');
+  expect(home, findsOneWidget);
+  expect(tester.widget<ListTile>(home).selected, isTrue);
 }
 
 void main() {
@@ -141,6 +155,7 @@ void main() {
       );
       getIt.registerFactory(() => DeveloperCubit(dev));
       getIt.registerFactory(() => HomeBloc(_Dashboard()));
+      getIt.registerFactory(() => HistoryCubit(_History()));
       final route = AppRouter.router.configuration.findMatch(
         Uri.parse('/developer'),
       );
@@ -157,8 +172,7 @@ void main() {
       await tester.pumpWidget(const GroceryApp());
       await tester.pumpAndSettle();
       if (!enabled) {
-        expect(find.byType(HomePage), findsOneWidget);
-        expect(find.byType(NavigationDrawerWidget), findsOneWidget);
+        _expectHomeNavigation(tester);
         expect(find.text('العودة إلى لوحة المطور'), findsNothing);
         await tester.pumpWidget(const SizedBox.shrink());
         return;
@@ -167,8 +181,7 @@ void main() {
       expect(find.byType(MainShellPage), findsNothing);
       await tester.tap(find.text('الدخول إلى نظام المبيعات للاختبار'));
       await tester.pumpAndSettle();
-      expect(find.byType(HomePage), findsOneWidget);
-      expect(find.byType(NavigationDrawerWidget), findsOneWidget);
+      _expectHomeNavigation(tester);
       await tester.tap(find.text('العودة إلى لوحة المطور'));
       await tester.pumpAndSettle();
       expect(find.byType(DeveloperPanelPage), findsOneWidget);

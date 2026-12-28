@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
-import 'package:grocery_pos/features/developer/data/local_developer_repository.dart';
-import 'package:grocery_pos/features/developer/domain/developer.dart';
+import 'package:grocery_pos/features/developer/data/repositories/local_developer_repository.dart';
+import 'package:grocery_pos/features/developer/domain/repositories/developer.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:grocery_pos/core/database/app_database.dart';

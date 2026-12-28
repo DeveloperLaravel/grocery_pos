@@ -2,7 +2,7 @@ import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:grocery_pos/core/database/app_database.dart';
-import 'package:grocery_pos/features/purchases/purchase_receipts/data/database/purchase_receipts_local_datasource.dart';
+import 'package:grocery_pos/features/purchases/purchase_receipts/data/datasources/purchase_receipts_local_datasource.dart';
 
 void main() {
   late AppDatabase db;
@@ -19,14 +19,20 @@ void main() {
         .insert(ProductsCompanion.insert(name: 'أرز'));
     customer = await db
         .into(db.customers)
-        .insert(CustomersCompanion.insert(name: 'عميل'));
+        .insert(CustomersCompanion.insert(
+            name: 'عميل',
+            allowCredit: const Value(true),
+            creditLimit: const Value(100.0)));
   });
   tearDown(() => db.close());
   test('closing a shift freezes its cash movements at millime precision',
       () async {
     final terminal = await db.into(db.posTerminals).insert(
         PosTerminalsCompanion.insert(
-            storeId: store, terminalCode: 'TEST', name: 'جهاز'));
+            storeId: store,
+            terminalCode: 'TEST',
+            deviceId: const Value('local'),
+            name: 'جهاز'));
     final register = await db.into(db.cashRegisters).insert(
         CashRegistersCompanion.insert(
             storeId: store,
@@ -38,7 +44,8 @@ void main() {
         terminalId: terminal,
         cashierId: 1,
         shiftNumber: 'SHIFT-1',
-        openingCash: .1);
+        openingCash: .1,
+        installationId: 'local');
     Future<int> insert(String number, double amount) =>
         db.cashMovementsDao.insertMovement(CashMovementsCompanion.insert(
             shiftId: shift,

@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../domain/entities/store.dart';
-import '../../domain/params/create_store_params.dart';
-import '../../domain/params/update_store_params.dart';
+import '../../domain/entities/create_store_params.dart';
+import '../../domain/entities/update_store_params.dart';
 import '../bloc/stores_bloc.dart';
 import '../bloc/stores_event.dart';
 import '../bloc/stores_state.dart';

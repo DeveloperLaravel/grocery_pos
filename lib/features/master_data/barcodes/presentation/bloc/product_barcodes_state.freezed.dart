@@ -14,7 +14,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$ProductBarcodesState {
 
- bool get isLoading; bool get isSaving; bool get isDeleting; bool get isSearching; List<ProductBarcode> get barcodes; ProductBarcode? get selectedBarcode; String? get errorMessage; String? get successMessage;
+ String get query; bool get isLoading; bool get isSaving; bool get isDeleting; bool get isSearching; List<ProductBarcode> get barcodes; ProductBarcode? get selectedBarcode; String? get errorMessage; String? get successMessage;
 /// Create a copy of ProductBarcodesState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -25,16 +25,16 @@ $ProductBarcodesStateCopyWith<ProductBarcodesState> get copyWith => _$ProductBar
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ProductBarcodesState&&(identical(other.isLoading, isLoading) || other.isLoading == isLoading)&&(identical(other.isSaving, isSaving) || other.isSaving == isSaving)&&(identical(other.isDeleting, isDeleting) || other.isDeleting == isDeleting)&&(identical(other.isSearching, isSearching) || other.isSearching == isSearching)&&const DeepCollectionEquality().equals(other.barcodes, barcodes)&&(identical(other.selectedBarcode, selectedBarcode) || other.selectedBarcode == selectedBarcode)&&(identical(other.errorMessage, errorMessage) || other.errorMessage == errorMessage)&&(identical(other.successMessage, successMessage) || other.successMessage == successMessage));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ProductBarcodesState&&(identical(other.query, query) || other.query == query)&&(identical(other.isLoading, isLoading) || other.isLoading == isLoading)&&(identical(other.isSaving, isSaving) || other.isSaving == isSaving)&&(identical(other.isDeleting, isDeleting) || other.isDeleting == isDeleting)&&(identical(other.isSearching, isSearching) || other.isSearching == isSearching)&&const DeepCollectionEquality().equals(other.barcodes, barcodes)&&(identical(other.selectedBarcode, selectedBarcode) || other.selectedBarcode == selectedBarcode)&&(identical(other.errorMessage, errorMessage) || other.errorMessage == errorMessage)&&(identical(other.successMessage, successMessage) || other.successMessage == successMessage));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,isLoading,isSaving,isDeleting,isSearching,const DeepCollectionEquality().hash(barcodes),selectedBarcode,errorMessage,successMessage);
+int get hashCode => Object.hash(runtimeType,query,isLoading,isSaving,isDeleting,isSearching,const DeepCollectionEquality().hash(barcodes),selectedBarcode,errorMessage,successMessage);
 
 @override
 String toString() {
-  return 'ProductBarcodesState(isLoading: $isLoading, isSaving: $isSaving, isDeleting: $isDeleting, isSearching: $isSearching, barcodes: $barcodes, selectedBarcode: $selectedBarcode, errorMessage: $errorMessage, successMessage: $successMessage)';
+  return 'ProductBarcodesState(query: $query, isLoading: $isLoading, isSaving: $isSaving, isDeleting: $isDeleting, isSearching: $isSearching, barcodes: $barcodes, selectedBarcode: $selectedBarcode, errorMessage: $errorMessage, successMessage: $successMessage)';
 }
 
 
@@ -45,7 +45,7 @@ abstract mixin class $ProductBarcodesStateCopyWith<$Res>  {
   factory $ProductBarcodesStateCopyWith(ProductBarcodesState value, $Res Function(ProductBarcodesState) _then) = _$ProductBarcodesStateCopyWithImpl;
 @useResult
 $Res call({
- bool isLoading, bool isSaving, bool isDeleting, bool isSearching, List<ProductBarcode> barcodes, ProductBarcode? selectedBarcode, String? errorMessage, String? successMessage
+ String query, bool isLoading, bool isSaving, bool isDeleting, bool isSearching, List<ProductBarcode> barcodes, ProductBarcode? selectedBarcode, String? errorMessage, String? successMessage
 });
 
 
@@ -62,9 +62,10 @@ class _$ProductBarcodesStateCopyWithImpl<$Res>
 
 /// Create a copy of ProductBarcodesState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? isLoading = null,Object? isSaving = null,Object? isDeleting = null,Object? isSearching = null,Object? barcodes = null,Object? selectedBarcode = freezed,Object? errorMessage = freezed,Object? successMessage = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? query = null,Object? isLoading = null,Object? isSaving = null,Object? isDeleting = null,Object? isSearching = null,Object? barcodes = null,Object? selectedBarcode = freezed,Object? errorMessage = freezed,Object? successMessage = freezed,}) {
   return _then(_self.copyWith(
-isLoading: null == isLoading ? _self.isLoading : isLoading // ignore: cast_nullable_to_non_nullable
+query: null == query ? _self.query : query // ignore: cast_nullable_to_non_nullable
+as String,isLoading: null == isLoading ? _self.isLoading : isLoading // ignore: cast_nullable_to_non_nullable
 as bool,isSaving: null == isSaving ? _self.isSaving : isSaving // ignore: cast_nullable_to_non_nullable
 as bool,isDeleting: null == isDeleting ? _self.isDeleting : isDeleting // ignore: cast_nullable_to_non_nullable
 as bool,isSearching: null == isSearching ? _self.isSearching : isSearching // ignore: cast_nullable_to_non_nullable
@@ -157,10 +158,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool isLoading,  bool isSaving,  bool isDeleting,  bool isSearching,  List<ProductBarcode> barcodes,  ProductBarcode? selectedBarcode,  String? errorMessage,  String? successMessage)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String query,  bool isLoading,  bool isSaving,  bool isDeleting,  bool isSearching,  List<ProductBarcode> barcodes,  ProductBarcode? selectedBarcode,  String? errorMessage,  String? successMessage)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ProductBarcodesState() when $default != null:
-return $default(_that.isLoading,_that.isSaving,_that.isDeleting,_that.isSearching,_that.barcodes,_that.selectedBarcode,_that.errorMessage,_that.successMessage);case _:
+return $default(_that.query,_that.isLoading,_that.isSaving,_that.isDeleting,_that.isSearching,_that.barcodes,_that.selectedBarcode,_that.errorMessage,_that.successMessage);case _:
   return orElse();
 
 }
@@ -178,10 +179,10 @@ return $default(_that.isLoading,_that.isSaving,_that.isDeleting,_that.isSearchin
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool isLoading,  bool isSaving,  bool isDeleting,  bool isSearching,  List<ProductBarcode> barcodes,  ProductBarcode? selectedBarcode,  String? errorMessage,  String? successMessage)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String query,  bool isLoading,  bool isSaving,  bool isDeleting,  bool isSearching,  List<ProductBarcode> barcodes,  ProductBarcode? selectedBarcode,  String? errorMessage,  String? successMessage)  $default,) {final _that = this;
 switch (_that) {
 case _ProductBarcodesState():
-return $default(_that.isLoading,_that.isSaving,_that.isDeleting,_that.isSearching,_that.barcodes,_that.selectedBarcode,_that.errorMessage,_that.successMessage);case _:
+return $default(_that.query,_that.isLoading,_that.isSaving,_that.isDeleting,_that.isSearching,_that.barcodes,_that.selectedBarcode,_that.errorMessage,_that.successMessage);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -198,10 +199,10 @@ return $default(_that.isLoading,_that.isSaving,_that.isDeleting,_that.isSearchin
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool isLoading,  bool isSaving,  bool isDeleting,  bool isSearching,  List<ProductBarcode> barcodes,  ProductBarcode? selectedBarcode,  String? errorMessage,  String? successMessage)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String query,  bool isLoading,  bool isSaving,  bool isDeleting,  bool isSearching,  List<ProductBarcode> barcodes,  ProductBarcode? selectedBarcode,  String? errorMessage,  String? successMessage)?  $default,) {final _that = this;
 switch (_that) {
 case _ProductBarcodesState() when $default != null:
-return $default(_that.isLoading,_that.isSaving,_that.isDeleting,_that.isSearching,_that.barcodes,_that.selectedBarcode,_that.errorMessage,_that.successMessage);case _:
+return $default(_that.query,_that.isLoading,_that.isSaving,_that.isDeleting,_that.isSearching,_that.barcodes,_that.selectedBarcode,_that.errorMessage,_that.successMessage);case _:
   return null;
 
 }
@@ -212,10 +213,11 @@ return $default(_that.isLoading,_that.isSaving,_that.isDeleting,_that.isSearchin
 /// @nodoc
 
 
-class _ProductBarcodesState implements ProductBarcodesState {
-  const _ProductBarcodesState({this.isLoading = false, this.isSaving = false, this.isDeleting = false, this.isSearching = false, final  List<ProductBarcode> barcodes = const [], this.selectedBarcode, this.errorMessage, this.successMessage}): _barcodes = barcodes;
+class _ProductBarcodesState extends ProductBarcodesState {
+  const _ProductBarcodesState({this.query = '', this.isLoading = false, this.isSaving = false, this.isDeleting = false, this.isSearching = false, final  List<ProductBarcode> barcodes = const [], this.selectedBarcode, this.errorMessage, this.successMessage}): _barcodes = barcodes,super._();
   
 
+@override@JsonKey() final  String query;
 @override@JsonKey() final  bool isLoading;
 @override@JsonKey() final  bool isSaving;
 @override@JsonKey() final  bool isDeleting;
@@ -241,16 +243,16 @@ _$ProductBarcodesStateCopyWith<_ProductBarcodesState> get copyWith => __$Product
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ProductBarcodesState&&(identical(other.isLoading, isLoading) || other.isLoading == isLoading)&&(identical(other.isSaving, isSaving) || other.isSaving == isSaving)&&(identical(other.isDeleting, isDeleting) || other.isDeleting == isDeleting)&&(identical(other.isSearching, isSearching) || other.isSearching == isSearching)&&const DeepCollectionEquality().equals(other._barcodes, _barcodes)&&(identical(other.selectedBarcode, selectedBarcode) || other.selectedBarcode == selectedBarcode)&&(identical(other.errorMessage, errorMessage) || other.errorMessage == errorMessage)&&(identical(other.successMessage, successMessage) || other.successMessage == successMessage));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ProductBarcodesState&&(identical(other.query, query) || other.query == query)&&(identical(other.isLoading, isLoading) || other.isLoading == isLoading)&&(identical(other.isSaving, isSaving) || other.isSaving == isSaving)&&(identical(other.isDeleting, isDeleting) || other.isDeleting == isDeleting)&&(identical(other.isSearching, isSearching) || other.isSearching == isSearching)&&const DeepCollectionEquality().equals(other._barcodes, _barcodes)&&(identical(other.selectedBarcode, selectedBarcode) || other.selectedBarcode == selectedBarcode)&&(identical(other.errorMessage, errorMessage) || other.errorMessage == errorMessage)&&(identical(other.successMessage, successMessage) || other.successMessage == successMessage));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,isLoading,isSaving,isDeleting,isSearching,const DeepCollectionEquality().hash(_barcodes),selectedBarcode,errorMessage,successMessage);
+int get hashCode => Object.hash(runtimeType,query,isLoading,isSaving,isDeleting,isSearching,const DeepCollectionEquality().hash(_barcodes),selectedBarcode,errorMessage,successMessage);
 
 @override
 String toString() {
-  return 'ProductBarcodesState(isLoading: $isLoading, isSaving: $isSaving, isDeleting: $isDeleting, isSearching: $isSearching, barcodes: $barcodes, selectedBarcode: $selectedBarcode, errorMessage: $errorMessage, successMessage: $successMessage)';
+  return 'ProductBarcodesState(query: $query, isLoading: $isLoading, isSaving: $isSaving, isDeleting: $isDeleting, isSearching: $isSearching, barcodes: $barcodes, selectedBarcode: $selectedBarcode, errorMessage: $errorMessage, successMessage: $successMessage)';
 }
 
 
@@ -261,7 +263,7 @@ abstract mixin class _$ProductBarcodesStateCopyWith<$Res> implements $ProductBar
   factory _$ProductBarcodesStateCopyWith(_ProductBarcodesState value, $Res Function(_ProductBarcodesState) _then) = __$ProductBarcodesStateCopyWithImpl;
 @override @useResult
 $Res call({
- bool isLoading, bool isSaving, bool isDeleting, bool isSearching, List<ProductBarcode> barcodes, ProductBarcode? selectedBarcode, String? errorMessage, String? successMessage
+ String query, bool isLoading, bool isSaving, bool isDeleting, bool isSearching, List<ProductBarcode> barcodes, ProductBarcode? selectedBarcode, String? errorMessage, String? successMessage
 });
 
 
@@ -278,9 +280,10 @@ class __$ProductBarcodesStateCopyWithImpl<$Res>
 
 /// Create a copy of ProductBarcodesState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? isLoading = null,Object? isSaving = null,Object? isDeleting = null,Object? isSearching = null,Object? barcodes = null,Object? selectedBarcode = freezed,Object? errorMessage = freezed,Object? successMessage = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? query = null,Object? isLoading = null,Object? isSaving = null,Object? isDeleting = null,Object? isSearching = null,Object? barcodes = null,Object? selectedBarcode = freezed,Object? errorMessage = freezed,Object? successMessage = freezed,}) {
   return _then(_ProductBarcodesState(
-isLoading: null == isLoading ? _self.isLoading : isLoading // ignore: cast_nullable_to_non_nullable
+query: null == query ? _self.query : query // ignore: cast_nullable_to_non_nullable
+as String,isLoading: null == isLoading ? _self.isLoading : isLoading // ignore: cast_nullable_to_non_nullable
 as bool,isSaving: null == isSaving ? _self.isSaving : isSaving // ignore: cast_nullable_to_non_nullable
 as bool,isDeleting: null == isDeleting ? _self.isDeleting : isDeleting // ignore: cast_nullable_to_non_nullable
 as bool,isSearching: null == isSearching ? _self.isSearching : isSearching // ignore: cast_nullable_to_non_nullable

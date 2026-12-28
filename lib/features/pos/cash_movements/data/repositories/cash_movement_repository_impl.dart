@@ -3,7 +3,7 @@ import 'package:injectable/injectable.dart';
 import '../../domain/entities/cash_movement.dart';
 import '../../domain/entities/cash_movement_filter.dart';
 import '../../domain/repositories/cash_movements_repository.dart';
-import '../database/cash_movements_local_data_source.dart';
+import '../datasources/cash_movements_local_data_source.dart';
 
 @LazySingleton(as: CashMovementsRepository)
 class CashMovementsRepositoryImpl implements CashMovementsRepository {

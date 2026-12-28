@@ -1,6 +1,8 @@
+import 'package:injectable/injectable.dart';
 import 'package:grocery_pos/core/utils/checkout_totals.dart';
 import '../repositories/customer_profile_repository.dart';
 
+@lazySingleton
 class SaveProfile {
   final CustomerProfileRepository repository;
   const SaveProfile(this.repository);

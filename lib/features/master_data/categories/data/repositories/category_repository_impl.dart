@@ -2,7 +2,7 @@ import 'package:injectable/injectable.dart';
 
 import '../../domain/entities/category.dart';
 import '../../domain/repositories/category_repository.dart';
-import '../database/categories_local_datasource.dart';
+import '../datasources/categories_local_datasource.dart';
 import '../mappers/category_mapper.dart';
 import '../models/category_model.dart';
 

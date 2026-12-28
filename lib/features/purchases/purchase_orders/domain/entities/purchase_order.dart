@@ -1,31 +1,64 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
+import 'purchase_item.dart';
+
 part 'purchase_order.freezed.dart';
 
+enum PurchaseOrderStatus {
+  draft,
+  confirmed,
+  partiallyReceived,
+  received,
+  cancelled,
+}
+
+enum PurchasePaymentStatus {
+  unpaid,
+  partiallyPaid,
+  paid,
+}
+
 @freezed
-abstract class PurchaseItem with _$PurchaseItem {
-  const factory PurchaseItem({
+abstract class PurchaseOrder with _$PurchaseOrder {
+  const factory PurchaseOrder({
     required int id,
-    required int purchaseOrderId,
-    required int productId,
-    int? productUnitId,
-    required String productName,
-    required String unitName,
-    required double quantity,
-    required double conversionFactor,
-    required double baseQuantity,
-    required double unitPrice,
-    required double baseUnitCost,
+    required int supplierId,
+    required String invoiceNumber,
+    String? supplierInvoiceNumber,
+    required DateTime purchaseDate,
+    DateTime? expectedDeliveryDate,
+    DateTime? completedAt,
+    required double subtotal,
+    required double discount,
+    required double tax,
+    required double shippingCost,
+    required double additionalCost,
     required double total,
+    required double paidAmount,
+    required double remainingAmount,
+    @Default(PurchaseOrderStatus.draft) PurchaseOrderStatus status,
+    @Default(PurchasePaymentStatus.unpaid) PurchasePaymentStatus paymentStatus,
     String? notes,
-  }) = _PurchaseItem;
+    String? internalNotes,
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    @Default([]) List<PurchaseItem> items,
+  }) = _PurchaseOrder;
 
-  const PurchaseItem._();
+  const PurchaseOrder._();
 
-  double get calculatedBaseQuantity => quantity * conversionFactor;
+  int get itemsCount => items.length;
 
-  double get calculatedBaseUnitCost =>
-      conversionFactor > 0 ? unitPrice / conversionFactor : 0;
+  double get calculatedTotal =>
+      subtotal - discount + tax + shippingCost + additionalCost;
 
-  double get calculatedTotal => quantity * unitPrice;
+  bool get isDraft => status == PurchaseOrderStatus.draft;
+
+  bool get isCancelled => status == PurchaseOrderStatus.cancelled;
+
+  bool get canEdit => status == PurchaseOrderStatus.draft;
+
+  bool get isPaid => paymentStatus == PurchasePaymentStatus.paid;
+
+  bool get hasRemainingAmount => remainingAmount > 0;
 }

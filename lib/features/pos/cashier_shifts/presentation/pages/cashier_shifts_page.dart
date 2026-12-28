@@ -1,4 +1,5 @@
-import '../../../shared/presentation/pos_surface.dart';
+import 'package:grocery_pos/core/settings/app_settings_scope.dart';
+import '../../../shared/presentation/widgets/pos_surface.dart';
 
 import 'package:grocery_pos/features/sales/presentation/pages/counter_sale.dart';
 import 'package:flutter/material.dart';
@@ -9,7 +10,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../../app/router/app_navigation.dart';
 import '../../domain/entities/cashier_shift.dart';
-import '../../domain/entities/cashier_shift_filter.dart';
 
 import '../bloc/cashier_shifts_bloc.dart';
 import '../bloc/cashier_shifts_event.dart';
@@ -18,23 +18,6 @@ import '../bloc/cashier_shifts_state.dart';
 class CashierShiftsPage extends StatelessWidget {
   final int? terminalId;
   const CashierShiftsPage({super.key, this.terminalId});
-
-  @override
-  Widget build(BuildContext context) {
-    return _CashierShiftsView(terminalId);
-  }
-}
-
-class _CashierShiftsView extends StatefulWidget {
-  final int? terminalId;
-  const _CashierShiftsView(this.terminalId);
-
-  @override
-  State<_CashierShiftsView> createState() => _CashierShiftsViewState();
-}
-
-class _CashierShiftsViewState extends State<_CashierShiftsView> {
-  String? _selectedStatus;
 
   @override
   Widget build(BuildContext context) {
@@ -51,99 +34,105 @@ class _CashierShiftsViewState extends State<_CashierShiftsView> {
           actions: [
             IconButton(
               tooltip: 'تحديث',
-              onPressed: _refresh,
+              onPressed: () => _refresh(context),
               icon: const Icon(Icons.refresh),
             ),
             const SizedBox(width: 8),
           ],
         ),
         body: SafeArea(
-          child: BlocConsumer<CashierShiftsBloc, CashierShiftsState>(
+          child: BlocListener<CashierShiftsBloc, CashierShiftsState>(
             listenWhen: (previous, current) =>
                 previous.successMessage != current.successMessage ||
                 previous.errorMessage != current.errorMessage,
             listener: (context, state) {
               if (ModalRoute.of(context)?.isCurrent == false) return;
-              if (state.successMessage != null) {
-                _showMessage(context, state.successMessage!, isError: false);
-
-                context.read<CashierShiftsBloc>().add(
-                  const CashierShiftsEvent.clearMessage(),
-                );
-              } else if (state.errorMessage != null) {
-                _showMessage(context, state.errorMessage!, isError: true);
-
-                context.read<CashierShiftsBloc>().add(
-                  const CashierShiftsEvent.clearMessage(),
-                );
-              }
-            },
-            builder: (context, state) {
-              return RefreshIndicator(
-                onRefresh: () async {
-                  final bloc = context.read<CashierShiftsBloc>();
-                  final done =
-                      (bloc.state.isLoading
-                              ? bloc.stream
-                              : bloc.stream.skipWhile((s) => !s.isLoading))
-                          .where((s) => !s.isLoading)
-                          .take(1)
-                          .drain<void>();
-                  _refresh();
-                  await done;
-                },
-                child: CustomScrollView(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  slivers: [
-                    SliverPadding(
-                      padding: const EdgeInsets.all(16),
-                      sliver: SliverList(
-                        delegate: SliverChildListDelegate([
-                          _buildHeader(context, state),
-                          const SizedBox(height: 20),
-                          _buildStatistics(context, state),
-                          const SizedBox(height: 20),
-                          _buildFilter(context),
-                          const SizedBox(height: 16),
-                          _buildListHeader(context, state),
-                          const SizedBox(height: 12),
-                        ]),
-                      ),
-                    ),
-                    if (state.isLoading && state.shifts.isEmpty)
-                      const SliverFillRemaining(
-                        hasScrollBody: false,
-                        child: Center(child: CircularProgressIndicator()),
-                      )
-                    else if (state.shifts.isEmpty)
-                      SliverFillRemaining(
-                        hasScrollBody: false,
-                        child: _buildEmptyState(context),
-                      )
-                    else
-                      SliverPadding(
-                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-                        sliver: SliverList.separated(
-                          itemCount: state.shifts.length,
-                          separatorBuilder: (_, _) =>
-                              const SizedBox(height: 12),
-                          itemBuilder: (context, index) {
-                            return PosEntrance(
-                              key: ValueKey(state.shifts[index].id),
-                              order: index,
-                              child: _buildShiftCard(
-                                context,
-                                state.shifts[index],
-                                state,
-                              ),
-                            );
-                          },
-                        ),
-                      ),
-                  ],
-                ),
+              final text = state.successMessage ?? state.errorMessage;
+              if (text == null) return;
+              _showMessage(
+                context,
+                text,
+                isError: state.successMessage == null,
+              );
+              context.read<CashierShiftsBloc>().add(
+                const CashierShiftsEvent.clearMessage(),
               );
             },
+            child: BlocBuilder<CashierShiftsBloc, CashierShiftsState>(
+              builder: (context, state) {
+                return RefreshIndicator(
+                  onRefresh: () async {
+                    final bloc = context.read<CashierShiftsBloc>();
+                    final done =
+                        (bloc.state.isLoading
+                                ? bloc.stream
+                                : bloc.stream.skipWhile((s) => !s.isLoading))
+                            .where((s) => !s.isLoading)
+                            .take(1)
+                            .drain<void>();
+                    _refresh(context);
+                    await done;
+                  },
+                  child: CustomScrollView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    slivers: [
+                      SliverPadding(
+                        padding: const EdgeInsets.all(16),
+                        sliver: SliverList(
+                          delegate: SliverChildListDelegate([
+                            _buildHeader(context, state),
+                            const SizedBox(height: 20),
+                            _buildStatistics(context, state),
+                            const SizedBox(height: 20),
+                            BlocSelector<
+                              CashierShiftsBloc,
+                              CashierShiftsState,
+                              String?
+                            >(
+                              selector: (s) => s.filter.status,
+                              builder: _buildFilter,
+                            ),
+                            const SizedBox(height: 16),
+                            _buildListHeader(context, state),
+                            const SizedBox(height: 12),
+                          ]),
+                        ),
+                      ),
+                      if (state.isLoading && state.shifts.isEmpty)
+                        const SliverFillRemaining(
+                          hasScrollBody: false,
+                          child: Center(child: CircularProgressIndicator()),
+                        )
+                      else if (state.shifts.isEmpty)
+                        SliverFillRemaining(
+                          hasScrollBody: false,
+                          child: _buildEmptyState(context),
+                        )
+                      else
+                        SliverPadding(
+                          padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                          sliver: SliverList.separated(
+                            itemCount: state.shifts.length,
+                            separatorBuilder: (_, _) =>
+                                const SizedBox(height: 12),
+                            itemBuilder: (context, index) {
+                              return PosEntrance(
+                                key: ValueKey(state.shifts[index].id),
+                                order: index,
+                                child: _buildShiftCard(
+                                  context,
+                                  state.shifts[index],
+                                  state,
+                                ),
+                              );
+                            },
+                          ),
+                        ),
+                    ],
+                  ),
+                );
+              },
+            ),
           ),
         ),
       ),
@@ -165,7 +154,7 @@ class _CashierShiftsViewState extends State<_CashierShiftsView> {
           foregroundColor: colors.onPrimaryContainer,
           backgroundColor: colors.primaryContainer,
         ),
-        onPressed: state.isOpening ? null : () => _showOpenShiftDialog(context),
+        onPressed: state.mutating ? null : () => _showOpenShiftDialog(context),
         icon: const Icon(Icons.add_rounded),
         label: const Text('فتح وردية'),
       ),
@@ -174,9 +163,8 @@ class _CashierShiftsViewState extends State<_CashierShiftsView> {
 
   Widget _buildStatistics(BuildContext context, CashierShiftsState state) {
     final c = Theme.of(context).colorScheme;
-    if (_selectedStatus != null) return const SizedBox.shrink();
-    int count(String status) =>
-        state.shifts.where((s) => s.status == status).length;
+    if (state.filter.status != null) return const SizedBox.shrink();
+    final count = state.count;
     return PosMetrics([
       (
         title: 'مفتوحة',
@@ -199,7 +187,7 @@ class _CashierShiftsViewState extends State<_CashierShiftsView> {
     ]);
   }
 
-  Widget _buildFilter(BuildContext context) {
+  Widget _buildFilter(BuildContext context, String? selectedStatus) {
     const choices = <String?, String>{
       null: 'الكل',
       'open': 'مفتوحة',
@@ -213,11 +201,10 @@ class _CashierShiftsViewState extends State<_CashierShiftsView> {
         for (final entry in choices.entries)
           ChoiceChip(
             label: Text(entry.value),
-            selected: _selectedStatus == entry.key,
+            selected: selectedStatus == entry.key,
             onSelected: (_) {
-              if (_selectedStatus == entry.key) return;
-              setState(() => _selectedStatus = entry.key);
-              _refresh();
+              if (selectedStatus == entry.key) return;
+              _filter(context, entry.key);
             },
           ),
       ],
@@ -264,7 +251,7 @@ class _CashierShiftsViewState extends State<_CashierShiftsView> {
               d.terminalId == shift.terminalId,
         )
         .firstOrNull;
-    final statusColor = _statusColor(shift.status);
+    final statusColor = _statusColor(context, shift.status);
 
     return Card(
       elevation: 0,
@@ -323,6 +310,12 @@ class _CashierShiftsViewState extends State<_CashierShiftsView> {
               label: 'جهاز نقطة البيع',
               value: desk?.terminal ?? shift.terminalId.toString(),
             ),
+            if (desk != null)
+              _InfoRow(
+                icon: Icons.warehouse_outlined,
+                label: 'المخزن المرتبط حاليًا',
+                value: desk.store,
+              ),
             _InfoRow(
               icon: Icons.access_time,
               label: 'وقت الفتح',
@@ -381,13 +374,29 @@ class _CashierShiftsViewState extends State<_CashierShiftsView> {
                 label: 'سبب الإلغاء',
                 value: shift.cancellationReason!,
               ),
+            if (shift.status == 'closed' && desk?.active == true) ...[
+              const SizedBox(height: 12),
+              FilledButton.tonalIcon(
+                onPressed: state.mutating || state.directoryLoading ||
+                        state.directoryError != null
+                    ? null
+                    : () => _showOpenShiftDialog(context, previous: shift),
+                icon: const Icon(Icons.post_add_rounded),
+                label: const Text('وردية جديدة على نفس الصندوق'),
+              ),
+            ],
             if (shift.status == 'open') ...[
               const SizedBox(height: 12),
               SizedBox(
                 width: double.infinity,
                 child: FilledButton.icon(
                   style: FilledButton.styleFrom(minimumSize: const Size(0, 52)),
-                  onPressed: state.isClosing || state.isCancelling
+                  onPressed:
+                      desk?.active != true ||
+                          state.directoryLoading ||
+                          state.directoryError != null ||
+                          state.isClosing ||
+                          state.isCancelling
                       ? null
                       : () => Navigator.of(context).push(
                           MaterialPageRoute<void>(
@@ -495,32 +504,38 @@ class _CashierShiftsViewState extends State<_CashierShiftsView> {
   // Open Shift Dialog
   // ==========================================
 
-  Future<void> _showOpenShiftDialog(BuildContext context) async {
-    final id = await showShiftDialog(context, terminalId: widget.terminalId);
+  Future<void> _showOpenShiftDialog(BuildContext context, {CashierShift? previous}) async {
+    final id = await showShiftDialog(context,
+      terminalId: previous?.terminalId ?? terminalId,
+      preferredRegister: previous?.registerId,
+    );
     if (!context.mounted || id == null) return;
-    if (_selectedStatus != null && _selectedStatus != 'open') {
-      setState(() => _selectedStatus = 'open');
-      _refresh();
-    }
+    final status = context.read<CashierShiftsBloc>().state.filter.status;
+    if (status != null && status != 'open') _filter(context, 'open');
     await Navigator.of(
       context,
     ).push(MaterialPageRoute<void>(builder: (_) => CounterSale(shiftId: id)));
   }
 
-  void _refresh() {
-    context.read<CashierShiftsBloc>()
-      ..add(const CashierShiftsEvent.directory())
-      ..add(CashierShiftsEvent.watch(filter: _currentFilter));
-  }
-
-  CashierShiftFilter get _currentFilter {
-    return CashierShiftFilter(
-      status: _selectedStatus,
-      terminalId: widget.terminalId,
+  void _filter(BuildContext context, String? status) {
+    final bloc = context.read<CashierShiftsBloc>();
+    bloc.add(
+      CashierShiftsEvent.watch(
+        filter: bloc.state.filter.copyWith(
+          status: status,
+          terminalId: terminalId ?? bloc.state.filter.terminalId,
+        ),
+      ),
     );
   }
 
-  Color _statusColor(String status) {
+  void _refresh(BuildContext context) {
+    final bloc = context.read<CashierShiftsBloc>();
+    bloc.add(const CashierShiftsEvent.directory());
+    _filter(context, bloc.state.filter.status);
+  }
+
+  Color _statusColor(BuildContext context, String status) {
     switch (status) {
       case 'open':
         return Theme.of(context).colorScheme.primary;
@@ -593,19 +608,21 @@ class _StatusBadge extends StatelessWidget {
         label = status;
     }
 
-    return Container(
+    final scope = context.dependOnInheritedWidgetOfExactType<AppSettingsScope>();
+    final duration = MediaQuery.disableAnimationsOf(context) ||
+        scope?.notifier?.counterMotion == false
+        ? Duration.zero : const Duration(milliseconds: 200);
+    return AnimatedContainer(
+      duration: duration,
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(20),
       ),
-      child: Text(
-        label,
-        style: TextStyle(
-          color: color,
-          fontWeight: FontWeight.bold,
-          fontSize: 12,
-        ),
+      child: AnimatedSwitcher(
+        duration: duration,
+        child: Text(label, key: ValueKey(status),
+          style: TextStyle(color: color, fontWeight: FontWeight.bold, fontSize: 12)),
       ),
     );
   }

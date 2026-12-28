@@ -4,7 +4,7 @@ import 'package:injectable/injectable.dart';
 import '../../domain/entities/expense_category.dart';
 import '../../domain/repositories/expense_category_repository.dart';
 
-import '../database/expense_category_local_data_source.dart';
+import '../datasources/expense_category_local_data_source.dart';
 import '../models/expense_category_model.dart';
 
 @LazySingleton(as: ExpenseCategoryRepository)

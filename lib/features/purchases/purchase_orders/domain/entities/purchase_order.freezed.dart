@@ -12,40 +12,40 @@ part of 'purchase_order.dart';
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
-mixin _$PurchaseItem {
+mixin _$PurchaseOrder {
 
- int get id; int get purchaseOrderId; int get productId; int? get productUnitId; String get productName; String get unitName; double get quantity; double get conversionFactor; double get baseQuantity; double get unitPrice; double get baseUnitCost; double get total; String? get notes;
-/// Create a copy of PurchaseItem
+ int get id; int get supplierId; String get invoiceNumber; String? get supplierInvoiceNumber; DateTime get purchaseDate; DateTime? get expectedDeliveryDate; DateTime? get completedAt; double get subtotal; double get discount; double get tax; double get shippingCost; double get additionalCost; double get total; double get paidAmount; double get remainingAmount; PurchaseOrderStatus get status; PurchasePaymentStatus get paymentStatus; String? get notes; String? get internalNotes; DateTime get createdAt; DateTime get updatedAt; List<PurchaseItem> get items;
+/// Create a copy of PurchaseOrder
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
-$PurchaseItemCopyWith<PurchaseItem> get copyWith => _$PurchaseItemCopyWithImpl<PurchaseItem>(this as PurchaseItem, _$identity);
+$PurchaseOrderCopyWith<PurchaseOrder> get copyWith => _$PurchaseOrderCopyWithImpl<PurchaseOrder>(this as PurchaseOrder, _$identity);
 
 
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PurchaseItem&&(identical(other.id, id) || other.id == id)&&(identical(other.purchaseOrderId, purchaseOrderId) || other.purchaseOrderId == purchaseOrderId)&&(identical(other.productId, productId) || other.productId == productId)&&(identical(other.productUnitId, productUnitId) || other.productUnitId == productUnitId)&&(identical(other.productName, productName) || other.productName == productName)&&(identical(other.unitName, unitName) || other.unitName == unitName)&&(identical(other.quantity, quantity) || other.quantity == quantity)&&(identical(other.conversionFactor, conversionFactor) || other.conversionFactor == conversionFactor)&&(identical(other.baseQuantity, baseQuantity) || other.baseQuantity == baseQuantity)&&(identical(other.unitPrice, unitPrice) || other.unitPrice == unitPrice)&&(identical(other.baseUnitCost, baseUnitCost) || other.baseUnitCost == baseUnitCost)&&(identical(other.total, total) || other.total == total)&&(identical(other.notes, notes) || other.notes == notes));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PurchaseOrder&&(identical(other.id, id) || other.id == id)&&(identical(other.supplierId, supplierId) || other.supplierId == supplierId)&&(identical(other.invoiceNumber, invoiceNumber) || other.invoiceNumber == invoiceNumber)&&(identical(other.supplierInvoiceNumber, supplierInvoiceNumber) || other.supplierInvoiceNumber == supplierInvoiceNumber)&&(identical(other.purchaseDate, purchaseDate) || other.purchaseDate == purchaseDate)&&(identical(other.expectedDeliveryDate, expectedDeliveryDate) || other.expectedDeliveryDate == expectedDeliveryDate)&&(identical(other.completedAt, completedAt) || other.completedAt == completedAt)&&(identical(other.subtotal, subtotal) || other.subtotal == subtotal)&&(identical(other.discount, discount) || other.discount == discount)&&(identical(other.tax, tax) || other.tax == tax)&&(identical(other.shippingCost, shippingCost) || other.shippingCost == shippingCost)&&(identical(other.additionalCost, additionalCost) || other.additionalCost == additionalCost)&&(identical(other.total, total) || other.total == total)&&(identical(other.paidAmount, paidAmount) || other.paidAmount == paidAmount)&&(identical(other.remainingAmount, remainingAmount) || other.remainingAmount == remainingAmount)&&(identical(other.status, status) || other.status == status)&&(identical(other.paymentStatus, paymentStatus) || other.paymentStatus == paymentStatus)&&(identical(other.notes, notes) || other.notes == notes)&&(identical(other.internalNotes, internalNotes) || other.internalNotes == internalNotes)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&const DeepCollectionEquality().equals(other.items, items));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id,purchaseOrderId,productId,productUnitId,productName,unitName,quantity,conversionFactor,baseQuantity,unitPrice,baseUnitCost,total,notes);
+int get hashCode => Object.hashAll([runtimeType,id,supplierId,invoiceNumber,supplierInvoiceNumber,purchaseDate,expectedDeliveryDate,completedAt,subtotal,discount,tax,shippingCost,additionalCost,total,paidAmount,remainingAmount,status,paymentStatus,notes,internalNotes,createdAt,updatedAt,const DeepCollectionEquality().hash(items)]);
 
 @override
 String toString() {
-  return 'PurchaseItem(id: $id, purchaseOrderId: $purchaseOrderId, productId: $productId, productUnitId: $productUnitId, productName: $productName, unitName: $unitName, quantity: $quantity, conversionFactor: $conversionFactor, baseQuantity: $baseQuantity, unitPrice: $unitPrice, baseUnitCost: $baseUnitCost, total: $total, notes: $notes)';
+  return 'PurchaseOrder(id: $id, supplierId: $supplierId, invoiceNumber: $invoiceNumber, supplierInvoiceNumber: $supplierInvoiceNumber, purchaseDate: $purchaseDate, expectedDeliveryDate: $expectedDeliveryDate, completedAt: $completedAt, subtotal: $subtotal, discount: $discount, tax: $tax, shippingCost: $shippingCost, additionalCost: $additionalCost, total: $total, paidAmount: $paidAmount, remainingAmount: $remainingAmount, status: $status, paymentStatus: $paymentStatus, notes: $notes, internalNotes: $internalNotes, createdAt: $createdAt, updatedAt: $updatedAt, items: $items)';
 }
 
 
 }
 
 /// @nodoc
-abstract mixin class $PurchaseItemCopyWith<$Res>  {
-  factory $PurchaseItemCopyWith(PurchaseItem value, $Res Function(PurchaseItem) _then) = _$PurchaseItemCopyWithImpl;
+abstract mixin class $PurchaseOrderCopyWith<$Res>  {
+  factory $PurchaseOrderCopyWith(PurchaseOrder value, $Res Function(PurchaseOrder) _then) = _$PurchaseOrderCopyWithImpl;
 @useResult
 $Res call({
- int id, int purchaseOrderId, int productId, int? productUnitId, String productName, String unitName, double quantity, double conversionFactor, double baseQuantity, double unitPrice, double baseUnitCost, double total, String? notes
+ int id, int supplierId, String invoiceNumber, String? supplierInvoiceNumber, DateTime purchaseDate, DateTime? expectedDeliveryDate, DateTime? completedAt, double subtotal, double discount, double tax, double shippingCost, double additionalCost, double total, double paidAmount, double remainingAmount, PurchaseOrderStatus status, PurchasePaymentStatus paymentStatus, String? notes, String? internalNotes, DateTime createdAt, DateTime updatedAt, List<PurchaseItem> items
 });
 
 
@@ -53,39 +53,48 @@ $Res call({
 
 }
 /// @nodoc
-class _$PurchaseItemCopyWithImpl<$Res>
-    implements $PurchaseItemCopyWith<$Res> {
-  _$PurchaseItemCopyWithImpl(this._self, this._then);
+class _$PurchaseOrderCopyWithImpl<$Res>
+    implements $PurchaseOrderCopyWith<$Res> {
+  _$PurchaseOrderCopyWithImpl(this._self, this._then);
 
-  final PurchaseItem _self;
-  final $Res Function(PurchaseItem) _then;
+  final PurchaseOrder _self;
+  final $Res Function(PurchaseOrder) _then;
 
-/// Create a copy of PurchaseItem
+/// Create a copy of PurchaseOrder
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? purchaseOrderId = null,Object? productId = null,Object? productUnitId = freezed,Object? productName = null,Object? unitName = null,Object? quantity = null,Object? conversionFactor = null,Object? baseQuantity = null,Object? unitPrice = null,Object? baseUnitCost = null,Object? total = null,Object? notes = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? supplierId = null,Object? invoiceNumber = null,Object? supplierInvoiceNumber = freezed,Object? purchaseDate = null,Object? expectedDeliveryDate = freezed,Object? completedAt = freezed,Object? subtotal = null,Object? discount = null,Object? tax = null,Object? shippingCost = null,Object? additionalCost = null,Object? total = null,Object? paidAmount = null,Object? remainingAmount = null,Object? status = null,Object? paymentStatus = null,Object? notes = freezed,Object? internalNotes = freezed,Object? createdAt = null,Object? updatedAt = null,Object? items = null,}) {
   return _then(_self.copyWith(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
-as int,purchaseOrderId: null == purchaseOrderId ? _self.purchaseOrderId : purchaseOrderId // ignore: cast_nullable_to_non_nullable
-as int,productId: null == productId ? _self.productId : productId // ignore: cast_nullable_to_non_nullable
-as int,productUnitId: freezed == productUnitId ? _self.productUnitId : productUnitId // ignore: cast_nullable_to_non_nullable
-as int?,productName: null == productName ? _self.productName : productName // ignore: cast_nullable_to_non_nullable
-as String,unitName: null == unitName ? _self.unitName : unitName // ignore: cast_nullable_to_non_nullable
-as String,quantity: null == quantity ? _self.quantity : quantity // ignore: cast_nullable_to_non_nullable
-as double,conversionFactor: null == conversionFactor ? _self.conversionFactor : conversionFactor // ignore: cast_nullable_to_non_nullable
-as double,baseQuantity: null == baseQuantity ? _self.baseQuantity : baseQuantity // ignore: cast_nullable_to_non_nullable
-as double,unitPrice: null == unitPrice ? _self.unitPrice : unitPrice // ignore: cast_nullable_to_non_nullable
-as double,baseUnitCost: null == baseUnitCost ? _self.baseUnitCost : baseUnitCost // ignore: cast_nullable_to_non_nullable
+as int,supplierId: null == supplierId ? _self.supplierId : supplierId // ignore: cast_nullable_to_non_nullable
+as int,invoiceNumber: null == invoiceNumber ? _self.invoiceNumber : invoiceNumber // ignore: cast_nullable_to_non_nullable
+as String,supplierInvoiceNumber: freezed == supplierInvoiceNumber ? _self.supplierInvoiceNumber : supplierInvoiceNumber // ignore: cast_nullable_to_non_nullable
+as String?,purchaseDate: null == purchaseDate ? _self.purchaseDate : purchaseDate // ignore: cast_nullable_to_non_nullable
+as DateTime,expectedDeliveryDate: freezed == expectedDeliveryDate ? _self.expectedDeliveryDate : expectedDeliveryDate // ignore: cast_nullable_to_non_nullable
+as DateTime?,completedAt: freezed == completedAt ? _self.completedAt : completedAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,subtotal: null == subtotal ? _self.subtotal : subtotal // ignore: cast_nullable_to_non_nullable
+as double,discount: null == discount ? _self.discount : discount // ignore: cast_nullable_to_non_nullable
+as double,tax: null == tax ? _self.tax : tax // ignore: cast_nullable_to_non_nullable
+as double,shippingCost: null == shippingCost ? _self.shippingCost : shippingCost // ignore: cast_nullable_to_non_nullable
+as double,additionalCost: null == additionalCost ? _self.additionalCost : additionalCost // ignore: cast_nullable_to_non_nullable
 as double,total: null == total ? _self.total : total // ignore: cast_nullable_to_non_nullable
-as double,notes: freezed == notes ? _self.notes : notes // ignore: cast_nullable_to_non_nullable
-as String?,
+as double,paidAmount: null == paidAmount ? _self.paidAmount : paidAmount // ignore: cast_nullable_to_non_nullable
+as double,remainingAmount: null == remainingAmount ? _self.remainingAmount : remainingAmount // ignore: cast_nullable_to_non_nullable
+as double,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
+as PurchaseOrderStatus,paymentStatus: null == paymentStatus ? _self.paymentStatus : paymentStatus // ignore: cast_nullable_to_non_nullable
+as PurchasePaymentStatus,notes: freezed == notes ? _self.notes : notes // ignore: cast_nullable_to_non_nullable
+as String?,internalNotes: freezed == internalNotes ? _self.internalNotes : internalNotes // ignore: cast_nullable_to_non_nullable
+as String?,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
+as DateTime,updatedAt: null == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
+as DateTime,items: null == items ? _self.items : items // ignore: cast_nullable_to_non_nullable
+as List<PurchaseItem>,
   ));
 }
 
 }
 
 
-/// Adds pattern-matching-related methods to [PurchaseItem].
-extension PurchaseItemPatterns on PurchaseItem {
+/// Adds pattern-matching-related methods to [PurchaseOrder].
+extension PurchaseOrderPatterns on PurchaseOrder {
 /// A variant of `map` that fallback to returning `orElse`.
 ///
 /// It is equivalent to doing:
@@ -98,10 +107,10 @@ extension PurchaseItemPatterns on PurchaseItem {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _PurchaseItem value)?  $default,{required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _PurchaseOrder value)?  $default,{required TResult orElse(),}){
 final _that = this;
 switch (_that) {
-case _PurchaseItem() when $default != null:
+case _PurchaseOrder() when $default != null:
 return $default(_that);case _:
   return orElse();
 
@@ -120,10 +129,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _PurchaseItem value)  $default,){
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _PurchaseOrder value)  $default,){
 final _that = this;
 switch (_that) {
-case _PurchaseItem():
+case _PurchaseOrder():
 return $default(_that);case _:
   throw StateError('Unexpected subclass');
 
@@ -141,10 +150,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _PurchaseItem value)?  $default,){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _PurchaseOrder value)?  $default,){
 final _that = this;
 switch (_that) {
-case _PurchaseItem() when $default != null:
+case _PurchaseOrder() when $default != null:
 return $default(_that);case _:
   return null;
 
@@ -162,10 +171,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  int purchaseOrderId,  int productId,  int? productUnitId,  String productName,  String unitName,  double quantity,  double conversionFactor,  double baseQuantity,  double unitPrice,  double baseUnitCost,  double total,  String? notes)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  int supplierId,  String invoiceNumber,  String? supplierInvoiceNumber,  DateTime purchaseDate,  DateTime? expectedDeliveryDate,  DateTime? completedAt,  double subtotal,  double discount,  double tax,  double shippingCost,  double additionalCost,  double total,  double paidAmount,  double remainingAmount,  PurchaseOrderStatus status,  PurchasePaymentStatus paymentStatus,  String? notes,  String? internalNotes,  DateTime createdAt,  DateTime updatedAt,  List<PurchaseItem> items)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
-case _PurchaseItem() when $default != null:
-return $default(_that.id,_that.purchaseOrderId,_that.productId,_that.productUnitId,_that.productName,_that.unitName,_that.quantity,_that.conversionFactor,_that.baseQuantity,_that.unitPrice,_that.baseUnitCost,_that.total,_that.notes);case _:
+case _PurchaseOrder() when $default != null:
+return $default(_that.id,_that.supplierId,_that.invoiceNumber,_that.supplierInvoiceNumber,_that.purchaseDate,_that.expectedDeliveryDate,_that.completedAt,_that.subtotal,_that.discount,_that.tax,_that.shippingCost,_that.additionalCost,_that.total,_that.paidAmount,_that.remainingAmount,_that.status,_that.paymentStatus,_that.notes,_that.internalNotes,_that.createdAt,_that.updatedAt,_that.items);case _:
   return orElse();
 
 }
@@ -183,10 +192,10 @@ return $default(_that.id,_that.purchaseOrderId,_that.productId,_that.productUnit
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  int purchaseOrderId,  int productId,  int? productUnitId,  String productName,  String unitName,  double quantity,  double conversionFactor,  double baseQuantity,  double unitPrice,  double baseUnitCost,  double total,  String? notes)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  int supplierId,  String invoiceNumber,  String? supplierInvoiceNumber,  DateTime purchaseDate,  DateTime? expectedDeliveryDate,  DateTime? completedAt,  double subtotal,  double discount,  double tax,  double shippingCost,  double additionalCost,  double total,  double paidAmount,  double remainingAmount,  PurchaseOrderStatus status,  PurchasePaymentStatus paymentStatus,  String? notes,  String? internalNotes,  DateTime createdAt,  DateTime updatedAt,  List<PurchaseItem> items)  $default,) {final _that = this;
 switch (_that) {
-case _PurchaseItem():
-return $default(_that.id,_that.purchaseOrderId,_that.productId,_that.productUnitId,_that.productName,_that.unitName,_that.quantity,_that.conversionFactor,_that.baseQuantity,_that.unitPrice,_that.baseUnitCost,_that.total,_that.notes);case _:
+case _PurchaseOrder():
+return $default(_that.id,_that.supplierId,_that.invoiceNumber,_that.supplierInvoiceNumber,_that.purchaseDate,_that.expectedDeliveryDate,_that.completedAt,_that.subtotal,_that.discount,_that.tax,_that.shippingCost,_that.additionalCost,_that.total,_that.paidAmount,_that.remainingAmount,_that.status,_that.paymentStatus,_that.notes,_that.internalNotes,_that.createdAt,_that.updatedAt,_that.items);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -203,10 +212,10 @@ return $default(_that.id,_that.purchaseOrderId,_that.productId,_that.productUnit
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  int purchaseOrderId,  int productId,  int? productUnitId,  String productName,  String unitName,  double quantity,  double conversionFactor,  double baseQuantity,  double unitPrice,  double baseUnitCost,  double total,  String? notes)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  int supplierId,  String invoiceNumber,  String? supplierInvoiceNumber,  DateTime purchaseDate,  DateTime? expectedDeliveryDate,  DateTime? completedAt,  double subtotal,  double discount,  double tax,  double shippingCost,  double additionalCost,  double total,  double paidAmount,  double remainingAmount,  PurchaseOrderStatus status,  PurchasePaymentStatus paymentStatus,  String? notes,  String? internalNotes,  DateTime createdAt,  DateTime updatedAt,  List<PurchaseItem> items)?  $default,) {final _that = this;
 switch (_that) {
-case _PurchaseItem() when $default != null:
-return $default(_that.id,_that.purchaseOrderId,_that.productId,_that.productUnitId,_that.productName,_that.unitName,_that.quantity,_that.conversionFactor,_that.baseQuantity,_that.unitPrice,_that.baseUnitCost,_that.total,_that.notes);case _:
+case _PurchaseOrder() when $default != null:
+return $default(_that.id,_that.supplierId,_that.invoiceNumber,_that.supplierInvoiceNumber,_that.purchaseDate,_that.expectedDeliveryDate,_that.completedAt,_that.subtotal,_that.discount,_that.tax,_that.shippingCost,_that.additionalCost,_that.total,_that.paidAmount,_that.remainingAmount,_that.status,_that.paymentStatus,_that.notes,_that.internalNotes,_that.createdAt,_that.updatedAt,_that.items);case _:
   return null;
 
 }
@@ -217,55 +226,70 @@ return $default(_that.id,_that.purchaseOrderId,_that.productId,_that.productUnit
 /// @nodoc
 
 
-class _PurchaseItem extends PurchaseItem {
-  const _PurchaseItem({required this.id, required this.purchaseOrderId, required this.productId, this.productUnitId, required this.productName, required this.unitName, required this.quantity, required this.conversionFactor, required this.baseQuantity, required this.unitPrice, required this.baseUnitCost, required this.total, this.notes}): super._();
+class _PurchaseOrder extends PurchaseOrder {
+  const _PurchaseOrder({required this.id, required this.supplierId, required this.invoiceNumber, this.supplierInvoiceNumber, required this.purchaseDate, this.expectedDeliveryDate, this.completedAt, required this.subtotal, required this.discount, required this.tax, required this.shippingCost, required this.additionalCost, required this.total, required this.paidAmount, required this.remainingAmount, this.status = PurchaseOrderStatus.draft, this.paymentStatus = PurchasePaymentStatus.unpaid, this.notes, this.internalNotes, required this.createdAt, required this.updatedAt, final  List<PurchaseItem> items = const []}): _items = items,super._();
   
 
 @override final  int id;
-@override final  int purchaseOrderId;
-@override final  int productId;
-@override final  int? productUnitId;
-@override final  String productName;
-@override final  String unitName;
-@override final  double quantity;
-@override final  double conversionFactor;
-@override final  double baseQuantity;
-@override final  double unitPrice;
-@override final  double baseUnitCost;
+@override final  int supplierId;
+@override final  String invoiceNumber;
+@override final  String? supplierInvoiceNumber;
+@override final  DateTime purchaseDate;
+@override final  DateTime? expectedDeliveryDate;
+@override final  DateTime? completedAt;
+@override final  double subtotal;
+@override final  double discount;
+@override final  double tax;
+@override final  double shippingCost;
+@override final  double additionalCost;
 @override final  double total;
+@override final  double paidAmount;
+@override final  double remainingAmount;
+@override@JsonKey() final  PurchaseOrderStatus status;
+@override@JsonKey() final  PurchasePaymentStatus paymentStatus;
 @override final  String? notes;
+@override final  String? internalNotes;
+@override final  DateTime createdAt;
+@override final  DateTime updatedAt;
+ final  List<PurchaseItem> _items;
+@override@JsonKey() List<PurchaseItem> get items {
+  if (_items is EqualUnmodifiableListView) return _items;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_items);
+}
 
-/// Create a copy of PurchaseItem
+
+/// Create a copy of PurchaseOrder
 /// with the given fields replaced by the non-null parameter values.
 @override @JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
-_$PurchaseItemCopyWith<_PurchaseItem> get copyWith => __$PurchaseItemCopyWithImpl<_PurchaseItem>(this, _$identity);
+_$PurchaseOrderCopyWith<_PurchaseOrder> get copyWith => __$PurchaseOrderCopyWithImpl<_PurchaseOrder>(this, _$identity);
 
 
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _PurchaseItem&&(identical(other.id, id) || other.id == id)&&(identical(other.purchaseOrderId, purchaseOrderId) || other.purchaseOrderId == purchaseOrderId)&&(identical(other.productId, productId) || other.productId == productId)&&(identical(other.productUnitId, productUnitId) || other.productUnitId == productUnitId)&&(identical(other.productName, productName) || other.productName == productName)&&(identical(other.unitName, unitName) || other.unitName == unitName)&&(identical(other.quantity, quantity) || other.quantity == quantity)&&(identical(other.conversionFactor, conversionFactor) || other.conversionFactor == conversionFactor)&&(identical(other.baseQuantity, baseQuantity) || other.baseQuantity == baseQuantity)&&(identical(other.unitPrice, unitPrice) || other.unitPrice == unitPrice)&&(identical(other.baseUnitCost, baseUnitCost) || other.baseUnitCost == baseUnitCost)&&(identical(other.total, total) || other.total == total)&&(identical(other.notes, notes) || other.notes == notes));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _PurchaseOrder&&(identical(other.id, id) || other.id == id)&&(identical(other.supplierId, supplierId) || other.supplierId == supplierId)&&(identical(other.invoiceNumber, invoiceNumber) || other.invoiceNumber == invoiceNumber)&&(identical(other.supplierInvoiceNumber, supplierInvoiceNumber) || other.supplierInvoiceNumber == supplierInvoiceNumber)&&(identical(other.purchaseDate, purchaseDate) || other.purchaseDate == purchaseDate)&&(identical(other.expectedDeliveryDate, expectedDeliveryDate) || other.expectedDeliveryDate == expectedDeliveryDate)&&(identical(other.completedAt, completedAt) || other.completedAt == completedAt)&&(identical(other.subtotal, subtotal) || other.subtotal == subtotal)&&(identical(other.discount, discount) || other.discount == discount)&&(identical(other.tax, tax) || other.tax == tax)&&(identical(other.shippingCost, shippingCost) || other.shippingCost == shippingCost)&&(identical(other.additionalCost, additionalCost) || other.additionalCost == additionalCost)&&(identical(other.total, total) || other.total == total)&&(identical(other.paidAmount, paidAmount) || other.paidAmount == paidAmount)&&(identical(other.remainingAmount, remainingAmount) || other.remainingAmount == remainingAmount)&&(identical(other.status, status) || other.status == status)&&(identical(other.paymentStatus, paymentStatus) || other.paymentStatus == paymentStatus)&&(identical(other.notes, notes) || other.notes == notes)&&(identical(other.internalNotes, internalNotes) || other.internalNotes == internalNotes)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&const DeepCollectionEquality().equals(other._items, _items));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id,purchaseOrderId,productId,productUnitId,productName,unitName,quantity,conversionFactor,baseQuantity,unitPrice,baseUnitCost,total,notes);
+int get hashCode => Object.hashAll([runtimeType,id,supplierId,invoiceNumber,supplierInvoiceNumber,purchaseDate,expectedDeliveryDate,completedAt,subtotal,discount,tax,shippingCost,additionalCost,total,paidAmount,remainingAmount,status,paymentStatus,notes,internalNotes,createdAt,updatedAt,const DeepCollectionEquality().hash(_items)]);
 
 @override
 String toString() {
-  return 'PurchaseItem(id: $id, purchaseOrderId: $purchaseOrderId, productId: $productId, productUnitId: $productUnitId, productName: $productName, unitName: $unitName, quantity: $quantity, conversionFactor: $conversionFactor, baseQuantity: $baseQuantity, unitPrice: $unitPrice, baseUnitCost: $baseUnitCost, total: $total, notes: $notes)';
+  return 'PurchaseOrder(id: $id, supplierId: $supplierId, invoiceNumber: $invoiceNumber, supplierInvoiceNumber: $supplierInvoiceNumber, purchaseDate: $purchaseDate, expectedDeliveryDate: $expectedDeliveryDate, completedAt: $completedAt, subtotal: $subtotal, discount: $discount, tax: $tax, shippingCost: $shippingCost, additionalCost: $additionalCost, total: $total, paidAmount: $paidAmount, remainingAmount: $remainingAmount, status: $status, paymentStatus: $paymentStatus, notes: $notes, internalNotes: $internalNotes, createdAt: $createdAt, updatedAt: $updatedAt, items: $items)';
 }
 
 
 }
 
 /// @nodoc
-abstract mixin class _$PurchaseItemCopyWith<$Res> implements $PurchaseItemCopyWith<$Res> {
-  factory _$PurchaseItemCopyWith(_PurchaseItem value, $Res Function(_PurchaseItem) _then) = __$PurchaseItemCopyWithImpl;
+abstract mixin class _$PurchaseOrderCopyWith<$Res> implements $PurchaseOrderCopyWith<$Res> {
+  factory _$PurchaseOrderCopyWith(_PurchaseOrder value, $Res Function(_PurchaseOrder) _then) = __$PurchaseOrderCopyWithImpl;
 @override @useResult
 $Res call({
- int id, int purchaseOrderId, int productId, int? productUnitId, String productName, String unitName, double quantity, double conversionFactor, double baseQuantity, double unitPrice, double baseUnitCost, double total, String? notes
+ int id, int supplierId, String invoiceNumber, String? supplierInvoiceNumber, DateTime purchaseDate, DateTime? expectedDeliveryDate, DateTime? completedAt, double subtotal, double discount, double tax, double shippingCost, double additionalCost, double total, double paidAmount, double remainingAmount, PurchaseOrderStatus status, PurchasePaymentStatus paymentStatus, String? notes, String? internalNotes, DateTime createdAt, DateTime updatedAt, List<PurchaseItem> items
 });
 
 
@@ -273,31 +297,40 @@ $Res call({
 
 }
 /// @nodoc
-class __$PurchaseItemCopyWithImpl<$Res>
-    implements _$PurchaseItemCopyWith<$Res> {
-  __$PurchaseItemCopyWithImpl(this._self, this._then);
+class __$PurchaseOrderCopyWithImpl<$Res>
+    implements _$PurchaseOrderCopyWith<$Res> {
+  __$PurchaseOrderCopyWithImpl(this._self, this._then);
 
-  final _PurchaseItem _self;
-  final $Res Function(_PurchaseItem) _then;
+  final _PurchaseOrder _self;
+  final $Res Function(_PurchaseOrder) _then;
 
-/// Create a copy of PurchaseItem
+/// Create a copy of PurchaseOrder
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? purchaseOrderId = null,Object? productId = null,Object? productUnitId = freezed,Object? productName = null,Object? unitName = null,Object? quantity = null,Object? conversionFactor = null,Object? baseQuantity = null,Object? unitPrice = null,Object? baseUnitCost = null,Object? total = null,Object? notes = freezed,}) {
-  return _then(_PurchaseItem(
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? supplierId = null,Object? invoiceNumber = null,Object? supplierInvoiceNumber = freezed,Object? purchaseDate = null,Object? expectedDeliveryDate = freezed,Object? completedAt = freezed,Object? subtotal = null,Object? discount = null,Object? tax = null,Object? shippingCost = null,Object? additionalCost = null,Object? total = null,Object? paidAmount = null,Object? remainingAmount = null,Object? status = null,Object? paymentStatus = null,Object? notes = freezed,Object? internalNotes = freezed,Object? createdAt = null,Object? updatedAt = null,Object? items = null,}) {
+  return _then(_PurchaseOrder(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
-as int,purchaseOrderId: null == purchaseOrderId ? _self.purchaseOrderId : purchaseOrderId // ignore: cast_nullable_to_non_nullable
-as int,productId: null == productId ? _self.productId : productId // ignore: cast_nullable_to_non_nullable
-as int,productUnitId: freezed == productUnitId ? _self.productUnitId : productUnitId // ignore: cast_nullable_to_non_nullable
-as int?,productName: null == productName ? _self.productName : productName // ignore: cast_nullable_to_non_nullable
-as String,unitName: null == unitName ? _self.unitName : unitName // ignore: cast_nullable_to_non_nullable
-as String,quantity: null == quantity ? _self.quantity : quantity // ignore: cast_nullable_to_non_nullable
-as double,conversionFactor: null == conversionFactor ? _self.conversionFactor : conversionFactor // ignore: cast_nullable_to_non_nullable
-as double,baseQuantity: null == baseQuantity ? _self.baseQuantity : baseQuantity // ignore: cast_nullable_to_non_nullable
-as double,unitPrice: null == unitPrice ? _self.unitPrice : unitPrice // ignore: cast_nullable_to_non_nullable
-as double,baseUnitCost: null == baseUnitCost ? _self.baseUnitCost : baseUnitCost // ignore: cast_nullable_to_non_nullable
+as int,supplierId: null == supplierId ? _self.supplierId : supplierId // ignore: cast_nullable_to_non_nullable
+as int,invoiceNumber: null == invoiceNumber ? _self.invoiceNumber : invoiceNumber // ignore: cast_nullable_to_non_nullable
+as String,supplierInvoiceNumber: freezed == supplierInvoiceNumber ? _self.supplierInvoiceNumber : supplierInvoiceNumber // ignore: cast_nullable_to_non_nullable
+as String?,purchaseDate: null == purchaseDate ? _self.purchaseDate : purchaseDate // ignore: cast_nullable_to_non_nullable
+as DateTime,expectedDeliveryDate: freezed == expectedDeliveryDate ? _self.expectedDeliveryDate : expectedDeliveryDate // ignore: cast_nullable_to_non_nullable
+as DateTime?,completedAt: freezed == completedAt ? _self.completedAt : completedAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,subtotal: null == subtotal ? _self.subtotal : subtotal // ignore: cast_nullable_to_non_nullable
+as double,discount: null == discount ? _self.discount : discount // ignore: cast_nullable_to_non_nullable
+as double,tax: null == tax ? _self.tax : tax // ignore: cast_nullable_to_non_nullable
+as double,shippingCost: null == shippingCost ? _self.shippingCost : shippingCost // ignore: cast_nullable_to_non_nullable
+as double,additionalCost: null == additionalCost ? _self.additionalCost : additionalCost // ignore: cast_nullable_to_non_nullable
 as double,total: null == total ? _self.total : total // ignore: cast_nullable_to_non_nullable
-as double,notes: freezed == notes ? _self.notes : notes // ignore: cast_nullable_to_non_nullable
-as String?,
+as double,paidAmount: null == paidAmount ? _self.paidAmount : paidAmount // ignore: cast_nullable_to_non_nullable
+as double,remainingAmount: null == remainingAmount ? _self.remainingAmount : remainingAmount // ignore: cast_nullable_to_non_nullable
+as double,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
+as PurchaseOrderStatus,paymentStatus: null == paymentStatus ? _self.paymentStatus : paymentStatus // ignore: cast_nullable_to_non_nullable
+as PurchasePaymentStatus,notes: freezed == notes ? _self.notes : notes // ignore: cast_nullable_to_non_nullable
+as String?,internalNotes: freezed == internalNotes ? _self.internalNotes : internalNotes // ignore: cast_nullable_to_non_nullable
+as String?,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
+as DateTime,updatedAt: null == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
+as DateTime,items: null == items ? _self._items : items // ignore: cast_nullable_to_non_nullable
+as List<PurchaseItem>,
   ));
 }
 

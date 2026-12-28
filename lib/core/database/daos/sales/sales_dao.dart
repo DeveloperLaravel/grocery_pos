@@ -208,7 +208,8 @@ class SalesDao extends DatabaseAccessor<AppDatabase> with _$SalesDaoMixin {
             row.conversionFactor <= 0 ||
             !row.unitPrice.isFinite ||
             row.unitPrice < 0 ||
-            millimes(row.unitPrice * row.quantity) != millimes(row.subtotal) ||
+            (millimes(row.unitPrice) * row.quantity).round() !=
+                millimes(row.subtotal) ||
             !row.costPrice.isFinite ||
             row.costPrice < 0 ||
             millimes(row.discountAmount) > millimes(row.subtotal) ||

@@ -2,7 +2,7 @@ import 'package:injectable/injectable.dart';
 
 import '../../domain/entities/discount_rule.dart';
 import '../../domain/repositories/discount_rule_repository.dart';
-import '../database/discount_rule_local_data_source.dart';
+import '../datasources/discount_rule_local_data_source.dart';
 import '../models/discount_rule_model.dart';
 
 @LazySingleton(as: DiscountRuleRepository)

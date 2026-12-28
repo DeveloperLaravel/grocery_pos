@@ -3,7 +3,7 @@ import 'package:injectable/injectable.dart';
 
 import '../../domain/entities/cash_register.dart';
 import '../../domain/repositories/cash_registers_repository.dart';
-import '../database/cash_registers_local_data_source.dart';
+import '../datasources/cash_registers_local_data_source.dart';
 import '../mappers/cash_register_mapper.dart';
 
 @LazySingleton(as: CashRegistersRepository)

@@ -1,16 +1,8 @@
-import 'package:grocery_pos/features/master_data/categories/domain/usecases/create_category.dart';
-import 'package:grocery_pos/features/master_data/brands/domain/usecases/create_brand.dart';
-import 'package:grocery_pos/features/master_data/categories/domain/usecases/update_category.dart';
-import 'package:grocery_pos/features/master_data/brands/domain/usecases/update_brand.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:grocery_pos/app/di/injection.dart';
-import 'package:grocery_pos/core/services/image_storage_service.dart';
 import 'package:grocery_pos/features/master_data/categories/domain/entities/category.dart';
-import 'package:grocery_pos/features/master_data/categories/domain/repositories/category_repository.dart';
 import 'package:grocery_pos/features/master_data/categories/presentation/pages/category_page.dart';
 import 'package:grocery_pos/features/master_data/brands/domain/entities/brand.dart';
-import 'package:grocery_pos/features/master_data/brands/domain/repositories/brand_repository.dart';
 import 'package:grocery_pos/features/master_data/brands/presentation/pages/brand_page.dart';
 import 'package:grocery_pos/features/master_data/products/presentation/bloc/products_bloc.dart';
 
@@ -19,28 +11,24 @@ Future<int?> editClassification(
   bool brand, {
   int? id,
 }) async {
+  final bloc = context.read<ProductsBloc>();
   try {
     if (brand) {
-      final repo = getIt<BrandRepository>();
       final old = id == null
           ? null
-          : (await repo.getAllBrands()).firstWhere((e) => e.id == id);
+          : (await bloc.brands()).firstWhere((e) => e.id == id);
       if (!context.mounted) return null;
       final item = await showDialog<Brand>(
         context: context,
         builder: (_) => BrandFormDialog(
           brand: old,
-          imageStorageService: getIt<ImageStorageService>(),
+          imageStorageService: bloc.imageStorageService,
         ),
       );
       if (item == null) return null;
-      if (id == null) return await getIt<CreateBrand>()(item);
-      if (!await getIt<UpdateBrand>()(item)) {
-        throw StateError('تعذر التعديل');
-      }
+      return await bloc.saveBrand(id, item);
     } else {
-      final repo = getIt<CategoryRepository>();
-      final items = await repo.getAllCategories();
+      final items = await bloc.categories();
       if (!context.mounted) return null;
       Category? value;
       await showDialog<void>(
@@ -52,12 +40,8 @@ Future<int?> editClassification(
         ),
       );
       if (value == null) return null;
-      if (id == null) return await getIt<CreateCategory>()(value!);
-      if (!await getIt<UpdateCategory>()(value!)) {
-        throw StateError('تعذر التعديل');
-      }
+      return await bloc.saveCategory(id, value!);
     }
-    return id;
   } catch (e) {
     if (context.mounted) {
       ScaffoldMessenger.of(
@@ -76,12 +60,14 @@ class ClassificationPanel extends StatefulWidget {
 }
 
 class _ClassificationPanelState extends State<ClassificationPanel> {
-  String query = '';
+  final query = ValueNotifier<String>('');
+  @override
+  void dispose() { query.dispose(); super.dispose(); }
   late final stream = widget.brand
-      ? getIt<BrandRepository>().watchAllBrands().map(
+      ? context.read<ProductsBloc>().watchBrands().map(
           (list) => [for (final e in list) (e.id, e.name, e.isActive)],
         )
-      : getIt<CategoryRepository>().watchAllCategories().map(
+      : context.read<ProductsBloc>().watchCategories().map(
           (list) => [for (final e in list) (e.id, e.name, e.isActive)],
         );
   @override
@@ -110,11 +96,13 @@ class _ClassificationPanelState extends State<ClassificationPanel> {
                 prefixIcon: Icon(Icons.search),
                 hintText: 'بحث بالاسم',
               ),
-              onChanged: (v) => setState(() => query = v.trim().toLowerCase()),
+              onChanged: (v) => query.value = v.trim().toLowerCase(),
             ),
           ),
           Expanded(
-            child: StreamBuilder(
+            child: ValueListenableBuilder<String>(
+              valueListenable: query,
+              builder: (_, term, _) => StreamBuilder(
               stream: stream,
               builder: (context, s) {
                 if (s.hasError) return Text('تعذر التحميل: ${s.error}');
@@ -122,7 +110,7 @@ class _ClassificationPanelState extends State<ClassificationPanel> {
                   return const Center(child: CircularProgressIndicator());
                 }
                 final list = s.data!
-                    .where((e) => e.$2.toLowerCase().contains(query))
+                    .where((e) => e.$2.toLowerCase().contains(term))
                     .toList();
                 if (list.isEmpty) {
                   return const Center(child: Text('لا توجد نتائج'));
@@ -147,7 +135,7 @@ class _ClassificationPanelState extends State<ClassificationPanel> {
                   },
                 );
               },
-            ),
+            )),
           ),
         ],
       ),

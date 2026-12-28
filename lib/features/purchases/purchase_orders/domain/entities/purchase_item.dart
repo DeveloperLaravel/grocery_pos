@@ -1,42 +1,31 @@
-import 'purchase_order_summary.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
 
-class ReturnEntity {
-  final int id;
-  final int saleId;
-  final double total;
-  final DateTime createdAt;
-  final List<ReturnItemEntity> items;
+part 'purchase_item.freezed.dart';
 
-  const ReturnEntity({
-    required this.id,
-    required this.saleId,
-    required this.total,
-    required this.createdAt,
-    this.items = const [],
-  });
+@freezed
+abstract class PurchaseItem with _$PurchaseItem {
+  const factory PurchaseItem({
+    required int id,
+    required int purchaseOrderId,
+    required int productId,
+    int? productUnitId,
+    required String productName,
+    required String unitName,
+    required double quantity,
+    required double conversionFactor,
+    required double baseQuantity,
+    required double unitPrice,
+    required double baseUnitCost,
+    required double total,
+    String? notes,
+  }) = _PurchaseItem;
 
-  int get itemsCount => items.length;
+  const PurchaseItem._();
 
-  double get totalQuantity {
-    return items.fold(
-      0,
-      (sum, item) => sum + item.quantity,
-    );
-  }
+  double get calculatedBaseQuantity => quantity * conversionFactor;
 
-  ReturnEntity copyWith({
-    int? id,
-    int? saleId,
-    double? total,
-    DateTime? createdAt,
-    List<ReturnItemEntity>? items,
-  }) {
-    return ReturnEntity(
-      id: id ?? this.id,
-      saleId: saleId ?? this.saleId,
-      total: total ?? this.total,
-      createdAt: createdAt ?? this.createdAt,
-      items: items ?? this.items,
-    );
-  }
+  double get calculatedBaseUnitCost =>
+      conversionFactor > 0 ? unitPrice / conversionFactor : 0;
+
+  double get calculatedTotal => quantity * unitPrice;
 }

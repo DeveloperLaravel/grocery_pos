@@ -14,7 +14,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$Checkout {
 
- CheckoutSession get session; Map<int, Buyer> get people; Map<int, CounterItem> get products; Map<String, int> get codes; Map<int, double> get stocks; Map<int, int> get basket; int? get client; String get discount; String get tax; String get tender; bool get confirmBeforeSale; bool get autoSearchBarcode;
+ CheckoutSession get session; Map<int, Buyer> get people; Map<int, CounterItem> get products; Map<String, int> get codes; Map<int, double> get stocks; Map<int, num> get basket; Map<int, SalePack> get packs; int? get client; String get discount; String get tax; String get tender; bool get confirmBeforeSale; bool get autoSearchBarcode;
 /// Create a copy of Checkout
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -25,16 +25,16 @@ $CheckoutCopyWith<Checkout> get copyWith => _$CheckoutCopyWithImpl<Checkout>(thi
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Checkout&&(identical(other.session, session) || other.session == session)&&const DeepCollectionEquality().equals(other.people, people)&&const DeepCollectionEquality().equals(other.products, products)&&const DeepCollectionEquality().equals(other.codes, codes)&&const DeepCollectionEquality().equals(other.stocks, stocks)&&const DeepCollectionEquality().equals(other.basket, basket)&&(identical(other.client, client) || other.client == client)&&(identical(other.discount, discount) || other.discount == discount)&&(identical(other.tax, tax) || other.tax == tax)&&(identical(other.tender, tender) || other.tender == tender)&&(identical(other.confirmBeforeSale, confirmBeforeSale) || other.confirmBeforeSale == confirmBeforeSale)&&(identical(other.autoSearchBarcode, autoSearchBarcode) || other.autoSearchBarcode == autoSearchBarcode));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Checkout&&(identical(other.session, session) || other.session == session)&&const DeepCollectionEquality().equals(other.people, people)&&const DeepCollectionEquality().equals(other.products, products)&&const DeepCollectionEquality().equals(other.codes, codes)&&const DeepCollectionEquality().equals(other.stocks, stocks)&&const DeepCollectionEquality().equals(other.basket, basket)&&const DeepCollectionEquality().equals(other.packs, packs)&&(identical(other.client, client) || other.client == client)&&(identical(other.discount, discount) || other.discount == discount)&&(identical(other.tax, tax) || other.tax == tax)&&(identical(other.tender, tender) || other.tender == tender)&&(identical(other.confirmBeforeSale, confirmBeforeSale) || other.confirmBeforeSale == confirmBeforeSale)&&(identical(other.autoSearchBarcode, autoSearchBarcode) || other.autoSearchBarcode == autoSearchBarcode));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,session,const DeepCollectionEquality().hash(people),const DeepCollectionEquality().hash(products),const DeepCollectionEquality().hash(codes),const DeepCollectionEquality().hash(stocks),const DeepCollectionEquality().hash(basket),client,discount,tax,tender,confirmBeforeSale,autoSearchBarcode);
+int get hashCode => Object.hash(runtimeType,session,const DeepCollectionEquality().hash(people),const DeepCollectionEquality().hash(products),const DeepCollectionEquality().hash(codes),const DeepCollectionEquality().hash(stocks),const DeepCollectionEquality().hash(basket),const DeepCollectionEquality().hash(packs),client,discount,tax,tender,confirmBeforeSale,autoSearchBarcode);
 
 @override
 String toString() {
-  return 'Checkout(session: $session, people: $people, products: $products, codes: $codes, stocks: $stocks, basket: $basket, client: $client, discount: $discount, tax: $tax, tender: $tender, confirmBeforeSale: $confirmBeforeSale, autoSearchBarcode: $autoSearchBarcode)';
+  return 'Checkout(session: $session, people: $people, products: $products, codes: $codes, stocks: $stocks, basket: $basket, packs: $packs, client: $client, discount: $discount, tax: $tax, tender: $tender, confirmBeforeSale: $confirmBeforeSale, autoSearchBarcode: $autoSearchBarcode)';
 }
 
 
@@ -45,7 +45,7 @@ abstract mixin class $CheckoutCopyWith<$Res>  {
   factory $CheckoutCopyWith(Checkout value, $Res Function(Checkout) _then) = _$CheckoutCopyWithImpl;
 @useResult
 $Res call({
- CheckoutSession session, Map<int, Buyer> people, Map<int, CounterItem> products, Map<String, int> codes, Map<int, double> stocks, Map<int, int> basket, int? client, String discount, String tax, String tender, bool confirmBeforeSale, bool autoSearchBarcode
+ CheckoutSession session, Map<int, Buyer> people, Map<int, CounterItem> products, Map<String, int> codes, Map<int, double> stocks, Map<int, num> basket, Map<int, SalePack> packs, int? client, String discount, String tax, String tender, bool confirmBeforeSale, bool autoSearchBarcode
 });
 
 
@@ -62,7 +62,7 @@ class _$CheckoutCopyWithImpl<$Res>
 
 /// Create a copy of Checkout
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? session = null,Object? people = null,Object? products = null,Object? codes = null,Object? stocks = null,Object? basket = null,Object? client = freezed,Object? discount = null,Object? tax = null,Object? tender = null,Object? confirmBeforeSale = null,Object? autoSearchBarcode = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? session = null,Object? people = null,Object? products = null,Object? codes = null,Object? stocks = null,Object? basket = null,Object? packs = null,Object? client = freezed,Object? discount = null,Object? tax = null,Object? tender = null,Object? confirmBeforeSale = null,Object? autoSearchBarcode = null,}) {
   return _then(_self.copyWith(
 session: null == session ? _self.session : session // ignore: cast_nullable_to_non_nullable
 as CheckoutSession,people: null == people ? _self.people : people // ignore: cast_nullable_to_non_nullable
@@ -70,7 +70,8 @@ as Map<int, Buyer>,products: null == products ? _self.products : products // ign
 as Map<int, CounterItem>,codes: null == codes ? _self.codes : codes // ignore: cast_nullable_to_non_nullable
 as Map<String, int>,stocks: null == stocks ? _self.stocks : stocks // ignore: cast_nullable_to_non_nullable
 as Map<int, double>,basket: null == basket ? _self.basket : basket // ignore: cast_nullable_to_non_nullable
-as Map<int, int>,client: freezed == client ? _self.client : client // ignore: cast_nullable_to_non_nullable
+as Map<int, num>,packs: null == packs ? _self.packs : packs // ignore: cast_nullable_to_non_nullable
+as Map<int, SalePack>,client: freezed == client ? _self.client : client // ignore: cast_nullable_to_non_nullable
 as int?,discount: null == discount ? _self.discount : discount // ignore: cast_nullable_to_non_nullable
 as String,tax: null == tax ? _self.tax : tax // ignore: cast_nullable_to_non_nullable
 as String,tender: null == tender ? _self.tender : tender // ignore: cast_nullable_to_non_nullable
@@ -161,10 +162,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( CheckoutSession session,  Map<int, Buyer> people,  Map<int, CounterItem> products,  Map<String, int> codes,  Map<int, double> stocks,  Map<int, int> basket,  int? client,  String discount,  String tax,  String tender,  bool confirmBeforeSale,  bool autoSearchBarcode)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( CheckoutSession session,  Map<int, Buyer> people,  Map<int, CounterItem> products,  Map<String, int> codes,  Map<int, double> stocks,  Map<int, num> basket,  Map<int, SalePack> packs,  int? client,  String discount,  String tax,  String tender,  bool confirmBeforeSale,  bool autoSearchBarcode)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Checkout() when $default != null:
-return $default(_that.session,_that.people,_that.products,_that.codes,_that.stocks,_that.basket,_that.client,_that.discount,_that.tax,_that.tender,_that.confirmBeforeSale,_that.autoSearchBarcode);case _:
+return $default(_that.session,_that.people,_that.products,_that.codes,_that.stocks,_that.basket,_that.packs,_that.client,_that.discount,_that.tax,_that.tender,_that.confirmBeforeSale,_that.autoSearchBarcode);case _:
   return orElse();
 
 }
@@ -182,10 +183,10 @@ return $default(_that.session,_that.people,_that.products,_that.codes,_that.stoc
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( CheckoutSession session,  Map<int, Buyer> people,  Map<int, CounterItem> products,  Map<String, int> codes,  Map<int, double> stocks,  Map<int, int> basket,  int? client,  String discount,  String tax,  String tender,  bool confirmBeforeSale,  bool autoSearchBarcode)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( CheckoutSession session,  Map<int, Buyer> people,  Map<int, CounterItem> products,  Map<String, int> codes,  Map<int, double> stocks,  Map<int, num> basket,  Map<int, SalePack> packs,  int? client,  String discount,  String tax,  String tender,  bool confirmBeforeSale,  bool autoSearchBarcode)  $default,) {final _that = this;
 switch (_that) {
 case _Checkout():
-return $default(_that.session,_that.people,_that.products,_that.codes,_that.stocks,_that.basket,_that.client,_that.discount,_that.tax,_that.tender,_that.confirmBeforeSale,_that.autoSearchBarcode);case _:
+return $default(_that.session,_that.people,_that.products,_that.codes,_that.stocks,_that.basket,_that.packs,_that.client,_that.discount,_that.tax,_that.tender,_that.confirmBeforeSale,_that.autoSearchBarcode);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -202,10 +203,10 @@ return $default(_that.session,_that.people,_that.products,_that.codes,_that.stoc
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( CheckoutSession session,  Map<int, Buyer> people,  Map<int, CounterItem> products,  Map<String, int> codes,  Map<int, double> stocks,  Map<int, int> basket,  int? client,  String discount,  String tax,  String tender,  bool confirmBeforeSale,  bool autoSearchBarcode)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( CheckoutSession session,  Map<int, Buyer> people,  Map<int, CounterItem> products,  Map<String, int> codes,  Map<int, double> stocks,  Map<int, num> basket,  Map<int, SalePack> packs,  int? client,  String discount,  String tax,  String tender,  bool confirmBeforeSale,  bool autoSearchBarcode)?  $default,) {final _that = this;
 switch (_that) {
 case _Checkout() when $default != null:
-return $default(_that.session,_that.people,_that.products,_that.codes,_that.stocks,_that.basket,_that.client,_that.discount,_that.tax,_that.tender,_that.confirmBeforeSale,_that.autoSearchBarcode);case _:
+return $default(_that.session,_that.people,_that.products,_that.codes,_that.stocks,_that.basket,_that.packs,_that.client,_that.discount,_that.tax,_that.tender,_that.confirmBeforeSale,_that.autoSearchBarcode);case _:
   return null;
 
 }
@@ -217,7 +218,7 @@ return $default(_that.session,_that.people,_that.products,_that.codes,_that.stoc
 
 
 class _Checkout extends Checkout {
-  const _Checkout({required this.session, required final  Map<int, Buyer> people, required final  Map<int, CounterItem> products, required final  Map<String, int> codes, required final  Map<int, double> stocks, final  Map<int, int> basket = const {}, this.client, this.discount = '0', this.tax = '0', this.tender = '', this.confirmBeforeSale = true, this.autoSearchBarcode = true}): _people = people,_products = products,_codes = codes,_stocks = stocks,_basket = basket,super._();
+  const _Checkout({required this.session, required final  Map<int, Buyer> people, required final  Map<int, CounterItem> products, required final  Map<String, int> codes, required final  Map<int, double> stocks, final  Map<int, num> basket = const {}, final  Map<int, SalePack> packs = const {}, this.client, this.discount = '0', this.tax = '0', this.tender = '', this.confirmBeforeSale = true, this.autoSearchBarcode = true}): _people = people,_products = products,_codes = codes,_stocks = stocks,_basket = basket,_packs = packs,super._();
   
 
 @override final  CheckoutSession session;
@@ -249,11 +250,18 @@ class _Checkout extends Checkout {
   return EqualUnmodifiableMapView(_stocks);
 }
 
- final  Map<int, int> _basket;
-@override@JsonKey() Map<int, int> get basket {
+ final  Map<int, num> _basket;
+@override@JsonKey() Map<int, num> get basket {
   if (_basket is EqualUnmodifiableMapView) return _basket;
   // ignore: implicit_dynamic_type
   return EqualUnmodifiableMapView(_basket);
+}
+
+ final  Map<int, SalePack> _packs;
+@override@JsonKey() Map<int, SalePack> get packs {
+  if (_packs is EqualUnmodifiableMapView) return _packs;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableMapView(_packs);
 }
 
 @override final  int? client;
@@ -273,16 +281,16 @@ _$CheckoutCopyWith<_Checkout> get copyWith => __$CheckoutCopyWithImpl<_Checkout>
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Checkout&&(identical(other.session, session) || other.session == session)&&const DeepCollectionEquality().equals(other._people, _people)&&const DeepCollectionEquality().equals(other._products, _products)&&const DeepCollectionEquality().equals(other._codes, _codes)&&const DeepCollectionEquality().equals(other._stocks, _stocks)&&const DeepCollectionEquality().equals(other._basket, _basket)&&(identical(other.client, client) || other.client == client)&&(identical(other.discount, discount) || other.discount == discount)&&(identical(other.tax, tax) || other.tax == tax)&&(identical(other.tender, tender) || other.tender == tender)&&(identical(other.confirmBeforeSale, confirmBeforeSale) || other.confirmBeforeSale == confirmBeforeSale)&&(identical(other.autoSearchBarcode, autoSearchBarcode) || other.autoSearchBarcode == autoSearchBarcode));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Checkout&&(identical(other.session, session) || other.session == session)&&const DeepCollectionEquality().equals(other._people, _people)&&const DeepCollectionEquality().equals(other._products, _products)&&const DeepCollectionEquality().equals(other._codes, _codes)&&const DeepCollectionEquality().equals(other._stocks, _stocks)&&const DeepCollectionEquality().equals(other._basket, _basket)&&const DeepCollectionEquality().equals(other._packs, _packs)&&(identical(other.client, client) || other.client == client)&&(identical(other.discount, discount) || other.discount == discount)&&(identical(other.tax, tax) || other.tax == tax)&&(identical(other.tender, tender) || other.tender == tender)&&(identical(other.confirmBeforeSale, confirmBeforeSale) || other.confirmBeforeSale == confirmBeforeSale)&&(identical(other.autoSearchBarcode, autoSearchBarcode) || other.autoSearchBarcode == autoSearchBarcode));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,session,const DeepCollectionEquality().hash(_people),const DeepCollectionEquality().hash(_products),const DeepCollectionEquality().hash(_codes),const DeepCollectionEquality().hash(_stocks),const DeepCollectionEquality().hash(_basket),client,discount,tax,tender,confirmBeforeSale,autoSearchBarcode);
+int get hashCode => Object.hash(runtimeType,session,const DeepCollectionEquality().hash(_people),const DeepCollectionEquality().hash(_products),const DeepCollectionEquality().hash(_codes),const DeepCollectionEquality().hash(_stocks),const DeepCollectionEquality().hash(_basket),const DeepCollectionEquality().hash(_packs),client,discount,tax,tender,confirmBeforeSale,autoSearchBarcode);
 
 @override
 String toString() {
-  return 'Checkout(session: $session, people: $people, products: $products, codes: $codes, stocks: $stocks, basket: $basket, client: $client, discount: $discount, tax: $tax, tender: $tender, confirmBeforeSale: $confirmBeforeSale, autoSearchBarcode: $autoSearchBarcode)';
+  return 'Checkout(session: $session, people: $people, products: $products, codes: $codes, stocks: $stocks, basket: $basket, packs: $packs, client: $client, discount: $discount, tax: $tax, tender: $tender, confirmBeforeSale: $confirmBeforeSale, autoSearchBarcode: $autoSearchBarcode)';
 }
 
 
@@ -293,7 +301,7 @@ abstract mixin class _$CheckoutCopyWith<$Res> implements $CheckoutCopyWith<$Res>
   factory _$CheckoutCopyWith(_Checkout value, $Res Function(_Checkout) _then) = __$CheckoutCopyWithImpl;
 @override @useResult
 $Res call({
- CheckoutSession session, Map<int, Buyer> people, Map<int, CounterItem> products, Map<String, int> codes, Map<int, double> stocks, Map<int, int> basket, int? client, String discount, String tax, String tender, bool confirmBeforeSale, bool autoSearchBarcode
+ CheckoutSession session, Map<int, Buyer> people, Map<int, CounterItem> products, Map<String, int> codes, Map<int, double> stocks, Map<int, num> basket, Map<int, SalePack> packs, int? client, String discount, String tax, String tender, bool confirmBeforeSale, bool autoSearchBarcode
 });
 
 
@@ -310,7 +318,7 @@ class __$CheckoutCopyWithImpl<$Res>
 
 /// Create a copy of Checkout
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? session = null,Object? people = null,Object? products = null,Object? codes = null,Object? stocks = null,Object? basket = null,Object? client = freezed,Object? discount = null,Object? tax = null,Object? tender = null,Object? confirmBeforeSale = null,Object? autoSearchBarcode = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? session = null,Object? people = null,Object? products = null,Object? codes = null,Object? stocks = null,Object? basket = null,Object? packs = null,Object? client = freezed,Object? discount = null,Object? tax = null,Object? tender = null,Object? confirmBeforeSale = null,Object? autoSearchBarcode = null,}) {
   return _then(_Checkout(
 session: null == session ? _self.session : session // ignore: cast_nullable_to_non_nullable
 as CheckoutSession,people: null == people ? _self._people : people // ignore: cast_nullable_to_non_nullable
@@ -318,7 +326,8 @@ as Map<int, Buyer>,products: null == products ? _self._products : products // ig
 as Map<int, CounterItem>,codes: null == codes ? _self._codes : codes // ignore: cast_nullable_to_non_nullable
 as Map<String, int>,stocks: null == stocks ? _self._stocks : stocks // ignore: cast_nullable_to_non_nullable
 as Map<int, double>,basket: null == basket ? _self._basket : basket // ignore: cast_nullable_to_non_nullable
-as Map<int, int>,client: freezed == client ? _self.client : client // ignore: cast_nullable_to_non_nullable
+as Map<int, num>,packs: null == packs ? _self._packs : packs // ignore: cast_nullable_to_non_nullable
+as Map<int, SalePack>,client: freezed == client ? _self.client : client // ignore: cast_nullable_to_non_nullable
 as int?,discount: null == discount ? _self.discount : discount // ignore: cast_nullable_to_non_nullable
 as String,tax: null == tax ? _self.tax : tax // ignore: cast_nullable_to_non_nullable
 as String,tender: null == tender ? _self.tender : tender // ignore: cast_nullable_to_non_nullable

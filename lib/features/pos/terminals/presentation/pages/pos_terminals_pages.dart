@@ -1,4 +1,5 @@
-import '../../../shared/presentation/pos_surface.dart';
+import '../../../shared/presentation/widgets/pos_surface.dart';
+
 import 'package:grocery_pos/app/di/injection.dart';
 import 'package:grocery_pos/features/master_data/products/presentation/pages/products_page.dart';
 import 'package:grocery_pos/features/master_data/products/presentation/bloc/products_bloc.dart';
@@ -30,7 +31,11 @@ class PosTerminalsPage extends StatefulWidget {
 class _PosTerminalsPageState extends State<PosTerminalsPage> {
   final TextEditingController _searchController = TextEditingController();
 
-  bool? _activeFilter;
+  bool? get _activeFilter =>
+      context.read<PosTerminalsBloc>().state.activeFilter;
+  void _filter(bool? active) => context.read<PosTerminalsBloc>().add(
+    PosTerminalsEvent.filter(query: _searchController.text, active: active),
+  );
 
   @override
   void initState() {
@@ -45,27 +50,6 @@ class _PosTerminalsPageState extends State<PosTerminalsPage> {
   void dispose() {
     _searchController.dispose();
     super.dispose();
-  }
-
-  List<PosTerminal> _filterTerminals(List<PosTerminal> terminals) {
-    var result = terminals;
-
-    if (_activeFilter != null) {
-      result = result.where((e) => e.isActive == _activeFilter).toList();
-    }
-
-    final query = _searchController.text.trim().toLowerCase();
-
-    if (query.isNotEmpty) {
-      result = result.where((terminal) {
-        return terminal.name.toLowerCase().contains(query) ||
-            terminal.terminalCode.toLowerCase().contains(query) ||
-            (terminal.deviceName ?? '').toLowerCase().contains(query) ||
-            (terminal.deviceId ?? '').toLowerCase().contains(query);
-      }).toList();
-    }
-
-    return result;
   }
 
   void _openCreateDialog() {
@@ -176,10 +160,6 @@ class _PosTerminalsPageState extends State<PosTerminalsPage> {
             tooltip: 'تحديث',
             onPressed: () {
               context.read<PosTerminalsBloc>().add(
-                PosTerminalsEvent.load(storeId: widget.storeId),
-              );
-
-              context.read<PosTerminalsBloc>().add(
                 PosTerminalsEvent.watch(storeId: widget.storeId),
               );
             },
@@ -189,12 +169,12 @@ class _PosTerminalsPageState extends State<PosTerminalsPage> {
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
-        heroTag: 'pos-terminals-add',
+        heroTag: null,
         onPressed: _openCreateDialog,
         icon: const Icon(Icons.add_rounded),
         label: const Text('إضافة نقطة بيع'),
       ),
-      body: BlocConsumer<PosTerminalsBloc, PosTerminalsState>(
+      body: BlocListener<PosTerminalsBloc, PosTerminalsState>(
         listenWhen: (previous, current) =>
             previous.successMessage != current.successMessage ||
             previous.errorMessage != current.errorMessage,
@@ -218,106 +198,123 @@ class _PosTerminalsPageState extends State<PosTerminalsPage> {
             const PosTerminalsEvent.clearMessages(),
           );
         },
-        builder: (context, state) {
-          final terminals = _filterTerminals(state.terminals);
+        child: BlocBuilder<PosTerminalsBloc, PosTerminalsState>(
+          builder: (context, state) {
+            final terminals = context.read<PosTerminalsBloc>().visible(state);
 
-          final total = state.terminals.length;
-          final active = state.terminals.where((e) => e.isActive).length;
-          final inactive = total - active;
-          final defaults = state.terminals.where((e) => e.isDefault).length;
+            final total = state.terminals.length;
+            final active = state.terminals.where((e) => e.isActive).length;
+            final inactive = total - active;
+            final defaults = state.terminals.where((e) => e.isDefault).length;
 
-          return LayoutBuilder(
-            builder: (context, constraints) {
-              final horizontalPadding = constraints.maxWidth > 1200
-                  ? 32.0
-                  : 18.0;
+            return LayoutBuilder(
+              builder: (context, constraints) {
+                final horizontalPadding = constraints.maxWidth > 1200
+                    ? 32.0
+                    : 18.0;
 
-              return RefreshIndicator(
-                onRefresh: () async {
-                  context.read<PosTerminalsBloc>().add(
-                    PosTerminalsEvent.load(storeId: widget.storeId),
-                  );
-                },
-                child: CustomScrollView(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  slivers: [
-                    SliverPadding(
-                      padding: EdgeInsets.fromLTRB(
-                        horizontalPadding,
-                        20,
-                        horizontalPadding,
-                        120,
-                      ),
-                      sliver: SliverList(
-                        delegate: SliverChildListDelegate([
-                          _HeaderSection(this)._buildHeader(context),
-                          const SizedBox(height: 20),
-                          _buildStatistics(
-                            context,
-                            total: total,
-                            active: active,
-                            inactive: inactive,
-                            defaults: defaults,
-                          ),
-                          const SizedBox(height: 24),
-                          _buildSearch(context),
-                          const SizedBox(height: 14),
-                          _buildFilters(context),
-                          const SizedBox(height: 20),
-                          Row(
-                            children: [
-                              const Expanded(
-                                child: Text(
-                                  'قائمة نقاط البيع',
-                                  style: TextStyle(
-                                    fontSize: 17,
-                                    fontWeight: FontWeight.bold,
+                return RefreshIndicator(
+                  onRefresh: () async {
+                    context.read<PosTerminalsBloc>().add(
+                      PosTerminalsEvent.load(storeId: widget.storeId),
+                    );
+                  },
+                  child: CustomScrollView(
+                    key: const PageStorageKey<String>('terminal-list'),
+                    primary: false,
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    slivers: [
+                      SliverPadding(
+                        padding: EdgeInsets.fromLTRB(
+                          horizontalPadding,
+                          20,
+                          horizontalPadding,
+                          120,
+                        ),
+                        sliver: SliverList(
+                          delegate: SliverChildListDelegate([
+                            _HeaderSection(this)._buildHeader(context),
+                            const SizedBox(height: 20),
+                            _buildStatistics(
+                              context,
+                              total: total,
+                              active: active,
+                              inactive: inactive,
+                              defaults: defaults,
+                            ),
+                            const SizedBox(height: 24),
+                            _buildSearch(context),
+                            const SizedBox(height: 14),
+                            BlocSelector<
+                              PosTerminalsBloc,
+                              PosTerminalsState,
+                              bool?
+                            >(
+                              selector: (s) => s.activeFilter,
+                              builder: (context, _) => _buildFilters(context),
+                            ),
+                            const SizedBox(height: 20),
+                            Row(
+                              children: [
+                                const Expanded(
+                                  child: Text(
+                                    'قائمة نقاط البيع',
+                                    style: TextStyle(
+                                      fontSize: 17,
+                                      fontWeight: FontWeight.bold,
+                                    ),
                                   ),
                                 ),
-                              ),
-                              Text(
-                                '${terminals.length} نقطة',
-                                style: TextStyle(
-                                  color: colors.onSurfaceVariant,
-                                  fontSize: 12,
+                                Text(
+                                  '${terminals.length} نقطة',
+                                  style: TextStyle(
+                                    color: colors.onSurfaceVariant,
+                                    fontSize: 12,
+                                  ),
                                 ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 14),
-                          if (state.isLoading && state.terminals.isEmpty)
-                            const Padding(
-                              padding: EdgeInsets.all(50),
-                              child: Center(child: CircularProgressIndicator()),
-                            )
-                          else if (state.errorMessage != null &&
-                              state.terminals.isEmpty)
-                            _buildError(state.errorMessage!)
-                          else if (terminals.isEmpty && state.terminals.isNotEmpty)
-                            Center(child: TextButton.icon(
-                              icon: const Icon(Icons.filter_alt_off_outlined),
-                              onPressed: () => setState(() {
-                                _activeFilter = null;
-                                _searchController.clear();
-                              }),
-                              label: const Text('لا توجد نتائج · مسح البحث والتصفية'),
-                            ))
-                          else if (terminals.isEmpty)
-                            _EmptyStateSection(this)._buildEmptyState(context)
-                          else
-                            _buildTerminalGrid(
-                              context,
-                              terminals,
+                              ],
                             ),
-                        ]),
+                            const SizedBox(height: 14),
+                            if (state.isLoading && state.terminals.isEmpty)
+                              const Padding(
+                                padding: EdgeInsets.all(50),
+                                child: Center(
+                                  child: CircularProgressIndicator(),
+                                ),
+                              )
+                            else if (state.errorMessage != null &&
+                                state.terminals.isEmpty)
+                              _buildError(state.errorMessage!)
+                            else if (terminals.isEmpty &&
+                                state.terminals.isNotEmpty)
+                              Center(
+                                child: TextButton.icon(
+                                  icon: const Icon(
+                                    Icons.filter_alt_off_outlined,
+                                  ),
+                                  onPressed: () {
+                                    _searchController.clear();
+                                    _filter(null);
+                                  },
+                                  label: const Text(
+                                    'لا توجد نتائج · مسح البحث والتصفية',
+                                  ),
+                                ),
+                              )
+                            else if (terminals.isEmpty)
+                              _EmptyStateSection(this)._buildEmptyState(context)
+                            else
+                              _buildTerminalGrid(context, terminals),
+                          ]),
+                        ),
                       ),
-                    ),
-                  ],
-                ),
-              );
-            },
-          );
-        },
+                    ],
+                  ),
+                );
+              },
+            );
+          },
+        ),
       ),
     );
   }
@@ -331,17 +328,37 @@ class _PosTerminalsPageState extends State<PosTerminalsPage> {
   }) {
     final c = Theme.of(context).colorScheme;
     return PosMetrics([
-      (title: 'إجمالي النقاط', value: total, icon: Icons.point_of_sale_rounded, color: c.primary),
-      (title: 'نشطة', value: active, icon: Icons.check_circle_outline, color: c.secondary),
-      (title: 'غير نشطة', value: inactive, icon: Icons.pause_circle_outline, color: c.error),
-      (title: 'الافتراضية', value: defaults, icon: Icons.star_rounded, color: c.tertiary),
+      (
+        title: 'إجمالي النقاط',
+        value: total,
+        icon: Icons.point_of_sale_rounded,
+        color: c.primary,
+      ),
+      (
+        title: 'نشطة',
+        value: active,
+        icon: Icons.check_circle_outline,
+        color: c.secondary,
+      ),
+      (
+        title: 'غير نشطة',
+        value: inactive,
+        icon: Icons.pause_circle_outline,
+        color: c.error,
+      ),
+      (
+        title: 'الافتراضية',
+        value: defaults,
+        icon: Icons.star_rounded,
+        color: c.tertiary,
+      ),
     ]);
   }
 
   Widget _buildSearch(BuildContext context) {
     return TextField(
       controller: _searchController,
-      onChanged: (_) => setState(() {}),
+      onChanged: (_) => _filter(_activeFilter),
       decoration: InputDecoration(
         hintText: 'ابحث بالاسم أو الكود أو الجهاز...',
         prefixIcon: const Icon(Icons.search_rounded),
@@ -349,7 +366,7 @@ class _PosTerminalsPageState extends State<PosTerminalsPage> {
             ? IconButton(
                 onPressed: () {
                   _searchController.clear();
-                  setState(() {});
+                  _filter(_activeFilter);
                 },
                 icon: const Icon(Icons.close_rounded),
               )
@@ -377,34 +394,38 @@ class _PosTerminalsPageState extends State<PosTerminalsPage> {
       label: Text(label),
       selected: selected,
       onSelected: (_) {
-        setState(() {
-          _activeFilter = value;
-        });
+        _filter(value);
       },
     );
   }
 
-  Widget _buildTerminalGrid(
-    BuildContext context,
-    List<PosTerminal> terminals,
-  ) {
-    return LayoutBuilder(builder: (context, box) {
-      final textSize = MediaQuery.textScalerOf(context).scale(14);
-      final count = (box.maxWidth / (340 * (textSize / 14).clamp(1, 2)))
-          .floor().clamp(1, 3).toInt();
-      final tileWidth = (box.maxWidth - (count - 1) * 14) / count;
-      return Wrap(spacing: 14, runSpacing: 14, children: [
-        for (var i = 0; i < terminals.length; i++)
-          SizedBox(
-            key: ValueKey(terminals[i].id),
-            width: tileWidth,
-            child: PosEntrance(
-              order: i,
-              child: _TerminalCardSection(this)._buildTerminalCard(context, terminals[i]),
-            ),
-          ),
-      ]);
-    });
+  Widget _buildTerminalGrid(BuildContext context, List<PosTerminal> terminals) {
+    return LayoutBuilder(
+      builder: (context, box) {
+        final textSize = MediaQuery.textScalerOf(context).scale(14);
+        final count = (box.maxWidth / (340 * (textSize / 14).clamp(1, 2)))
+            .floor()
+            .clamp(1, 3)
+            .toInt();
+        final tileWidth = (box.maxWidth - (count - 1) * 14) / count;
+        return Wrap(
+          spacing: 14,
+          runSpacing: 14,
+          children: [
+            for (var i = 0; i < terminals.length; i++)
+              SizedBox(
+                key: ValueKey(terminals[i].id),
+                width: tileWidth,
+                child: PosEntrance(
+                  order: i,
+                  child: _TerminalCardSection(this)
+                      ._buildTerminalCard(context, terminals[i]),
+                ),
+              ),
+          ],
+        );
+      },
+    );
   }
 
   Widget _buildError(String error) {

@@ -9,8 +9,8 @@ import '../../domain/entities/supplier.dart';
 import '../bloc/supplier_bloc.dart';
 import '../bloc/supplier_event.dart';
 import '../bloc/supplier_state.dart';
-import 'widget/supplier_details_dialog.dart';
-import 'widget/supplier_form_dialog.dart';
+import '../widgets/supplier_details_dialog.dart';
+import '../widgets/supplier_form_dialog.dart';
 
 class SupplierPage extends StatefulWidget {
   const SupplierPage({super.key});
@@ -28,7 +28,8 @@ class _SupplierPageState extends State<SupplierPage> {
 
   final TextEditingController _searchController = TextEditingController();
 
-  SupplierListQuery _filter = SupplierListQuery.all;
+  SupplierListQuery get _filter =>
+      context.read<SupplierBloc>().state.currentQuery ?? SupplierListQuery.all;
 
   @override
   void initState() {
@@ -65,7 +66,7 @@ class _SupplierPageState extends State<SupplierPage> {
   }
 
   void _changeFilter(SupplierListQuery filter) {
-    setState(() => _filter = filter);
+    _searchController.clear();
 
     context.read<SupplierBloc>().add(SupplierEvent(
           type: SupplierEventType.loadList,
@@ -524,8 +525,7 @@ class _SupplierPageState extends State<SupplierPage> {
         color: selected ? primary : _colors.outlineVariant,
       ),
       onSelected: (_) {
-        _selectedType = value;
-        setState(() => _filter = query);
+        _searchController.clear();
 
         context.read<SupplierBloc>().add(SupplierEvent(
               type: SupplierEventType.loadList,
@@ -536,7 +536,7 @@ class _SupplierPageState extends State<SupplierPage> {
     );
   }
 
-  String? _selectedType;
+  String? get _selectedType => context.read<SupplierBloc>().state.typeFilter;
 
   // =========================================================
   // Supplier list

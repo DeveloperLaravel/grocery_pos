@@ -1,7 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
+import '../../domain/entities/purchase_item.dart';
 import '../../domain/entities/purchase_order.dart';
-import '../../domain/enums/purchase_order.dart';
 
 part 'purchase_order_state.freezed.dart';
 

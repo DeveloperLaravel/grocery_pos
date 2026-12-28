@@ -28,9 +28,7 @@ class CashierShiftMapper {
     );
   }
 
-  static List<CashierShift> toEntityList(
-    List<CashierShiftDb> models,
-  ) {
+  static List<CashierShift> toEntityList(List<CashierShiftDb> models) {
     return models.map(toEntity).toList();
   }
 }

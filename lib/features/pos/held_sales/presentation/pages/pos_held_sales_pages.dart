@@ -1,4 +1,4 @@
-import '../../../shared/presentation/pos_surface.dart';
+import '../../../shared/presentation/widgets/pos_surface.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';

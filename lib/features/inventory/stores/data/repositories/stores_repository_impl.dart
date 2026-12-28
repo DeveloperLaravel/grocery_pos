@@ -2,11 +2,11 @@ import 'package:fpdart/fpdart.dart';
 import 'package:injectable/injectable.dart';
 
 import '../../domain/entities/store.dart';
-import '../../domain/params/create_store_params.dart';
-import '../../domain/params/update_store_params.dart';
+import '../../domain/entities/create_store_params.dart';
+import '../../domain/entities/update_store_params.dart';
 import '../../domain/repositories/stores_repository.dart';
 
-import '../database/stores_local_datasource.dart';
+import '../datasources/stores_local_datasource.dart';
 import '../mappers/store_mapper.dart';
 
 @LazySingleton(as: StoresRepository)

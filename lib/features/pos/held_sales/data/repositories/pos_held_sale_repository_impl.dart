@@ -6,7 +6,7 @@ import '../../domain/entities/pos_held_sale.dart';
 import '../../domain/entities/pos_held_sale_details.dart';
 import '../../domain/entities/pos_held_sale_item.dart';
 import '../../domain/repositories/pos_held_sale_repository.dart';
-import '../database/pos_held_sales_local_data_source.dart';
+import '../datasources/pos_held_sales_local_data_source.dart';
 import '../models/pos_held_sale_item_model.dart';
 import '../models/pos_held_sale_model.dart';
 

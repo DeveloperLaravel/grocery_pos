@@ -55,10 +55,11 @@ extension CashierShiftsEventPatterns on CashierShiftsEvent {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( LoadShiftDirectory value)?  directory,TResult Function( LoadCashierShifts value)?  load,TResult Function( WatchCashierShifts value)?  watch,TResult Function( StopWatchingCashierShifts value)?  stopWatching,TResult Function( GetCashierShiftByIdEvent value)?  getById,TResult Function( GetOpenShiftForRegisterEvent value)?  getOpenForRegister,TResult Function( OpenCashierShiftEvent value)?  open,TResult Function( CloseCashierShiftEvent value)?  close,TResult Function( CancelCashierShiftEvent value)?  cancel,TResult Function( CashierShiftsUpdated value)?  updated,TResult Function( CashierShiftsWatchFailed value)?  watchFailed,TResult Function( ClearCashierShiftsMessage value)?  clearMessage,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( SelectShiftRegister value)?  selectRegister,TResult Function( LoadShiftDirectory value)?  directory,TResult Function( LoadCashierShifts value)?  load,TResult Function( WatchCashierShifts value)?  watch,TResult Function( StopWatchingCashierShifts value)?  stopWatching,TResult Function( GetCashierShiftByIdEvent value)?  getById,TResult Function( GetOpenShiftForRegisterEvent value)?  getOpenForRegister,TResult Function( OpenCashierShiftEvent value)?  open,TResult Function( CloseCashierShiftEvent value)?  close,TResult Function( CancelCashierShiftEvent value)?  cancel,TResult Function( CashierShiftsUpdated value)?  updated,TResult Function( CashierShiftsWatchFailed value)?  watchFailed,TResult Function( ClearCashierShiftsMessage value)?  clearMessage,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
-case LoadShiftDirectory() when directory != null:
+case SelectShiftRegister() when selectRegister != null:
+return selectRegister(_that);case LoadShiftDirectory() when directory != null:
 return directory(_that);case LoadCashierShifts() when load != null:
 return load(_that);case WatchCashierShifts() when watch != null:
 return watch(_that);case StopWatchingCashierShifts() when stopWatching != null:
@@ -88,10 +89,11 @@ return clearMessage(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( LoadShiftDirectory value)  directory,required TResult Function( LoadCashierShifts value)  load,required TResult Function( WatchCashierShifts value)  watch,required TResult Function( StopWatchingCashierShifts value)  stopWatching,required TResult Function( GetCashierShiftByIdEvent value)  getById,required TResult Function( GetOpenShiftForRegisterEvent value)  getOpenForRegister,required TResult Function( OpenCashierShiftEvent value)  open,required TResult Function( CloseCashierShiftEvent value)  close,required TResult Function( CancelCashierShiftEvent value)  cancel,required TResult Function( CashierShiftsUpdated value)  updated,required TResult Function( CashierShiftsWatchFailed value)  watchFailed,required TResult Function( ClearCashierShiftsMessage value)  clearMessage,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( SelectShiftRegister value)  selectRegister,required TResult Function( LoadShiftDirectory value)  directory,required TResult Function( LoadCashierShifts value)  load,required TResult Function( WatchCashierShifts value)  watch,required TResult Function( StopWatchingCashierShifts value)  stopWatching,required TResult Function( GetCashierShiftByIdEvent value)  getById,required TResult Function( GetOpenShiftForRegisterEvent value)  getOpenForRegister,required TResult Function( OpenCashierShiftEvent value)  open,required TResult Function( CloseCashierShiftEvent value)  close,required TResult Function( CancelCashierShiftEvent value)  cancel,required TResult Function( CashierShiftsUpdated value)  updated,required TResult Function( CashierShiftsWatchFailed value)  watchFailed,required TResult Function( ClearCashierShiftsMessage value)  clearMessage,}){
 final _that = this;
 switch (_that) {
-case LoadShiftDirectory():
+case SelectShiftRegister():
+return selectRegister(_that);case LoadShiftDirectory():
 return directory(_that);case LoadCashierShifts():
 return load(_that);case WatchCashierShifts():
 return watch(_that);case StopWatchingCashierShifts():
@@ -120,10 +122,11 @@ return clearMessage(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( LoadShiftDirectory value)?  directory,TResult? Function( LoadCashierShifts value)?  load,TResult? Function( WatchCashierShifts value)?  watch,TResult? Function( StopWatchingCashierShifts value)?  stopWatching,TResult? Function( GetCashierShiftByIdEvent value)?  getById,TResult? Function( GetOpenShiftForRegisterEvent value)?  getOpenForRegister,TResult? Function( OpenCashierShiftEvent value)?  open,TResult? Function( CloseCashierShiftEvent value)?  close,TResult? Function( CancelCashierShiftEvent value)?  cancel,TResult? Function( CashierShiftsUpdated value)?  updated,TResult? Function( CashierShiftsWatchFailed value)?  watchFailed,TResult? Function( ClearCashierShiftsMessage value)?  clearMessage,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( SelectShiftRegister value)?  selectRegister,TResult? Function( LoadShiftDirectory value)?  directory,TResult? Function( LoadCashierShifts value)?  load,TResult? Function( WatchCashierShifts value)?  watch,TResult? Function( StopWatchingCashierShifts value)?  stopWatching,TResult? Function( GetCashierShiftByIdEvent value)?  getById,TResult? Function( GetOpenShiftForRegisterEvent value)?  getOpenForRegister,TResult? Function( OpenCashierShiftEvent value)?  open,TResult? Function( CloseCashierShiftEvent value)?  close,TResult? Function( CancelCashierShiftEvent value)?  cancel,TResult? Function( CashierShiftsUpdated value)?  updated,TResult? Function( CashierShiftsWatchFailed value)?  watchFailed,TResult? Function( ClearCashierShiftsMessage value)?  clearMessage,}){
 final _that = this;
 switch (_that) {
-case LoadShiftDirectory() when directory != null:
+case SelectShiftRegister() when selectRegister != null:
+return selectRegister(_that);case LoadShiftDirectory() when directory != null:
 return directory(_that);case LoadCashierShifts() when load != null:
 return load(_that);case WatchCashierShifts() when watch != null:
 return watch(_that);case StopWatchingCashierShifts() when stopWatching != null:
@@ -152,9 +155,10 @@ return clearMessage(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  directory,TResult Function( CashierShiftFilter filter)?  load,TResult Function( CashierShiftFilter filter)?  watch,TResult Function()?  stopWatching,TResult Function( int id)?  getById,TResult Function( int registerId)?  getOpenForRegister,TResult Function( int registerId,  int terminalId,  int cashierId,  String shiftNumber,  double openingCash,  int? openedBy,  String? openingNote)?  open,TResult Function( int shiftId,  double? countedCash,  int? closedBy,  String? closingNote)?  close,TResult Function( int shiftId,  String reason)?  cancel,TResult Function( int? generation,  List<CashierShift> shifts)?  updated,TResult Function( int? generation,  String message)?  watchFailed,TResult Function()?  clearMessage,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( int? id)?  selectRegister,TResult Function()?  directory,TResult Function( CashierShiftFilter filter)?  load,TResult Function( CashierShiftFilter filter)?  watch,TResult Function()?  stopWatching,TResult Function( int id)?  getById,TResult Function( int registerId)?  getOpenForRegister,TResult Function( int registerId,  int terminalId,  int cashierId,  String shiftNumber,  double openingCash,  int? openedBy,  String? openingNote)?  open,TResult Function( int shiftId,  double? countedCash,  int? closedBy,  String? closingNote)?  close,TResult Function( int shiftId,  String reason)?  cancel,TResult Function( int? generation,  List<CashierShift> shifts)?  updated,TResult Function( int? generation,  String message)?  watchFailed,TResult Function()?  clearMessage,required TResult orElse(),}) {final _that = this;
 switch (_that) {
-case LoadShiftDirectory() when directory != null:
+case SelectShiftRegister() when selectRegister != null:
+return selectRegister(_that.id);case LoadShiftDirectory() when directory != null:
 return directory();case LoadCashierShifts() when load != null:
 return load(_that.filter);case WatchCashierShifts() when watch != null:
 return watch(_that.filter);case StopWatchingCashierShifts() when stopWatching != null:
@@ -184,9 +188,10 @@ return clearMessage();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  directory,required TResult Function( CashierShiftFilter filter)  load,required TResult Function( CashierShiftFilter filter)  watch,required TResult Function()  stopWatching,required TResult Function( int id)  getById,required TResult Function( int registerId)  getOpenForRegister,required TResult Function( int registerId,  int terminalId,  int cashierId,  String shiftNumber,  double openingCash,  int? openedBy,  String? openingNote)  open,required TResult Function( int shiftId,  double? countedCash,  int? closedBy,  String? closingNote)  close,required TResult Function( int shiftId,  String reason)  cancel,required TResult Function( int? generation,  List<CashierShift> shifts)  updated,required TResult Function( int? generation,  String message)  watchFailed,required TResult Function()  clearMessage,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( int? id)  selectRegister,required TResult Function()  directory,required TResult Function( CashierShiftFilter filter)  load,required TResult Function( CashierShiftFilter filter)  watch,required TResult Function()  stopWatching,required TResult Function( int id)  getById,required TResult Function( int registerId)  getOpenForRegister,required TResult Function( int registerId,  int terminalId,  int cashierId,  String shiftNumber,  double openingCash,  int? openedBy,  String? openingNote)  open,required TResult Function( int shiftId,  double? countedCash,  int? closedBy,  String? closingNote)  close,required TResult Function( int shiftId,  String reason)  cancel,required TResult Function( int? generation,  List<CashierShift> shifts)  updated,required TResult Function( int? generation,  String message)  watchFailed,required TResult Function()  clearMessage,}) {final _that = this;
 switch (_that) {
-case LoadShiftDirectory():
+case SelectShiftRegister():
+return selectRegister(_that.id);case LoadShiftDirectory():
 return directory();case LoadCashierShifts():
 return load(_that.filter);case WatchCashierShifts():
 return watch(_that.filter);case StopWatchingCashierShifts():
@@ -215,9 +220,10 @@ return clearMessage();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  directory,TResult? Function( CashierShiftFilter filter)?  load,TResult? Function( CashierShiftFilter filter)?  watch,TResult? Function()?  stopWatching,TResult? Function( int id)?  getById,TResult? Function( int registerId)?  getOpenForRegister,TResult? Function( int registerId,  int terminalId,  int cashierId,  String shiftNumber,  double openingCash,  int? openedBy,  String? openingNote)?  open,TResult? Function( int shiftId,  double? countedCash,  int? closedBy,  String? closingNote)?  close,TResult? Function( int shiftId,  String reason)?  cancel,TResult? Function( int? generation,  List<CashierShift> shifts)?  updated,TResult? Function( int? generation,  String message)?  watchFailed,TResult? Function()?  clearMessage,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( int? id)?  selectRegister,TResult? Function()?  directory,TResult? Function( CashierShiftFilter filter)?  load,TResult? Function( CashierShiftFilter filter)?  watch,TResult? Function()?  stopWatching,TResult? Function( int id)?  getById,TResult? Function( int registerId)?  getOpenForRegister,TResult? Function( int registerId,  int terminalId,  int cashierId,  String shiftNumber,  double openingCash,  int? openedBy,  String? openingNote)?  open,TResult? Function( int shiftId,  double? countedCash,  int? closedBy,  String? closingNote)?  close,TResult? Function( int shiftId,  String reason)?  cancel,TResult? Function( int? generation,  List<CashierShift> shifts)?  updated,TResult? Function( int? generation,  String message)?  watchFailed,TResult? Function()?  clearMessage,}) {final _that = this;
 switch (_that) {
-case LoadShiftDirectory() when directory != null:
+case SelectShiftRegister() when selectRegister != null:
+return selectRegister(_that.id);case LoadShiftDirectory() when directory != null:
 return directory();case LoadCashierShifts() when load != null:
 return load(_that.filter);case WatchCashierShifts() when watch != null:
 return watch(_that.filter);case StopWatchingCashierShifts() when stopWatching != null:
@@ -234,6 +240,72 @@ return clearMessage();case _:
 
 }
 }
+
+}
+
+/// @nodoc
+
+
+class SelectShiftRegister implements CashierShiftsEvent {
+  const SelectShiftRegister(this.id);
+  
+
+ final  int? id;
+
+/// Create a copy of CashierShiftsEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$SelectShiftRegisterCopyWith<SelectShiftRegister> get copyWith => _$SelectShiftRegisterCopyWithImpl<SelectShiftRegister>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SelectShiftRegister&&(identical(other.id, id) || other.id == id));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,id);
+
+@override
+String toString() {
+  return 'CashierShiftsEvent.selectRegister(id: $id)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $SelectShiftRegisterCopyWith<$Res> implements $CashierShiftsEventCopyWith<$Res> {
+  factory $SelectShiftRegisterCopyWith(SelectShiftRegister value, $Res Function(SelectShiftRegister) _then) = _$SelectShiftRegisterCopyWithImpl;
+@useResult
+$Res call({
+ int? id
+});
+
+
+
+
+}
+/// @nodoc
+class _$SelectShiftRegisterCopyWithImpl<$Res>
+    implements $SelectShiftRegisterCopyWith<$Res> {
+  _$SelectShiftRegisterCopyWithImpl(this._self, this._then);
+
+  final SelectShiftRegister _self;
+  final $Res Function(SelectShiftRegister) _then;
+
+/// Create a copy of CashierShiftsEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? id = freezed,}) {
+  return _then(SelectShiftRegister(
+freezed == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as int?,
+  ));
+}
+
 
 }
 

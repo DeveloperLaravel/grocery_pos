@@ -3,8 +3,8 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 
+import '../../domain/entities/purchase_item.dart';
 import '../../domain/entities/purchase_order.dart';
-import '../../domain/enums/purchase_order.dart';
 import '../../domain/usecases/purchase_order_crud_usecases.dart';
 import '../../domain/usecases/purchase_order_query_usecases.dart';
 import '../../domain/usecases/purchase_order_items_usecases.dart';

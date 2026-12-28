@@ -4,10 +4,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../../core/services/image_storage_service.dart';
 import '../../domain/entities/brand.dart';
-import '../../data/models/brand_model.dart';
-import '../brand/brand_bloc.dart';
-import '../brand/brand_event.dart';
-import '../brand/brand_state.dart';
+import '../bloc/brand_bloc.dart';
+import '../bloc/brand_event.dart';
+import '../bloc/brand_state.dart';
 
 class BrandPage extends StatelessWidget {
   final ImageStorageService imageStorageService;
@@ -770,7 +769,7 @@ class _BrandFormDialogState extends State<BrandFormDialog> {
     final now = DateTime.now();
     final brand = widget.brand;
     Navigator.of(context).pop(
-      BrandModel(
+      BrandDraft(
         id: brand?.id ?? 0,
         name: _nameController.text.trim(),
         description: _descriptionController.text.trim().isEmpty

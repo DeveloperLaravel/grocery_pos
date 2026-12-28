@@ -6,7 +6,7 @@ import 'package:injectable/injectable.dart';
 import '../../domain/entities/coupon.dart';
 import '../../domain/entities/coupon_input.dart';
 import '../../domain/repositories/coupon_repository.dart';
-import '../database/coupons_local_datasource.dart';
+import '../datasources/coupons_local_datasource.dart';
 import '../mappers/coupon_mapper.dart';
 
 @LazySingleton(as: CouponRepository)

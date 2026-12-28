@@ -1,4 +1,4 @@
-import 'features/developer/domain/developer.dart';
+import 'features/developer/domain/repositories/developer.dart';
 import 'dart:io';
 import 'features/licensing/domain/usecases/import_license.dart';
 import 'package:intl/date_symbol_data_local.dart';

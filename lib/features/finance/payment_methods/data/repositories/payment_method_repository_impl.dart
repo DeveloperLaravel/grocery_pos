@@ -3,7 +3,7 @@ import 'package:injectable/injectable.dart';
 
 import '../../domain/entities/payment_method.dart';
 import '../../domain/repositories/payment_method_repository.dart';
-import '../database/payment_methods_local_data_source.dart';
+import '../datasources/payment_methods_local_data_source.dart';
 import '../mappers/payment_method_mapper.dart';
 
 @LazySingleton(as: PaymentMethodsRepository)

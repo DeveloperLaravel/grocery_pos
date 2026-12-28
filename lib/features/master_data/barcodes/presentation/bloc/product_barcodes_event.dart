@@ -7,6 +7,7 @@ part 'product_barcodes_event.freezed.dart';
 @freezed
 sealed class ProductBarcodesEvent with _$ProductBarcodesEvent {
   // تحميل الباركودات
+  const factory ProductBarcodesEvent.filter(String query) = FilterBarcodeList;
   const factory ProductBarcodesEvent.load({
     required int productId,
   }) = LoadProductBarcodes;

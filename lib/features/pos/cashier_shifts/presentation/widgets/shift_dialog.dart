@@ -1,6 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:grocery_pos/app/router/app_navigation.dart';
+
+import 'shift_setup_notice.dart';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:grocery_pos/core/utils/checkout_totals.dart';
+
+import '../../domain/entities/shift_input.dart';
 
 import '../../domain/entities/cashier_shift.dart';
 import '../../domain/repositories/shift_directory.dart';
@@ -11,21 +16,46 @@ import '../bloc/cashier_shifts_state.dart';
 Future<int?> showShiftDialog(
   BuildContext context, {
   int? terminalId,
+  int? preferredRegister,
   CashierShift? shift,
   bool cancel = false,
-}) {
+}) async {
   final bloc = context.read<CashierShiftsBloc>();
   bloc
+    ..add(CashierShiftsEvent.selectRegister(preferredRegister))
     ..add(const CashierShiftsEvent.clearMessage())
     ..add(const CashierShiftsEvent.directory());
-  return showDialog<int>(
+  final result = await showDialog<Object>(
     context: context,
     barrierDismissible: false,
     builder: (_) => BlocProvider.value(
       value: bloc,
-      child: _ShiftDialog(terminalId, shift, cancel),
+      child: Directionality(
+        textDirection: TextDirection.rtl,
+        child: _ShiftDialog(terminalId, shift, cancel),
+      ),
     ),
   );
+  if (!context.mounted) return null;
+  if (result is int) return result;
+  if (result is ShiftSetup) {
+    switch (result.issue) {
+      case SetupIssue.noStore:
+      case SetupIssue.disabledStore:
+        AppNavigation.stores(context);
+      case SetupIssue.missingDrawer:
+      case SetupIssue.disabledDrawer:
+      case SetupIssue.wrongStore:
+        AppNavigation.cashRegisters(
+          context,
+          storeId: result.storeId!,
+          terminalId: result.terminalId!,
+        );
+      default:
+        AppNavigation.pos(context);
+    }
+  }
+  return null;
 }
 
 class _ShiftDialog extends StatefulWidget {
@@ -39,56 +69,25 @@ class _ShiftDialog extends StatefulWidget {
 
 class _ShiftDialogState extends State<_ShiftDialog> {
   final form = GlobalKey<FormState>();
-  int? terminal, box;
+
   String cashier = '', note = '', amount = '';
   bool submitting = false;
   bool get opening => widget.shift == null;
   @override
   void initState() {
     super.initState();
-    terminal = widget.terminalId;
-    if (opening) amount = '0';
-  }
 
-  int? employee(String input) {
-    var value = input.trim();
-    for (int i = 0; i < 10; i++) {
-      value = value.replaceAll('٠١٢٣٤٥٦٧٨٩'[i], '$i');
-    }
-    return RegExp(r'^[0-9]+$').hasMatch(value) ? int.tryParse(value) : null;
+    if (opening) amount = '0';
   }
 
   void submit(ShiftDesk? desk) {
     if (submitting || form.currentState?.validate() != true) return;
-    final bloc = context.read<CashierShiftsBloc>();
-    final shift = widget.shift;
-    final memo = note.trim().isEmpty ? null : note.trim();
-    final units = readMoney(amount);
-    setState(() => submitting = true);
-    if (shift == null) {
-      final id = employee(cashier)!;
-      bloc.add(
-        CashierShiftsEvent.open(
-          registerId: desk!.registerId,
-          terminalId: desk.terminalId,
-          cashierId: id,
-          openedBy: id,
-          openingCash: units! / 1000,
-          openingNote: memo,
-        ),
-      );
-    } else if (widget.cancel) {
-      bloc.add(CashierShiftsEvent.cancel(shiftId: shift.id, reason: memo!));
-    } else {
-      bloc.add(
-        CashierShiftsEvent.close(
-          shiftId: shift.id,
-          countedCash: units == null ? null : units / 1000,
-          closedBy: shift.cashierId,
-          closingNote: memo,
-        ),
-      );
-    }
+    submitting = context.read<CashierShiftsBloc>().submitInput(
+      ShiftInput(cashier: cashier, amount: amount, note: note),
+      shift: widget.shift,
+      desk: desk,
+      cancel: widget.cancel,
+    );
   }
 
   @override
@@ -101,7 +100,7 @@ class _ShiftDialogState extends State<_ShiftDialog> {
       listener: (context, state) {
         if (!submitting) return;
         if (state.successMessage == null) {
-          setState(() => submitting = false);
+          submitting = false;
           return;
         }
         final closed = state.selectedShift;
@@ -124,28 +123,15 @@ class _ShiftDialogState extends State<_ShiftDialog> {
       },
       builder: (context, state) {
         final shift = widget.shift;
-        final options = state.desks.where(
-          (d) =>
-              d.active &&
-              (widget.terminalId == null || d.terminalId == widget.terminalId),
+        final selection = context.read<CashierShiftsBloc>().selection(
+          terminalId: widget.terminalId,
         );
-        final devices = {for (final d in options) d.terminalId: d};
-        final device =
-            devices[terminal] ??
-            (devices.length == 1 ? devices.values.first : null);
-        final boxes = options
-            .where((d) => d.terminalId == device?.terminalId)
-            .toList();
-        final desk =
-            boxes.where((d) => d.registerId == box).firstOrNull ??
-            boxes.where((d) => d.preferred).firstOrNull ??
-            (boxes.length == 1 ? boxes.first : null);
-        final countRequired =
-            state.desks
-                .where((d) => d.registerId == shift?.registerId)
-                .firstOrNull
-                ?.requireCount ??
-            true;
+        final device = selection.device;
+        final boxes = selection.boxes;
+        final desk = selection.selected;
+        final countRequired = context.read<CashierShiftsBloc>().requiresCount(
+          shift?.registerId,
+        );
         final busy =
             submitting ||
             state.isOpening ||
@@ -212,50 +198,75 @@ class _ShiftDialogState extends State<_ShiftDialog> {
                           ),
                         ),
                       if (shift == null) ...[
-                        if (devices.isEmpty && !state.directoryLoading)
-                          Text(
-                            'أضف جهازًا وصندوقًا نشطين مرتبطين بالمخزن نفسه من صفحة الأجهزة.',
-                            style: TextStyle(color: c.error),
+                        if (device == null &&
+                            !state.directoryLoading &&
+                            state.directoryError == null) ...[
+                          if (state.setup != null)
+                            ShiftSetupNotice(
+                              setup: state.setup!,
+                              other: selection.otherDevice,
+                            ),
+                          TextButton.icon(
+                            onPressed: () => context
+                                .read<CashierShiftsBloc>()
+                                .add(const CashierShiftsEvent.directory()),
+                            icon: const Icon(Icons.refresh),
+                            label: const Text('تحديث بيانات الجهاز'),
                           ),
-                        choice(
-                          'جهاز نقطة البيع',
-                          device?.terminalId,
-                          {
-                            for (final e in devices.entries)
-                              e.key: e.value.terminal,
-                          },
-                          (id) => setState(() {
-                            terminal = id;
-                            box = null;
-                          }),
-                        ),
-                        const SizedBox(height: 14),
-                        choice('الصندوق', desk?.registerId, {
-                          for (final d in boxes) d.registerId: d.register,
-                        }, (id) => setState(() => box = id)),
-                        const SizedBox(height: 10),
-                        if (device != null)
-                          Text(
-                            'المخزن • ${device.store}',
-                            style: TextStyle(
-                              color: c.primary,
-                              fontWeight: FontWeight.bold,
+                        ],
+                        if (device != null) ...[
+                          Container(
+                            padding: const EdgeInsets.all(14),
+                            decoration: BoxDecoration(
+                              color: c.primaryContainer,
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'جهاز نقطة البيع • ${device.terminal}',
+                                  style: TextStyle(
+                                    color: c.onPrimaryContainer,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                                const SizedBox(height: 6),
+                                Text(
+                                  'المخزن • ${device.store}',
+                                  style: TextStyle(color: c.onPrimaryContainer),
+                                ),
+                              ],
                             ),
                           ),
-                        const Text('يُنشأ رقم الوردية تلقائيًا عند الحفظ'),
-                        const SizedBox(height: 14),
-                        TextFormField(
-                          key: const ValueKey('cashier'),
-                          keyboardType: TextInputType.number,
-                          decoration: const InputDecoration(
-                            labelText: 'رقم الكاشير',
-                            prefixIcon: Icon(Icons.person_outline),
+                          const SizedBox(height: 14),
+                          choice(
+                            'الصندوق',
+                            desk?.registerId,
+                            {for (final d in boxes) d.registerId: d.register},
+                            (id) => context.read<CashierShiftsBloc>().add(
+                              CashierShiftsEvent.selectRegister(id),
+                            ),
                           ),
-                          onChanged: (v) => cashier = v,
-                          validator: (v) => (employee(v ?? '') ?? 0) > 0
-                              ? null
-                              : 'أدخل رقم موظف موجبًا',
-                        ),
+                          const SizedBox(height: 10),
+                        ],
+                        if (device != null) ...[
+                          const Text('يُنشأ رقم الوردية تلقائيًا عند الحفظ'),
+                          const SizedBox(height: 14),
+                          TextFormField(
+                            key: const ValueKey('cashier'),
+                            keyboardType: TextInputType.number,
+                            decoration: const InputDecoration(
+                              labelText: 'رقم الكاشير',
+                              prefixIcon: Icon(Icons.person_outline),
+                            ),
+                            onChanged: (v) => cashier = v,
+                            validator: (v) =>
+                                ShiftInput.employee(v ?? '') != null
+                                ? null
+                                : 'أدخل رقم موظف موجبًا',
+                          ),
+                        ],
                       ] else ...[
                         Text(
                           shift.shiftNumber,
@@ -265,7 +276,7 @@ class _ShiftDialogState extends State<_ShiftDialog> {
                           'الرصيد الافتتاحي • ${shift.openingCash.toStringAsFixed(3)} د.ل',
                         ),
                       ],
-                      if (!widget.cancel) ...[
+                      if (!widget.cancel && (!opening || device != null)) ...[
                         const SizedBox(height: 14),
                         TextFormField(
                           key: const ValueKey('cash'),
@@ -283,33 +294,33 @@ class _ShiftDialogState extends State<_ShiftDialog> {
                           ),
                           onChanged: (v) => amount = v,
                           validator: (v) {
-                            if (!opening &&
-                                !countRequired &&
-                                (v ?? '').trim().isEmpty) {
-                              return null;
-                            }
-                            return readMoney(v ?? '') == null
+                            return !ShiftInput.validMoney(
+                                  v ?? '',
+                                  optional: !opening && !countRequired,
+                                )
                                 ? 'أدخل مبلغًا صحيحًا حتى ثلاث خانات عشرية'
                                 : null;
                           },
                         ),
                       ],
-                      const SizedBox(height: 14),
-                      TextFormField(
-                        maxLines: 2,
-                        decoration: InputDecoration(
-                          labelText: opening
-                              ? 'ملاحظات الفتح'
-                              : widget.cancel
-                              ? 'سبب الإلغاء'
-                              : 'ملاحظة الإغلاق',
+                      if (!opening || device != null) ...[
+                        const SizedBox(height: 14),
+                        TextFormField(
+                          maxLines: 2,
+                          decoration: InputDecoration(
+                            labelText: opening
+                                ? 'ملاحظات الفتح'
+                                : widget.cancel
+                                ? 'سبب الإلغاء'
+                                : 'ملاحظة الإغلاق',
+                          ),
+                          onChanged: (v) => note = v,
+                          validator: (v) =>
+                              widget.cancel && (v ?? '').trim().isEmpty
+                              ? 'أدخل سبب الإلغاء'
+                              : null,
                         ),
-                        onChanged: (v) => note = v,
-                        validator: (v) =>
-                            widget.cancel && (v ?? '').trim().isEmpty
-                            ? 'أدخل سبب الإلغاء'
-                            : null,
-                      ),
+                      ],
                       if (state.errorMessage != null)
                         Text(
                           state.errorMessage!,

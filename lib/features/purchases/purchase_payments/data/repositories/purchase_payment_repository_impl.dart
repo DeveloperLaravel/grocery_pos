@@ -3,8 +3,8 @@ import 'package:injectable/injectable.dart';
 
 import '../../domain/entities/purchase_payment.dart';
 import '../../domain/repositories/purchase_payment_repository.dart';
-import '../database/purchase_payments_local_data_source.dart';
-import '../models/purchase_payment_model.dart.dart';
+import '../datasources/purchase_payments_local_data_source.dart';
+import '../models/purchase_payment_model.dart';
 
 @LazySingleton(as: PurchasePaymentRepository)
 class PurchasePaymentRepositoryImpl implements PurchasePaymentRepository {

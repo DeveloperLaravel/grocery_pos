@@ -4,7 +4,7 @@ import 'package:injectable/injectable.dart';
 import '../../domain/entities/pos_terminal.dart';
 
 import '../../domain/repositories/pos_terminal_repository.dart';
-import '../database/pos_terminals_local_data_source.dart';
+import '../datasources/pos_terminals_local_data_source.dart';
 import '../mappers/pos_terminal_mapper.dart';
 
 @LazySingleton(as: PosTerminalsRepository)
@@ -64,9 +64,7 @@ class PosTerminalsRepositoryImpl implements PosTerminalsRepository {
   // =====================================================
 
   @override
-  Future<Either<Exception, PosTerminal?>> getTerminalById(
-    int id,
-  ) async {
+  Future<Either<Exception, PosTerminal?>> getTerminalById(int id) async {
     try {
       final result = await _localDataSource.getTerminalById(id);
 
@@ -74,9 +72,7 @@ class PosTerminalsRepositoryImpl implements PosTerminalsRepository {
         return const Right(null);
       }
 
-      return Right(
-        PosTerminalMapper.toEntity(result),
-      );
+      return Right(PosTerminalMapper.toEntity(result));
     } catch (e) {
       return Left(_toException(e));
     }
@@ -87,9 +83,7 @@ class PosTerminalsRepositoryImpl implements PosTerminalsRepository {
   // =====================================================
 
   @override
-  Future<Either<Exception, PosTerminal?>> getTerminalByCode(
-    String code,
-  ) async {
+  Future<Either<Exception, PosTerminal?>> getTerminalByCode(String code) async {
     try {
       final result = await _localDataSource.getTerminalByCode(code);
 
@@ -97,9 +91,7 @@ class PosTerminalsRepositoryImpl implements PosTerminalsRepository {
         return const Right(null);
       }
 
-      return Right(
-        PosTerminalMapper.toEntity(result),
-      );
+      return Right(PosTerminalMapper.toEntity(result));
     } catch (e) {
       return Left(_toException(e));
     }
@@ -120,9 +112,7 @@ class PosTerminalsRepositoryImpl implements PosTerminalsRepository {
         return const Right(null);
       }
 
-      return Right(
-        PosTerminalMapper.toEntity(result),
-      );
+      return Right(PosTerminalMapper.toEntity(result));
     } catch (e) {
       return Left(_toException(e));
     }
@@ -174,9 +164,7 @@ class PosTerminalsRepositoryImpl implements PosTerminalsRepository {
   // =====================================================
 
   @override
-  Future<Either<Exception, bool>> updateTerminal(
-    PosTerminal terminal,
-  ) async {
+  Future<Either<Exception, bool>> updateTerminal(PosTerminal terminal) async {
     try {
       final model = PosTerminalMapper.fromEntity(terminal);
 

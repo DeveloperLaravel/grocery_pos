@@ -1,7 +1,7 @@
 import 'package:fpdart/fpdart.dart';
 import 'package:injectable/injectable.dart';
 
-import '../../data/database/taxes_local_data_source.dart';
+import '../datasources/taxes_local_data_source.dart';
 import '../../domain/entities/tax.dart';
 import '../../domain/repositories/taxes_repository.dart';
 import '../mappers/tax_mapper.dart';

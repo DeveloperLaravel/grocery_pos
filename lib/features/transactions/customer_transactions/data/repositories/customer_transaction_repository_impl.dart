@@ -3,7 +3,7 @@ import 'package:injectable/injectable.dart';
 
 import '../../domain/entities/customer_transaction.dart';
 import '../../domain/repositories/customer_transaction_repository.dart';
-import '../database/customer_transactions_local_datasource.dart';
+import '../datasources/customer_transactions_local_datasource.dart';
 import '../mappers/customer_transaction_mapper.dart';
 import '../models/customer_transaction_model.dart';
 

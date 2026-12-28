@@ -11,6 +11,13 @@ import '../../tables/pos/pos_terminals_table.dart';
 
 part 'cashier_shifts_dao.g.dart';
 
+typedef ShiftDeskRow = ({
+  CashRegisterDb box,
+  PosTerminalDb device,
+  StoreDb store,
+  PosSettingDb? rules,
+});
+
 @DriftAccessor(
   tables: [
     CashierShifts,
@@ -24,6 +31,73 @@ part 'cashier_shifts_dao.g.dart';
 class CashierShiftsDao extends DatabaseAccessor<AppDatabase>
     with _$CashierShiftsDaoMixin {
   CashierShiftsDao(super.db);
+
+  Future<
+    ({
+      List<ShiftDeskRow> rows,
+      PosTerminalDb? local,
+      StoreDb? store,
+      bool hasStore,
+      bool hasTerminal,
+    })
+  >
+  readShiftContext(String? id) => transaction(() async {
+    final stores = attachedDatabase.stores;
+    final local = id == null || id.isEmpty
+        ? null
+        : await (select(
+            posTerminals,
+          )..where((t) => t.deviceId.equals(id))).getSingleOrNull();
+    final store = local == null
+        ? null
+        : await (attachedDatabase.select(
+            stores,
+          )..where((s) => s.id.equals(local.storeId))).getSingleOrNull();
+    final hasStore =
+        store?.isActive == true ||
+        await (attachedDatabase.select(stores)
+                  ..where((s) => s.isActive.equals(true))
+                  ..limit(1))
+                .getSingleOrNull() !=
+            null;
+    final hasTerminal =
+        local != null ||
+        await (select(posTerminals)..limit(1)).getSingleOrNull() != null;
+    return (
+      rows: await readDeskRows(),
+      local: local,
+      store: store,
+      hasStore: hasStore,
+      hasTerminal: hasTerminal,
+    );
+  });
+
+  /// Include historical desks for the shift ledger. Availability is checked separately.
+  Future<List<ShiftDeskRow>> readDeskRows() async {
+    final stores = attachedDatabase.stores;
+    final query = select(cashRegisters).join([
+      innerJoin(
+        posTerminals,
+        posTerminals.id.equalsExp(cashRegisters.terminalId),
+      ),
+      innerJoin(stores, stores.id.equalsExp(cashRegisters.storeId)),
+      leftOuterJoin(
+        posSettings,
+        posSettings.terminalId.equalsExp(posTerminals.id) &
+            posSettings.storeId.equalsExp(stores.id),
+      ),
+    ])..orderBy([OrderingTerm.asc(cashRegisters.id)]);
+    return query
+        .map(
+          (row) => (
+            box: row.readTable(cashRegisters),
+            device: row.readTable(posTerminals),
+            store: row.readTable(stores),
+            rules: row.readTableOrNull(posSettings),
+          ),
+        )
+        .get();
+  }
 
   SimpleSelectStatement<CashierShifts, CashierShiftDb> _filtered({
     int? registerId,
@@ -110,6 +184,7 @@ class CashierShiftsDao extends DatabaseAccessor<AppDatabase>
   /// يفتح وردية مع التحقق من تطابق الصندوق والجهاز.
   /// allowMultipleShifts في PosSettings هو الذي يحدد سياسة تعدد الورديات.
   Future<int> openShift({
+    required String installationId,
     required int registerId,
     required int terminalId,
     required int cashierId,
@@ -143,6 +218,12 @@ class CashierShiftsDao extends DatabaseAccessor<AppDatabase>
         throw StateError('جهاز نقطة البيع غير موجود أو غير نشط.');
       }
 
+      if (installationId.trim().isEmpty ||
+          terminal.deviceId != installationId) {
+        throw StateError(
+          'نقطة البيع لا تطابق الجهاز الحالي. حدّث بيانات الورديات.',
+        );
+      }
       final store = await (db.select(
         db.stores,
       )..where((s) => s.id.equals(register.storeId))).getSingleOrNull();
@@ -240,9 +321,16 @@ class CashierShiftsDao extends DatabaseAccessor<AppDatabase>
         throw StateError('لا يمكن إغلاق وردية ليست مفتوحة.');
       }
 
-      final rules = await (select(
-        posSettings,
-      )..where((p) => p.terminalId.equals(shift.terminalId))).getSingleOrNull();
+      final register = await (select(cashRegisters)
+            ..where((row) => row.id.equals(shift.registerId)))
+          .getSingleOrNull();
+      if (register == null || register.terminalId != shift.terminalId) {
+        throw StateError('راجع ارتباط الصندوق بجهاز الوردية قبل الإغلاق');
+      }
+      final rules = await (select(posSettings)
+            ..where((p) => p.terminalId.equals(shift.terminalId) &
+                p.storeId.equals(register.storeId)))
+          .getSingleOrNull();
       if (countedUnits == null && (rules?.requireClosingCount ?? true)) {
         throw StateError('عد النقدية مطلوب قبل الإغلاق');
       }

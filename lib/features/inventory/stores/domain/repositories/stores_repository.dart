@@ -1,8 +1,8 @@
 import 'package:fpdart/fpdart.dart';
 
 import '../entities/store.dart';
-import '../params/create_store_params.dart';
-import '../params/update_store_params.dart';
+import '../entities/create_store_params.dart';
+import '../entities/update_store_params.dart';
 
 abstract class StoresRepository {
   // =====================================================

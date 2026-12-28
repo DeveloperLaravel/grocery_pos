@@ -1,8 +1,8 @@
 import 'package:drift/drift.dart' show Value;
 import '../../../../../core/database/app_database.dart';
-import '../../domain/entities/purchase_order.dart';
+import '../../domain/entities/purchase_item.dart';
 
-import '../../domain/enums/purchase_order.dart';
+import '../../domain/entities/purchase_order.dart';
 import '../models/purchase_order_model.dart';
 import '../models/purchase_item_model.dart';
 

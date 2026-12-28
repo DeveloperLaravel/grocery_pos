@@ -3,7 +3,7 @@ import 'package:drift/drift.dart';
 import '../../../../../core/database/app_database.dart';
 import '../../domain/entities/coupon.dart';
 import '../../domain/entities/coupon_input.dart';
-import '../model/coupon_model.dart';
+import '../models/coupon_model.dart';
 
 class CouponMapper {
   static CouponModel fromDb(CouponDb db) {

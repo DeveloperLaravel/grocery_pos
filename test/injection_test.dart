@@ -1,3 +1,6 @@
+import 'package:grocery_pos/features/master_data/barcodes/domain/repositories/product_barcode_repository.dart';
+import 'package:grocery_pos/features/master_data/products/product_units/domain/repositories/product_unit_repository.dart';
+import 'package:grocery_pos/features/master_data/suppliers/domain/repositories/supplier_repository.dart';
 import 'package:grocery_pos/features/finance/expenses/presentation/bloc/expenses_bloc.dart';
 import 'package:grocery_pos/features/master_data/suppliers/presentation/bloc/supplier_bloc.dart';
 import 'package:grocery_pos/features/finance/expenses/domain/repositories/expense_repository.dart';
@@ -28,6 +31,9 @@ void main() {
       for (final bloc in instances.whereType<BlocBase<dynamic>>()) {
         addTearDown(bloc.close);
       }
+      expect(instances.whereType<SupplierRepository>(), hasLength(1));
+      expect(instances.whereType<ProductBarcodeRepository>(), hasLength(1));
+      expect(instances.whereType<ProductUnitRepository>(), hasLength(1));
       expect(instances.whereType<ExpensesBloc>(), isNotEmpty);
       expect(instances.whereType<SupplierBloc>(), isNotEmpty);
       expect(instances.whereType<LicenseBloc>(), isNotEmpty);

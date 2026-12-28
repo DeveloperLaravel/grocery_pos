@@ -6,7 +6,7 @@ import 'package:injectable/injectable.dart';
 import '../../domain/entities/product_stock.dart';
 
 import '../../domain/repositories/product_stocks_repository_impl.dart';
-import '../database/product_stocks_local_data_source.dart';
+import '../datasources/product_stocks_local_data_source.dart';
 import '../mappers/product_stock_mapper.dart';
 
 @LazySingleton(as: ProductStocksRepository)

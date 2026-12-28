@@ -4,10 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 
 import '../../domain/entities/supplier.dart';
-import '../../domain/usecases/supplier_crud_usecases.dart';
-import '../../domain/usecases/supplier_search_usecases.dart';
-import '../../domain/usecases/supplier_usecases.dart'
-    hide SupplierSearchUseCases, SupplierCrudUseCases;
+import '../../domain/usecases/supplier_usecases.dart';
 import 'supplier_event.dart';
 import 'supplier_state.dart';
 
@@ -261,10 +258,12 @@ class SupplierBloc extends Bloc<SupplierEvent, SupplierState> {
   // 1. Load Suppliers
   // ===========================================================
 
+  int _listRevision = 0;
   Future<void> _loadList(
     SupplierEvent event,
     Emitter<SupplierState> emit,
   ) async {
+    final revision = ++_listRevision;
     final query = _required(event.query, 'query');
 
     final isSearch = query == SupplierListQuery.search;
@@ -273,6 +272,7 @@ class SupplierBloc extends Bloc<SupplierEvent, SupplierState> {
       isLoading: true,
       isSearching: isSearch,
       currentQuery: query,
+      typeFilter: query == SupplierListQuery.byType ? event.value : null,
       currentSearchQuery: isSearch ? event.value ?? '' : '',
       errorMessage: null,
     ));
@@ -295,6 +295,7 @@ class SupplierBloc extends Bloc<SupplierEvent, SupplierState> {
     };
 
     final response = await result.run();
+    if (revision != _listRevision || emit.isDone) return;
 
     response.match(
       (failure) {

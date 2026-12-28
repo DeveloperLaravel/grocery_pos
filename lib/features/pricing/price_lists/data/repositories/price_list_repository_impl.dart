@@ -3,7 +3,7 @@ import 'package:injectable/injectable.dart';
 
 import '../../domain/entities/price_list.dart';
 import '../../domain/repositories/price_list_repository.dart';
-import '../database/price_lists_local_data_source.dart';
+import '../datasources/price_lists_local_data_source.dart';
 import '../mappers/price_list_mapper.dart';
 
 @LazySingleton(as: PriceListRepository)

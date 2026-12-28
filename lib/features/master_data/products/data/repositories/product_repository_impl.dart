@@ -1,10 +1,10 @@
 import 'package:injectable/injectable.dart';
 
 // Domain Entities
-import '../../../barcodes/data/database/product_barcode_repository.dart';
+import '../../../barcodes/data/datasources/product_barcode_repository.dart';
 import '../../domain/entities/product/product.dart';
-import '../../product_images/data/database/product_image_local_repository.dart';
-import '../../product_units/data/database/product_unit_local_repository.dart';
+import '../../product_images/data/datasources/product_image_local_repository.dart';
+import '../../product_units/data/datasources/product_unit_local_repository.dart';
 import '../../product_units/domain/entities/product_unit.dart';
 import '../../../barcodes/domain/entities/product_barcode.dart';
 import '../../product_images/domain/entities/product_image.dart';
@@ -18,14 +18,14 @@ import '../../../categories/domain/repositories/category_repository.dart';
 import '../../../brands/domain/repositories/brand_repository.dart';
 
 // Mappers
-import '../mapper/product_mapper.dart';
-import '../../product_images/data/mapper/product_image_mapper.dart';
+import '../mappers/product_mapper.dart';
+import '../../product_images/data/mappers/product_image_mapper.dart';
 
 import '../../product_units/data/mappers/product_unit_mapper.dart';
 import '../../../barcodes/data/mappers/product_barcode_mapper.dart';
 
 // Local Data Source
-import '../database/product_local_data_source.dart';
+import '../datasources/product_local_data_source.dart';
 
 @LazySingleton(as: ProductsRepository)
 class ProductRepositoryImpl implements ProductsRepository {

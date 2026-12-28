@@ -1,8 +1,13 @@
-import '../../data/catalog_repository.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
+import '../../domain/entities/catalog.dart';
 import '../../domain/entities/product/product.dart';
 
-sealed class ProductsEvent {
-  const ProductsEvent();
+import '../../domain/entities/catalog_filter.dart';
+
+part 'products_event.freezed.dart';
+
+@freezed
+sealed class ProductsEvent with _$ProductsEvent {
 
   const factory ProductsEvent.load() = LoadProducts;
   const factory ProductsEvent.watch() = WatchProducts;
@@ -31,82 +36,11 @@ sealed class ProductsEvent {
   }) = ProductsUpdated;
   const factory ProductsEvent.watchFailed({required String message}) =
       ProductWatchFailed;
-}
-
-class LoadProducts extends ProductsEvent {
-  const LoadProducts();
-}
-
-class WatchProducts extends ProductsEvent {
-  const WatchProducts();
-}
-
-class GetProductByIdEvent extends ProductsEvent {
-  final int id;
-  const GetProductByIdEvent({required this.id});
-}
-
-class SearchProductsEvent extends ProductsEvent {
-  final String query;
-  const SearchProductsEvent(this.query);
-}
-
-class WatchProductsByCategoryEvent extends ProductsEvent {
-  final int categoryId;
-  const WatchProductsByCategoryEvent({required this.categoryId});
-}
-
-class WatchProductsByBrandEvent extends ProductsEvent {
-  final int brandId;
-  const WatchProductsByBrandEvent({required this.brandId});
-}
-
-class InsertProductEvent extends ProductsEvent {
-  final Product product;
-  const InsertProductEvent(this.product);
-}
-
-class CreateProductWithBaseUnitEvent extends ProductsEvent {
-  final Product product;
-  final String unitName;
-  final CatalogChanges? changes;
-  const CreateProductWithBaseUnitEvent({
-    required this.product,
-    required this.unitName,
-    this.changes,
-  });
-}
-
-class UpdateProductEvent extends ProductsEvent {
-  final int id;
-  final Product product;
-  final CatalogChanges? changes;
-  const UpdateProductEvent({
-    this.changes,
-    required this.id,
-    required this.product,
-  });
-}
-
-class DeleteProductEvent extends ProductsEvent {
-  final int id;
-  const DeleteProductEvent(this.id);
-}
-
-class ClearProductFilters extends ProductsEvent {
-  const ClearProductFilters();
-}
-
-class ClearProductSelection extends ProductsEvent {
-  const ClearProductSelection();
-}
-
-class ProductsUpdated extends ProductsEvent {
-  final List<Product> products;
-  const ProductsUpdated({required this.products});
-}
-
-class ProductWatchFailed extends ProductsEvent {
-  final String message;
-  const ProductWatchFailed({required this.message});
+  const factory ProductsEvent.importPhotos(List<String> paths) = ImportDraftPhotos;
+  const factory ProductsEvent.primaryPhoto(String path) = ChooseDraftPhoto;
+  const factory ProductsEvent.removePhoto(String path) = RemoveDraftPhoto;
+  const factory ProductsEvent.indexChanged(CatalogIndex index) = IndexChanged;
+  const factory ProductsEvent.indexFailed(String message) = IndexFailed;
+  const factory ProductsEvent.filterChanged(CatalogFilter filter) = CatalogFilterChanged;
+  const factory ProductsEvent.loadOptions(int? productId) = LoadCatalogOptions;
 }

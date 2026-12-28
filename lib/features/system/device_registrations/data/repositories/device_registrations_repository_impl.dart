@@ -3,7 +3,7 @@ import 'package:injectable/injectable.dart';
 
 import '../../domain/entities/device_registration.dart';
 import '../../domain/repositories/device_registrations_repository.dart';
-import '../database/device_registrations_local_datasource.dart';
+import '../datasources/device_registrations_local_datasource.dart';
 import '../mappers/device_registration_mapper.dart';
 
 @LazySingleton(as: DeviceRegistrationsRepository)

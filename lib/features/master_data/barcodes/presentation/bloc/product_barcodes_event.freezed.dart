@@ -55,10 +55,11 @@ extension ProductBarcodesEventPatterns on ProductBarcodesEvent {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( LoadProductBarcodes value)?  load,TResult Function( WatchProductBarcodes value)?  watch,TResult Function( GetBarcode value)?  getBarcode,TResult Function( InsertProductBarcode value)?  insert,TResult Function( ProductBarcodesDataChanged value)?  dataChanged,TResult Function( UpdateProductBarcode value)?  update,TResult Function( DeleteProductBarcode value)?  delete,TResult Function( SetDefaultBarcode value)?  setDefault,TResult Function( ToggleProductBarcode value)?  toggle,TResult Function( ProductBarcodesWatchError value)?  watchError,TResult Function( ClearSelectedBarcode value)?  clearSelectedBarcode,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( FilterBarcodeList value)?  filter,TResult Function( LoadProductBarcodes value)?  load,TResult Function( WatchProductBarcodes value)?  watch,TResult Function( GetBarcode value)?  getBarcode,TResult Function( InsertProductBarcode value)?  insert,TResult Function( ProductBarcodesDataChanged value)?  dataChanged,TResult Function( UpdateProductBarcode value)?  update,TResult Function( DeleteProductBarcode value)?  delete,TResult Function( SetDefaultBarcode value)?  setDefault,TResult Function( ToggleProductBarcode value)?  toggle,TResult Function( ProductBarcodesWatchError value)?  watchError,TResult Function( ClearSelectedBarcode value)?  clearSelectedBarcode,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
-case LoadProductBarcodes() when load != null:
+case FilterBarcodeList() when filter != null:
+return filter(_that);case LoadProductBarcodes() when load != null:
 return load(_that);case WatchProductBarcodes() when watch != null:
 return watch(_that);case GetBarcode() when getBarcode != null:
 return getBarcode(_that);case InsertProductBarcode() when insert != null:
@@ -87,10 +88,11 @@ return clearSelectedBarcode(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( LoadProductBarcodes value)  load,required TResult Function( WatchProductBarcodes value)  watch,required TResult Function( GetBarcode value)  getBarcode,required TResult Function( InsertProductBarcode value)  insert,required TResult Function( ProductBarcodesDataChanged value)  dataChanged,required TResult Function( UpdateProductBarcode value)  update,required TResult Function( DeleteProductBarcode value)  delete,required TResult Function( SetDefaultBarcode value)  setDefault,required TResult Function( ToggleProductBarcode value)  toggle,required TResult Function( ProductBarcodesWatchError value)  watchError,required TResult Function( ClearSelectedBarcode value)  clearSelectedBarcode,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( FilterBarcodeList value)  filter,required TResult Function( LoadProductBarcodes value)  load,required TResult Function( WatchProductBarcodes value)  watch,required TResult Function( GetBarcode value)  getBarcode,required TResult Function( InsertProductBarcode value)  insert,required TResult Function( ProductBarcodesDataChanged value)  dataChanged,required TResult Function( UpdateProductBarcode value)  update,required TResult Function( DeleteProductBarcode value)  delete,required TResult Function( SetDefaultBarcode value)  setDefault,required TResult Function( ToggleProductBarcode value)  toggle,required TResult Function( ProductBarcodesWatchError value)  watchError,required TResult Function( ClearSelectedBarcode value)  clearSelectedBarcode,}){
 final _that = this;
 switch (_that) {
-case LoadProductBarcodes():
+case FilterBarcodeList():
+return filter(_that);case LoadProductBarcodes():
 return load(_that);case WatchProductBarcodes():
 return watch(_that);case GetBarcode():
 return getBarcode(_that);case InsertProductBarcode():
@@ -115,10 +117,11 @@ return clearSelectedBarcode(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( LoadProductBarcodes value)?  load,TResult? Function( WatchProductBarcodes value)?  watch,TResult? Function( GetBarcode value)?  getBarcode,TResult? Function( InsertProductBarcode value)?  insert,TResult? Function( ProductBarcodesDataChanged value)?  dataChanged,TResult? Function( UpdateProductBarcode value)?  update,TResult? Function( DeleteProductBarcode value)?  delete,TResult? Function( SetDefaultBarcode value)?  setDefault,TResult? Function( ToggleProductBarcode value)?  toggle,TResult? Function( ProductBarcodesWatchError value)?  watchError,TResult? Function( ClearSelectedBarcode value)?  clearSelectedBarcode,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( FilterBarcodeList value)?  filter,TResult? Function( LoadProductBarcodes value)?  load,TResult? Function( WatchProductBarcodes value)?  watch,TResult? Function( GetBarcode value)?  getBarcode,TResult? Function( InsertProductBarcode value)?  insert,TResult? Function( ProductBarcodesDataChanged value)?  dataChanged,TResult? Function( UpdateProductBarcode value)?  update,TResult? Function( DeleteProductBarcode value)?  delete,TResult? Function( SetDefaultBarcode value)?  setDefault,TResult? Function( ToggleProductBarcode value)?  toggle,TResult? Function( ProductBarcodesWatchError value)?  watchError,TResult? Function( ClearSelectedBarcode value)?  clearSelectedBarcode,}){
 final _that = this;
 switch (_that) {
-case LoadProductBarcodes() when load != null:
+case FilterBarcodeList() when filter != null:
+return filter(_that);case LoadProductBarcodes() when load != null:
 return load(_that);case WatchProductBarcodes() when watch != null:
 return watch(_that);case GetBarcode() when getBarcode != null:
 return getBarcode(_that);case InsertProductBarcode() when insert != null:
@@ -146,9 +149,10 @@ return clearSelectedBarcode(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( int productId)?  load,TResult Function( int productId)?  watch,TResult Function( String barcode)?  getBarcode,TResult Function( ProductBarcode barcode)?  insert,TResult Function( List<ProductBarcode> barcodes)?  dataChanged,TResult Function( ProductBarcode barcode)?  update,TResult Function( int id)?  delete,TResult Function( int productId,  int barcodeId)?  setDefault,TResult Function( int id,  bool isActive)?  toggle,TResult Function( String message)?  watchError,TResult Function()?  clearSelectedBarcode,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String query)?  filter,TResult Function( int productId)?  load,TResult Function( int productId)?  watch,TResult Function( String barcode)?  getBarcode,TResult Function( ProductBarcode barcode)?  insert,TResult Function( List<ProductBarcode> barcodes)?  dataChanged,TResult Function( ProductBarcode barcode)?  update,TResult Function( int id)?  delete,TResult Function( int productId,  int barcodeId)?  setDefault,TResult Function( int id,  bool isActive)?  toggle,TResult Function( String message)?  watchError,TResult Function()?  clearSelectedBarcode,required TResult orElse(),}) {final _that = this;
 switch (_that) {
-case LoadProductBarcodes() when load != null:
+case FilterBarcodeList() when filter != null:
+return filter(_that.query);case LoadProductBarcodes() when load != null:
 return load(_that.productId);case WatchProductBarcodes() when watch != null:
 return watch(_that.productId);case GetBarcode() when getBarcode != null:
 return getBarcode(_that.barcode);case InsertProductBarcode() when insert != null:
@@ -177,9 +181,10 @@ return clearSelectedBarcode();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( int productId)  load,required TResult Function( int productId)  watch,required TResult Function( String barcode)  getBarcode,required TResult Function( ProductBarcode barcode)  insert,required TResult Function( List<ProductBarcode> barcodes)  dataChanged,required TResult Function( ProductBarcode barcode)  update,required TResult Function( int id)  delete,required TResult Function( int productId,  int barcodeId)  setDefault,required TResult Function( int id,  bool isActive)  toggle,required TResult Function( String message)  watchError,required TResult Function()  clearSelectedBarcode,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String query)  filter,required TResult Function( int productId)  load,required TResult Function( int productId)  watch,required TResult Function( String barcode)  getBarcode,required TResult Function( ProductBarcode barcode)  insert,required TResult Function( List<ProductBarcode> barcodes)  dataChanged,required TResult Function( ProductBarcode barcode)  update,required TResult Function( int id)  delete,required TResult Function( int productId,  int barcodeId)  setDefault,required TResult Function( int id,  bool isActive)  toggle,required TResult Function( String message)  watchError,required TResult Function()  clearSelectedBarcode,}) {final _that = this;
 switch (_that) {
-case LoadProductBarcodes():
+case FilterBarcodeList():
+return filter(_that.query);case LoadProductBarcodes():
 return load(_that.productId);case WatchProductBarcodes():
 return watch(_that.productId);case GetBarcode():
 return getBarcode(_that.barcode);case InsertProductBarcode():
@@ -204,9 +209,10 @@ return clearSelectedBarcode();}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( int productId)?  load,TResult? Function( int productId)?  watch,TResult? Function( String barcode)?  getBarcode,TResult? Function( ProductBarcode barcode)?  insert,TResult? Function( List<ProductBarcode> barcodes)?  dataChanged,TResult? Function( ProductBarcode barcode)?  update,TResult? Function( int id)?  delete,TResult? Function( int productId,  int barcodeId)?  setDefault,TResult? Function( int id,  bool isActive)?  toggle,TResult? Function( String message)?  watchError,TResult? Function()?  clearSelectedBarcode,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String query)?  filter,TResult? Function( int productId)?  load,TResult? Function( int productId)?  watch,TResult? Function( String barcode)?  getBarcode,TResult? Function( ProductBarcode barcode)?  insert,TResult? Function( List<ProductBarcode> barcodes)?  dataChanged,TResult? Function( ProductBarcode barcode)?  update,TResult? Function( int id)?  delete,TResult? Function( int productId,  int barcodeId)?  setDefault,TResult? Function( int id,  bool isActive)?  toggle,TResult? Function( String message)?  watchError,TResult? Function()?  clearSelectedBarcode,}) {final _that = this;
 switch (_that) {
-case LoadProductBarcodes() when load != null:
+case FilterBarcodeList() when filter != null:
+return filter(_that.query);case LoadProductBarcodes() when load != null:
 return load(_that.productId);case WatchProductBarcodes() when watch != null:
 return watch(_that.productId);case GetBarcode() when getBarcode != null:
 return getBarcode(_that.barcode);case InsertProductBarcode() when insert != null:
@@ -222,6 +228,72 @@ return clearSelectedBarcode();case _:
 
 }
 }
+
+}
+
+/// @nodoc
+
+
+class FilterBarcodeList implements ProductBarcodesEvent {
+  const FilterBarcodeList(this.query);
+  
+
+ final  String query;
+
+/// Create a copy of ProductBarcodesEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$FilterBarcodeListCopyWith<FilterBarcodeList> get copyWith => _$FilterBarcodeListCopyWithImpl<FilterBarcodeList>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is FilterBarcodeList&&(identical(other.query, query) || other.query == query));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,query);
+
+@override
+String toString() {
+  return 'ProductBarcodesEvent.filter(query: $query)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $FilterBarcodeListCopyWith<$Res> implements $ProductBarcodesEventCopyWith<$Res> {
+  factory $FilterBarcodeListCopyWith(FilterBarcodeList value, $Res Function(FilterBarcodeList) _then) = _$FilterBarcodeListCopyWithImpl;
+@useResult
+$Res call({
+ String query
+});
+
+
+
+
+}
+/// @nodoc
+class _$FilterBarcodeListCopyWithImpl<$Res>
+    implements $FilterBarcodeListCopyWith<$Res> {
+  _$FilterBarcodeListCopyWithImpl(this._self, this._then);
+
+  final FilterBarcodeList _self;
+  final $Res Function(FilterBarcodeList) _then;
+
+/// Create a copy of ProductBarcodesEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? query = null,}) {
+  return _then(FilterBarcodeList(
+null == query ? _self.query : query // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
 
 }
 

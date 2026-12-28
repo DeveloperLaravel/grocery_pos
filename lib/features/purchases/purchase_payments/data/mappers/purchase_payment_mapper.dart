@@ -2,7 +2,7 @@ import 'package:drift/drift.dart';
 
 import '../../../../../core/database/app_database.dart';
 import '../../domain/entities/purchase_payment.dart';
-import '../models/purchase_payment_model.dart.dart';
+import '../models/purchase_payment_model.dart';
 
 class PurchasePaymentMapper {
   PurchasePaymentMapper._();

@@ -3,7 +3,7 @@ import 'package:fpdart/fpdart.dart';
 import 'package:injectable/injectable.dart';
 import '../../domain/entities/expense.dart';
 import '../../domain/repositories/expense_repository.dart';
-import '../database/expenses_local_data_source.dart';
+import '../datasources/expenses_local_data_source.dart';
 import '../mappers/expense_mapper.dart';
 import '../models/expense_model.dart';
 

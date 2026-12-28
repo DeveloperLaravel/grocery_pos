@@ -14,7 +14,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$PosTerminalsState {
 
- List<PosTerminal> get terminals; PosTerminal? get selectedTerminal; bool get isLoading; bool get isWatching; bool get isSaving; bool get isDeleting; int? get storeId; bool get activeOnly; String? get errorMessage; String? get successMessage;
+ List<PosTerminal> get terminals; String get query; bool? get activeFilter; PosTerminal? get selectedTerminal; bool get isLoading; bool get isWatching; bool get isSaving; bool get isDeleting; int? get storeId; bool get activeOnly; String? get errorMessage; String? get successMessage;
 /// Create a copy of PosTerminalsState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -25,16 +25,16 @@ $PosTerminalsStateCopyWith<PosTerminalsState> get copyWith => _$PosTerminalsStat
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PosTerminalsState&&const DeepCollectionEquality().equals(other.terminals, terminals)&&(identical(other.selectedTerminal, selectedTerminal) || other.selectedTerminal == selectedTerminal)&&(identical(other.isLoading, isLoading) || other.isLoading == isLoading)&&(identical(other.isWatching, isWatching) || other.isWatching == isWatching)&&(identical(other.isSaving, isSaving) || other.isSaving == isSaving)&&(identical(other.isDeleting, isDeleting) || other.isDeleting == isDeleting)&&(identical(other.storeId, storeId) || other.storeId == storeId)&&(identical(other.activeOnly, activeOnly) || other.activeOnly == activeOnly)&&(identical(other.errorMessage, errorMessage) || other.errorMessage == errorMessage)&&(identical(other.successMessage, successMessage) || other.successMessage == successMessage));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PosTerminalsState&&const DeepCollectionEquality().equals(other.terminals, terminals)&&(identical(other.query, query) || other.query == query)&&(identical(other.activeFilter, activeFilter) || other.activeFilter == activeFilter)&&(identical(other.selectedTerminal, selectedTerminal) || other.selectedTerminal == selectedTerminal)&&(identical(other.isLoading, isLoading) || other.isLoading == isLoading)&&(identical(other.isWatching, isWatching) || other.isWatching == isWatching)&&(identical(other.isSaving, isSaving) || other.isSaving == isSaving)&&(identical(other.isDeleting, isDeleting) || other.isDeleting == isDeleting)&&(identical(other.storeId, storeId) || other.storeId == storeId)&&(identical(other.activeOnly, activeOnly) || other.activeOnly == activeOnly)&&(identical(other.errorMessage, errorMessage) || other.errorMessage == errorMessage)&&(identical(other.successMessage, successMessage) || other.successMessage == successMessage));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(terminals),selectedTerminal,isLoading,isWatching,isSaving,isDeleting,storeId,activeOnly,errorMessage,successMessage);
+int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(terminals),query,activeFilter,selectedTerminal,isLoading,isWatching,isSaving,isDeleting,storeId,activeOnly,errorMessage,successMessage);
 
 @override
 String toString() {
-  return 'PosTerminalsState(terminals: $terminals, selectedTerminal: $selectedTerminal, isLoading: $isLoading, isWatching: $isWatching, isSaving: $isSaving, isDeleting: $isDeleting, storeId: $storeId, activeOnly: $activeOnly, errorMessage: $errorMessage, successMessage: $successMessage)';
+  return 'PosTerminalsState(terminals: $terminals, query: $query, activeFilter: $activeFilter, selectedTerminal: $selectedTerminal, isLoading: $isLoading, isWatching: $isWatching, isSaving: $isSaving, isDeleting: $isDeleting, storeId: $storeId, activeOnly: $activeOnly, errorMessage: $errorMessage, successMessage: $successMessage)';
 }
 
 
@@ -45,7 +45,7 @@ abstract mixin class $PosTerminalsStateCopyWith<$Res>  {
   factory $PosTerminalsStateCopyWith(PosTerminalsState value, $Res Function(PosTerminalsState) _then) = _$PosTerminalsStateCopyWithImpl;
 @useResult
 $Res call({
- List<PosTerminal> terminals, PosTerminal? selectedTerminal, bool isLoading, bool isWatching, bool isSaving, bool isDeleting, int? storeId, bool activeOnly, String? errorMessage, String? successMessage
+ List<PosTerminal> terminals, String query, bool? activeFilter, PosTerminal? selectedTerminal, bool isLoading, bool isWatching, bool isSaving, bool isDeleting, int? storeId, bool activeOnly, String? errorMessage, String? successMessage
 });
 
 
@@ -62,10 +62,12 @@ class _$PosTerminalsStateCopyWithImpl<$Res>
 
 /// Create a copy of PosTerminalsState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? terminals = null,Object? selectedTerminal = freezed,Object? isLoading = null,Object? isWatching = null,Object? isSaving = null,Object? isDeleting = null,Object? storeId = freezed,Object? activeOnly = null,Object? errorMessage = freezed,Object? successMessage = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? terminals = null,Object? query = null,Object? activeFilter = freezed,Object? selectedTerminal = freezed,Object? isLoading = null,Object? isWatching = null,Object? isSaving = null,Object? isDeleting = null,Object? storeId = freezed,Object? activeOnly = null,Object? errorMessage = freezed,Object? successMessage = freezed,}) {
   return _then(_self.copyWith(
 terminals: null == terminals ? _self.terminals : terminals // ignore: cast_nullable_to_non_nullable
-as List<PosTerminal>,selectedTerminal: freezed == selectedTerminal ? _self.selectedTerminal : selectedTerminal // ignore: cast_nullable_to_non_nullable
+as List<PosTerminal>,query: null == query ? _self.query : query // ignore: cast_nullable_to_non_nullable
+as String,activeFilter: freezed == activeFilter ? _self.activeFilter : activeFilter // ignore: cast_nullable_to_non_nullable
+as bool?,selectedTerminal: freezed == selectedTerminal ? _self.selectedTerminal : selectedTerminal // ignore: cast_nullable_to_non_nullable
 as PosTerminal?,isLoading: null == isLoading ? _self.isLoading : isLoading // ignore: cast_nullable_to_non_nullable
 as bool,isWatching: null == isWatching ? _self.isWatching : isWatching // ignore: cast_nullable_to_non_nullable
 as bool,isSaving: null == isSaving ? _self.isSaving : isSaving // ignore: cast_nullable_to_non_nullable
@@ -171,10 +173,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<PosTerminal> terminals,  PosTerminal? selectedTerminal,  bool isLoading,  bool isWatching,  bool isSaving,  bool isDeleting,  int? storeId,  bool activeOnly,  String? errorMessage,  String? successMessage)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<PosTerminal> terminals,  String query,  bool? activeFilter,  PosTerminal? selectedTerminal,  bool isLoading,  bool isWatching,  bool isSaving,  bool isDeleting,  int? storeId,  bool activeOnly,  String? errorMessage,  String? successMessage)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _PosTerminalsState() when $default != null:
-return $default(_that.terminals,_that.selectedTerminal,_that.isLoading,_that.isWatching,_that.isSaving,_that.isDeleting,_that.storeId,_that.activeOnly,_that.errorMessage,_that.successMessage);case _:
+return $default(_that.terminals,_that.query,_that.activeFilter,_that.selectedTerminal,_that.isLoading,_that.isWatching,_that.isSaving,_that.isDeleting,_that.storeId,_that.activeOnly,_that.errorMessage,_that.successMessage);case _:
   return orElse();
 
 }
@@ -192,10 +194,10 @@ return $default(_that.terminals,_that.selectedTerminal,_that.isLoading,_that.isW
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<PosTerminal> terminals,  PosTerminal? selectedTerminal,  bool isLoading,  bool isWatching,  bool isSaving,  bool isDeleting,  int? storeId,  bool activeOnly,  String? errorMessage,  String? successMessage)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<PosTerminal> terminals,  String query,  bool? activeFilter,  PosTerminal? selectedTerminal,  bool isLoading,  bool isWatching,  bool isSaving,  bool isDeleting,  int? storeId,  bool activeOnly,  String? errorMessage,  String? successMessage)  $default,) {final _that = this;
 switch (_that) {
 case _PosTerminalsState():
-return $default(_that.terminals,_that.selectedTerminal,_that.isLoading,_that.isWatching,_that.isSaving,_that.isDeleting,_that.storeId,_that.activeOnly,_that.errorMessage,_that.successMessage);case _:
+return $default(_that.terminals,_that.query,_that.activeFilter,_that.selectedTerminal,_that.isLoading,_that.isWatching,_that.isSaving,_that.isDeleting,_that.storeId,_that.activeOnly,_that.errorMessage,_that.successMessage);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -212,10 +214,10 @@ return $default(_that.terminals,_that.selectedTerminal,_that.isLoading,_that.isW
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<PosTerminal> terminals,  PosTerminal? selectedTerminal,  bool isLoading,  bool isWatching,  bool isSaving,  bool isDeleting,  int? storeId,  bool activeOnly,  String? errorMessage,  String? successMessage)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<PosTerminal> terminals,  String query,  bool? activeFilter,  PosTerminal? selectedTerminal,  bool isLoading,  bool isWatching,  bool isSaving,  bool isDeleting,  int? storeId,  bool activeOnly,  String? errorMessage,  String? successMessage)?  $default,) {final _that = this;
 switch (_that) {
 case _PosTerminalsState() when $default != null:
-return $default(_that.terminals,_that.selectedTerminal,_that.isLoading,_that.isWatching,_that.isSaving,_that.isDeleting,_that.storeId,_that.activeOnly,_that.errorMessage,_that.successMessage);case _:
+return $default(_that.terminals,_that.query,_that.activeFilter,_that.selectedTerminal,_that.isLoading,_that.isWatching,_that.isSaving,_that.isDeleting,_that.storeId,_that.activeOnly,_that.errorMessage,_that.successMessage);case _:
   return null;
 
 }
@@ -227,7 +229,7 @@ return $default(_that.terminals,_that.selectedTerminal,_that.isLoading,_that.isW
 
 
 class _PosTerminalsState implements PosTerminalsState {
-  const _PosTerminalsState({final  List<PosTerminal> terminals = const [], this.selectedTerminal, this.isLoading = false, this.isWatching = false, this.isSaving = false, this.isDeleting = false, this.storeId, this.activeOnly = false, this.errorMessage, this.successMessage}): _terminals = terminals;
+  const _PosTerminalsState({final  List<PosTerminal> terminals = const [], this.query = '', this.activeFilter, this.selectedTerminal, this.isLoading = false, this.isWatching = false, this.isSaving = false, this.isDeleting = false, this.storeId, this.activeOnly = false, this.errorMessage, this.successMessage}): _terminals = terminals;
   
 
  final  List<PosTerminal> _terminals;
@@ -237,6 +239,8 @@ class _PosTerminalsState implements PosTerminalsState {
   return EqualUnmodifiableListView(_terminals);
 }
 
+@override@JsonKey() final  String query;
+@override final  bool? activeFilter;
 @override final  PosTerminal? selectedTerminal;
 @override@JsonKey() final  bool isLoading;
 @override@JsonKey() final  bool isWatching;
@@ -257,16 +261,16 @@ _$PosTerminalsStateCopyWith<_PosTerminalsState> get copyWith => __$PosTerminalsS
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _PosTerminalsState&&const DeepCollectionEquality().equals(other._terminals, _terminals)&&(identical(other.selectedTerminal, selectedTerminal) || other.selectedTerminal == selectedTerminal)&&(identical(other.isLoading, isLoading) || other.isLoading == isLoading)&&(identical(other.isWatching, isWatching) || other.isWatching == isWatching)&&(identical(other.isSaving, isSaving) || other.isSaving == isSaving)&&(identical(other.isDeleting, isDeleting) || other.isDeleting == isDeleting)&&(identical(other.storeId, storeId) || other.storeId == storeId)&&(identical(other.activeOnly, activeOnly) || other.activeOnly == activeOnly)&&(identical(other.errorMessage, errorMessage) || other.errorMessage == errorMessage)&&(identical(other.successMessage, successMessage) || other.successMessage == successMessage));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _PosTerminalsState&&const DeepCollectionEquality().equals(other._terminals, _terminals)&&(identical(other.query, query) || other.query == query)&&(identical(other.activeFilter, activeFilter) || other.activeFilter == activeFilter)&&(identical(other.selectedTerminal, selectedTerminal) || other.selectedTerminal == selectedTerminal)&&(identical(other.isLoading, isLoading) || other.isLoading == isLoading)&&(identical(other.isWatching, isWatching) || other.isWatching == isWatching)&&(identical(other.isSaving, isSaving) || other.isSaving == isSaving)&&(identical(other.isDeleting, isDeleting) || other.isDeleting == isDeleting)&&(identical(other.storeId, storeId) || other.storeId == storeId)&&(identical(other.activeOnly, activeOnly) || other.activeOnly == activeOnly)&&(identical(other.errorMessage, errorMessage) || other.errorMessage == errorMessage)&&(identical(other.successMessage, successMessage) || other.successMessage == successMessage));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_terminals),selectedTerminal,isLoading,isWatching,isSaving,isDeleting,storeId,activeOnly,errorMessage,successMessage);
+int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_terminals),query,activeFilter,selectedTerminal,isLoading,isWatching,isSaving,isDeleting,storeId,activeOnly,errorMessage,successMessage);
 
 @override
 String toString() {
-  return 'PosTerminalsState(terminals: $terminals, selectedTerminal: $selectedTerminal, isLoading: $isLoading, isWatching: $isWatching, isSaving: $isSaving, isDeleting: $isDeleting, storeId: $storeId, activeOnly: $activeOnly, errorMessage: $errorMessage, successMessage: $successMessage)';
+  return 'PosTerminalsState(terminals: $terminals, query: $query, activeFilter: $activeFilter, selectedTerminal: $selectedTerminal, isLoading: $isLoading, isWatching: $isWatching, isSaving: $isSaving, isDeleting: $isDeleting, storeId: $storeId, activeOnly: $activeOnly, errorMessage: $errorMessage, successMessage: $successMessage)';
 }
 
 
@@ -277,7 +281,7 @@ abstract mixin class _$PosTerminalsStateCopyWith<$Res> implements $PosTerminalsS
   factory _$PosTerminalsStateCopyWith(_PosTerminalsState value, $Res Function(_PosTerminalsState) _then) = __$PosTerminalsStateCopyWithImpl;
 @override @useResult
 $Res call({
- List<PosTerminal> terminals, PosTerminal? selectedTerminal, bool isLoading, bool isWatching, bool isSaving, bool isDeleting, int? storeId, bool activeOnly, String? errorMessage, String? successMessage
+ List<PosTerminal> terminals, String query, bool? activeFilter, PosTerminal? selectedTerminal, bool isLoading, bool isWatching, bool isSaving, bool isDeleting, int? storeId, bool activeOnly, String? errorMessage, String? successMessage
 });
 
 
@@ -294,10 +298,12 @@ class __$PosTerminalsStateCopyWithImpl<$Res>
 
 /// Create a copy of PosTerminalsState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? terminals = null,Object? selectedTerminal = freezed,Object? isLoading = null,Object? isWatching = null,Object? isSaving = null,Object? isDeleting = null,Object? storeId = freezed,Object? activeOnly = null,Object? errorMessage = freezed,Object? successMessage = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? terminals = null,Object? query = null,Object? activeFilter = freezed,Object? selectedTerminal = freezed,Object? isLoading = null,Object? isWatching = null,Object? isSaving = null,Object? isDeleting = null,Object? storeId = freezed,Object? activeOnly = null,Object? errorMessage = freezed,Object? successMessage = freezed,}) {
   return _then(_PosTerminalsState(
 terminals: null == terminals ? _self._terminals : terminals // ignore: cast_nullable_to_non_nullable
-as List<PosTerminal>,selectedTerminal: freezed == selectedTerminal ? _self.selectedTerminal : selectedTerminal // ignore: cast_nullable_to_non_nullable
+as List<PosTerminal>,query: null == query ? _self.query : query // ignore: cast_nullable_to_non_nullable
+as String,activeFilter: freezed == activeFilter ? _self.activeFilter : activeFilter // ignore: cast_nullable_to_non_nullable
+as bool?,selectedTerminal: freezed == selectedTerminal ? _self.selectedTerminal : selectedTerminal // ignore: cast_nullable_to_non_nullable
 as PosTerminal?,isLoading: null == isLoading ? _self.isLoading : isLoading // ignore: cast_nullable_to_non_nullable
 as bool,isWatching: null == isWatching ? _self.isWatching : isWatching // ignore: cast_nullable_to_non_nullable
 as bool,isSaving: null == isSaving ? _self.isSaving : isSaving // ignore: cast_nullable_to_non_nullable

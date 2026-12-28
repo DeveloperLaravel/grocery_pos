@@ -1,7 +1,7 @@
 import 'package:fpdart/fpdart.dart';
 import 'package:injectable/injectable.dart';
 import '../../domain/repositories/reports_repository.dart';
-import '../database/reports_local_datasource.dart';
+import '../datasources/reports_local_datasource.dart';
 import '../mappers/reports_mapper.dart';
 import '../../domain/entities/sales_report.dart';
 import '../models/sales_report_model.dart';

@@ -2,7 +2,7 @@ import 'package:injectable/injectable.dart';
 
 import '../../domain/entities/pos_settings.dart';
 import '../../domain/repositories/pos_settings_repository.dart';
-import '../database/pos_settings_local_data_source.dart';
+import '../datasources/pos_settings_local_data_source.dart';
 
 @LazySingleton(as: PosSettingsRepository)
 class PosSettingsRepositoryImpl implements PosSettingsRepository {

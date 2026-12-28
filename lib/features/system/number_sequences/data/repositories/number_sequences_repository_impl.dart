@@ -3,7 +3,7 @@ import 'package:injectable/injectable.dart';
 
 import '../../domain/entities/number_sequence.dart';
 import '../../domain/repositories/number_sequences_repository.dart';
-import '../database/number_sequences_local_datasource.dart';
+import '../datasources/number_sequences_local_datasource.dart';
 import '../models/number_sequence_model.dart';
 import '../mappers/number_sequence_mapper.dart';
 

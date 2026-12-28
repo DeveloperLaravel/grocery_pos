@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../purchase_orders/domain/entities/purchase_item.dart';
 import '../../../purchase_orders/domain/entities/purchase_order.dart';
-import '../../../purchase_orders/domain/enums/purchase_order.dart';
 import '../../../purchase_orders/presentation/bloc/purchase_order_bloc.dart';
 import '../../../purchase_orders/presentation/bloc/purchase_order_event.dart';
 import '../../../purchase_orders/presentation/bloc/purchase_order_state.dart';

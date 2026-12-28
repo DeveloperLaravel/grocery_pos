@@ -3,7 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:grocery_pos/app/di/injection.dart';
 import 'package:grocery_pos/features/master_data/products/presentation/bloc/products_bloc.dart';
 import 'package:grocery_pos/features/master_data/products/presentation/bloc/products_event.dart';
-import 'package:grocery_pos/features/master_data/brands/presentation/brand/brand_bloc.dart';
+import 'package:grocery_pos/features/master_data/brands/presentation/bloc/brand_bloc.dart';
 import 'package:grocery_pos/features/master_data/categories/presentation/bloc/category_bloc.dart';
 import 'package:grocery_pos/features/master_data/products/presentation/pages/product_form_page.dart';
 import 'package:grocery_pos/features/master_data/products/product_units/presentation/pages/product_units_pages.dart';
@@ -30,6 +30,7 @@ Future<T?> panel<T>(
 );
 Future<void> productEditor(BuildContext context, [int? id]) => panel<void>(
   context,
+  width: 1120,
   MultiBlocProvider(
     providers: [
       BlocProvider(

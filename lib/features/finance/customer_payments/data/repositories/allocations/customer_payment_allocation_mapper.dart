@@ -3,7 +3,7 @@ import 'package:injectable/injectable.dart';
 
 import '../../../domain/entities/customer_payment_allocation.dart';
 import '../../../domain/repositories/customer_payment_allocation_repository.dart';
-import '../../database/allocations/customer_payment_allocations_local_data_source.dart';
+import '../../datasources/allocations/customer_payment_allocations_local_data_source.dart';
 import '../../mappers/customer_payment_allocation_mapper.dart';
 
 @LazySingleton(as: CustomerPaymentAllocationRepository)

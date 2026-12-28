@@ -5,7 +5,7 @@ import 'package:injectable/injectable.dart';
 
 import '../../domain/entities/journal_entry.dart';
 import '../../domain/repositories/journal_entry_repository.dart';
-import '../database/journal_entry_local_datasource.dart';
+import '../datasources/journal_entry_local_datasource.dart';
 import '../mappers/journal_entry_mapper.dart';
 
 @LazySingleton(as: JournalEntryRepository)

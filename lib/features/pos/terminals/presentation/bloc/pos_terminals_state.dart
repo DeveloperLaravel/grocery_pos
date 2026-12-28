@@ -8,6 +8,8 @@ part 'pos_terminals_state.freezed.dart';
 abstract class PosTerminalsState with _$PosTerminalsState {
   const factory PosTerminalsState({
     @Default([]) List<PosTerminal> terminals,
+    @Default('') String query,
+    bool? activeFilter,
     PosTerminal? selectedTerminal,
     @Default(false) bool isLoading,
     @Default(false) bool isWatching,

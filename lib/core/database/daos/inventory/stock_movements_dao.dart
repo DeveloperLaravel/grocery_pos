@@ -11,13 +11,7 @@ import '../../tables/master_data/products/products_table.dart';
 part 'stock_movements_dao.g.dart';
 
 @DriftAccessor(
-  tables: [
-    StockMovements,
-    ProductStocks,
-    ProductUnits,
-    Products,
-    Stores,
-  ],
+  tables: [StockMovements, ProductStocks, ProductUnits, Products, Stores],
 )
 @lazySingleton
 class StockMovementsDao extends DatabaseAccessor<AppDatabase>
@@ -48,11 +42,7 @@ class StockMovementsDao extends DatabaseAccessor<AppDatabase>
     'transfer_in',
   ];
 
-  static const List<String> outgoingTypes = [
-    'out',
-    'sale',
-    'transfer_out',
-  ];
+  static const List<String> outgoingTypes = ['out', 'sale', 'transfer_out'];
 
   // =========================================================
   // Validation Helpers
@@ -104,9 +94,7 @@ class StockMovementsDao extends DatabaseAccessor<AppDatabase>
     final result = '${number.trim()}-$suffix';
 
     if (result.length > 50) {
-      throw ArgumentError(
-        'رقم الحركة بعد إضافة اللاحقة تجاوز 50 حرفاً.',
-      );
+      throw ArgumentError('رقم الحركة بعد إضافة اللاحقة تجاوز 50 حرفاً.');
     }
 
     return result;
@@ -119,11 +107,10 @@ class StockMovementsDao extends DatabaseAccessor<AppDatabase>
   Future<StoreDb> _validateStore(int storeId) async {
     _validatePositiveId(storeId, 'رقم المخزن');
 
-    final store = await (select(stores)
-          ..where(
-            (t) => t.id.equals(storeId) & t.isActive.equals(true),
-          ))
-        .getSingleOrNull();
+    final store =
+        await (select(stores)
+              ..where((t) => t.id.equals(storeId) & t.isActive.equals(true)))
+            .getSingleOrNull();
 
     if (store == null) {
       throw StateError('المخزن غير موجود أو غير نشط.');
@@ -139,11 +126,10 @@ class StockMovementsDao extends DatabaseAccessor<AppDatabase>
   Future<ProductDb> _getActiveProduct(int productId) async {
     _validatePositiveId(productId, 'رقم المنتج');
 
-    final product = await (select(products)
-          ..where(
-            (t) => t.id.equals(productId) & t.isActive.equals(true),
-          ))
-        .getSingleOrNull();
+    final product =
+        await (select(products)
+              ..where((t) => t.id.equals(productId) & t.isActive.equals(true)))
+            .getSingleOrNull();
 
     if (product == null) {
       throw StateError('المنتج غير موجود أو غير نشط.');
@@ -167,14 +153,14 @@ class StockMovementsDao extends DatabaseAccessor<AppDatabase>
     if (productUnitId != null) {
       _validatePositiveId(productUnitId, 'رقم وحدة المنتج');
 
-      final unit = await (select(productUnits)
-            ..where(
-              (t) =>
-                  t.id.equals(productUnitId) &
-                  t.productId.equals(productId) &
-                  t.isActive.equals(true),
-            ))
-          .getSingleOrNull();
+      final unit =
+          await (select(productUnits)..where(
+                (t) =>
+                    t.id.equals(productUnitId) &
+                    t.productId.equals(productId) &
+                    t.isActive.equals(true),
+              ))
+              .getSingleOrNull();
 
       if (unit == null) {
         throw StateError('وحدة المنتج غير موجودة أو غير نشطة.');
@@ -217,10 +203,9 @@ class StockMovementsDao extends DatabaseAccessor<AppDatabase>
     required int storeId,
     required int productId,
   }) {
-    return (select(productStocks)
-          ..where(
-            (t) => t.storeId.equals(storeId) & t.productId.equals(productId),
-          ))
+    return (select(productStocks)..where(
+          (t) => t.storeId.equals(storeId) & t.productId.equals(productId),
+        ))
         .getSingleOrNull();
   }
 
@@ -375,9 +360,7 @@ class StockMovementsDao extends DatabaseAccessor<AppDatabase>
     }
 
     if (movementType == 'adjustment' && adjustmentIsIncoming == null) {
-      throw ArgumentError(
-        'يجب تحديد ما إذا كانت التسوية زيادة أو نقصاً.',
-      );
+      throw ArgumentError('يجب تحديد ما إذا كانت التسوية زيادة أو نقصاً.');
     }
 
     if (movementType != 'adjustment' && adjustmentIsIncoming != null) {
@@ -390,9 +373,9 @@ class StockMovementsDao extends DatabaseAccessor<AppDatabase>
     // 2. Prevent Duplicate Movement Number
     // -------------------------------------------------------
 
-    final existingMovement = await (select(stockMovements)
-          ..where((t) => t.movementNumber.equals(number)))
-        .getSingleOrNull();
+    final existingMovement = await (select(
+      stockMovements,
+    )..where((t) => t.movementNumber.equals(number))).getSingleOrNull();
 
     if (existingMovement != null) {
       throw StateError('رقم حركة المخزون مستخدم مسبقاً.');
@@ -408,18 +391,47 @@ class StockMovementsDao extends DatabaseAccessor<AppDatabase>
     // 4. Resolve Product Unit
     // -------------------------------------------------------
 
-    final unit = await _resolveUnit(
-      productId: productId,
-      productUnitId: productUnitId,
-      conversionFactor: conversionFactor,
-      unitName: unitName,
-    );
+    // Invoice returns and receipts have already validated their originating lines.
+    final returned = movementType == 'return' && referenceType == 'return';
+    final receipt =
+        movementType == 'purchase' && referenceType == 'purchase_receipt';
+    final historical =
+        (returned || receipt) &&
+        referenceId != null &&
+        conversionFactor != null;
+    if (historical && productUnitId != null) {
+      final original =
+          await (select(productUnits)..where(
+                (r) =>
+                    r.id.equals(productUnitId) & r.productId.equals(productId),
+              ))
+              .getSingleOrNull();
+      if (original == null) throw StateError('وحدة المستند لا تتبع هذا المنتج');
+    }
+    final unit = historical
+        ? _ResolvedUnit(
+            unitId: productUnitId,
+            unitName: unitName ?? (await _getActiveProduct(productId)).baseUnit,
+            conversionFactor: conversionFactor,
+          )
+        : await _resolveUnit(
+            productId: productId,
+            productUnitId: productUnitId,
+            conversionFactor: conversionFactor,
+            unitName: unitName,
+          );
 
     final factor = unit.conversionFactor;
 
     _validatePositiveNumber(factor, 'معامل التحويل');
 
     final baseQuantity = enteredQuantity * factor;
+    if (!returned &&
+        (enteredQuantity != enteredQuantity.truncate() ||
+            (baseQuantity - baseQuantity.round()).abs() > _epsilon) &&
+        !(await _getActiveProduct(productId)).allowDecimalQuantity) {
+      throw StateError('هذا المنتج لا يسمح بالكميات الكسرية');
+    }
 
     _validatePositiveNumber(baseQuantity, 'الكمية الأساسية');
 
@@ -427,10 +439,12 @@ class StockMovementsDao extends DatabaseAccessor<AppDatabase>
     // 5. Determine Movement Direction
     // -------------------------------------------------------
 
-    final isIncoming = incomingTypes.contains(movementType) ||
+    final isIncoming =
+        incomingTypes.contains(movementType) ||
         (movementType == 'adjustment' && adjustmentIsIncoming == true);
 
-    final isOutgoing = outgoingTypes.contains(movementType) ||
+    final isOutgoing =
+        outgoingTypes.contains(movementType) ||
         (movementType == 'adjustment' && adjustmentIsIncoming == false);
 
     if (!isIncoming && !isOutgoing) {
@@ -548,13 +562,12 @@ class StockMovementsDao extends DatabaseAccessor<AppDatabase>
         ),
       );
     } else {
-      await (update(productStocks)..where((t) => t.id.equals(oldStock.id)))
-          .write(
+      await (update(
+        productStocks,
+      )..where((t) => t.id.equals(oldStock.id))).write(
         ProductStocksCompanion(
           quantity: Value(newQuantity),
-          availableQuantity: Value(
-            availableAfter < 0 ? 0 : availableAfter,
-          ),
+          availableQuantity: Value(availableAfter < 0 ? 0 : availableAfter),
           averageCost: Value(newAverageCost),
           totalCost: Value(newTotalCost),
           lastMovementAt: Value(movementDate ?? now),
@@ -637,10 +650,7 @@ class StockMovementsDao extends DatabaseAccessor<AppDatabase>
         storeId: fromStoreId,
         productId: productId,
         productUnitId: unit.unitId,
-        movementNumber: addMovementSuffix(
-          movementNumber,
-          'OUT',
-        ),
+        movementNumber: addMovementSuffix(movementNumber, 'OUT'),
         movementType: 'transfer_out',
         referenceType: 'stock_transfer',
         enteredQuantity: enteredQuantity,
@@ -656,10 +666,7 @@ class StockMovementsDao extends DatabaseAccessor<AppDatabase>
         storeId: toStoreId,
         productId: productId,
         productUnitId: unit.unitId,
-        movementNumber: addMovementSuffix(
-          movementNumber,
-          'IN',
-        ),
+        movementNumber: addMovementSuffix(movementNumber, 'IN'),
         movementType: 'transfer_in',
         referenceType: 'stock_transfer',
         enteredQuantity: enteredQuantity,
@@ -677,10 +684,7 @@ class StockMovementsDao extends DatabaseAccessor<AppDatabase>
   // Read: All Movements
   // =========================================================
 
-  Future<List<StockMovementDb>> getAllMovements({
-    int? limit,
-    int? offset,
-  }) {
+  Future<List<StockMovementDb>> getAllMovements({int? limit, int? offset}) {
     final query = select(stockMovements)
       ..orderBy([
         (t) => OrderingTerm.desc(t.movementDate),
@@ -688,10 +692,7 @@ class StockMovementsDao extends DatabaseAccessor<AppDatabase>
       ]);
 
     if (limit != null) {
-      query.limit(
-        limit,
-        offset: offset ?? 0,
-      );
+      query.limit(limit, offset: offset ?? 0);
     }
 
     return query.get();
@@ -704,8 +705,9 @@ class StockMovementsDao extends DatabaseAccessor<AppDatabase>
   Future<StockMovementDb?> getMovementById(int id) {
     _validatePositiveId(id, 'رقم الحركة');
 
-    return (select(stockMovements)..where((t) => t.id.equals(id)))
-        .getSingleOrNull();
+    return (select(
+      stockMovements,
+    )..where((t) => t.id.equals(id))).getSingleOrNull();
   }
 
   // =========================================================
@@ -715,9 +717,9 @@ class StockMovementsDao extends DatabaseAccessor<AppDatabase>
   Future<StockMovementDb?> getMovementByNumber(String number) {
     final normalized = _normalizeMovementNumber(number);
 
-    return (select(stockMovements)
-          ..where((t) => t.movementNumber.equals(normalized)))
-        .getSingleOrNull();
+    return (select(
+      stockMovements,
+    )..where((t) => t.movementNumber.equals(normalized))).getSingleOrNull();
   }
 
   // =========================================================
@@ -774,18 +776,14 @@ class StockMovementsDao extends DatabaseAccessor<AppDatabase>
   // Read: Movement Type
   // =========================================================
 
-  Future<List<StockMovementDb>> getMovementsByType(
-    String type,
-  ) {
+  Future<List<StockMovementDb>> getMovementsByType(String type) {
     if (!movementTypes.contains(type)) {
       throw ArgumentError('نوع الحركة غير صحيح.');
     }
 
     return (select(stockMovements)
           ..where((t) => t.movementType.equals(type))
-          ..orderBy([
-            (t) => OrderingTerm.desc(t.movementDate),
-          ]))
+          ..orderBy([(t) => OrderingTerm.desc(t.movementDate)]))
         .get();
   }
 
@@ -805,9 +803,7 @@ class StockMovementsDao extends DatabaseAccessor<AppDatabase>
                 t.referenceType.equals(referenceType) &
                 t.referenceId.equals(referenceId),
           )
-          ..orderBy([
-            (t) => OrderingTerm.asc(t.id),
-          ]))
+          ..orderBy([(t) => OrderingTerm.asc(t.id)]))
         .get();
   }
 
@@ -831,9 +827,7 @@ class StockMovementsDao extends DatabaseAccessor<AppDatabase>
             t.movementDate.isBiggerOrEqualValue(startDate) &
             t.movementDate.isSmallerOrEqualValue(endDate),
       )
-      ..orderBy([
-        (t) => OrderingTerm.desc(t.movementDate),
-      ]);
+      ..orderBy([(t) => OrderingTerm.desc(t.movementDate)]);
 
     if (storeId != null) {
       query.where((t) => t.storeId.equals(storeId));
@@ -851,11 +845,10 @@ class StockMovementsDao extends DatabaseAccessor<AppDatabase>
   // =========================================================
 
   Stream<List<StockMovementDb>> watchAllMovements() {
-    return (select(stockMovements)
-          ..orderBy([
-            (t) => OrderingTerm.desc(t.movementDate),
-            (t) => OrderingTerm.desc(t.id),
-          ]))
+    return (select(stockMovements)..orderBy([
+          (t) => OrderingTerm.desc(t.movementDate),
+          (t) => OrderingTerm.desc(t.id),
+        ]))
         .watch();
   }
 
@@ -863,16 +856,12 @@ class StockMovementsDao extends DatabaseAccessor<AppDatabase>
   // Watch: Product Movements
   // =========================================================
 
-  Stream<List<StockMovementDb>> watchMovementsByProduct(
-    int productId,
-  ) {
+  Stream<List<StockMovementDb>> watchMovementsByProduct(int productId) {
     _validatePositiveId(productId, 'رقم المنتج');
 
     return (select(stockMovements)
           ..where((t) => t.productId.equals(productId))
-          ..orderBy([
-            (t) => OrderingTerm.desc(t.movementDate),
-          ]))
+          ..orderBy([(t) => OrderingTerm.desc(t.movementDate)]))
         .watch();
   }
 
@@ -880,16 +869,12 @@ class StockMovementsDao extends DatabaseAccessor<AppDatabase>
   // Watch: Store Movements
   // =========================================================
 
-  Stream<List<StockMovementDb>> watchMovementsByStore(
-    int storeId,
-  ) {
+  Stream<List<StockMovementDb>> watchMovementsByStore(int storeId) {
     _validatePositiveId(storeId, 'رقم المخزن');
 
     return (select(stockMovements)
           ..where((t) => t.storeId.equals(storeId))
-          ..orderBy([
-            (t) => OrderingTerm.desc(t.movementDate),
-          ]))
+          ..orderBy([(t) => OrderingTerm.desc(t.movementDate)]))
         .watch();
   }
 

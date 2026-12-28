@@ -3,7 +3,7 @@ import 'package:injectable/injectable.dart';
 
 import '../../domain/entities/sync_log.dart';
 import '../../domain/repositories/sync_logs_repository.dart';
-import '../database/sync_logs_local_datasource.dart';
+import '../datasources/sync_logs_local_datasource.dart';
 import '../mappers/sync_logs_mapper.dart';
 
 @LazySingleton(as: SyncLogsRepository)

@@ -1,4 +1,4 @@
-import '../../features/developer/domain/developer.dart';
+import '../../features/developer/domain/repositories/developer.dart';
 import 'package:injectable/injectable.dart';
 
 import '../../features/licensing/domain/repositories/license_repository.dart';

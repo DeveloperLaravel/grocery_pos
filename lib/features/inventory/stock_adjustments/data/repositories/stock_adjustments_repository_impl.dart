@@ -6,7 +6,7 @@ import '../../domain/entities/stock_adjustment_item.dart';
 
 import '../../domain/repositories/stock_adjustments_repository.dart';
 
-import '../database/stock_adjustments_local_datasource.dart';
+import '../datasources/stock_adjustments_local_datasource.dart';
 
 @LazySingleton(as: StockAdjustmentsRepository)
 class StockAdjustmentsRepositoryImpl implements StockAdjustmentsRepository {

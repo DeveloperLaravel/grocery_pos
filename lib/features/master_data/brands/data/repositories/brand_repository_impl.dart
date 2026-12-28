@@ -3,7 +3,7 @@ import 'package:injectable/injectable.dart';
 import '../../domain/entities/brand.dart';
 import '../../domain/repositories/brand_repository.dart';
 
-import '../database/brand_local_repository.dart';
+import '../datasources/brand_local_repository.dart';
 import '../mappers/brand_mapper.dart';
 
 @LazySingleton(as: BrandRepository)

@@ -7,7 +7,7 @@ import '../../domain/entities/return_entity.dart';
 import '../../domain/entities/return_item_entity.dart';
 import '../../domain/repositories/returns_repository.dart';
 
-import '../database/returns_local_data_source.dart';
+import '../datasources/returns_local_data_source.dart';
 import '../mappers/return_mapper.dart';
 import '../mappers/return_item_mapper.dart';
 

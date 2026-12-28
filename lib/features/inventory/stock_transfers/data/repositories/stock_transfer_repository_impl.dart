@@ -5,7 +5,7 @@ import '../../domain/entities/stock_transfer.dart';
 import '../../domain/entities/stock_transfer_item.dart';
 
 import '../../domain/repositories/stock_transfer_repository.dart';
-import '../database/stock_transfers_local_data_source.dart';
+import '../datasources/stock_transfers_local_data_source.dart';
 import '../mappers/stock_transfer_mapper.dart';
 
 @LazySingleton(as: StockTransfersRepository)

@@ -3,7 +3,7 @@ import 'package:injectable/injectable.dart';
 import '../../domain/entities/home_dashboard.dart';
 import '../../domain/repositories/home_repository.dart';
 
-import '../database/home_local_data_source.dart';
+import '../datasources/home_local_data_source.dart';
 import '../mappers/home_dashboard_mapper.dart';
 
 @LazySingleton(as: HomeRepository)

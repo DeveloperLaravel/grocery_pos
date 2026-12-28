@@ -4,9 +4,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../../app/theme/app_colors.dart';
 import '../../domain/entities/customer.dart';
-import '../customer/customer_bloc.dart';
-import '../customer/customer_event.dart';
-import '../customer/customer_state.dart';
+import '../bloc/customer_bloc.dart';
+import '../bloc/customer_event.dart';
+import '../bloc/customer_state.dart';
 
 class CustomerPage extends StatefulWidget {
   const CustomerPage({super.key});

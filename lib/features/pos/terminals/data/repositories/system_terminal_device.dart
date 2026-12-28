@@ -1,38 +1,18 @@
+import 'package:grocery_pos/features/pos/terminals/data/repositories/pos_installation.dart';
+
 import 'dart:io';
-import 'dart:math';
 
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:package_info_plus/package_info_plus.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+
 import 'package:injectable/injectable.dart';
 
 import '../../domain/repositories/terminal_device.dart';
 
 @LazySingleton(as: TerminalDeviceSource)
 class SystemTerminalDevice implements TerminalDeviceSource {
-  final SharedPreferences preferences;
-  SystemTerminalDevice(this.preferences);
-  static const _key = 'pos.installation.id.v1';
-  Future<String>? _pending;
-
-  Future<String> installationId() =>
-      _pending ??= _id().whenComplete(() => _pending = null);
-  Future<String> _id() async {
-    final old = preferences.getString(_key);
-    if (old != null && old.trim().isNotEmpty) return old;
-    final random = Random.secure();
-    final id =
-        'POS-${List.generate(
-          16,
-          (_) => random.nextInt(256).toRadixString(16).padLeft(2, '0'),
-        ).join()}';
-    if (!await preferences.setString(_key, id)) {
-      await preferences.reload();
-      throw StateError('تعذر حفظ معرف التثبيت');
-    }
-    return id;
-  }
-
+  final PosInstallation installation;
+  SystemTerminalDevice(this.installation);
   static String androidName(String name, String model, String manufacturer) {
     if (name.trim().isNotEmpty) return name.trim();
     final product = model.trim();
@@ -103,7 +83,7 @@ class SystemTerminalDevice implements TerminalDeviceSource {
       /* Version is optional. */
     }
     try {
-      id = await installationId();
+      id = await installation.installationId();
     } catch (_) {
       /* Never use an unsaved ID. */
     }

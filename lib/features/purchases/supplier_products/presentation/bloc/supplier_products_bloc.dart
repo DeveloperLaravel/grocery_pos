@@ -5,7 +5,7 @@ import 'package:injectable/injectable.dart';
 
 import '../../domain/entities/supplier_product.dart';
 import '../../domain/usecases/supplier_product_crud_usecases.dart';
-import '../../domain/usecases/supplier_product_history_usecases.dart.dart';
+import '../../domain/usecases/supplier_product_history_usecases.dart';
 import '../../domain/usecases/supplier_product_query_usecases.dart';
 
 import 'supplier_products_event.dart';

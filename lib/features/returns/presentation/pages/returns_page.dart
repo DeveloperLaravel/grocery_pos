@@ -1,797 +1,428 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/material.dart' as flutter;
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:intl/intl.dart';
-
+import 'package:intl/intl.dart' show DateFormat;
 import '../../../../app/di/injection.dart';
 import '../../domain/entities/return_entity.dart';
-import '../../domain/entities/return_item_entity.dart';
 import '../bloc/return_items_bloc.dart';
 import '../bloc/return_items_event.dart';
-import '../bloc/return_items_state.dart';
+import '../bloc/return_editor_bloc.dart';
 import '../bloc/returns_bloc.dart';
 import '../bloc/returns_event.dart';
 import '../bloc/returns_state.dart';
-
-// ============================================================
-// RETURNS PAGE
-// ============================================================
+import '../widgets/return_details.dart';
+import '../widgets/return_editor.dart';
+import '../widgets/return_style.dart';
 
 class ReturnsPage extends StatelessWidget {
   const ReturnsPage({super.key});
-
-  static const Color primary = Color(0xFF087F5B);
-  static const Color secondary = Color(0xFF2B8C83);
-  static const Color gold = Color(0xFFD6A84F);
-  static const Color background = Color(0xFFF5F8F6);
-  static const Color textColor = Color(0xFF26332D);
-
-  static const String font = 'Cairo';
-
-  static TextStyle get defaultStyle => const TextStyle(
-        fontFamily: font,
-      );
-
   @override
-  Widget build(BuildContext context) {
-    return MultiBlocProvider(
-      providers: [
-        BlocProvider(
-          create: (_) =>
-              getIt<ReturnsBloc>()..add(const ReturnsEvent.loadAll()),
-        ),
-        BlocProvider(
-          create: (_) => getIt<ReturnItemsBloc>(),
-        ),
-      ],
-      child: BlocListener<ReturnsBloc, ReturnsState>(
-        listenWhen: (a, b) =>
-            a.errorMessage != b.errorMessage ||
-            a.successMessage != b.successMessage,
-        listener: (context, state) {
-          final message = state.errorMessage ?? state.successMessage;
-          if (message != null) {
-            ScaffoldMessenger.of(context)
-                .showSnackBar(SnackBar(content: Text(message)));
-          }
-        },
-        child: const _ReturnsView(),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => BlocProvider(
+    create: (_) => getIt<ReturnsBloc>()..add(const ReturnsEvent.watchAll()),
+    child: const _ReturnsView(),
+  );
 }
-
-// ============================================================
-// RETURNS VIEW
-// ============================================================
 
 class _ReturnsView extends StatefulWidget {
   const _ReturnsView();
-
   @override
   State<_ReturnsView> createState() => _ReturnsViewState();
 }
 
 class _ReturnsViewState extends State<_ReturnsView> {
-  final TextEditingController _searchController = TextEditingController();
-
-  String _selectedStatus = 'all';
-
+  final search = TextEditingController();
+  String status = 'all';
   @override
   void dispose() {
-    _searchController.dispose();
+    search.dispose();
     super.dispose();
   }
 
+  void reset() {
+    search.clear();
+    setState(() => status = 'all');
+  }
+
+  void notify(String text) => ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(SnackBar(content: Text(text)));
   @override
-  Widget build(BuildContext context) {
-    return Directionality(
-      // استخدام TextDirection الخاص بـ Flutter صراحةً
-      textDirection: flutter.TextDirection.rtl,
-      child: Scaffold(
-        backgroundColor: ReturnsPage.background,
-
-        // ==================================================
-        // APP BAR
-        // ==================================================
-
-        appBar: AppBar(
-          backgroundColor: ReturnsPage.primary,
-          foregroundColor: Colors.white,
-          elevation: 0,
-          centerTitle: false,
-          title: const Text(
-            'إدارة المرتجعات',
-            style: TextStyle(
-              fontFamily: ReturnsPage.font,
-              fontWeight: FontWeight.bold,
-              fontSize: 18,
-            ),
-          ),
-          actions: [
-            IconButton(
-              tooltip: 'تحديث',
-              onPressed: _reload,
-              icon: const Icon(Icons.refresh),
-            ),
-          ],
-        ),
-
-        // ==================================================
-        // BODY
-        // ==================================================
-
-        body: SafeArea(
-          child: Column(
-            children: [
-              _buildHeader(),
-              _buildSearch(),
-              _buildFilters(),
-              Expanded(
-                child: BlocBuilder<ReturnsBloc, ReturnsState>(
-                  builder: (context, state) {
-                    if (state.isLoading && state.returns.isEmpty) {
-                      return const Center(
-                        child: CircularProgressIndicator(
-                          color: ReturnsPage.primary,
-                        ),
-                      );
-                    }
-
-                    if (state.errorMessage != null && state.returns.isEmpty) {
-                      return _buildError(state.errorMessage!);
-                    }
-
-                    final filtered = _filterReturns(state.returns);
-
-                    if (filtered.isEmpty) {
-                      return _buildEmpty();
-                    }
-
-                    return RefreshIndicator(
-                      color: ReturnsPage.primary,
-                      onRefresh: () async {
-                        final bloc = context.read<ReturnsBloc>();
-                        final done = bloc.stream.firstWhere(
-                          (s) => !s.isLoading,
-                          orElse: () => bloc.state,
-                        );
-                        bloc.add(const ReturnsEvent.loadAll());
-                        await done;
-                      },
-                      child: ListView.builder(
-                        physics: const AlwaysScrollableScrollPhysics(),
-                        padding: const EdgeInsets.all(16),
-                        itemCount: filtered.length,
-                        itemBuilder: (context, index) {
-                          final item = filtered[index];
-
-                          return _ReturnCard(
-                            returnData: item,
-                            onTap: () => _showDetails(item),
-                          );
-                        },
-                      ),
-                    );
-                  },
-                ),
-              ),
-            ],
-          ),
-        ),
-
-        // ==================================================
-        // FLOATING ACTION BUTTON
-        // ==================================================
-
-        floatingActionButton: FloatingActionButton.extended(
-          heroTag: 'returns-add',
-          backgroundColor: ReturnsPage.primary,
-          foregroundColor: Colors.white,
-          elevation: 4,
-          onPressed: _showCreateDialog,
-          icon: const Icon(Icons.add),
-          label: const Text(
-            'مرتجع جديد',
-            style: TextStyle(
-              fontFamily: ReturnsPage.font,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  // ==========================================================
-  // RELOAD
-  // ==========================================================
-
-  void _reload() {
-    context.read<ReturnsBloc>().add(
-          const ReturnsEvent.loadAll(),
-        );
-  }
-
-  // ==========================================================
-  // HEADER
-  // ==========================================================
-
-  Widget _buildHeader() {
-    return BlocBuilder<ReturnsBloc, ReturnsState>(
-      builder: (context, state) {
-        final total = state.returns.fold<double>(
-          0,
-          (sum, item) => sum + item.totalAmount,
-        );
-
-        return Container(
-          width: double.infinity,
-          margin: const EdgeInsets.all(16),
-          padding: const EdgeInsets.all(20),
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              begin: Alignment.centerRight,
-              end: Alignment.centerLeft,
-              colors: [
-                ReturnsPage.primary,
-                ReturnsPage.secondary,
-              ],
-            ),
-            borderRadius: BorderRadius.circular(20),
-            boxShadow: [
-              BoxShadow(
-                // ignore: deprecated_member_use
-                color: ReturnsPage.primary.withOpacity(.16),
-                blurRadius: 14,
-                offset: const Offset(0, 5),
-              ),
-            ],
-          ),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'إجمالي المرتجعات',
-                      style: TextStyle(
-                        color: Colors.white70,
-                        fontFamily: ReturnsPage.font,
-                        fontSize: 13,
-                      ),
-                    ),
-                    const SizedBox(height: 7),
-                    Directionality(
-                      textDirection: flutter.TextDirection.ltr,
-                      child: Align(
-                        alignment: Alignment.centerRight,
-                        child: Text(
-                          '${_money(total)} د.ل',
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 25,
-                            fontWeight: FontWeight.bold,
-                            fontFamily: ReturnsPage.font,
+  Widget build(BuildContext context) => Scaffold(
+    body: SafeArea(
+      child: BlocConsumer<ReturnsBloc, ReturnsState>(
+        listenWhen: (a, b) =>
+            a.errorMessage != b.errorMessage ||
+            a.successMessage != b.successMessage,
+        listener: (ctx, s) {
+          final message = s.errorMessage ?? s.successMessage;
+          if (message != null) {
+            notify(message);
+            if (s.successMessage != null) {
+              ctx.read<ReturnsBloc>().add(const ReturnsEvent.clearMessage());
+            }
+          }
+        },
+        builder: (ctx, s) {
+          final busy = s.isDeleting || s.isSaving || s.isProcessing;
+          final q = search.text.trim().toLowerCase();
+          final rows = s.returns
+              .where(
+                (r) =>
+                    (status == 'all' || status == r.status) &&
+                    (r.returnNumber.toLowerCase().contains(q) ||
+                        r.saleId.toString() == q),
+              )
+              .toList();
+          return Align(
+            alignment: Alignment.topCenter,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 1350),
+              child: CustomScrollView(
+                slivers: [
+                  SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 6),
+                    sliver: SliverToBoxAdapter(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Wrap(
+                            alignment: WrapAlignment.spaceBetween,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            spacing: 8,
+                            runSpacing: 8,
+                            children: [
+                              Text(
+                                'إدارة المرتجعات',
+                                style: Theme.of(ctx).textTheme.headlineSmall
+                                    ?.copyWith(fontWeight: FontWeight.bold),
+                              ),
+                              Wrap(
+                                children: [
+                                  IconButton(
+                                    tooltip: 'تحديث',
+                                    onPressed: busy
+                                        ? null
+                                        : () => ctx.read<ReturnsBloc>().add(
+                                            const ReturnsEvent.loadAll(),
+                                          ),
+                                    icon: const Icon(Icons.refresh),
+                                  ),
+                                  FilledButton.icon(
+                                    style: primaryAction,
+                                    onPressed: busy ? null : _create,
+                                    icon: const Icon(Icons.add),
+                                    label: const Text('مرتجع جديد'),
+                                  ),
+                                ],
+                              ),
+                            ],
                           ),
-                        ),
+                          const SizedBox(height: 14),
+                          const _Stats(),
+                          const SizedBox(height: 16),
+                          TextField(
+                            controller: search,
+                            onChanged: (_) => setState(() {}),
+                            decoration: InputDecoration(
+                              hintText: 'رقم المرتجع أو معرّف البيع',
+                              prefixIcon: const Icon(Icons.search),
+                              suffixIcon: q.isEmpty
+                                  ? null
+                                  : IconButton(
+                                      tooltip: 'مسح',
+                                      onPressed: reset,
+                                      icon: const Icon(Icons.clear),
+                                    ),
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 4,
+                            children: [
+                              for (final f in statuses.entries)
+                                ChoiceChip(
+                                  label: Text(f.value),
+                                  selected: f.key == status,
+                                  onSelected: (_) =>
+                                      setState(() => status = f.key),
+                                ),
+                            ],
+                          ),
+                          if (s.isLoading || busy)
+                            const LinearProgressIndicator(),
+                          if (!s.isLoading && rows.isEmpty)
+                            Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 34),
+                              child: Column(
+                                children: [
+                                  Icon(
+                                    Icons.assignment_return_outlined,
+                                    size: 50,
+                                    color: brand(ctx),
+                                  ),
+                                  const SizedBox(height: 10),
+                                  Text(
+                                    s.errorMessage ??
+                                        (s.returns.isEmpty
+                                            ? 'لا توجد مرتجعات بعد'
+                                            : 'لا توجد نتائج مطابقة'),
+                                  ),
+                                  if (q.isNotEmpty || status != 'all')
+                                    TextButton(
+                                      onPressed: reset,
+                                      child: const Text('عرض الكل'),
+                                    ),
+                                ],
+                              ),
+                            ),
+                        ],
                       ),
                     ),
-                    const SizedBox(height: 8),
-                    Text(
-                      '${state.returns.length} مرتجع',
-                      style: const TextStyle(
-                        color: Colors.white70,
-                        fontFamily: ReturnsPage.font,
-                        fontSize: 12,
-                      ),
+                  ),
+                  SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+                    sliver: SliverList(
+                      delegate: SliverChildBuilderDelegate((ctx, i) {
+                        final r = rows[i];
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: 10),
+                          child: ReturnPanel(
+                            child: ListTile(
+                              contentPadding: EdgeInsets.zero,
+                              onTap: busy ? null : () => _details(r),
+                              title: Text(
+                                r.returnNumber,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              subtitle: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'بيع #${r.saleId} • ${DateFormat('dd/MM/yyyy HH:mm').format(r.createdAt.toLocal())}',
+                                  ),
+                                  Wrap(
+                                    spacing: 14,
+                                    children: [
+                                      Text(
+                                        statuses[r.status] ?? r.status,
+                                        style: TextStyle(
+                                          color: r.status == 'confirmed'
+                                              ? brand(ctx)
+                                              : r.status == 'cancelled'
+                                              ? Theme.of(ctx).colorScheme.error
+                                              : null,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
+                                      Text(money(r.totalAmount)),
+                                      if (r.status == 'confirmed' &&
+                                          r.remainingRefundAmount > 0)
+                                        Text(
+                                          'للزبون ${money(r.remainingRefundAmount)}',
+                                        ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                              trailing: const Icon(Icons.chevron_left),
+                            ),
+                          ),
+                        );
+                      }, childCount: rows.length),
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
-              Container(
-                width: 60,
-                height: 60,
-                decoration: BoxDecoration(
-                  // ignore: deprecated_member_use
-                  color: Colors.white.withOpacity(.15),
-                  borderRadius: BorderRadius.circular(17),
-                ),
-                child: const Icon(
-                  Icons.assignment_return,
-                  color: Colors.white,
-                  size: 33,
-                ),
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
-  // ==========================================================
-  // SEARCH
-  // ==========================================================
-
-  Widget _buildSearch() {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: TextField(
-        controller: _searchController,
-        textDirection: flutter.TextDirection.rtl,
-        onChanged: (_) => setState(() {}),
-        style: const TextStyle(
-          fontFamily: ReturnsPage.font,
-          fontSize: 14,
-        ),
-        decoration: InputDecoration(
-          hintText: 'ابحث برقم المرتجع...',
-          hintStyle: const TextStyle(
-            fontFamily: ReturnsPage.font,
-            fontSize: 13,
-          ),
-          prefixIcon: const Icon(
-            Icons.search,
-            color: ReturnsPage.primary,
-          ),
-          suffixIcon: _searchController.text.isEmpty
-              ? null
-              : IconButton(
-                  onPressed: () {
-                    _searchController.clear();
-                    setState(() {});
-                  },
-                  icon: const Icon(Icons.close),
-                ),
-          filled: true,
-          fillColor: Colors.white,
-          contentPadding: const EdgeInsets.symmetric(
-            vertical: 15,
-            horizontal: 15,
-          ),
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(15),
-            borderSide: BorderSide.none,
-          ),
-          enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(15),
-            borderSide: BorderSide(
-              color: Colors.grey.shade200,
-            ),
-          ),
-          focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(15),
-            borderSide: const BorderSide(
-              color: ReturnsPage.primary,
-              width: 1.4,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  // ==========================================================
-  // FILTERS
-  // ==========================================================
-
-  Widget _buildFilters() {
-    const filters = [
-      ('all', 'الكل', Icons.list_alt),
-      ('draft', 'مسودة', Icons.edit_note),
-      ('confirmed', 'مؤكد', Icons.check_circle_outline),
-      ('cancelled', 'ملغي', Icons.cancel_outlined),
-    ];
-
-    return SizedBox(
-      height: 65,
-      child: ListView(
-        padding: const EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: 10,
-        ),
-        scrollDirection: Axis.horizontal,
-        children: filters.map((filter) {
-          final selected = _selectedStatus == filter.$1;
-
-          return Padding(
-            padding: const EdgeInsets.only(left: 8),
-            child: ChoiceChip(
-              avatar: Icon(
-                filter.$3,
-                size: 17,
-                color: selected ? Colors.white : ReturnsPage.primary,
-              ),
-              label: Text(
-                filter.$2,
-                style: TextStyle(
-                  fontFamily: ReturnsPage.font,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: selected ? Colors.white : ReturnsPage.textColor,
-                ),
-              ),
-              selected: selected,
-              selectedColor: ReturnsPage.primary,
-              backgroundColor: Colors.white,
-              showCheckmark: false,
-              side: BorderSide(
-                color: selected ? ReturnsPage.primary : Colors.grey.shade200,
-              ),
-              onSelected: (_) {
-                setState(() {
-                  _selectedStatus = filter.$1;
-                });
-              },
             ),
           );
-        }).toList(),
+        },
+      ),
+    ),
+  );
+  Future<void> _create() async {
+    final id = await showDialog<int>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => BlocProvider(
+        create: (_) =>
+            getIt<ReturnEditorBloc>()..add(const ReturnEditorEvent.recent()),
+        child: const ReturnEditor(),
       ),
     );
+    if (!mounted || id == null) return;
+    reset();
+    notify('تم حفظ المسودة. افتحها لمراجعة البنود وتأكيد الإرجاع.');
   }
 
-  // ==========================================================
-  // FILTER RETURNS
-  // ==========================================================
-
-  List<ReturnEntity> _filterReturns(
-    List<ReturnEntity> returns,
-  ) {
-    var result = returns;
-
-    if (_selectedStatus != 'all') {
-      result = result.where((item) {
-        return item.status.toLowerCase() == _selectedStatus;
-      }).toList();
+  Future<void> _details(ReturnEntity item) async {
+    final action = await showModalBottomSheet<String>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      constraints: BoxConstraints(
+        maxWidth: 660,
+        maxHeight: MediaQuery.sizeOf(context).height * 0.9,
+      ),
+      builder: (_) => BlocProvider(
+        create: (_) =>
+            getIt<ReturnItemsBloc>()
+              ..add(ReturnItemsEvent.loadByReturnId(returnId: item.id)),
+        child: ReturnDetails(item: item),
+      ),
+    );
+    if (!mounted || action == null) return;
+    switch (action) {
+      case 'refund':
+        await _recordPayment(item);
+        break;
+      case 'confirm':
+        await _confirmReturn(item);
+        break;
+      case 'cancel':
+        await _cancelReturn(item);
+        break;
+      case 'delete':
+        await _deleteDraft(item);
+        break;
     }
-
-    final query = _searchController.text.trim().toLowerCase();
-
-    if (query.isNotEmpty) {
-      result = result.where((item) {
-        return item.returnNumber.toLowerCase().contains(query);
-      }).toList();
-    }
-
-    return result;
   }
-
-  // ==========================================================
-  // EMPTY STATE
-  // ==========================================================
-
-  Widget _buildEmpty() {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Container(
-              width: 100,
-              height: 100,
-              decoration: BoxDecoration(
-                // ignore: deprecated_member_use
-                color: ReturnsPage.primary.withOpacity(.08),
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(
-                Icons.assignment_return_outlined,
-                size: 52,
-                color: ReturnsPage.primary,
-              ),
-            ),
-            const SizedBox(height: 18),
-            const Text(
-              'لا توجد مرتجعات',
-              style: TextStyle(
-                fontFamily: ReturnsPage.font,
-                fontWeight: FontWeight.bold,
-                fontSize: 18,
-                color: ReturnsPage.textColor,
-              ),
-            ),
-            const SizedBox(height: 7),
-            Text(
-              'ستظهر المرتجعات المسجلة هنا',
-              style: TextStyle(
-                color: Colors.grey.shade600,
-                fontFamily: ReturnsPage.font,
-                fontSize: 13,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  // ==========================================================
-  // ERROR STATE
-  // ==========================================================
-
-  Widget _buildError(String message) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Icon(
-              Icons.error_outline,
-              color: Colors.red,
-              size: 55,
-            ),
-            const SizedBox(height: 15),
-            Text(
-              message,
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontFamily: ReturnsPage.font,
-              ),
-            ),
-            const SizedBox(height: 18),
-            ElevatedButton.icon(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: ReturnsPage.primary,
-                foregroundColor: Colors.white,
-              ),
-              onPressed: _reload,
-              icon: const Icon(Icons.refresh),
-              label: const Text(
-                'إعادة المحاولة',
-                style: TextStyle(fontFamily: ReturnsPage.font),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  // ==========================================================
-  // RETURN DETAILS
-  // ==========================================================
 
   Future<void> _recordPayment(ReturnEntity item) async {
     var amount = item.remainingRefundAmount.toStringAsFixed(3);
     var method = 'cash';
-    var key = '';
+    var key = 'REF-${item.id}-${DateTime.now().microsecondsSinceEpoch}';
     var shift = '';
     final form = GlobalKey<FormState>();
     final ok = await showDialog<bool>(
       context: context,
       builder: (dialog) => StatefulBuilder(
-          builder: (_, refresh) => AlertDialog(
-                title: const Text('تسجيل مبلغ تم ردّه فعلياً'),
-                content: SingleChildScrollView(
-                    child: Form(
-                        key: form,
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Text(
-                                'التسجيل محلي فقط ولا يحوّل أموالاً إلى البطاقة أو البنك.'),
-                            TextFormField(
-                                initialValue: amount,
-                                decoration: const InputDecoration(
-                                    labelText: 'المبلغ بالدينار'),
-                                keyboardType:
-                                    const TextInputType.numberWithOptions(
-                                        decimal: true),
-                                onChanged: (value) => amount = value.trim(),
-                                validator: (_) {
-                                  final value = double.tryParse(amount);
-                                  return value == null ||
-                                          !value.isFinite ||
-                                          value <= 0 ||
-                                          value >
-                                              item.remainingRefundAmount +
-                                                  0.000001 ||
-                                          (value * 1000 -
-                                                      (value * 1000).round())
-                                                  .abs() >
-                                              0.000001
-                                      ? 'راجع المبلغ حتى ثلاث منازل'
-                                      : null;
-                                }),
-                            DropdownButton<String>(
-                                value: method,
-                                isExpanded: true,
-                                items: const [
-                                  DropdownMenuItem(
-                                      value: 'cash', child: Text('نقدي')),
-                                  DropdownMenuItem(
-                                      value: 'card', child: Text('بطاقة')),
-                                  DropdownMenuItem(
-                                      value: 'bank_transfer',
-                                      child: Text('تحويل مصرفي')),
-                                ],
-                                onChanged: (value) =>
-                                    refresh(() => method = value ?? method)),
-                            TextFormField(
-                                decoration: const InputDecoration(
-                                    labelText: 'مرجع عملية الاسترداد الفريد'),
-                                maxLength: 100,
-                                onChanged: (value) => key = value.trim(),
-                                validator: (_) =>
-                                    key.isEmpty ? 'أدخل مرجع العملية' : null),
-                            if (method == 'cash')
-                              TextFormField(
-                                  initialValue: shift,
-                                  keyboardType: TextInputType.number,
-                                  decoration: const InputDecoration(
-                                      labelText: 'معرّف الوردية المفتوحة'),
-                                  onChanged: (value) => shift = value.trim(),
-                                  validator: (_) =>
-                                      (int.tryParse(shift) ?? 0) < 1
-                                          ? 'حدد الوردية'
-                                          : null),
-                          ],
-                        ))),
-                actions: [
-                  TextButton(
-                      onPressed: () => Navigator.pop(dialog, false),
-                      child: const Text('إلغاء')),
-                  FilledButton(
-                      onPressed: () {
-                        if (form.currentState!.validate()) {
-                          Navigator.pop(dialog, true);
-                        }
-                      },
-                      child: const Text('تسجيل الاسترداد')),
+        builder: (_, refresh) => AlertDialog(
+          title: const Text('تسجيل مبلغ تم ردّه فعلياً'),
+          content: SingleChildScrollView(
+            child: Form(
+              key: form,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Text(
+                    'التسجيل محلي فقط ولا يحوّل أموالاً إلى البطاقة أو البنك.',
+                  ),
+                  TextFormField(
+                    initialValue: amount,
+                    decoration: const InputDecoration(
+                      labelText: 'المبلغ بالدينار',
+                    ),
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    onChanged: (value) => amount = value.trim(),
+                    validator: (_) {
+                      final value = double.tryParse(amount);
+                      return value == null ||
+                              !value.isFinite ||
+                              value <= 0 ||
+                              value > item.remainingRefundAmount + 0.000001 ||
+                              (value * 1000 - (value * 1000).round()).abs() >
+                                  0.000001
+                          ? 'راجع المبلغ حتى ثلاث منازل'
+                          : null;
+                    },
+                  ),
+                  DropdownButton<String>(
+                    value: method,
+                    isExpanded: true,
+                    items: const [
+                      DropdownMenuItem(value: 'cash', child: Text('نقدي')),
+                      DropdownMenuItem(value: 'card', child: Text('بطاقة')),
+                      DropdownMenuItem(
+                        value: 'bank_transfer',
+                        child: Text('تحويل مصرفي'),
+                      ),
+                    ],
+                    onChanged: (value) =>
+                        refresh(() => method = value ?? method),
+                  ),
+                  TextFormField(
+                    initialValue: key,
+                    decoration: const InputDecoration(
+                      labelText: 'مرجع عملية الاسترداد الفريد',
+                    ),
+                    maxLength: 100,
+                    onChanged: (value) => key = value.trim(),
+                    validator: (_) => key.isEmpty ? 'أدخل مرجع العملية' : null,
+                  ),
+                  if (method == 'cash')
+                    TextFormField(
+                      initialValue: shift,
+                      keyboardType: TextInputType.number,
+                      decoration: const InputDecoration(
+                        labelText: 'معرّف الوردية المفتوحة',
+                      ),
+                      onChanged: (value) => shift = value.trim(),
+                      validator: (_) =>
+                          (int.tryParse(shift) ?? 0) < 1 ? 'حدد الوردية' : null,
+                    ),
                 ],
-              )),
-    );
-    if (!mounted || ok != true) return;
-    context.read<ReturnsBloc>().add(ReturnsEvent.recordRefund(
-          returnId: item.id,
-          amount: double.parse(amount),
-          method: method,
-          operationKey: key,
-          shiftId: method == 'cash' ? int.parse(shift) : null,
-          expectedRefundedMillimes: (item.refundedAmount * 1000).round(),
-        ));
-  }
-
-  void _showDetails(ReturnEntity item) {
-    final bloc = context.read<ReturnItemsBloc>();
-
-    bloc.add(
-      ReturnItemsEvent.loadByReturnId(
-        returnId: item.id,
-      ),
-    );
-
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: ReturnsPage.background,
-      useSafeArea: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(22),
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialog, false),
+              child: const Text('إلغاء'),
+            ),
+            FilledButton(
+              onPressed: () {
+                if (form.currentState!.validate()) {
+                  Navigator.pop(dialog, true);
+                }
+              },
+              child: const Text('تسجيل الاسترداد'),
+            ),
+          ],
         ),
       ),
-      builder: (sheetContext) {
-        return BlocProvider.value(
-          value: bloc,
-          child: _ReturnDetailsSheet(
-            returnData: item,
-            onRefund: () {
-              Navigator.pop(sheetContext);
-              _recordPayment(item);
-            },
-            onConfirm: () {
-              Navigator.pop(sheetContext);
-              _confirmReturn(item);
-            },
-            onCancel: () {
-              Navigator.pop(sheetContext);
-              _cancelReturn(item);
-            },
-            onDelete: () {
-              Navigator.pop(sheetContext);
-              _deleteDraft(item);
-            },
-          ),
-        );
-      },
     );
-  }
-
-  // ==========================================================
-  // CREATE RETURN
-  // ==========================================================
-
-  Future<void> _showCreateDialog() async {
-    var invoice = '';
-    var number = '';
-    var disposition = 'inspection';
-    final form = GlobalKey<FormState>();
-    final ok = await showDialog<bool>(
-        context: context,
-        builder: (dialog) => StatefulBuilder(
-            builder: (_, refresh) => AlertDialog(
-                  title: const Text('مسودة إرجاع كامل الفاتورة'),
-                  content: SingleChildScrollView(
-                      child: Form(
-                          key: form,
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              TextFormField(
-                                  decoration: const InputDecoration(
-                                      labelText: 'رقم فاتورة البيع'),
-                                  onChanged: (v) => invoice = v.trim(),
-                                  validator: (_) =>
-                                      invoice.isEmpty ? 'مطلوب' : null),
-                              TextFormField(
-                                  decoration: const InputDecoration(
-                                      labelText: 'رقم المرتجع الجديد'),
-                                  maxLength: 50,
-                                  onChanged: (v) => number = v.trim(),
-                                  validator: (_) =>
-                                      number.isEmpty ? 'مطلوب' : null),
-                              DropdownButton<String>(
-                                  value: disposition,
-                                  isExpanded: true,
-                                  items: const [
-                                    DropdownMenuItem(
-                                        value: 'inspection',
-                                        child: Text('للفحص دون زيادة المتاح')),
-                                    DropdownMenuItem(
-                                        value: 'restock',
-                                        child: Text('إرجاع كل البنود للمخزن')),
-                                  ],
-                                  onChanged: (v) => refresh(
-                                      () => disposition = v ?? disposition)),
-                              const Text(
-                                  'راجع البنود قبل التأكيد. إنشاء المسودة لا يغيّر المخزون.'),
-                            ],
-                          ))),
-                  actions: [
-                    TextButton(
-                        onPressed: () => Navigator.pop(dialog, false),
-                        child: const Text('إلغاء')),
-                    FilledButton(
-                        onPressed: () {
-                          if (form.currentState!.validate()) {
-                            Navigator.pop(dialog, true);
-                          }
-                        },
-                        child: const Text('حفظ المسودة')),
-                  ],
-                )));
-    if (mounted && ok == true) {
-      context
-          .read<ReturnsBloc>()
-          .add(ReturnsEvent.draftInvoice(invoice, number, disposition));
-    }
+    if (!mounted || ok != true) return;
+    context.read<ReturnsBloc>().add(
+      ReturnsEvent.recordRefund(
+        returnId: item.id,
+        amount: double.parse(amount),
+        method: method,
+        operationKey: key,
+        shiftId: method == 'cash' ? int.parse(shift) : null,
+        expectedRefundedMillimes: (item.refundedAmount * 1000).round(),
+      ),
+    );
   }
 
   Future<int?> _operatorId() async {
     int? id;
     return showDialog<int>(
-        context: context,
-        builder: (dialog) => AlertDialog(
-              title: const Text('معرّف الموظف المنفّذ'),
-              content: TextField(
-                  keyboardType: TextInputType.number,
-                  onChanged: (text) => id = int.tryParse(text.trim())),
-              actions: [
-                TextButton(
-                    onPressed: () => Navigator.pop(dialog),
-                    child: const Text('إلغاء')),
-                FilledButton(
-                    onPressed: () {
-                      if ((id ?? 0) > 0) Navigator.pop(dialog, id);
-                    },
-                    child: const Text('تأكيد')),
-              ],
-            ));
+      context: context,
+      builder: (dialog) => AlertDialog(
+        scrollable: true,
+        title: const Text('معرّف الموظف المنفّذ'),
+        content: TextField(
+          keyboardType: TextInputType.number,
+          onChanged: (text) => id = int.tryParse(text.trim()),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialog),
+            child: const Text('إلغاء'),
+          ),
+          FilledButton(
+            onPressed: () {
+              if ((id ?? 0) > 0) Navigator.pop(dialog, id);
+            },
+            child: const Text('تأكيد'),
+          ),
+        ],
+      ),
+    );
   }
 
   // ==========================================================
@@ -801,9 +432,10 @@ class _ReturnsViewState extends State<_ReturnsView> {
   Future<void> _confirmReturn(ReturnEntity item) async {
     final confirmed = await _askConfirmation(
       title: 'تأكيد المرتجع',
-      message: 'هل تريد تأكيد هذا المرتجع؟',
+      message:
+          'اعتماد ${money(item.totalAmount)} وتحديث المخزون ودين الفاتورة؟ سيبقى دفع المستحق للزبون خطوة منفصلة.',
       confirmText: 'تأكيد',
-      color: ReturnsPage.primary,
+      color: brand(context),
     );
 
     if (!confirmed || !mounted) return;
@@ -811,11 +443,8 @@ class _ReturnsViewState extends State<_ReturnsView> {
     final operatorId = await _operatorId();
     if (!mounted || operatorId == null) return;
     context.read<ReturnsBloc>().add(
-          ReturnsEvent.confirm(
-            returnId: item.id,
-            confirmedBy: operatorId,
-          ),
-        );
+      ReturnsEvent.confirm(returnId: item.id, confirmedBy: operatorId),
+    );
   }
 
   // ==========================================================
@@ -835,11 +464,8 @@ class _ReturnsViewState extends State<_ReturnsView> {
     final operatorId = await _operatorId();
     if (!mounted || operatorId == null) return;
     context.read<ReturnsBloc>().add(
-          ReturnsEvent.cancel(
-            returnId: item.id,
-            cancelledBy: operatorId,
-          ),
-        );
+      ReturnsEvent.cancel(returnId: item.id, cancelledBy: operatorId),
+    );
   }
 
   // ==========================================================
@@ -857,10 +483,8 @@ class _ReturnsViewState extends State<_ReturnsView> {
     if (!confirmed || !mounted) return;
 
     context.read<ReturnsBloc>().add(
-          ReturnsEvent.deleteDraft(
-            returnId: item.id,
-          ),
-        );
+      ReturnsEvent.deleteDraft(returnId: item.id),
+    );
   }
 
   // ==========================================================
@@ -872,770 +496,109 @@ class _ReturnsViewState extends State<_ReturnsView> {
     required String message,
     required String confirmText,
     required Color color,
-  }) async {
-    final result = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) {
-        return AlertDialog(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(18),
-          ),
-          title: Text(
-            title,
-            style: const TextStyle(
-              fontFamily: ReturnsPage.font,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          content: Text(
-            message,
-            style: const TextStyle(
-              fontFamily: ReturnsPage.font,
-              fontSize: 14,
-            ),
-          ),
+  }) async =>
+      await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          scrollable: true,
+          title: Text(title),
+          content: Text(message),
           actions: [
             TextButton(
-              onPressed: () {
-                Navigator.pop(dialogContext, false);
-              },
-              child: const Text(
-                'رجوع',
-                style: TextStyle(
-                  fontFamily: ReturnsPage.font,
-                  color: Colors.grey,
-                ),
-              ),
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('رجوع'),
             ),
-            ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: color,
-                foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10),
-                ),
-              ),
-              onPressed: () {
-                Navigator.pop(dialogContext, true);
-              },
-              child: Text(
-                confirmText,
-                style: const TextStyle(
-                  fontFamily: ReturnsPage.font,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: Text(confirmText, style: TextStyle(color: color)),
             ),
           ],
-        );
-      },
-    );
-
-    return result ?? false;
-  }
-
-  // ==========================================================
-  // HELPERS
-  // ==========================================================
-
-  String _money(double value) {
-    return NumberFormat('#,##0.00', 'en').format(value);
-  }
+        ),
+      ) ??
+      false;
 }
 
-// ============================================================
-// RETURN CARD
-// ============================================================
-
-class _ReturnCard extends StatelessWidget {
-  final ReturnEntity returnData;
-  final VoidCallback onTap;
-
-  const _ReturnCard({
-    required this.returnData,
-    required this.onTap,
-  });
-
+class _Stats extends StatelessWidget {
+  const _Stats();
   @override
-  Widget build(BuildContext context) {
-    final status = returnData.status.toLowerCase();
-    final color = _statusColor(status);
-
-    return Card(
-      margin: const EdgeInsets.only(bottom: 13),
-      color: Colors.white,
-      elevation: 1,
-      // ignore: deprecated_member_use
-      shadowColor: Colors.black.withOpacity(.04),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(17),
-        side: BorderSide(
-          color: Colors.grey.shade100,
-        ),
-      ),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(17),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(15),
-          child: Column(
-            children: [
-              // ============================================
-              // TOP SECTION
-              // ============================================
-
-              Row(
+  Widget build(BuildContext context) =>
+      BlocSelector<ReturnsBloc, ReturnsState, List<ReturnEntity>>(
+        selector: (s) => s.returns,
+        builder: (ctx, list) {
+          final confirmed = list.where((x) => x.status == 'confirmed');
+          final data = [
+            (
+              'إجمالي المؤكد',
+              money(
+                confirmed.fold<int>(
+                      0,
+                      (a, r) => a + (r.totalAmount * 1000).round(),
+                    ) /
+                    1000,
+              ),
+              Icons.receipt_long_outlined,
+            ),
+            (
+              'متبقي للزبائن',
+              money(
+                confirmed.fold<int>(
+                      0,
+                      (a, r) => a + (r.remainingRefundAmount * 1000).round(),
+                    ) /
+                    1000,
+              ),
+              Icons.payments_outlined,
+            ),
+            ('مؤكد', '${confirmed.length}', Icons.task_alt),
+            (
+              'مسودة',
+              '${list.where((x) => x.status == 'draft').length}',
+              Icons.edit_note,
+            ),
+          ];
+          return LayoutBuilder(
+            builder: (ctx, b) {
+              final n = b.maxWidth > 840
+                  ? 4
+                  : b.maxWidth > 300
+                  ? 2
+                  : 1;
+              return Wrap(
+                spacing: 10,
+                runSpacing: 10,
                 children: [
-                  Container(
-                    width: 45,
-                    height: 45,
-                    decoration: BoxDecoration(
-                      // ignore: deprecated_member_use
-                      color: ReturnsPage.primary.withOpacity(.09),
-                      borderRadius: BorderRadius.circular(13),
-                    ),
-                    child: const Icon(
-                      Icons.assignment_return,
-                      color: ReturnsPage.primary,
-                      size: 24,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Directionality(
-                          textDirection: flutter.TextDirection.ltr,
-                          child: Align(
-                            alignment: Alignment.centerRight,
-                            child: Text(
-                              returnData.returnNumber,
-                              style: const TextStyle(
-                                fontWeight: FontWeight.bold,
-                                fontSize: 14,
-                                fontFamily: ReturnsPage.font,
-                                color: ReturnsPage.textColor,
+                  for (final d in data)
+                    SizedBox(
+                      width: (b.maxWidth - 10 * (n - 1)) / n,
+                      child: ReturnPanel(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Icon(d.$3, color: brand(ctx), size: 19),
+                                const SizedBox(width: 6),
+                                Expanded(child: Text(d.$1)),
+                              ],
+                            ),
+                            const SizedBox(height: 8),
+                            AnimatedSwitcher(
+                              duration: motion(ctx),
+                              child: Text(
+                                d.$2,
+                                key: ValueKey(d.$2),
+                                style: Theme.of(ctx).textTheme.titleMedium
+                                    ?.copyWith(fontWeight: FontWeight.bold),
                               ),
                             ),
-                          ),
+                          ],
                         ),
-                        const SizedBox(height: 4),
-                        Text(
-                          'فاتورة بيع رقم: ${returnData.saleId}',
-                          style: TextStyle(
-                            color: Colors.grey.shade600,
-                            fontSize: 12,
-                            fontFamily: ReturnsPage.font,
-                          ),
-                        ),
-                      ],
+                      ),
                     ),
-                  ),
-                  _StatusBadge(
-                    status: status,
-                    color: color,
-                  ),
                 ],
-              ),
-
-              const Divider(height: 25),
-
-              // ============================================
-              // AMOUNT
-              // ============================================
-
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    'قيمة المرتجع',
-                    style: TextStyle(
-                      color: Colors.grey.shade600,
-                      fontFamily: ReturnsPage.font,
-                      fontSize: 13,
-                    ),
-                  ),
-                  Directionality(
-                    textDirection: flutter.TextDirection.ltr,
-                    child: Text(
-                      '${NumberFormat('#,##0.00', 'en').format(returnData.totalAmount)} د.ل',
-                      style: const TextStyle(
-                        color: ReturnsPage.primary,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 16,
-                        fontFamily: ReturnsPage.font,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-
-              const SizedBox(height: 13),
-
-              // ============================================
-              // DATE AND DETAILS
-              // ============================================
-
-              Row(
-                children: [
-                  Icon(
-                    Icons.calendar_today_outlined,
-                    size: 15,
-                    color: Colors.grey.shade500,
-                  ),
-                  const SizedBox(width: 7),
-                  Directionality(
-                    textDirection: flutter.TextDirection.ltr,
-                    child: Text(
-                      _dateText(returnData),
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: Colors.grey.shade600,
-                        fontFamily: ReturnsPage.font,
-                      ),
-                    ),
-                  ),
-                  const Spacer(),
-                  const Text(
-                    'التفاصيل',
-                    style: TextStyle(
-                      color: ReturnsPage.primary,
-                      fontWeight: FontWeight.bold,
-                      fontFamily: ReturnsPage.font,
-                      fontSize: 12,
-                    ),
-                  ),
-                  const Icon(
-                    Icons.chevron_left,
-                    color: ReturnsPage.primary,
-                    size: 20,
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  // ==========================================================
-  // STATUS COLOR
-  // ==========================================================
-
-  static Color _statusColor(String status) {
-    switch (status) {
-      case 'confirmed':
-        return Colors.green;
-
-      case 'cancelled':
-        return Colors.red;
-
-      case 'draft':
-        return Colors.orange;
-
-      default:
-        return Colors.blueGrey;
-    }
-  }
-
-  // ==========================================================
-  // DATE FORMAT
-  // ==========================================================
-
-  static String _dateText(ReturnEntity item) {
-    return DateFormat('yyyy/MM/dd', 'en').format(
-      item.createdAt,
-    );
-  }
-}
-
-// ============================================================
-// STATUS BADGE
-// ============================================================
-
-class _StatusBadge extends StatelessWidget {
-  final String status;
-  final Color color;
-
-  const _StatusBadge({
-    required this.status,
-    required this.color,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 11,
-        vertical: 6,
-      ),
-      decoration: BoxDecoration(
-        // ignore: deprecated_member_use
-        color: color.withOpacity(.10),
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Text(
-        _label,
-        style: TextStyle(
-          color: color,
-          fontSize: 11,
-          fontWeight: FontWeight.bold,
-          fontFamily: ReturnsPage.font,
-        ),
-      ),
-    );
-  }
-
-  String get _label {
-    switch (status) {
-      case 'confirmed':
-        return 'مؤكد';
-
-      case 'cancelled':
-        return 'ملغي';
-
-      case 'draft':
-        return 'مسودة';
-
-      default:
-        return status;
-    }
-  }
-}
-
-// ============================================================
-// RETURN DETAILS SHEET
-// ============================================================
-
-class _ReturnDetailsSheet extends StatelessWidget {
-  final ReturnEntity returnData;
-
-  final VoidCallback onRefund;
-  final VoidCallback onConfirm;
-  final VoidCallback onCancel;
-  final VoidCallback onDelete;
-
-  const _ReturnDetailsSheet({
-    required this.returnData,
-    required this.onRefund,
-    required this.onConfirm,
-    required this.onCancel,
-    required this.onDelete,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Directionality(
-      textDirection: flutter.TextDirection.rtl,
-      child: DraggableScrollableSheet(
-        expand: false,
-        initialChildSize: .85,
-        minChildSize: .5,
-        maxChildSize: .95,
-        builder: (context, scrollController) {
-          return Column(
-            children: [
-              // ============================================
-              // HANDLE
-              // ============================================
-
-              const SizedBox(height: 10),
-
-              Container(
-                width: 42,
-                height: 5,
-                decoration: BoxDecoration(
-                  color: Colors.grey.shade400,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-              ),
-
-              // ============================================
-              // HEADER
-              // ============================================
-
-              Padding(
-                padding: const EdgeInsets.all(17),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 42,
-                      height: 42,
-                      decoration: BoxDecoration(
-                        // ignore: deprecated_member_use
-                        color: ReturnsPage.primary.withOpacity(.09),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: const Icon(
-                        Icons.assignment_return,
-                        color: ReturnsPage.primary,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Text(
-                            'تفاصيل المرتجع',
-                            style: TextStyle(
-                              fontFamily: ReturnsPage.font,
-                              fontSize: 12,
-                              color: Colors.grey,
-                            ),
-                          ),
-                          const SizedBox(height: 3),
-                          Text(
-                            returnData.returnNumber,
-                            style: const TextStyle(
-                              fontFamily: ReturnsPage.font,
-                              fontWeight: FontWeight.bold,
-                              fontSize: 15,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    IconButton(
-                      onPressed: () => Navigator.pop(context),
-                      icon: const Icon(Icons.close),
-                    ),
-                  ],
-                ),
-              ),
-
-              const Divider(height: 1),
-
-              // ============================================
-              // RETURN ITEMS
-              // ============================================
-
-              Expanded(
-                child: BlocBuilder<ReturnItemsBloc, ReturnItemsState>(
-                  builder: (context, state) {
-                    if (state.isLoading && state.items.isEmpty) {
-                      return const Center(
-                        child: CircularProgressIndicator(
-                          color: ReturnsPage.primary,
-                        ),
-                      );
-                    }
-
-                    if (state.errorMessage != null && state.items.isEmpty) {
-                      return Center(
-                        child: Padding(
-                          padding: const EdgeInsets.all(20),
-                          child: Text(
-                            state.errorMessage!,
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(
-                              fontFamily: ReturnsPage.font,
-                            ),
-                          ),
-                        ),
-                      );
-                    }
-
-                    if (state.items.isEmpty) {
-                      return const Center(
-                        child: Text(
-                          'لا توجد أصناف مسجلة لهذا المرتجع',
-                          style: TextStyle(
-                            fontFamily: ReturnsPage.font,
-                          ),
-                        ),
-                      );
-                    }
-
-                    return ListView.builder(
-                      controller: scrollController,
-                      padding: const EdgeInsets.all(16),
-                      itemCount: state.items.length + 1,
-                      itemBuilder: (context, index) {
-                        if (index == state.items.length) {
-                          return _totalSection(
-                            returnData.totalAmount,
-                          );
-                        }
-
-                        return _ReturnItemTile(
-                          item: state.items[index],
-                        );
-                      },
-                    );
-                  },
-                ),
-              ),
-
-              // ============================================
-              // ACTIONS
-              // ============================================
-
-              _buildActions(context),
-            ],
+              );
+            },
           );
         },
-      ),
-    );
-  }
-
-  // ==========================================================
-  // TOTAL SECTION
-  // ==========================================================
-
-  Widget _totalSection(double total) {
-    return Container(
-      margin: const EdgeInsets.only(top: 12),
-      padding: const EdgeInsets.all(17),
-      decoration: BoxDecoration(
-        // ignore: deprecated_member_use
-        color: ReturnsPage.primary.withOpacity(.08),
-        borderRadius: BorderRadius.circular(15),
-        border: Border.all(
-          // ignore: deprecated_member_use
-          color: ReturnsPage.primary.withOpacity(.12),
-        ),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          const Text(
-            'إجمالي المرتجع',
-            style: TextStyle(
-              fontFamily: ReturnsPage.font,
-              fontWeight: FontWeight.bold,
-              fontSize: 14,
-            ),
-          ),
-          Directionality(
-            textDirection: flutter.TextDirection.ltr,
-            child: Text(
-              '${NumberFormat('#,##0.00', 'en').format(total)} د.ل',
-              style: const TextStyle(
-                color: ReturnsPage.primary,
-                fontFamily: ReturnsPage.font,
-                fontWeight: FontWeight.bold,
-                fontSize: 18,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  // ==========================================================
-  // ACTIONS
-  // ==========================================================
-
-  Widget _buildActions(BuildContext context) {
-    final status = returnData.status.toLowerCase();
-
-    if (status == 'cancelled') {
-      return const Padding(
-        padding: EdgeInsets.all(16),
-        child: SizedBox(
-          width: double.infinity,
-          child: Text(
-            'هذا المرتجع ملغي',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              color: Colors.red,
-              fontFamily: ReturnsPage.font,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-        ),
       );
-    }
-
-    if (status == 'confirmed') {
-      final due = returnData.remainingRefundAmount;
-      return Padding(
-        padding: const EdgeInsets.all(16),
-        child: due > 0 && returnData.refundStatus != 'not_applicable'
-            ? FilledButton(
-                onPressed: onRefund,
-                child: Text(
-                    'تسجيل استرداد • المتبقي ${due.toStringAsFixed(3)} د.ل'))
-            : const Text('لا يوجد مبلغ متبقٍ للاسترداد'),
-      );
-    }
-
-    if (status != 'draft') {
-      return const SizedBox.shrink();
-    }
-
-    return Padding(
-      padding: const EdgeInsets.all(16),
-      child: Row(
-        children: [
-          // DELETE DRAFT
-
-          Expanded(
-            child: OutlinedButton.icon(
-              onPressed: onDelete,
-              icon: const Icon(Icons.delete_outline),
-              label: const Text(
-                'حذف المسودة',
-                style: TextStyle(
-                  fontFamily: ReturnsPage.font,
-                  fontSize: 12,
-                ),
-              ),
-              style: OutlinedButton.styleFrom(
-                foregroundColor: Colors.red,
-                side: const BorderSide(color: Colors.red),
-                minimumSize: const Size(0, 48),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
-            ),
-          ),
-
-          const SizedBox(width: 10),
-
-          // CONFIRM RETURN
-
-          Expanded(
-            child: ElevatedButton.icon(
-              onPressed: onConfirm,
-              icon: const Icon(Icons.check_circle_outline),
-              label: const Text(
-                'تأكيد المرتجع',
-                style: TextStyle(
-                  fontFamily: ReturnsPage.font,
-                  fontSize: 12,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: ReturnsPage.primary,
-                foregroundColor: Colors.white,
-                minimumSize: const Size(0, 48),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-// ============================================================
-// RETURN ITEM TILE
-// ============================================================
-
-class _ReturnItemTile extends StatelessWidget {
-  final ReturnItemEntity item;
-
-  const _ReturnItemTile({
-    required this.item,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 11),
-      padding: const EdgeInsets.all(15),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: Colors.grey.shade100,
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                width: 35,
-                height: 35,
-                decoration: BoxDecoration(
-                  // ignore: deprecated_member_use
-                  color: ReturnsPage.primary.withOpacity(.08),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: const Icon(
-                  Icons.inventory_2_outlined,
-                  color: ReturnsPage.primary,
-                  size: 19,
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  item.productName,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontFamily: ReturnsPage.font,
-                    fontSize: 13,
-                    color: ReturnsPage.textColor,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 13),
-          const Divider(height: 1),
-          const SizedBox(height: 12),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                'الكمية المرتجعة',
-                style: TextStyle(
-                  color: Colors.grey.shade600,
-                  fontFamily: ReturnsPage.font,
-                  fontSize: 12,
-                ),
-              ),
-              Text(
-                '${item.quantity}',
-                style: const TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontFamily: ReturnsPage.font,
-                  fontSize: 13,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 9),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                'قيمة الصنف',
-                style: TextStyle(
-                  color: Colors.grey.shade600,
-                  fontFamily: ReturnsPage.font,
-                  fontSize: 12,
-                ),
-              ),
-              Directionality(
-                textDirection: flutter.TextDirection.ltr,
-                child: Text(
-                  '${NumberFormat('#,##0.00', 'en').format(item.totalAmount)} د.ل',
-                  style: const TextStyle(
-                    color: ReturnsPage.primary,
-                    fontWeight: FontWeight.bold,
-                    fontFamily: ReturnsPage.font,
-                    fontSize: 14,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
 }

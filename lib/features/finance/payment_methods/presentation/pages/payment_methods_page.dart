@@ -1,3 +1,5 @@
+import '../../../../../app/theme/app_colors.dart';
+import '../../domain/entities/payment_method_input.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -7,19 +9,17 @@ import '../bloc/payment_methods_bloc.dart';
 import '../bloc/payment_methods_event.dart';
 import '../bloc/payment_methods_state.dart';
 
-class PaymentMethodsPage extends StatelessWidget {
-  static const Color primary = Color(0xFF087F5B);
-  static const Color secondary = Color(0xFF075E49);
-  static const Color gold = Color(0xFFD4A017);
-  static const Color background = Color(0xFFF6F8F6);
+part '../widgets/payment_method_form_dialog.dart';
 
+class PaymentMethodsPage extends StatelessWidget {
   const PaymentMethodsPage({super.key});
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => getIt<PaymentMethodsBloc>()
-        ..add(const PaymentMethodsEvent.watchAll()),
+      create: (_) =>
+          getIt<PaymentMethodsBloc>()
+            ..add(const PaymentMethodsEvent.watchAll()),
       child: const _PaymentMethodsView(),
     );
   }
@@ -48,7 +48,7 @@ class _PaymentMethodsViewState extends State<_PaymentMethodsView> {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: PaymentMethodsPage.background,
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         body: BlocConsumer<PaymentMethodsBloc, PaymentMethodsState>(
           listenWhen: (previous, current) =>
               previous.successMessage != current.successMessage ||
@@ -56,31 +56,15 @@ class _PaymentMethodsViewState extends State<_PaymentMethodsView> {
           listener: (context, state) {
             if (state.successMessage != null &&
                 state.successMessage!.isNotEmpty) {
-              _showMessage(
-                context,
-                state.successMessage!,
-                isError: false,
-              );
+              _showMessage(context, state.successMessage!, isError: false);
             }
 
             if (state.errorMessage != null && state.errorMessage!.isNotEmpty) {
-              _showMessage(
-                context,
-                state.errorMessage!,
-                isError: true,
-              );
+              _showMessage(context, state.errorMessage!, isError: true);
             }
           },
           builder: (context, state) {
-            final methods = _search.isEmpty
-                ? state.methods
-                : state.methods.where((method) {
-                    final query = _search.toLowerCase();
-                    return method.name.toLowerCase().contains(query) ||
-                        method.code.toLowerCase().contains(query) ||
-                        _typeName(method.type).contains(query);
-                  }).toList();
-
+            final methods = state.matching(_search, _typeName);
             return SafeArea(
               child: Column(
                 children: [
@@ -98,11 +82,11 @@ class _PaymentMethodsViewState extends State<_PaymentMethodsView> {
                           _buildSectionHeader(context, methods.length),
                           const SizedBox(height: 12),
                           if (state.isLoading && state.methods.isEmpty)
-                            const Center(
+                            Center(
                               child: Padding(
                                 padding: EdgeInsets.all(40),
                                 child: CircularProgressIndicator(
-                                  color: PaymentMethodsPage.primary,
+                                  color: Theme.of(context).colorScheme.primary,
                                 ),
                               ),
                             )
@@ -112,10 +96,7 @@ class _PaymentMethodsViewState extends State<_PaymentMethodsView> {
                             ...methods.map(
                               (method) => Padding(
                                 padding: const EdgeInsets.only(bottom: 12),
-                                child: _buildMethodCard(
-                                  context,
-                                  method,
-                                ),
+                                child: _buildMethodCard(context, method),
                               ),
                             ),
                         ],
@@ -130,8 +111,8 @@ class _PaymentMethodsViewState extends State<_PaymentMethodsView> {
         floatingActionButton: FloatingActionButton.extended(
           heroTag: 'payment-methods-add',
           onPressed: () => _openForm(context),
-          backgroundColor: PaymentMethodsPage.primary,
-          foregroundColor: Colors.white,
+          backgroundColor: Theme.of(context).colorScheme.primary,
+          foregroundColor: Theme.of(context).colorScheme.onPrimary,
           icon: const Icon(Icons.add),
           label: const Text(
             'إضافة طريقة دفع',
@@ -150,18 +131,16 @@ class _PaymentMethodsViewState extends State<_PaymentMethodsView> {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(20, 22, 20, 25),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [
-            PaymentMethodsPage.primary,
-            PaymentMethodsPage.secondary,
+            Theme.of(context).colorScheme.primary,
+            Theme.of(context).colorScheme.primary,
           ],
           begin: Alignment.topRight,
           end: Alignment.bottomLeft,
         ),
-        borderRadius: BorderRadius.vertical(
-          bottom: Radius.circular(24),
-        ),
+        borderRadius: BorderRadius.vertical(bottom: Radius.circular(24)),
       ),
       child: Row(
         children: [
@@ -169,24 +148,26 @@ class _PaymentMethodsViewState extends State<_PaymentMethodsView> {
             width: 50,
             height: 50,
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.16),
+              color: Theme.of(
+                context,
+              ).colorScheme.onPrimary.withValues(alpha: 0.16),
               borderRadius: BorderRadius.circular(15),
             ),
-            child: const Icon(
+            child: Icon(
               Icons.account_balance_wallet_outlined,
-              color: Colors.white,
+              color: Theme.of(context).colorScheme.onPrimary,
               size: 27,
             ),
           ),
           const SizedBox(width: 14),
-          const Expanded(
+          Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   'طرق الدفع',
                   style: TextStyle(
-                    color: Colors.white,
+                    color: Theme.of(context).colorScheme.onPrimary,
                     fontSize: 21,
                     fontWeight: FontWeight.bold,
                   ),
@@ -195,7 +176,9 @@ class _PaymentMethodsViewState extends State<_PaymentMethodsView> {
                 Text(
                   'إدارة وسائل الدفع الخاصة بالمتجر',
                   style: TextStyle(
-                    color: Colors.white70,
+                    color: Theme.of(
+                      context,
+                    ).colorScheme.onPrimary.withValues(alpha: 0.82),
                     fontSize: 12,
                   ),
                 ),
@@ -206,12 +189,12 @@ class _PaymentMethodsViewState extends State<_PaymentMethodsView> {
             tooltip: 'تحديث',
             onPressed: () {
               context.read<PaymentMethodsBloc>().add(
-                    const PaymentMethodsEvent.watchAll(),
-                  );
+                const PaymentMethodsEvent.watchAll(),
+              );
             },
-            icon: const Icon(
+            icon: Icon(
               Icons.refresh,
-              color: Colors.white,
+              color: Theme.of(context).colorScheme.onPrimary,
             ),
           ),
         ],
@@ -224,8 +207,8 @@ class _PaymentMethodsViewState extends State<_PaymentMethodsView> {
   // =========================================================
 
   Widget _buildStatistics(PaymentMethodsState state) {
-    final active = state.methods.where((e) => e.isActive).length;
-    final inactive = state.methods.where((e) => !e.isActive).length;
+    final active = state.activeCount;
+    final inactive = state.inactiveCount;
 
     return Row(
       children: [
@@ -234,7 +217,7 @@ class _PaymentMethodsViewState extends State<_PaymentMethodsView> {
             title: 'الإجمالي',
             value: state.methods.length.toString(),
             icon: Icons.account_balance_wallet_outlined,
-            color: PaymentMethodsPage.primary,
+            color: Theme.of(context).colorScheme.primary,
           ),
         ),
         const SizedBox(width: 10),
@@ -243,7 +226,7 @@ class _PaymentMethodsViewState extends State<_PaymentMethodsView> {
             title: 'نشطة',
             value: active.toString(),
             icon: Icons.check_circle_outline,
-            color: const Color(0xFF219653),
+            color: AppColors.success,
           ),
         ),
         const SizedBox(width: 10),
@@ -252,7 +235,7 @@ class _PaymentMethodsViewState extends State<_PaymentMethodsView> {
             title: 'غير نشطة',
             value: inactive.toString(),
             icon: Icons.pause_circle_outline,
-            color: Colors.orange,
+            color: AppColors.warning,
           ),
         ),
       ],
@@ -266,14 +249,11 @@ class _PaymentMethodsViewState extends State<_PaymentMethodsView> {
     required Color color,
   }) {
     return Container(
-      padding: const EdgeInsets.symmetric(
-        vertical: 16,
-        horizontal: 10,
-      ),
+      padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 10),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(15),
-        border: Border.all(color: const Color(0xFFE9EFEB)),
+        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
       ),
       child: Column(
         children: [
@@ -281,17 +261,14 @@ class _PaymentMethodsViewState extends State<_PaymentMethodsView> {
           const SizedBox(height: 9),
           Text(
             value,
-            style: const TextStyle(
-              fontSize: 21,
-              fontWeight: FontWeight.bold,
-            ),
+            style: const TextStyle(fontSize: 21, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 4),
           Text(
             title,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 11,
-              color: Colors.grey,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
         ],
@@ -322,21 +299,23 @@ class _PaymentMethodsViewState extends State<_PaymentMethodsView> {
               )
             : null,
         filled: true,
-        fillColor: Colors.white,
+        fillColor: Theme.of(context).colorScheme.surface,
         contentPadding: const EdgeInsets.symmetric(vertical: 15),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: Color(0xFFE6ECE8)),
+          borderSide: BorderSide(
+            color: Theme.of(context).colorScheme.outlineVariant,
+          ),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: Color(0xFFE6ECE8)),
+          borderSide: BorderSide(
+            color: Theme.of(context).colorScheme.outlineVariant,
+          ),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(
-            color: PaymentMethodsPage.primary,
-          ),
+          borderSide: BorderSide(color: Theme.of(context).colorScheme.primary),
         ),
       ),
     );
@@ -352,16 +331,13 @@ class _PaymentMethodsViewState extends State<_PaymentMethodsView> {
         const Expanded(
           child: Text(
             'قائمة طرق الدفع',
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.bold,
-            ),
+            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
           ),
         ),
         Text(
           '$count طريقة',
-          style: const TextStyle(
-            color: PaymentMethodsPage.primary,
+          style: TextStyle(
+            color: Theme.of(context).colorScheme.primary,
             fontWeight: FontWeight.bold,
             fontSize: 12,
           ),
@@ -374,25 +350,24 @@ class _PaymentMethodsViewState extends State<_PaymentMethodsView> {
   // PAYMENT METHOD CARD
   // =========================================================
 
-  Widget _buildMethodCard(
-    BuildContext context,
-    PaymentMethod method,
-  ) {
+  Widget _buildMethodCard(BuildContext context, PaymentMethod method) {
     final color = _typeColor(method.type);
 
     return Container(
       padding: const EdgeInsets.all(15),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(17),
         border: Border.all(
           color: method.isDefault
-              ? PaymentMethodsPage.gold.withValues(alpha: 0.7)
-              : const Color(0xFFE8EEE9),
+              ? AppColors.accent.withValues(alpha: 0.7)
+              : Theme.of(context).colorScheme.outlineVariant,
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.025),
+            color: Theme.of(
+              context,
+            ).colorScheme.shadow.withValues(alpha: 0.025),
             blurRadius: 8,
             offset: const Offset(0, 3),
           ),
@@ -409,11 +384,7 @@ class _PaymentMethodsViewState extends State<_PaymentMethodsView> {
                   color: color.withValues(alpha: 0.10),
                   borderRadius: BorderRadius.circular(14),
                 ),
-                child: Icon(
-                  _typeIcon(method.type),
-                  color: color,
-                  size: 25,
-                ),
+                child: Icon(_typeIcon(method.type), color: color, size: 25),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -437,7 +408,7 @@ class _PaymentMethodsViewState extends State<_PaymentMethodsView> {
                           const Icon(
                             Icons.star,
                             size: 16,
-                            color: PaymentMethodsPage.gold,
+                            color: AppColors.accent,
                           ),
                         ],
                       ],
@@ -445,8 +416,8 @@ class _PaymentMethodsViewState extends State<_PaymentMethodsView> {
                     const SizedBox(height: 5),
                     Text(
                       'الرمز: ${method.code}',
-                      style: const TextStyle(
-                        color: Colors.grey,
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
                         fontSize: 11,
                       ),
                     ),
@@ -457,7 +428,10 @@ class _PaymentMethodsViewState extends State<_PaymentMethodsView> {
             ],
           ),
           const SizedBox(height: 14),
-          const Divider(height: 1, color: Color(0xFFEDF1EE)),
+          Divider(
+            height: 1,
+            color: Theme.of(context).colorScheme.outlineVariant,
+          ),
           const SizedBox(height: 12),
           Row(
             children: [
@@ -468,8 +442,8 @@ class _PaymentMethodsViewState extends State<_PaymentMethodsView> {
               const Spacer(),
               Text(
                 'الترتيب: ${method.sortOrder}',
-                style: const TextStyle(
-                  color: Colors.grey,
+                style: TextStyle(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
                   fontSize: 11,
                 ),
               ),
@@ -485,10 +459,7 @@ class _PaymentMethodsViewState extends State<_PaymentMethodsView> {
           if (method.accountNumber != null &&
               method.accountNumber!.isNotEmpty) ...[
             const SizedBox(height: 9),
-            _smallInfo(
-              icon: Icons.numbers,
-              text: method.accountNumber!,
-            ),
+            _smallInfo(icon: Icons.numbers, text: method.accountNumber!),
           ],
           if (method.description != null && method.description!.isNotEmpty) ...[
             const SizedBox(height: 9),
@@ -496,8 +467,8 @@ class _PaymentMethodsViewState extends State<_PaymentMethodsView> {
               alignment: Alignment.centerRight,
               child: Text(
                 method.description!,
-                style: const TextStyle(
-                  color: Colors.grey,
+                style: TextStyle(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
                   fontSize: 11,
                 ),
               ),
@@ -512,21 +483,18 @@ class _PaymentMethodsViewState extends State<_PaymentMethodsView> {
               _actionButton(
                 icon: Icons.edit_outlined,
                 label: 'تعديل',
-                color: PaymentMethodsPage.primary,
-                onPressed: () => _openForm(
-                  context,
-                  method: method,
-                ),
+                color: Theme.of(context).colorScheme.primary,
+                onPressed: () => _openForm(context, method: method),
               ),
               if (!method.isDefault)
                 _actionButton(
                   icon: Icons.star_outline,
                   label: 'افتراضية',
-                  color: PaymentMethodsPage.gold,
+                  color: AppColors.accent,
                   onPressed: () {
                     context.read<PaymentMethodsBloc>().add(
-                          PaymentMethodsEvent.setDefault(method.id),
-                        );
+                      PaymentMethodsEvent.setDefault(method.id),
+                    );
                   },
                 ),
               _actionButton(
@@ -534,24 +502,20 @@ class _PaymentMethodsViewState extends State<_PaymentMethodsView> {
                     ? Icons.pause_circle_outline
                     : Icons.play_circle_outline,
                 label: method.isActive ? 'تعطيل' : 'تفعيل',
-                color: method.isActive ? Colors.orange : Colors.green,
+                color: method.isActive ? AppColors.warning : AppColors.success,
                 onPressed: () {
                   final bloc = context.read<PaymentMethodsBloc>();
                   if (method.isActive) {
-                    bloc.add(
-                      PaymentMethodsEvent.deactivate(method.id),
-                    );
+                    bloc.add(PaymentMethodsEvent.deactivate(method.id));
                   } else {
-                    bloc.add(
-                      PaymentMethodsEvent.activate(method.id),
-                    );
+                    bloc.add(PaymentMethodsEvent.activate(method.id));
                   }
                 },
               ),
               _actionButton(
                 icon: Icons.delete_outline,
                 label: 'حذف',
-                color: Colors.red,
+                color: Theme.of(context).colorScheme.error,
                 onPressed: () => _confirmDelete(context, method),
               ),
             ],
@@ -561,22 +525,23 @@ class _PaymentMethodsViewState extends State<_PaymentMethodsView> {
     );
   }
 
-  Widget _smallInfo({
-    required IconData icon,
-    required String text,
-  }) {
+  Widget _smallInfo({required IconData icon, required String text}) {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, size: 15, color: Colors.grey),
+        Icon(
+          icon,
+          size: 15,
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
+        ),
         const SizedBox(width: 5),
         Flexible(
           child: Text(
             text,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 11,
-              color: Colors.black54,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
         ),
@@ -585,13 +550,12 @@ class _PaymentMethodsViewState extends State<_PaymentMethodsView> {
   }
 
   Widget _statusBadge(bool active) {
-    final color = active ? Colors.green : Colors.grey;
+    final color = active
+        ? AppColors.success
+        : Theme.of(context).colorScheme.onSurfaceVariant;
 
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 9,
-        vertical: 5,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.09),
         borderRadius: BorderRadius.circular(20),
@@ -620,10 +584,7 @@ class _PaymentMethodsViewState extends State<_PaymentMethodsView> {
       style: OutlinedButton.styleFrom(
         foregroundColor: color,
         side: BorderSide(color: color.withValues(alpha: 0.35)),
-        padding: const EdgeInsets.symmetric(
-          horizontal: 9,
-          vertical: 7,
-        ),
+        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 7),
         minimumSize: const Size(0, 34),
         visualDensity: VisualDensity.compact,
       ),
@@ -639,30 +600,27 @@ class _PaymentMethodsViewState extends State<_PaymentMethodsView> {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(vertical: 45),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(16),
       ),
-      child: const Column(
+      child: Column(
         children: [
           Icon(
             Icons.account_balance_wallet_outlined,
             size: 55,
-            color: Color(0xFFB8C9BF),
+            color: Theme.of(context).colorScheme.outline,
           ),
           SizedBox(height: 14),
           Text(
             'لا توجد طرق دفع',
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.bold,
-            ),
+            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
           ),
           SizedBox(height: 7),
           Text(
             'يمكنك إضافة طريقة دفع جديدة من الزر أدناه',
             style: TextStyle(
               fontSize: 12,
-              color: Colors.grey,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
         ],
@@ -674,15 +632,15 @@ class _PaymentMethodsViewState extends State<_PaymentMethodsView> {
   // ADD / EDIT FORM
   // =========================================================
 
-  Future<void> _openForm(
-    BuildContext context, {
-    PaymentMethod? method,
-  }) async {
-    await showDialog(
+  Future<void> _openForm(BuildContext context, {PaymentMethod? method}) async {
+    final bloc = context.read<PaymentMethodsBloc>();
+    if (bloc.state.isSaving || bloc.state.isDeleting) return;
+    await showDialog<void>(
       context: context,
       barrierDismissible: false,
-      builder: (_) => _PaymentMethodFormDialog(
-        method: method,
+      builder: (_) => BlocProvider.value(
+        value: bloc,
+        child: _PaymentMethodFormDialog(method: method),
       ),
     );
   }
@@ -698,13 +656,9 @@ class _PaymentMethodsViewState extends State<_PaymentMethodsView> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(18),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
         title: const Text('تأكيد الحذف'),
-        content: Text(
-          'هل أنت متأكد من حذف طريقة الدفع "${method.name}"؟',
-        ),
+        content: Text('هل أنت متأكد من حذف طريقة الدفع "${method.name}"؟'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
@@ -712,7 +666,7 @@ class _PaymentMethodsViewState extends State<_PaymentMethodsView> {
           ),
           FilledButton(
             style: FilledButton.styleFrom(
-              backgroundColor: Colors.red,
+              backgroundColor: Theme.of(context).colorScheme.error,
             ),
             onPressed: () => Navigator.pop(dialogContext, true),
             child: const Text('حذف'),
@@ -723,8 +677,8 @@ class _PaymentMethodsViewState extends State<_PaymentMethodsView> {
 
     if (confirmed == true && context.mounted) {
       context.read<PaymentMethodsBloc>().add(
-            PaymentMethodsEvent.delete(method.id),
-          );
+        PaymentMethodsEvent.delete(method.id),
+      );
     }
   }
 
@@ -740,8 +694,9 @@ class _PaymentMethodsViewState extends State<_PaymentMethodsView> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(message),
-        backgroundColor:
-            isError ? Colors.red.shade700 : PaymentMethodsPage.primary,
+        backgroundColor: isError
+            ? Theme.of(context).colorScheme.error
+            : Theme.of(context).colorScheme.primary,
         behavior: SnackBarBehavior.floating,
       ),
     );
@@ -784,17 +739,17 @@ class _PaymentMethodsViewState extends State<_PaymentMethodsView> {
   Color _typeColor(PaymentMethodType type) {
     switch (type) {
       case PaymentMethodType.cash:
-        return const Color(0xFF087F5B);
+        return Theme.of(context).colorScheme.primary;
       case PaymentMethodType.card:
-        return const Color(0xFF3976C5);
+        return AppColors.info;
       case PaymentMethodType.bankTransfer:
-        return const Color(0xFF8056B3);
+        return Theme.of(context).colorScheme.tertiary;
       case PaymentMethodType.cheque:
-        return const Color(0xFFD18B30);
+        return AppColors.warning;
       case PaymentMethodType.wallet:
-        return const Color(0xFF2B8C83);
+        return Theme.of(context).colorScheme.secondary;
       case PaymentMethodType.other:
-        return Colors.blueGrey;
+        return Theme.of(context).colorScheme.onSurfaceVariant;
     }
   }
 }
@@ -802,451 +757,3 @@ class _PaymentMethodsViewState extends State<_PaymentMethodsView> {
 // =============================================================
 // PAYMENT METHOD FORM DIALOG
 // =============================================================
-
-class _PaymentMethodFormDialog extends StatefulWidget {
-  final PaymentMethod? method;
-
-  const _PaymentMethodFormDialog({
-    this.method,
-  });
-
-  @override
-  State<_PaymentMethodFormDialog> createState() =>
-      _PaymentMethodFormDialogState();
-}
-
-class _PaymentMethodFormDialogState extends State<_PaymentMethodFormDialog> {
-  final _formKey = GlobalKey<FormState>();
-
-  late final TextEditingController _nameController;
-  late final TextEditingController _codeController;
-  late final TextEditingController _descriptionController;
-  late final TextEditingController _accountNameController;
-  late final TextEditingController _accountNumberController;
-  late final TextEditingController _bankNameController;
-  late final TextEditingController _sortOrderController;
-
-  late PaymentMethodType _type;
-
-  late bool _isDefault;
-  late bool _isActive;
-
-  bool get _isEditing => widget.method != null;
-
-  @override
-  void initState() {
-    super.initState();
-
-    final method = widget.method;
-
-    _nameController = TextEditingController(
-      text: method?.name ?? '',
-    );
-    _codeController = TextEditingController(
-      text: method?.code ?? '',
-    );
-    _descriptionController = TextEditingController(
-      text: method?.description ?? '',
-    );
-    _accountNameController = TextEditingController(
-      text: method?.accountName ?? '',
-    );
-    _accountNumberController = TextEditingController(
-      text: method?.accountNumber ?? '',
-    );
-    _bankNameController = TextEditingController(
-      text: method?.bankName ?? '',
-    );
-    _sortOrderController = TextEditingController(
-      text: (method?.sortOrder ?? 0).toString(),
-    );
-
-    _type = method?.type ?? PaymentMethodType.cash;
-    _isDefault = method?.isDefault ?? false;
-    _isActive = method?.isActive ?? true;
-  }
-
-  @override
-  void dispose() {
-    _nameController.dispose();
-    _codeController.dispose();
-    _descriptionController.dispose();
-    _accountNameController.dispose();
-    _accountNumberController.dispose();
-    _bankNameController.dispose();
-    _sortOrderController.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Dialog(
-      insetPadding: const EdgeInsets.symmetric(
-        horizontal: 16,
-        vertical: 24,
-      ),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: BlocBuilder<PaymentMethodsBloc, PaymentMethodsState>(
-        builder: (context, state) {
-          return ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 550),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                _dialogHeader(),
-                Flexible(
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.all(20),
-                    child: Form(
-                      key: _formKey,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          _field(
-                            controller: _nameController,
-                            label: 'اسم طريقة الدفع',
-                            hint: 'مثال: الدفع النقدي',
-                            icon: Icons.title,
-                            required: true,
-                          ),
-                          const SizedBox(height: 14),
-                          _field(
-                            controller: _codeController,
-                            label: 'رمز طريقة الدفع',
-                            hint: 'مثال: CASH',
-                            icon: Icons.qr_code,
-                            required: true,
-                          ),
-                          const SizedBox(height: 14),
-                          _typeDropdown(),
-                          const SizedBox(height: 14),
-                          _field(
-                            controller: _descriptionController,
-                            label: 'الوصف',
-                            hint: 'وصف اختياري',
-                            icon: Icons.description_outlined,
-                            maxLines: 2,
-                          ),
-                          const SizedBox(height: 14),
-                          const Divider(),
-                          const SizedBox(height: 8),
-                          const Text(
-                            'معلومات الحساب المصرفي',
-                            style: TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 14,
-                            ),
-                          ),
-                          const SizedBox(height: 14),
-                          _field(
-                            controller: _bankNameController,
-                            label: 'اسم المصرف',
-                            hint: 'اسم المصرف',
-                            icon: Icons.account_balance,
-                          ),
-                          const SizedBox(height: 14),
-                          _field(
-                            controller: _accountNameController,
-                            label: 'اسم صاحب الحساب',
-                            hint: 'اسم صاحب الحساب',
-                            icon: Icons.person_outline,
-                          ),
-                          const SizedBox(height: 14),
-                          _field(
-                            controller: _accountNumberController,
-                            label: 'رقم الحساب',
-                            hint: 'رقم الحساب',
-                            icon: Icons.numbers,
-                            keyboardType: TextInputType.number,
-                          ),
-                          const SizedBox(height: 14),
-                          _field(
-                            controller: _sortOrderController,
-                            label: 'ترتيب العرض',
-                            hint: '0',
-                            icon: Icons.sort,
-                            keyboardType: TextInputType.number,
-                          ),
-                          const SizedBox(height: 12),
-                          SwitchListTile(
-                            contentPadding: EdgeInsets.zero,
-                            title: const Text(
-                              'طريقة الدفع الافتراضية',
-                              style: TextStyle(fontSize: 13),
-                            ),
-                            value: _isDefault,
-                            activeThumbColor: PaymentMethodsPage.primary,
-                            onChanged: (value) {
-                              setState(() => _isDefault = value);
-                            },
-                          ),
-                          SwitchListTile(
-                            contentPadding: EdgeInsets.zero,
-                            title: const Text(
-                              'طريقة الدفع نشطة',
-                              style: TextStyle(fontSize: 13),
-                            ),
-                            value: _isActive,
-                            activeThumbColor: PaymentMethodsPage.primary,
-                            onChanged: (value) {
-                              setState(() => _isActive = value);
-                            },
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-                _dialogActions(state),
-              ],
-            ),
-          );
-        },
-      ),
-    );
-  }
-
-  Widget _dialogHeader() {
-    return Container(
-      padding: const EdgeInsets.all(18),
-      decoration: const BoxDecoration(
-        color: PaymentMethodsPage.primary,
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(20),
-        ),
-      ),
-      child: Row(
-        children: [
-          const Icon(
-            Icons.account_balance_wallet_outlined,
-            color: Colors.white,
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              _isEditing ? 'تعديل طريقة الدفع' : 'إضافة طريقة دفع جديدة',
-              style: const TextStyle(
-                color: Colors.white,
-                fontWeight: FontWeight.bold,
-                fontSize: 16,
-              ),
-            ),
-          ),
-          IconButton(
-            onPressed: () => Navigator.pop(context),
-            icon: const Icon(Icons.close, color: Colors.white),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _field({
-    required TextEditingController controller,
-    required String label,
-    required String hint,
-    required IconData icon,
-    bool required = false,
-    int maxLines = 1,
-    TextInputType? keyboardType,
-  }) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: const TextStyle(
-            fontSize: 12,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        const SizedBox(height: 7),
-        TextFormField(
-          controller: controller,
-          maxLines: maxLines,
-          keyboardType: keyboardType,
-          textDirection: TextDirection.rtl,
-          decoration: InputDecoration(
-            hintText: hint,
-            prefixIcon: Icon(icon, size: 19),
-            filled: true,
-            fillColor: const Color(0xFFF7F9F7),
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: 13,
-              vertical: 13,
-            ),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(
-                color: Color(0xFFE5ECE7),
-              ),
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(
-                color: Color(0xFFE5ECE7),
-              ),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(
-                color: PaymentMethodsPage.primary,
-              ),
-            ),
-          ),
-          validator: required
-              ? (value) {
-                  if (value == null || value.trim().isEmpty) {
-                    return 'هذا الحقل مطلوب';
-                  }
-                  return null;
-                }
-              : null,
-        ),
-      ],
-    );
-  }
-
-  Widget _typeDropdown() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Text(
-          'نوع الدفع',
-          style: TextStyle(
-            fontSize: 12,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        const SizedBox(height: 7),
-        DropdownButtonFormField<PaymentMethodType>(
-          // ignore: deprecated_member_use
-          value: _type,
-          isExpanded: true,
-          decoration: InputDecoration(
-            prefixIcon: const Icon(Icons.category_outlined),
-            filled: true,
-            fillColor: const Color(0xFFF7F9F7),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
-          ),
-          items: PaymentMethodType.values.map((type) {
-            return DropdownMenuItem(
-              value: type,
-              child: Text(_typeName(type)),
-            );
-          }).toList(),
-          onChanged: (value) {
-            if (value != null) {
-              setState(() => _type = value);
-            }
-          },
-        ),
-      ],
-    );
-  }
-
-  Widget _dialogActions(PaymentMethodsState state) {
-    return Container(
-      padding: const EdgeInsets.fromLTRB(20, 12, 20, 18),
-      child: Row(
-        children: [
-          Expanded(
-            child: OutlinedButton(
-              onPressed: state.isSaving ? null : () => Navigator.pop(context),
-              child: const Text('إلغاء'),
-            ),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: FilledButton.icon(
-              style: FilledButton.styleFrom(
-                backgroundColor: PaymentMethodsPage.primary,
-                padding: const EdgeInsets.symmetric(vertical: 13),
-              ),
-              onPressed: state.isSaving ? null : _save,
-              icon: state.isSaving
-                  ? const SizedBox(
-                      width: 17,
-                      height: 17,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: Colors.white,
-                      ),
-                    )
-                  : const Icon(Icons.save_outlined, size: 18),
-              label: Text(
-                state.isSaving ? 'جارٍ الحفظ...' : 'حفظ',
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  void _save() {
-    if (!_formKey.currentState!.validate()) return;
-
-    final now = DateTime.now();
-    final old = widget.method;
-
-    final paymentMethod = PaymentMethod(
-      id: old?.id ?? 0,
-      name: _nameController.text.trim(),
-      code: _codeController.text.trim(),
-      description: _descriptionController.text.trim().isEmpty
-          ? null
-          : _descriptionController.text.trim(),
-      type: _type,
-      accountName: _accountNameController.text.trim().isEmpty
-          ? null
-          : _accountNameController.text.trim(),
-      accountNumber: _accountNumberController.text.trim().isEmpty
-          ? null
-          : _accountNumberController.text.trim(),
-      bankName: _bankNameController.text.trim().isEmpty
-          ? null
-          : _bankNameController.text.trim(),
-      isDefault: _isDefault,
-      isActive: _isActive,
-      sortOrder: int.tryParse(_sortOrderController.text) ?? 0,
-      createdAt: old?.createdAt ?? now,
-      updatedAt: now,
-    );
-
-    final bloc = context.read<PaymentMethodsBloc>();
-
-    if (_isEditing) {
-      bloc.add(
-        PaymentMethodsEvent.update(paymentMethod),
-      );
-    } else {
-      bloc.add(
-        PaymentMethodsEvent.create(paymentMethod),
-      );
-    }
-
-    Navigator.pop(context);
-  }
-
-  String _typeName(PaymentMethodType type) {
-    switch (type) {
-      case PaymentMethodType.cash:
-        return 'نقدي';
-      case PaymentMethodType.card:
-        return 'بطاقة مصرفية';
-      case PaymentMethodType.bankTransfer:
-        return 'تحويل مصرفي';
-      case PaymentMethodType.cheque:
-        return 'شيك';
-      case PaymentMethodType.wallet:
-        return 'محفظة إلكترونية';
-      case PaymentMethodType.other:
-        return 'أخرى';
-    }
-  }
-}

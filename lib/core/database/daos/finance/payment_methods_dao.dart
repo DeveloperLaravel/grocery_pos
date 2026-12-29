@@ -16,28 +16,34 @@ class PaymentMethodsDao extends DatabaseAccessor<AppDatabase>
   // CREATE
   // =====================================================
 
-  Future<int> insertPaymentMethod(
-    PaymentMethodsCompanion entry,
-  ) {
-    return into(paymentMethods).insert(entry);
+  Future<int> insertPaymentMethod(PaymentMethodsCompanion entry) {
+    return transaction(() async {
+      final id = await into(paymentMethods).insert(entry);
+      if (entry.isDefault.present && entry.isDefault.value) {
+        await setDefaultPaymentMethod(id);
+      }
+      return id;
+    });
   }
 
   // =====================================================
   // UPDATE
   // =====================================================
 
-  Future<bool> updatePaymentMethod(
-    PaymentMethodsCompanion entry,
-  ) async {
+  Future<bool> updatePaymentMethod(PaymentMethodsCompanion entry) async {
     if (!entry.id.present) {
       throw ArgumentError('Payment method ID is required.');
     }
 
-    final updated = entry.copyWith(
-      updatedAt: Value(DateTime.now()),
-    );
+    final updated = entry.copyWith(updatedAt: Value(DateTime.now()));
 
-    return update(paymentMethods).replace(updated);
+    return transaction(() async {
+      final saved = await update(paymentMethods).replace(updated);
+      if (saved && updated.isDefault.present && updated.isDefault.value) {
+        await setDefaultPaymentMethod(entry.id.value);
+      }
+      return saved;
+    });
   }
 
   // =====================================================
@@ -45,16 +51,16 @@ class PaymentMethodsDao extends DatabaseAccessor<AppDatabase>
   // =====================================================
 
   Future<PaymentMethodDb?> getPaymentMethodById(int id) {
-    return (select(paymentMethods)..where((t) => t.id.equals(id)))
-        .getSingleOrNull();
+    return (select(
+      paymentMethods,
+    )..where((t) => t.id.equals(id))).getSingleOrNull();
   }
 
   Future<List<PaymentMethodDb>> getAllPaymentMethods() {
-    return (select(paymentMethods)
-          ..orderBy([
-            (t) => OrderingTerm.asc(t.sortOrder),
-            (t) => OrderingTerm.desc(t.id),
-          ]))
+    return (select(paymentMethods)..orderBy([
+          (t) => OrderingTerm.asc(t.sortOrder),
+          (t) => OrderingTerm.desc(t.id),
+        ]))
         .get();
   }
 
@@ -73,11 +79,10 @@ class PaymentMethodsDao extends DatabaseAccessor<AppDatabase>
   // =====================================================
 
   Stream<List<PaymentMethodDb>> watchAllPaymentMethods() {
-    return (select(paymentMethods)
-          ..orderBy([
-            (t) => OrderingTerm.asc(t.sortOrder),
-            (t) => OrderingTerm.desc(t.id),
-          ]))
+    return (select(paymentMethods)..orderBy([
+          (t) => OrderingTerm.asc(t.sortOrder),
+          (t) => OrderingTerm.desc(t.id),
+        ]))
         .watch();
   }
 
@@ -95,18 +100,12 @@ class PaymentMethodsDao extends DatabaseAccessor<AppDatabase>
   // SEARCH
   // =====================================================
 
-  Future<List<PaymentMethodDb>> searchPaymentMethods(
-    String query,
-  ) {
+  Future<List<PaymentMethodDb>> searchPaymentMethods(String query) {
     final keyword = '%${query.trim()}%';
 
     return (select(paymentMethods)
-          ..where(
-            (t) => t.name.like(keyword) | t.code.like(keyword),
-          )
-          ..orderBy([
-            (t) => OrderingTerm.asc(t.name),
-          ]))
+          ..where((t) => t.name.like(keyword) | t.code.like(keyword))
+          ..orderBy([(t) => OrderingTerm.asc(t.name)]))
         .get();
   }
 
@@ -116,9 +115,7 @@ class PaymentMethodsDao extends DatabaseAccessor<AppDatabase>
 
   Future<PaymentMethodDb?> getDefaultPaymentMethod() {
     return (select(paymentMethods)
-          ..where(
-            (t) => t.isDefault.equals(true) & t.isActive.equals(true),
-          )
+          ..where((t) => t.isDefault.equals(true) & t.isActive.equals(true))
           ..limit(1))
         .getSingleOrNull();
   }
@@ -128,17 +125,11 @@ class PaymentMethodsDao extends DatabaseAccessor<AppDatabase>
       final method = await getPaymentMethodById(id);
 
       if (method == null || !method.isActive) {
-        throw StateError(
-          'Payment method does not exist or is inactive.',
-        );
+        throw StateError('Payment method does not exist or is inactive.');
       }
 
       await (update(paymentMethods)..where((t) => t.isDefault.equals(true)))
-          .write(
-        const PaymentMethodsCompanion(
-          isDefault: Value(false),
-        ),
-      );
+          .write(const PaymentMethodsCompanion(isDefault: Value(false)));
 
       await (update(paymentMethods)..where((t) => t.id.equals(id))).write(
         PaymentMethodsCompanion(
@@ -153,10 +144,7 @@ class PaymentMethodsDao extends DatabaseAccessor<AppDatabase>
   // VALIDATION
   // =====================================================
 
-  Future<bool> isCodeExists(
-    String code, {
-    int? excludeId,
-  }) async {
+  Future<bool> isCodeExists(String code, {int? excludeId}) async {
     final query = select(paymentMethods)..where((t) => t.code.equals(code));
 
     if (excludeId != null) {
@@ -185,9 +173,7 @@ class PaymentMethodsDao extends DatabaseAccessor<AppDatabase>
     if (method == null) return 0;
 
     if (method.isDefault) {
-      throw StateError(
-        'Cannot deactivate the default payment method.',
-      );
+      throw StateError('Cannot deactivate the default payment method.');
     }
 
     return (update(paymentMethods)..where((t) => t.id.equals(id))).write(

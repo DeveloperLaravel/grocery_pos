@@ -40,14 +40,14 @@ class _SupplierPageState extends State<SupplierPage> {
 
       final bloc = context.read<SupplierBloc>();
 
-      bloc.add(const SupplierEvent(
-        type: SupplierEventType.loadList,
-        query: SupplierListQuery.all,
-      ));
+      bloc.add(
+        const SupplierEvent(
+          type: SupplierEventType.loadList,
+          query: SupplierListQuery.all,
+        ),
+      );
 
-      bloc.add(const SupplierEvent(
-        type: SupplierEventType.loadStatistics,
-      ));
+      bloc.add(const SupplierEvent(type: SupplierEventType.loadStatistics));
     });
   }
 
@@ -58,28 +58,30 @@ class _SupplierPageState extends State<SupplierPage> {
   }
 
   void _search(String value) {
-    context.read<SupplierBloc>().add(SupplierEvent(
-          type: SupplierEventType.loadList,
-          query: SupplierListQuery.search,
-          value: value.trim(),
-        ));
+    context.read<SupplierBloc>().add(
+      SupplierEvent(
+        type: SupplierEventType.loadList,
+        query: SupplierListQuery.search,
+        value: value.trim(),
+      ),
+    );
   }
 
   void _changeFilter(SupplierListQuery filter) {
     _searchController.clear();
 
-    context.read<SupplierBloc>().add(SupplierEvent(
-          type: SupplierEventType.loadList,
-          query: filter,
-        ));
+    context.read<SupplierBloc>().add(
+      SupplierEvent(type: SupplierEventType.loadList, query: filter),
+    );
   }
 
   void _openForm({Supplier? supplier}) {
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (_) => SupplierFormDialog(
-        supplier: supplier,
+      builder: (_) => BlocProvider.value(
+        value: context.read<SupplierBloc>(),
+        child: SupplierFormDialog(supplier: supplier),
       ),
     );
   }
@@ -105,29 +107,20 @@ class _SupplierPageState extends State<SupplierPage> {
     showDialog(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        icon: Icon(
-          Icons.delete_outline,
-          color: _colors.error,
-          size: 35,
-        ),
+        icon: Icon(Icons.delete_outline, color: _colors.error, size: 35),
         title: const Text('حذف المورد'),
-        content: Text(
-          'هل أنت متأكد من حذف المورد "${supplier.name}"؟',
-        ),
+        content: Text('هل أنت متأكد من حذف المورد "${supplier.name}"؟'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext),
             child: const Text('إلغاء'),
           ),
           FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: _colors.error,
-            ),
+            style: FilledButton.styleFrom(backgroundColor: _colors.error),
             onPressed: () {
-              context.read<SupplierBloc>().add(SupplierEvent(
-                    type: SupplierEventType.delete,
-                    id: supplier.id,
-                  ));
+              context.read<SupplierBloc>().add(
+                SupplierEvent(type: SupplierEventType.delete, id: supplier.id),
+              );
               Navigator.pop(dialogContext);
             },
             child: const Text('حذف'),
@@ -138,7 +131,7 @@ class _SupplierPageState extends State<SupplierPage> {
   }
 
   String _money(double value) {
-    return '${NumberFormat('#,##0.00').format(value)} د.ل';
+    return '${NumberFormat('#,##0.000').format(value)} د.ل';
   }
 
   @override
@@ -146,37 +139,55 @@ class _SupplierPageState extends State<SupplierPage> {
     return Scaffold(
       backgroundColor: background,
       body: BlocConsumer<SupplierBloc, SupplierState>(
+        listenWhen: (a, b) =>
+            a.successMessage != b.successMessage ||
+            a.errorMessage != b.errorMessage,
         listener: (context, state) {
           if (state.successMessage != null) {
+            if (!state.isSubmitting) {
+              final b = context.read<SupplierBloc>();
+              b.add(
+                SupplierEvent(
+                  type: SupplierEventType.loadList,
+                  query: state.currentQuery ?? SupplierListQuery.all,
+                  value: state.currentQuery == SupplierListQuery.search
+                      ? state.currentSearchQuery
+                      : state.typeFilter,
+                ),
+              );
+              b.add(
+                const SupplierEvent(type: SupplierEventType.loadStatistics),
+              );
+            }
             ScaffoldMessenger.of(context)
               ..hideCurrentSnackBar()
-              ..showSnackBar(SnackBar(
-                content: Text(state.successMessage!),
-                backgroundColor: primary,
-                behavior: SnackBarBehavior.floating,
-              ));
+              ..showSnackBar(
+                SnackBar(
+                  content: Text(state.successMessage!),
+                  backgroundColor: primary,
+                  behavior: SnackBarBehavior.floating,
+                ),
+              );
 
             context.read<SupplierBloc>().add(
-                  const SupplierEvent(
-                    type: SupplierEventType.clearMessages,
-                  ),
-                );
+              const SupplierEvent(type: SupplierEventType.clearMessages),
+            );
           }
 
           if (state.errorMessage != null) {
             ScaffoldMessenger.of(context)
               ..hideCurrentSnackBar()
-              ..showSnackBar(SnackBar(
-                content: Text(state.errorMessage!),
-                backgroundColor: _colors.error,
-                behavior: SnackBarBehavior.floating,
-              ));
+              ..showSnackBar(
+                SnackBar(
+                  content: Text(state.errorMessage!),
+                  backgroundColor: _colors.error,
+                  behavior: SnackBarBehavior.floating,
+                ),
+              );
 
             context.read<SupplierBloc>().add(
-                  const SupplierEvent(
-                    type: SupplierEventType.clearError,
-                  ),
-                );
+              const SupplierEvent(type: SupplierEventType.clearError),
+            );
           }
         },
         builder: (context, state) {
@@ -193,20 +204,20 @@ class _SupplierPageState extends State<SupplierPage> {
                       color: primary,
                       onRefresh: () async {
                         context.read<SupplierBloc>().add(
-                              SupplierEvent(
-                                type: SupplierEventType.loadList,
-                                query: _filter,
-                                value: _filter == SupplierListQuery.search
-                                    ? _searchController.text
-                                    : null,
-                              ),
-                            );
+                          SupplierEvent(
+                            type: SupplierEventType.loadList,
+                            query: _filter,
+                            value: _filter == SupplierListQuery.search
+                                ? _searchController.text
+                                : null,
+                          ),
+                        );
 
                         context.read<SupplierBloc>().add(
-                              const SupplierEvent(
-                                type: SupplierEventType.loadStatistics,
-                              ),
-                            );
+                          const SupplierEvent(
+                            type: SupplierEventType.loadStatistics,
+                          ),
+                        );
                       },
                       child: SingleChildScrollView(
                         physics: const AlwaysScrollableScrollPhysics(),
@@ -218,10 +229,7 @@ class _SupplierPageState extends State<SupplierPage> {
                             const SizedBox(height: 24),
                             _buildSearchAndFilters(isMobile),
                             const SizedBox(height: 20),
-                            _buildSupplierSection(
-                              state,
-                              isMobile,
-                            ),
+                            _buildSupplierSection(state, isMobile),
                           ],
                         ),
                       ),
@@ -257,9 +265,7 @@ class _SupplierPageState extends State<SupplierPage> {
       ),
       decoration: BoxDecoration(
         color: _colors.surface,
-        border: Border(
-          bottom: BorderSide(color: _colors.outlineVariant),
-        ),
+        border: Border(bottom: BorderSide(color: _colors.outlineVariant)),
       ),
       child: Row(
         children: [
@@ -304,16 +310,11 @@ class _SupplierPageState extends State<SupplierPage> {
             tooltip: 'تحديث',
             onPressed: () {
               context.read<SupplierBloc>().add(
-                    SupplierEvent(
-                      type: SupplierEventType.loadList,
-                      query: _filter,
-                    ),
-                  );
+                SupplierEvent(type: SupplierEventType.loadList, query: _filter),
+              );
               context.read<SupplierBloc>().add(
-                    const SupplierEvent(
-                      type: SupplierEventType.loadStatistics,
-                    ),
-                  );
+                const SupplierEvent(type: SupplierEventType.loadStatistics),
+              );
             },
             icon: const Icon(Icons.refresh),
           ),
@@ -326,10 +327,7 @@ class _SupplierPageState extends State<SupplierPage> {
   // Statistics
   // =========================================================
 
-  Widget _buildStatistics(
-    SupplierState state,
-    bool isMobile,
-  ) {
+  Widget _buildStatistics(SupplierState state, bool isMobile) {
     final favoriteCount = state.suppliers.where((e) => e.isPreferred).length;
 
     final cards = [
@@ -434,10 +432,7 @@ class _SupplierPageState extends State<SupplierPage> {
         children: [
           const Text(
             'البحث والتصفية',
-            style: TextStyle(
-              fontSize: 15,
-              fontWeight: FontWeight.bold,
-            ),
+            style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 14),
           TextField(
@@ -490,11 +485,17 @@ class _SupplierPageState extends State<SupplierPage> {
             spacing: 8,
             runSpacing: 8,
             children: [
-              _filterChip('أفراد', SupplierListQuery.byType,
-                  value: 'individual'),
+              _filterChip(
+                'أفراد',
+                SupplierListQuery.byType,
+                value: 'individual',
+              ),
               _filterChip('شركات', SupplierListQuery.byType, value: 'company'),
-              _filterChip('جهات حكومية', SupplierListQuery.byType,
-                  value: 'government'),
+              _filterChip(
+                'جهات حكومية',
+                SupplierListQuery.byType,
+                value: 'government',
+              ),
             ],
           ),
         ],
@@ -502,12 +503,9 @@ class _SupplierPageState extends State<SupplierPage> {
     );
   }
 
-  Widget _filterChip(
-    String label,
-    SupplierListQuery query, {
-    String? value,
-  }) {
-    final selected = _filter == query &&
+  Widget _filterChip(String label, SupplierListQuery query, {String? value}) {
+    final selected =
+        _filter == query &&
         (query != SupplierListQuery.byType || _selectedType == value);
 
     return FilterChip(
@@ -521,17 +519,17 @@ class _SupplierPageState extends State<SupplierPage> {
         color: selected ? primary : _colors.onSurface,
         fontWeight: selected ? FontWeight.bold : FontWeight.normal,
       ),
-      side: BorderSide(
-        color: selected ? primary : _colors.outlineVariant,
-      ),
+      side: BorderSide(color: selected ? primary : _colors.outlineVariant),
       onSelected: (_) {
         _searchController.clear();
 
-        context.read<SupplierBloc>().add(SupplierEvent(
-              type: SupplierEventType.loadList,
-              query: query,
-              value: value,
-            ));
+        context.read<SupplierBloc>().add(
+          SupplierEvent(
+            type: SupplierEventType.loadList,
+            query: query,
+            value: value,
+          ),
+        );
       },
     );
   }
@@ -542,10 +540,7 @@ class _SupplierPageState extends State<SupplierPage> {
   // Supplier list
   // =========================================================
 
-  Widget _buildSupplierSection(
-    SupplierState state,
-    bool isMobile,
-  ) {
+  Widget _buildSupplierSection(SupplierState state, bool isMobile) {
     return Container(
       decoration: BoxDecoration(
         color: _colors.surface,
@@ -561,10 +556,7 @@ class _SupplierPageState extends State<SupplierPage> {
                 const Expanded(
                   child: Text(
                     'قائمة الموردين',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                   ),
                 ),
                 Text(
@@ -600,10 +592,8 @@ class _SupplierPageState extends State<SupplierPage> {
               child: OutlinedButton.icon(
                 onPressed: () {
                   context.read<SupplierBloc>().add(
-                        const SupplierEvent(
-                          type: SupplierEventType.loadNextPage,
-                        ),
-                      );
+                    const SupplierEvent(type: SupplierEventType.loadNextPage),
+                  );
                 },
                 icon: const Icon(Icons.expand_more),
                 label: const Text('تحميل المزيد'),
@@ -627,18 +617,12 @@ class _SupplierPageState extends State<SupplierPage> {
           const SizedBox(height: 12),
           const Text(
             'لا يوجد موردون',
-            style: TextStyle(
-              fontWeight: FontWeight.bold,
-              fontSize: 16,
-            ),
+            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
           ),
           const SizedBox(height: 6),
           Text(
             'ابدأ بإضافة المورد الأول إلى النظام',
-            style: TextStyle(
-              color: _colors.onSurfaceVariant,
-              fontSize: 12,
-            ),
+            style: TextStyle(color: _colors.onSurfaceVariant, fontSize: 12),
           ),
         ],
       ),
@@ -684,9 +668,7 @@ class _SupplierPageState extends State<SupplierPage> {
                           supplier.name,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontWeight: FontWeight.w600,
-                          ),
+                          style: const TextStyle(fontWeight: FontWeight.w600),
                         ),
                       ),
                       if (supplier.isPreferred)
@@ -702,15 +684,21 @@ class _SupplierPageState extends State<SupplierPage> {
                 Text(
                   _money(supplier.currentBalance),
                   style: TextStyle(
-                    color:
-                        supplier.currentBalance > 0 ? _colors.error : primary,
+                    color: supplier.currentBalance > 0
+                        ? _colors.error
+                        : primary,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
               ),
               DataCell(_rating(supplier.rating)),
               DataCell(_status(supplier.isActive)),
-              DataCell(Row(mainAxisSize: MainAxisSize.min, children: [_products(supplier), _actions(supplier)])),
+              DataCell(
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [_products(supplier), _actions(supplier)],
+                ),
+              ),
             ],
           );
         }).toList(),
@@ -724,10 +712,7 @@ class _SupplierPageState extends State<SupplierPage> {
 
   Widget _buildSupplierCard(Supplier supplier) {
     return Container(
-      margin: const EdgeInsets.symmetric(
-        horizontal: 12,
-        vertical: 7,
-      ),
+      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
       padding: const EdgeInsets.all(13),
       decoration: BoxDecoration(
         color: _colors.surface,
@@ -751,17 +736,11 @@ class _SupplierPageState extends State<SupplierPage> {
                             supplier.name,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              fontWeight: FontWeight.bold,
-                            ),
+                            style: const TextStyle(fontWeight: FontWeight.bold),
                           ),
                         ),
                         if (supplier.isPreferred)
-                          Icon(
-                            Icons.star,
-                            color: gold,
-                            size: 17,
-                          ),
+                          Icon(Icons.star, color: gold, size: 17),
                       ],
                     ),
                     const SizedBox(height: 4),
@@ -782,10 +761,7 @@ class _SupplierPageState extends State<SupplierPage> {
           Row(
             children: [
               Expanded(
-                child: _miniInfo(
-                  Icons.phone_outlined,
-                  supplier.phone ?? '-',
-                ),
+                child: _miniInfo(Icons.phone_outlined, supplier.phone ?? '-'),
               ),
               Expanded(
                 child: _miniInfo(
@@ -802,8 +778,9 @@ class _SupplierPageState extends State<SupplierPage> {
                 child: _miniInfo(
                   Icons.account_balance_wallet_outlined,
                   _money(supplier.currentBalance),
-                  valueColor:
-                      supplier.currentBalance > 0 ? _colors.error : primary,
+                  valueColor: supplier.currentBalance > 0
+                      ? _colors.error
+                      : primary,
                 ),
               ),
               Expanded(child: _rating(supplier.rating)),
@@ -816,11 +793,7 @@ class _SupplierPageState extends State<SupplierPage> {
     );
   }
 
-  Widget _miniInfo(
-    IconData icon,
-    String value, {
-    Color? valueColor,
-  }) {
+  Widget _miniInfo(IconData icon, String value, {Color? valueColor}) {
     return Row(
       children: [
         Icon(icon, size: 16, color: _colors.onSurfaceVariant),
@@ -845,10 +818,7 @@ class _SupplierPageState extends State<SupplierPage> {
       backgroundColor: primary.withValues(alpha: 0.10),
       child: Text(
         name.isNotEmpty ? name.characters.first : '?',
-        style: TextStyle(
-          color: primary,
-          fontWeight: FontWeight.bold,
-        ),
+        style: TextStyle(color: primary, fontWeight: FontWeight.bold),
       ),
     );
   }
@@ -857,10 +827,7 @@ class _SupplierPageState extends State<SupplierPage> {
     final color = active ? primary : _colors.error;
 
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 9,
-        vertical: 5,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.10),
         borderRadius: BorderRadius.circular(20),
@@ -882,10 +849,7 @@ class _SupplierPageState extends State<SupplierPage> {
       children: [
         Icon(Icons.star, color: gold, size: 16),
         const SizedBox(width: 3),
-        Text(
-          rating.toStringAsFixed(1),
-          style: const TextStyle(fontSize: 12),
-        ),
+        Text(rating.toStringAsFixed(1), style: const TextStyle(fontSize: 12)),
       ],
     );
   }
@@ -921,19 +885,23 @@ class _SupplierPageState extends State<SupplierPage> {
             break;
 
           case 'favorite':
-            bloc.add(SupplierEvent(
-              type: SupplierEventType.togglePreferred,
-              id: supplier.id,
-              isPreferred: !supplier.isPreferred,
-            ));
+            bloc.add(
+              SupplierEvent(
+                type: SupplierEventType.togglePreferred,
+                id: supplier.id,
+                isPreferred: !supplier.isPreferred,
+              ),
+            );
             break;
 
           case 'status':
-            bloc.add(SupplierEvent(
-              type: SupplierEventType.toggleStatus,
-              id: supplier.id,
-              isActive: !supplier.isActive,
-            ));
+            bloc.add(
+              SupplierEvent(
+                type: SupplierEventType.toggleStatus,
+                id: supplier.id,
+                isActive: !supplier.isActive,
+              ),
+            );
             break;
 
           case 'balance':
@@ -945,10 +913,9 @@ class _SupplierPageState extends State<SupplierPage> {
             break;
 
           case 'archive':
-            bloc.add(SupplierEvent(
-              type: SupplierEventType.archive,
-              id: supplier.id,
-            ));
+            bloc.add(
+              SupplierEvent(type: SupplierEventType.archive, id: supplier.id),
+            );
             break;
 
           case 'delete':
@@ -1000,11 +967,7 @@ class _SupplierPageState extends State<SupplierPage> {
         ),
         PopupMenuItem(
           value: 'delete',
-          child: _MenuItem(
-            Icons.delete_outline,
-            'حذف',
-            color: _colors.error,
-          ),
+          child: _MenuItem(Icons.delete_outline, 'حذف', color: _colors.error),
         ),
       ],
     );
@@ -1041,11 +1004,13 @@ class _SupplierPageState extends State<SupplierPage> {
 
               if (balance == null) return;
 
-              context.read<SupplierBloc>().add(SupplierEvent(
-                    type: SupplierEventType.updateBalance,
-                    id: supplier.id,
-                    balance: balance,
-                  ));
+              context.read<SupplierBloc>().add(
+                SupplierEvent(
+                  type: SupplierEventType.updateBalance,
+                  id: supplier.id,
+                  balance: balance,
+                ),
+              );
 
               Navigator.pop(dialogContext);
             },
@@ -1062,7 +1027,7 @@ class _SupplierPageState extends State<SupplierPage> {
     showDialog(
       context: context,
       builder: (dialogContext) => StatefulBuilder(
-        builder: (context, setDialogState) => AlertDialog(
+        builder: (ratingContext, setDialogState) => AlertDialog(
           title: const Text('تقييم المورد'),
           content: Column(
             mainAxisSize: MainAxisSize.min,
@@ -1094,11 +1059,13 @@ class _SupplierPageState extends State<SupplierPage> {
             ),
             FilledButton(
               onPressed: () {
-                context.read<SupplierBloc>().add(SupplierEvent(
-                      type: SupplierEventType.updateRating,
-                      id: supplier.id,
-                      rating: rating,
-                    ));
+                context.read<SupplierBloc>().add(
+                  SupplierEvent(
+                    type: SupplierEventType.updateRating,
+                    id: supplier.id,
+                    rating: rating,
+                  ),
+                );
                 Navigator.pop(dialogContext);
               },
               child: const Text('حفظ'),
@@ -1129,11 +1096,7 @@ class _MenuItem extends StatelessWidget {
   final String title;
   final Color? color;
 
-  const _MenuItem(
-    this.icon,
-    this.title, {
-    this.color,
-  });
+  const _MenuItem(this.icon, this.title, {this.color});
 
   @override
   Widget build(BuildContext context) {
@@ -1141,10 +1104,7 @@ class _MenuItem extends StatelessWidget {
       children: [
         Icon(icon, size: 18, color: color),
         const SizedBox(width: 10),
-        Text(
-          title,
-          style: TextStyle(color: color),
-        ),
+        Text(title, style: TextStyle(color: color)),
       ],
     );
   }

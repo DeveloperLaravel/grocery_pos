@@ -55,10 +55,12 @@ extension ExpensesEventPatterns on ExpensesEvent {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( LoadExpenses value)?  loadExpenses,TResult Function( WatchExpenses value)?  watchExpenses,TResult Function( LoadExpenseById value)?  loadExpenseById,TResult Function( CreateExpenseEvent value)?  createExpense,TResult Function( UpdateExpenseEvent value)?  updateExpense,TResult Function( FilterExpensesByCategory value)?  filterByCategory,TResult Function( FilterExpensesByPaymentMethod value)?  filterByPaymentMethod,TResult Function( FilterExpensesByStatus value)?  filterByStatus,TResult Function( FilterExpensesByDateRange value)?  filterByDateRange,TResult Function( ClearExpenseFilters value)?  clearFilters,TResult Function( SearchExpensesEvent value)?  searchExpenses,TResult Function( CancelExpenseEvent value)?  cancelExpense,TResult Function( LoadExpenseStatistics value)?  loadStatistics,TResult Function( LoadExpenseStatisticsByDateRange value)?  loadStatisticsByDateRange,TResult Function( LoadTotalByCategory value)?  loadTotalByCategory,TResult Function( LoadTotalByPaymentMethod value)?  loadTotalByPaymentMethod,TResult Function( LoadExpenseCounts value)?  loadCounts,TResult Function( ResetExpenses value)?  reset,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( ExpenseRowsReceived value)?  received,TResult Function( ExpenseStreamFailed value)?  streamFailed,TResult Function( LoadExpenses value)?  loadExpenses,TResult Function( WatchExpenses value)?  watchExpenses,TResult Function( LoadExpenseById value)?  loadExpenseById,TResult Function( CreateExpenseEvent value)?  createExpense,TResult Function( UpdateExpenseEvent value)?  updateExpense,TResult Function( FilterExpensesByCategory value)?  filterByCategory,TResult Function( FilterExpensesByPaymentMethod value)?  filterByPaymentMethod,TResult Function( FilterExpensesByStatus value)?  filterByStatus,TResult Function( FilterExpensesByDateRange value)?  filterByDateRange,TResult Function( ClearExpenseFilters value)?  clearFilters,TResult Function( SearchExpensesEvent value)?  searchExpenses,TResult Function( CancelExpenseEvent value)?  cancelExpense,TResult Function( LoadExpenseStatistics value)?  loadStatistics,TResult Function( LoadExpenseStatisticsByDateRange value)?  loadStatisticsByDateRange,TResult Function( LoadTotalByCategory value)?  loadTotalByCategory,TResult Function( LoadTotalByPaymentMethod value)?  loadTotalByPaymentMethod,TResult Function( LoadExpenseCounts value)?  loadCounts,TResult Function( ResetExpenses value)?  reset,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
-case LoadExpenses() when loadExpenses != null:
+case ExpenseRowsReceived() when received != null:
+return received(_that);case ExpenseStreamFailed() when streamFailed != null:
+return streamFailed(_that);case LoadExpenses() when loadExpenses != null:
 return loadExpenses(_that);case WatchExpenses() when watchExpenses != null:
 return watchExpenses(_that);case LoadExpenseById() when loadExpenseById != null:
 return loadExpenseById(_that);case CreateExpenseEvent() when createExpense != null:
@@ -94,10 +96,12 @@ return reset(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( LoadExpenses value)  loadExpenses,required TResult Function( WatchExpenses value)  watchExpenses,required TResult Function( LoadExpenseById value)  loadExpenseById,required TResult Function( CreateExpenseEvent value)  createExpense,required TResult Function( UpdateExpenseEvent value)  updateExpense,required TResult Function( FilterExpensesByCategory value)  filterByCategory,required TResult Function( FilterExpensesByPaymentMethod value)  filterByPaymentMethod,required TResult Function( FilterExpensesByStatus value)  filterByStatus,required TResult Function( FilterExpensesByDateRange value)  filterByDateRange,required TResult Function( ClearExpenseFilters value)  clearFilters,required TResult Function( SearchExpensesEvent value)  searchExpenses,required TResult Function( CancelExpenseEvent value)  cancelExpense,required TResult Function( LoadExpenseStatistics value)  loadStatistics,required TResult Function( LoadExpenseStatisticsByDateRange value)  loadStatisticsByDateRange,required TResult Function( LoadTotalByCategory value)  loadTotalByCategory,required TResult Function( LoadTotalByPaymentMethod value)  loadTotalByPaymentMethod,required TResult Function( LoadExpenseCounts value)  loadCounts,required TResult Function( ResetExpenses value)  reset,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( ExpenseRowsReceived value)  received,required TResult Function( ExpenseStreamFailed value)  streamFailed,required TResult Function( LoadExpenses value)  loadExpenses,required TResult Function( WatchExpenses value)  watchExpenses,required TResult Function( LoadExpenseById value)  loadExpenseById,required TResult Function( CreateExpenseEvent value)  createExpense,required TResult Function( UpdateExpenseEvent value)  updateExpense,required TResult Function( FilterExpensesByCategory value)  filterByCategory,required TResult Function( FilterExpensesByPaymentMethod value)  filterByPaymentMethod,required TResult Function( FilterExpensesByStatus value)  filterByStatus,required TResult Function( FilterExpensesByDateRange value)  filterByDateRange,required TResult Function( ClearExpenseFilters value)  clearFilters,required TResult Function( SearchExpensesEvent value)  searchExpenses,required TResult Function( CancelExpenseEvent value)  cancelExpense,required TResult Function( LoadExpenseStatistics value)  loadStatistics,required TResult Function( LoadExpenseStatisticsByDateRange value)  loadStatisticsByDateRange,required TResult Function( LoadTotalByCategory value)  loadTotalByCategory,required TResult Function( LoadTotalByPaymentMethod value)  loadTotalByPaymentMethod,required TResult Function( LoadExpenseCounts value)  loadCounts,required TResult Function( ResetExpenses value)  reset,}){
 final _that = this;
 switch (_that) {
-case LoadExpenses():
+case ExpenseRowsReceived():
+return received(_that);case ExpenseStreamFailed():
+return streamFailed(_that);case LoadExpenses():
 return loadExpenses(_that);case WatchExpenses():
 return watchExpenses(_that);case LoadExpenseById():
 return loadExpenseById(_that);case CreateExpenseEvent():
@@ -129,10 +133,12 @@ return reset(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( LoadExpenses value)?  loadExpenses,TResult? Function( WatchExpenses value)?  watchExpenses,TResult? Function( LoadExpenseById value)?  loadExpenseById,TResult? Function( CreateExpenseEvent value)?  createExpense,TResult? Function( UpdateExpenseEvent value)?  updateExpense,TResult? Function( FilterExpensesByCategory value)?  filterByCategory,TResult? Function( FilterExpensesByPaymentMethod value)?  filterByPaymentMethod,TResult? Function( FilterExpensesByStatus value)?  filterByStatus,TResult? Function( FilterExpensesByDateRange value)?  filterByDateRange,TResult? Function( ClearExpenseFilters value)?  clearFilters,TResult? Function( SearchExpensesEvent value)?  searchExpenses,TResult? Function( CancelExpenseEvent value)?  cancelExpense,TResult? Function( LoadExpenseStatistics value)?  loadStatistics,TResult? Function( LoadExpenseStatisticsByDateRange value)?  loadStatisticsByDateRange,TResult? Function( LoadTotalByCategory value)?  loadTotalByCategory,TResult? Function( LoadTotalByPaymentMethod value)?  loadTotalByPaymentMethod,TResult? Function( LoadExpenseCounts value)?  loadCounts,TResult? Function( ResetExpenses value)?  reset,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( ExpenseRowsReceived value)?  received,TResult? Function( ExpenseStreamFailed value)?  streamFailed,TResult? Function( LoadExpenses value)?  loadExpenses,TResult? Function( WatchExpenses value)?  watchExpenses,TResult? Function( LoadExpenseById value)?  loadExpenseById,TResult? Function( CreateExpenseEvent value)?  createExpense,TResult? Function( UpdateExpenseEvent value)?  updateExpense,TResult? Function( FilterExpensesByCategory value)?  filterByCategory,TResult? Function( FilterExpensesByPaymentMethod value)?  filterByPaymentMethod,TResult? Function( FilterExpensesByStatus value)?  filterByStatus,TResult? Function( FilterExpensesByDateRange value)?  filterByDateRange,TResult? Function( ClearExpenseFilters value)?  clearFilters,TResult? Function( SearchExpensesEvent value)?  searchExpenses,TResult? Function( CancelExpenseEvent value)?  cancelExpense,TResult? Function( LoadExpenseStatistics value)?  loadStatistics,TResult? Function( LoadExpenseStatisticsByDateRange value)?  loadStatisticsByDateRange,TResult? Function( LoadTotalByCategory value)?  loadTotalByCategory,TResult? Function( LoadTotalByPaymentMethod value)?  loadTotalByPaymentMethod,TResult? Function( LoadExpenseCounts value)?  loadCounts,TResult? Function( ResetExpenses value)?  reset,}){
 final _that = this;
 switch (_that) {
-case LoadExpenses() when loadExpenses != null:
+case ExpenseRowsReceived() when received != null:
+return received(_that);case ExpenseStreamFailed() when streamFailed != null:
+return streamFailed(_that);case LoadExpenses() when loadExpenses != null:
 return loadExpenses(_that);case WatchExpenses() when watchExpenses != null:
 return watchExpenses(_that);case LoadExpenseById() when loadExpenseById != null:
 return loadExpenseById(_that);case CreateExpenseEvent() when createExpense != null:
@@ -167,9 +173,11 @@ return reset(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  loadExpenses,TResult Function()?  watchExpenses,TResult Function( int id)?  loadExpenseById,TResult Function( Expense expense)?  createExpense,TResult Function( Expense expense)?  updateExpense,TResult Function( int categoryId)?  filterByCategory,TResult Function( int paymentMethodId)?  filterByPaymentMethod,TResult Function( String status)?  filterByStatus,TResult Function( DateTime startDate,  DateTime endDate)?  filterByDateRange,TResult Function()?  clearFilters,TResult Function( String keyword)?  searchExpenses,TResult Function( int id,  int cancelledBy,  String reason)?  cancelExpense,TResult Function()?  loadStatistics,TResult Function( DateTime startDate,  DateTime endDate)?  loadStatisticsByDateRange,TResult Function( int categoryId)?  loadTotalByCategory,TResult Function( int paymentMethodId)?  loadTotalByPaymentMethod,TResult Function()?  loadCounts,TResult Function()?  reset,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( List<Expense> rows)?  received,TResult Function( String message)?  streamFailed,TResult Function()?  loadExpenses,TResult Function()?  watchExpenses,TResult Function( int id)?  loadExpenseById,TResult Function( Expense expense)?  createExpense,TResult Function( Expense expense)?  updateExpense,TResult Function( int categoryId)?  filterByCategory,TResult Function( int paymentMethodId)?  filterByPaymentMethod,TResult Function( String status)?  filterByStatus,TResult Function( DateTime startDate,  DateTime endDate)?  filterByDateRange,TResult Function()?  clearFilters,TResult Function( String keyword)?  searchExpenses,TResult Function( int id,  int cancelledBy,  String reason)?  cancelExpense,TResult Function()?  loadStatistics,TResult Function( DateTime startDate,  DateTime endDate)?  loadStatisticsByDateRange,TResult Function( int categoryId)?  loadTotalByCategory,TResult Function( int paymentMethodId)?  loadTotalByPaymentMethod,TResult Function()?  loadCounts,TResult Function()?  reset,required TResult orElse(),}) {final _that = this;
 switch (_that) {
-case LoadExpenses() when loadExpenses != null:
+case ExpenseRowsReceived() when received != null:
+return received(_that.rows);case ExpenseStreamFailed() when streamFailed != null:
+return streamFailed(_that.message);case LoadExpenses() when loadExpenses != null:
 return loadExpenses();case WatchExpenses() when watchExpenses != null:
 return watchExpenses();case LoadExpenseById() when loadExpenseById != null:
 return loadExpenseById(_that.id);case CreateExpenseEvent() when createExpense != null:
@@ -205,9 +213,11 @@ return reset();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  loadExpenses,required TResult Function()  watchExpenses,required TResult Function( int id)  loadExpenseById,required TResult Function( Expense expense)  createExpense,required TResult Function( Expense expense)  updateExpense,required TResult Function( int categoryId)  filterByCategory,required TResult Function( int paymentMethodId)  filterByPaymentMethod,required TResult Function( String status)  filterByStatus,required TResult Function( DateTime startDate,  DateTime endDate)  filterByDateRange,required TResult Function()  clearFilters,required TResult Function( String keyword)  searchExpenses,required TResult Function( int id,  int cancelledBy,  String reason)  cancelExpense,required TResult Function()  loadStatistics,required TResult Function( DateTime startDate,  DateTime endDate)  loadStatisticsByDateRange,required TResult Function( int categoryId)  loadTotalByCategory,required TResult Function( int paymentMethodId)  loadTotalByPaymentMethod,required TResult Function()  loadCounts,required TResult Function()  reset,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( List<Expense> rows)  received,required TResult Function( String message)  streamFailed,required TResult Function()  loadExpenses,required TResult Function()  watchExpenses,required TResult Function( int id)  loadExpenseById,required TResult Function( Expense expense)  createExpense,required TResult Function( Expense expense)  updateExpense,required TResult Function( int categoryId)  filterByCategory,required TResult Function( int paymentMethodId)  filterByPaymentMethod,required TResult Function( String status)  filterByStatus,required TResult Function( DateTime startDate,  DateTime endDate)  filterByDateRange,required TResult Function()  clearFilters,required TResult Function( String keyword)  searchExpenses,required TResult Function( int id,  int cancelledBy,  String reason)  cancelExpense,required TResult Function()  loadStatistics,required TResult Function( DateTime startDate,  DateTime endDate)  loadStatisticsByDateRange,required TResult Function( int categoryId)  loadTotalByCategory,required TResult Function( int paymentMethodId)  loadTotalByPaymentMethod,required TResult Function()  loadCounts,required TResult Function()  reset,}) {final _that = this;
 switch (_that) {
-case LoadExpenses():
+case ExpenseRowsReceived():
+return received(_that.rows);case ExpenseStreamFailed():
+return streamFailed(_that.message);case LoadExpenses():
 return loadExpenses();case WatchExpenses():
 return watchExpenses();case LoadExpenseById():
 return loadExpenseById(_that.id);case CreateExpenseEvent():
@@ -239,9 +249,11 @@ return reset();}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  loadExpenses,TResult? Function()?  watchExpenses,TResult? Function( int id)?  loadExpenseById,TResult? Function( Expense expense)?  createExpense,TResult? Function( Expense expense)?  updateExpense,TResult? Function( int categoryId)?  filterByCategory,TResult? Function( int paymentMethodId)?  filterByPaymentMethod,TResult? Function( String status)?  filterByStatus,TResult? Function( DateTime startDate,  DateTime endDate)?  filterByDateRange,TResult? Function()?  clearFilters,TResult? Function( String keyword)?  searchExpenses,TResult? Function( int id,  int cancelledBy,  String reason)?  cancelExpense,TResult? Function()?  loadStatistics,TResult? Function( DateTime startDate,  DateTime endDate)?  loadStatisticsByDateRange,TResult? Function( int categoryId)?  loadTotalByCategory,TResult? Function( int paymentMethodId)?  loadTotalByPaymentMethod,TResult? Function()?  loadCounts,TResult? Function()?  reset,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( List<Expense> rows)?  received,TResult? Function( String message)?  streamFailed,TResult? Function()?  loadExpenses,TResult? Function()?  watchExpenses,TResult? Function( int id)?  loadExpenseById,TResult? Function( Expense expense)?  createExpense,TResult? Function( Expense expense)?  updateExpense,TResult? Function( int categoryId)?  filterByCategory,TResult? Function( int paymentMethodId)?  filterByPaymentMethod,TResult? Function( String status)?  filterByStatus,TResult? Function( DateTime startDate,  DateTime endDate)?  filterByDateRange,TResult? Function()?  clearFilters,TResult? Function( String keyword)?  searchExpenses,TResult? Function( int id,  int cancelledBy,  String reason)?  cancelExpense,TResult? Function()?  loadStatistics,TResult? Function( DateTime startDate,  DateTime endDate)?  loadStatisticsByDateRange,TResult? Function( int categoryId)?  loadTotalByCategory,TResult? Function( int paymentMethodId)?  loadTotalByPaymentMethod,TResult? Function()?  loadCounts,TResult? Function()?  reset,}) {final _that = this;
 switch (_that) {
-case LoadExpenses() when loadExpenses != null:
+case ExpenseRowsReceived() when received != null:
+return received(_that.rows);case ExpenseStreamFailed() when streamFailed != null:
+return streamFailed(_that.message);case LoadExpenses() when loadExpenses != null:
 return loadExpenses();case WatchExpenses() when watchExpenses != null:
 return watchExpenses();case LoadExpenseById() when loadExpenseById != null:
 return loadExpenseById(_that.id);case CreateExpenseEvent() when createExpense != null:
@@ -264,6 +276,144 @@ return reset();case _:
 
 }
 }
+
+}
+
+/// @nodoc
+
+
+class ExpenseRowsReceived implements ExpensesEvent {
+  const ExpenseRowsReceived(final  List<Expense> rows): _rows = rows;
+  
+
+ final  List<Expense> _rows;
+ List<Expense> get rows {
+  if (_rows is EqualUnmodifiableListView) return _rows;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_rows);
+}
+
+
+/// Create a copy of ExpensesEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$ExpenseRowsReceivedCopyWith<ExpenseRowsReceived> get copyWith => _$ExpenseRowsReceivedCopyWithImpl<ExpenseRowsReceived>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ExpenseRowsReceived&&const DeepCollectionEquality().equals(other._rows, _rows));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_rows));
+
+@override
+String toString() {
+  return 'ExpensesEvent.received(rows: $rows)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $ExpenseRowsReceivedCopyWith<$Res> implements $ExpensesEventCopyWith<$Res> {
+  factory $ExpenseRowsReceivedCopyWith(ExpenseRowsReceived value, $Res Function(ExpenseRowsReceived) _then) = _$ExpenseRowsReceivedCopyWithImpl;
+@useResult
+$Res call({
+ List<Expense> rows
+});
+
+
+
+
+}
+/// @nodoc
+class _$ExpenseRowsReceivedCopyWithImpl<$Res>
+    implements $ExpenseRowsReceivedCopyWith<$Res> {
+  _$ExpenseRowsReceivedCopyWithImpl(this._self, this._then);
+
+  final ExpenseRowsReceived _self;
+  final $Res Function(ExpenseRowsReceived) _then;
+
+/// Create a copy of ExpensesEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? rows = null,}) {
+  return _then(ExpenseRowsReceived(
+null == rows ? _self._rows : rows // ignore: cast_nullable_to_non_nullable
+as List<Expense>,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class ExpenseStreamFailed implements ExpensesEvent {
+  const ExpenseStreamFailed(this.message);
+  
+
+ final  String message;
+
+/// Create a copy of ExpensesEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$ExpenseStreamFailedCopyWith<ExpenseStreamFailed> get copyWith => _$ExpenseStreamFailedCopyWithImpl<ExpenseStreamFailed>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ExpenseStreamFailed&&(identical(other.message, message) || other.message == message));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,message);
+
+@override
+String toString() {
+  return 'ExpensesEvent.streamFailed(message: $message)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $ExpenseStreamFailedCopyWith<$Res> implements $ExpensesEventCopyWith<$Res> {
+  factory $ExpenseStreamFailedCopyWith(ExpenseStreamFailed value, $Res Function(ExpenseStreamFailed) _then) = _$ExpenseStreamFailedCopyWithImpl;
+@useResult
+$Res call({
+ String message
+});
+
+
+
+
+}
+/// @nodoc
+class _$ExpenseStreamFailedCopyWithImpl<$Res>
+    implements $ExpenseStreamFailedCopyWith<$Res> {
+  _$ExpenseStreamFailedCopyWithImpl(this._self, this._then);
+
+  final ExpenseStreamFailed _self;
+  final $Res Function(ExpenseStreamFailed) _then;
+
+/// Create a copy of ExpensesEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? message = null,}) {
+  return _then(ExpenseStreamFailed(
+null == message ? _self.message : message // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
 
 }
 

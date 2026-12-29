@@ -1015,6 +1015,8 @@ import '../../features/purchases/purchase_orders/domain/usecases/purchase_order_
     as _i62;
 import '../../features/purchases/purchase_orders/domain/usecases/purchase_order_statistics_usecases.dart'
     as _i208;
+import '../../features/purchases/purchase_orders/presentation/bloc/buy_editor_bloc.dart'
+    as _i748;
 import '../../features/purchases/purchase_orders/presentation/bloc/purchase_order_bloc.dart'
     as _i283;
 import '../../features/purchases/purchase_payments/data/datasources/purchase_payment_local_datasource_impl.dart'
@@ -1099,6 +1101,8 @@ import '../../features/returns/domain/usecases/returns_query_usecases.dart'
     as _i955;
 import '../../features/returns/domain/usecases/returns_workflow_usecases.dart'
     as _i822;
+import '../../features/returns/presentation/bloc/return_editor_bloc.dart'
+    as _i456;
 import '../../features/returns/presentation/bloc/return_items_bloc.dart'
     as _i822;
 import '../../features/returns/presentation/bloc/returns_bloc.dart' as _i732;
@@ -2631,7 +2635,7 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i822.RecordRefund>(
       () => _i822.RecordRefund(gh<_i899.ReturnsRepository>()),
     );
-    gh.factory<_i822.DraftInvoiceReturn>(
+    gh.lazySingleton<_i822.DraftInvoiceReturn>(
       () => _i822.DraftInvoiceReturn(gh<_i899.ReturnsRepository>()),
     );
     gh.factory<_i200.PurchasePaymentBloc>(
@@ -2890,6 +2894,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i56.ReadShiftDirectory>(
       () => _i56.ReadShiftDirectory(gh<_i372.ShiftDirectory>()),
     );
+    gh.factory<_i456.ReturnEditorBloc>(
+      () => _i456.ReturnEditorBloc(gh<_i822.DraftInvoiceReturn>()),
+    );
     gh.lazySingleton<_i127.DeviceRegistrationsRepository>(
       () => _i244.DeviceRegistrationsRepositoryImpl(
         gh<_i423.DeviceRegistrationsLocalDataSource>(),
@@ -2953,6 +2960,14 @@ extension GetItInjectableX on _i174.GetIt {
         deleteItems: gh<_i469.DeletePurchaseOrderItems>(),
         getItemsCount: gh<_i208.GetPurchaseOrderItemsCount>(),
         getItemsTotal: gh<_i208.GetPurchaseOrderItemsTotal>(),
+      ),
+    );
+    gh.factory<_i748.BuyEditorBloc>(
+      () => _i748.BuyEditorBloc(
+        gh<_i534.SupplierQueryUseCases>(),
+        gh<_i1054.GetPurchaseOrderById>(),
+        gh<_i1054.InsertPurchaseOrder>(),
+        gh<_i1054.UpdatePurchaseOrder>(),
       ),
     );
     gh.lazySingleton<_i1006.LicenseValidator>(

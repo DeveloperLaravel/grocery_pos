@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 
 import '../../domain/entities/expense.dart';
+import '../../domain/entities/expense_input.dart';
 
 import '../../domain/usecases/create_expense.dart';
 import '../../domain/usecases/update_expense.dart';
@@ -63,6 +64,56 @@ class ExpensesBloc extends Bloc<ExpensesEvent, ExpensesState> {
   // SUBSCRIPTIONS
   // =====================================================
 
+  void submitExpense(
+    ExpenseInput input,
+    String title,
+    int category,
+    int method,
+    bool paid,
+    int? userId,
+  ) {
+    final row = input.build(
+      title: title,
+      category: category,
+      method: method,
+      paid: paid,
+      userId: userId,
+    );
+    add(
+      input.original == null
+          ? ExpensesEvent.createExpense(expense: row)
+          : ExpensesEvent.updateExpense(expense: row),
+    );
+  }
+
+  List<Expense> _visible(List<Expense> rows) {
+    final q = state.searchQuery.trim().toLowerCase();
+    return rows
+        .where(
+          (e) =>
+              (state.selectedStatus == null ||
+                  e.status == state.selectedStatus) &&
+              (state.selectedCategoryId == null ||
+                  e.expenseCategoryId == state.selectedCategoryId) &&
+              (state.selectedPaymentMethodId == null ||
+                  e.paymentMethodId == state.selectedPaymentMethodId) &&
+              (state.startDate == null ||
+                  !e.expenseDate.isBefore(state.startDate!)) &&
+              (state.endDate == null ||
+                  !e.expenseDate.isAfter(state.endDate!)) &&
+              (q.isEmpty ||
+                  [
+                    e.title,
+                    e.expenseNumber,
+                    e.description,
+                    e.recipientName,
+                    e.referenceNumber,
+                    e.notes,
+                  ].any((v) => v?.toLowerCase().contains(q) ?? false)),
+        )
+        .toList(growable: false);
+  }
+
   StreamSubscription<List<Expense>>? _expensesSubscription;
 
   ExpensesBloc(
@@ -89,6 +140,15 @@ class ExpensesBloc extends Bloc<ExpensesEvent, ExpensesState> {
     // =====================================================
 
     on<LoadExpenses>(_onLoadExpenses);
+    on<ExpenseRowsReceived>(
+      (event, emit) => emit(
+        state.copyWith(expenses: _visible(event.rows), isLoading: false),
+      ),
+    );
+    on<ExpenseStreamFailed>(
+      (event, emit) =>
+          emit(state.copyWith(isLoading: false, errorMessage: event.message)),
+    );
     on<WatchExpenses>(_onWatchExpenses);
     on<LoadExpenseById>(_onLoadExpenseById);
 
@@ -126,9 +186,7 @@ class ExpensesBloc extends Bloc<ExpensesEvent, ExpensesState> {
     // =====================================================
 
     on<LoadExpenseStatistics>(_onLoadStatistics);
-    on<LoadExpenseStatisticsByDateRange>(
-      _onLoadStatisticsByDateRange,
-    );
+    on<LoadExpenseStatisticsByDateRange>(_onLoadStatisticsByDateRange);
 
     on<LoadTotalByCategory>(_onLoadTotalByCategory);
     on<LoadTotalByPaymentMethod>(_onLoadTotalByPaymentMethod);
@@ -160,7 +218,7 @@ class ExpensesBloc extends Bloc<ExpensesEvent, ExpensesState> {
         emit(state.copyWith(errorMessage: error));
       },
       (expenses) {
-        emit(state.copyWith(expenses: expenses));
+        emit(state.copyWith(expenses: _visible(expenses)));
       },
     );
   }
@@ -174,11 +232,7 @@ class ExpensesBloc extends Bloc<ExpensesEvent, ExpensesState> {
     Emitter<ExpensesState> emit,
   ) async {
     emit(
-      state.copyWith(
-        isLoading: true,
-        errorMessage: null,
-        successMessage: null,
-      ),
+      state.copyWith(isLoading: true, errorMessage: null, successMessage: null),
     );
 
     final result = await _getAllExpenses();
@@ -187,18 +241,13 @@ class ExpensesBloc extends Bloc<ExpensesEvent, ExpensesState> {
 
     result.fold(
       (error) {
-        emit(
-          state.copyWith(
-            isLoading: false,
-            errorMessage: error,
-          ),
-        );
+        emit(state.copyWith(isLoading: false, errorMessage: error));
       },
       (expenses) {
         emit(
           state.copyWith(
             isLoading: false,
-            expenses: expenses,
+            expenses: _visible(expenses),
             errorMessage: null,
           ),
         );
@@ -218,41 +267,17 @@ class ExpensesBloc extends Bloc<ExpensesEvent, ExpensesState> {
 
     if (emit.isDone || isClosed) return;
 
-    emit(
-      state.copyWith(
-        isLoading: true,
-        errorMessage: null,
-      ),
-    );
+    emit(state.copyWith(isLoading: true, errorMessage: null));
 
     _expensesSubscription = _watchAllExpenses().listen(
-      (expenses) {
-        if (isClosed) return;
-
-        emit(
-          state.copyWith(
-            expenses: expenses,
-            isLoading: false,
-            errorMessage: null,
-          ),
-        );
+      (rows) {
+        if (!isClosed) add(ExpensesEvent.received(rows));
       },
-      onError: (Object error) {
-        if (isClosed) return;
-
-        emit(
-          state.copyWith(
-            isLoading: false,
-            errorMessage: error.toString(),
-          ),
-        );
+      onError: (Object e) {
+        if (!isClosed) add(ExpensesEvent.streamFailed(e.toString()));
       },
     );
   }
-
-  // =====================================================
-  // GET BY ID
-  // =====================================================
 
   Future<void> _onLoadExpenseById(
     LoadExpenseById event,
@@ -272,12 +297,7 @@ class ExpensesBloc extends Bloc<ExpensesEvent, ExpensesState> {
 
     result.fold(
       (error) {
-        emit(
-          state.copyWith(
-            isLoadingDetails: false,
-            errorMessage: error,
-          ),
-        );
+        emit(state.copyWith(isLoadingDetails: false, errorMessage: error));
       },
       (expense) {
         emit(
@@ -299,12 +319,9 @@ class ExpensesBloc extends Bloc<ExpensesEvent, ExpensesState> {
     CreateExpenseEvent event,
     Emitter<ExpensesState> emit,
   ) async {
+    if (state.isSaving) return;
     emit(
-      state.copyWith(
-        isSaving: true,
-        errorMessage: null,
-        successMessage: null,
-      ),
+      state.copyWith(isSaving: true, errorMessage: null, successMessage: null),
     );
 
     final result = await _createExpense(event.expense);
@@ -313,12 +330,7 @@ class ExpensesBloc extends Bloc<ExpensesEvent, ExpensesState> {
 
     await result.fold(
       (error) async {
-        emit(
-          state.copyWith(
-            isSaving: false,
-            errorMessage: error,
-          ),
-        );
+        emit(state.copyWith(isSaving: false, errorMessage: error));
       },
       (id) async {
         emit(
@@ -346,12 +358,9 @@ class ExpensesBloc extends Bloc<ExpensesEvent, ExpensesState> {
     UpdateExpenseEvent event,
     Emitter<ExpensesState> emit,
   ) async {
+    if (state.isSaving) return;
     emit(
-      state.copyWith(
-        isSaving: true,
-        errorMessage: null,
-        successMessage: null,
-      ),
+      state.copyWith(isSaving: true, errorMessage: null, successMessage: null),
     );
 
     final result = await _updateExpense(event.expense);
@@ -360,20 +369,12 @@ class ExpensesBloc extends Bloc<ExpensesEvent, ExpensesState> {
 
     await result.fold(
       (error) async {
-        emit(
-          state.copyWith(
-            isSaving: false,
-            errorMessage: error,
-          ),
-        );
+        emit(state.copyWith(isSaving: false, errorMessage: error));
       },
       (updated) async {
         if (!updated) {
           emit(
-            state.copyWith(
-              isSaving: false,
-              errorMessage: 'Expense not found.',
-            ),
+            state.copyWith(isSaving: false, errorMessage: 'Expense not found.'),
           );
           return;
         }
@@ -412,7 +413,7 @@ class ExpensesBloc extends Bloc<ExpensesEvent, ExpensesState> {
         selectedStatus: null,
         startDate: null,
         endDate: null,
-        searchQuery: '',
+        searchQuery: state.searchQuery,
         errorMessage: null,
       ),
     );
@@ -423,20 +424,10 @@ class ExpensesBloc extends Bloc<ExpensesEvent, ExpensesState> {
 
     result.fold(
       (error) {
-        emit(
-          state.copyWith(
-            isLoading: false,
-            errorMessage: error,
-          ),
-        );
+        emit(state.copyWith(isLoading: false, errorMessage: error));
       },
       (expenses) {
-        emit(
-          state.copyWith(
-            isLoading: false,
-            expenses: expenses,
-          ),
-        );
+        emit(state.copyWith(isLoading: false, expenses: _visible(expenses)));
       },
     );
   }
@@ -457,33 +448,21 @@ class ExpensesBloc extends Bloc<ExpensesEvent, ExpensesState> {
         selectedStatus: null,
         startDate: null,
         endDate: null,
-        searchQuery: '',
+        searchQuery: state.searchQuery,
         errorMessage: null,
       ),
     );
 
-    final result = await _getExpensesByPaymentMethod(
-      event.paymentMethodId,
-    );
+    final result = await _getExpensesByPaymentMethod(event.paymentMethodId);
 
     if (emit.isDone || isClosed) return;
 
     result.fold(
       (error) {
-        emit(
-          state.copyWith(
-            isLoading: false,
-            errorMessage: error,
-          ),
-        );
+        emit(state.copyWith(isLoading: false, errorMessage: error));
       },
       (expenses) {
-        emit(
-          state.copyWith(
-            isLoading: false,
-            expenses: expenses,
-          ),
-        );
+        emit(state.copyWith(isLoading: false, expenses: _visible(expenses)));
       },
     );
   }
@@ -504,7 +483,7 @@ class ExpensesBloc extends Bloc<ExpensesEvent, ExpensesState> {
         selectedStatus: event.status,
         startDate: null,
         endDate: null,
-        searchQuery: '',
+        searchQuery: state.searchQuery,
         errorMessage: null,
       ),
     );
@@ -515,20 +494,10 @@ class ExpensesBloc extends Bloc<ExpensesEvent, ExpensesState> {
 
     result.fold(
       (error) {
-        emit(
-          state.copyWith(
-            isLoading: false,
-            errorMessage: error,
-          ),
-        );
+        emit(state.copyWith(isLoading: false, errorMessage: error));
       },
       (expenses) {
-        emit(
-          state.copyWith(
-            isLoading: false,
-            expenses: expenses,
-          ),
-        );
+        emit(state.copyWith(isLoading: false, expenses: _visible(expenses)));
       },
     );
   }
@@ -542,11 +511,7 @@ class ExpensesBloc extends Bloc<ExpensesEvent, ExpensesState> {
     Emitter<ExpensesState> emit,
   ) async {
     if (event.startDate.isAfter(event.endDate)) {
-      emit(
-        state.copyWith(
-          errorMessage: 'Start date must be before end date.',
-        ),
-      );
+      emit(state.copyWith(errorMessage: 'Start date must be before end date.'));
       return;
     }
 
@@ -558,7 +523,7 @@ class ExpensesBloc extends Bloc<ExpensesEvent, ExpensesState> {
         selectedStatus: null,
         startDate: event.startDate,
         endDate: event.endDate,
-        searchQuery: '',
+        searchQuery: state.searchQuery,
         errorMessage: null,
       ),
     );
@@ -572,20 +537,10 @@ class ExpensesBloc extends Bloc<ExpensesEvent, ExpensesState> {
 
     result.fold(
       (error) {
-        emit(
-          state.copyWith(
-            isLoading: false,
-            errorMessage: error,
-          ),
-        );
+        emit(state.copyWith(isLoading: false, errorMessage: error));
       },
       (expenses) {
-        emit(
-          state.copyWith(
-            isLoading: false,
-            expenses: expenses,
-          ),
-        );
+        emit(state.copyWith(isLoading: false, expenses: _visible(expenses)));
       },
     );
   }
@@ -624,34 +579,20 @@ class ExpensesBloc extends Bloc<ExpensesEvent, ExpensesState> {
     final keyword = event.keyword.trim();
 
     emit(
-      state.copyWith(
-        isLoading: true,
-        searchQuery: keyword,
-        errorMessage: null,
-      ),
+      state.copyWith(isLoading: true, searchQuery: keyword, errorMessage: null),
     );
 
     if (keyword.isEmpty) {
       final result = await _getAllExpenses();
 
-      if (emit.isDone || isClosed) return;
+      if (emit.isDone || isClosed || state.searchQuery != keyword) return;
 
       result.fold(
         (error) {
-          emit(
-            state.copyWith(
-              isLoading: false,
-              errorMessage: error,
-            ),
-          );
+          emit(state.copyWith(isLoading: false, errorMessage: error));
         },
         (expenses) {
-          emit(
-            state.copyWith(
-              isLoading: false,
-              expenses: expenses,
-            ),
-          );
+          emit(state.copyWith(isLoading: false, expenses: _visible(expenses)));
         },
       );
 
@@ -660,24 +601,14 @@ class ExpensesBloc extends Bloc<ExpensesEvent, ExpensesState> {
 
     final result = await _searchExpenses(keyword);
 
-    if (emit.isDone || isClosed) return;
+    if (emit.isDone || isClosed || state.searchQuery != keyword) return;
 
     result.fold(
       (error) {
-        emit(
-          state.copyWith(
-            isLoading: false,
-            errorMessage: error,
-          ),
-        );
+        emit(state.copyWith(isLoading: false, errorMessage: error));
       },
       (expenses) {
-        emit(
-          state.copyWith(
-            isLoading: false,
-            expenses: expenses,
-          ),
-        );
+        emit(state.copyWith(isLoading: false, expenses: _visible(expenses)));
       },
     );
   }
@@ -708,12 +639,7 @@ class ExpensesBloc extends Bloc<ExpensesEvent, ExpensesState> {
 
     await result.fold(
       (error) async {
-        emit(
-          state.copyWith(
-            isCancelling: false,
-            errorMessage: error,
-          ),
-        );
+        emit(state.copyWith(isCancelling: false, errorMessage: error));
       },
       (affectedRows) async {
         if (affectedRows == 0) {
@@ -759,12 +685,7 @@ class ExpensesBloc extends Bloc<ExpensesEvent, ExpensesState> {
     LoadExpenseStatistics event,
     Emitter<ExpensesState> emit,
   ) async {
-    emit(
-      state.copyWith(
-        isLoadingStatistics: true,
-        errorMessage: null,
-      ),
-    );
+    emit(state.copyWith(isLoadingStatistics: true, errorMessage: null));
 
     final totalResult = await _getTotalExpenses();
 
@@ -801,18 +722,9 @@ class ExpensesBloc extends Bloc<ExpensesEvent, ExpensesState> {
           (_) => state.totalExpenses,
           (value) => value,
         ),
-        totalCount: countResult.fold(
-          (_) => state.totalCount,
-          (value) => value,
-        ),
-        paidCount: paidResult.fold(
-          (_) => state.paidCount,
-          (value) => value,
-        ),
-        draftCount: draftResult.fold(
-          (_) => state.draftCount,
-          (value) => value,
-        ),
+        totalCount: countResult.fold((_) => state.totalCount, (value) => value),
+        paidCount: paidResult.fold((_) => state.paidCount, (value) => value),
+        draftCount: draftResult.fold((_) => state.draftCount, (value) => value),
         cancelledCount: cancelledResult.fold(
           (_) => state.cancelledCount,
           (value) => value,
@@ -831,20 +743,11 @@ class ExpensesBloc extends Bloc<ExpensesEvent, ExpensesState> {
     Emitter<ExpensesState> emit,
   ) async {
     if (event.startDate.isAfter(event.endDate)) {
-      emit(
-        state.copyWith(
-          errorMessage: 'Invalid date range.',
-        ),
-      );
+      emit(state.copyWith(errorMessage: 'Invalid date range.'));
       return;
     }
 
-    emit(
-      state.copyWith(
-        isLoadingStatistics: true,
-        errorMessage: null,
-      ),
-    );
+    emit(state.copyWith(isLoadingStatistics: true, errorMessage: null));
 
     final result = await _getTotalExpensesByDateRange(
       startDate: event.startDate,
@@ -855,12 +758,7 @@ class ExpensesBloc extends Bloc<ExpensesEvent, ExpensesState> {
 
     result.fold(
       (error) {
-        emit(
-          state.copyWith(
-            isLoadingStatistics: false,
-            errorMessage: error,
-          ),
-        );
+        emit(state.copyWith(isLoadingStatistics: false, errorMessage: error));
       },
       (total) {
         emit(
@@ -882,12 +780,7 @@ class ExpensesBloc extends Bloc<ExpensesEvent, ExpensesState> {
     LoadTotalByCategory event,
     Emitter<ExpensesState> emit,
   ) async {
-    emit(
-      state.copyWith(
-        isLoadingStatistics: true,
-        errorMessage: null,
-      ),
-    );
+    emit(state.copyWith(isLoadingStatistics: true, errorMessage: null));
 
     final result = await _getTotalByCategory(event.categoryId);
 
@@ -895,12 +788,7 @@ class ExpensesBloc extends Bloc<ExpensesEvent, ExpensesState> {
 
     result.fold(
       (error) {
-        emit(
-          state.copyWith(
-            isLoadingStatistics: false,
-            errorMessage: error,
-          ),
-        );
+        emit(state.copyWith(isLoadingStatistics: false, errorMessage: error));
       },
       (total) {
         emit(
@@ -922,27 +810,15 @@ class ExpensesBloc extends Bloc<ExpensesEvent, ExpensesState> {
     LoadTotalByPaymentMethod event,
     Emitter<ExpensesState> emit,
   ) async {
-    emit(
-      state.copyWith(
-        isLoadingStatistics: true,
-        errorMessage: null,
-      ),
-    );
+    emit(state.copyWith(isLoadingStatistics: true, errorMessage: null));
 
-    final result = await _getTotalByPaymentMethod(
-      event.paymentMethodId,
-    );
+    final result = await _getTotalByPaymentMethod(event.paymentMethodId);
 
     if (emit.isDone || isClosed) return;
 
     result.fold(
       (error) {
-        emit(
-          state.copyWith(
-            isLoadingStatistics: false,
-            errorMessage: error,
-          ),
-        );
+        emit(state.copyWith(isLoadingStatistics: false, errorMessage: error));
       },
       (total) {
         emit(
@@ -989,18 +865,9 @@ class ExpensesBloc extends Bloc<ExpensesEvent, ExpensesState> {
 
     emit(
       state.copyWith(
-        totalCount: totalResult.fold(
-          (_) => state.totalCount,
-          (value) => value,
-        ),
-        paidCount: paidResult.fold(
-          (_) => state.paidCount,
-          (value) => value,
-        ),
-        draftCount: draftResult.fold(
-          (_) => state.draftCount,
-          (value) => value,
-        ),
+        totalCount: totalResult.fold((_) => state.totalCount, (value) => value),
+        paidCount: paidResult.fold((_) => state.paidCount, (value) => value),
+        draftCount: draftResult.fold((_) => state.draftCount, (value) => value),
         cancelledCount: cancelledResult.fold(
           (_) => state.cancelledCount,
           (value) => value,
@@ -1035,4 +902,8 @@ class ExpensesBloc extends Bloc<ExpensesEvent, ExpensesState> {
     await _expensesSubscription?.cancel();
     return super.close();
   }
+}
+
+extension ExpenseTab on ExpensesState {
+  String get currentTab => startDate != null ? 'date' : selectedStatus ?? 'all';
 }

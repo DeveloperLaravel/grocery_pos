@@ -17,6 +17,7 @@ abstract class PurchaseOrdersLocalDataSource {
   Future<bool> updateOrder(
     int id,
     PurchaseOrdersCompanion order,
+    List<PurchaseItemsCompanion> items,
   );
 
   Future<int> deleteOrder(int id);
@@ -27,30 +28,17 @@ abstract class PurchaseOrdersLocalDataSource {
 
   Stream<List<PurchaseOrderModel>> watchAllOrders();
 
-  Future<List<PurchaseOrderModel>> getOrdersBySupplier(
-    int supplierId,
-  );
+  Future<List<PurchaseOrderModel>> getOrdersBySupplier(int supplierId);
 
-  Stream<List<PurchaseOrderModel>> watchOrdersBySupplier(
-    int supplierId,
-  );
+  Stream<List<PurchaseOrderModel>> watchOrdersBySupplier(int supplierId);
 
-  Future<List<PurchaseOrderModel>> getOrdersByStatus(
-    String status,
-  );
+  Future<List<PurchaseOrderModel>> getOrdersByStatus(String status);
 
-  Future<List<PurchaseItemModel>> getOrderItems(
-    int orderId,
-  );
+  Future<List<PurchaseItemModel>> getOrderItems(int orderId);
 
-  Stream<List<PurchaseItemModel>> watchOrderItems(
-    int orderId,
-  );
+  Stream<List<PurchaseItemModel>> watchOrderItems(int orderId);
 
-  Future<bool> updateOrderItem(
-    int id,
-    PurchaseItemsCompanion item,
-  );
+  Future<bool> updateOrderItem(int id, PurchaseItemsCompanion item);
 
   Future<int> deleteOrderItem(int id);
 
@@ -67,10 +55,7 @@ class PurchaseOrdersLocalDataSourceImpl
   final PurchaseOrdersDao _ordersDao;
   final PurchaseItemsDao _itemsDao;
 
-  PurchaseOrdersLocalDataSourceImpl(
-    this._ordersDao,
-    this._itemsDao,
-  );
+  PurchaseOrdersLocalDataSourceImpl(this._ordersDao, this._itemsDao);
 
   // =====================================================
   // INSERT ORDER WITH ITEMS
@@ -81,10 +66,7 @@ class PurchaseOrdersLocalDataSourceImpl
     required PurchaseOrdersCompanion order,
     required List<PurchaseItemsCompanion> items,
   }) {
-    return _ordersDao.insertOrderWithItems(
-      order: order,
-      items: items,
-    );
+    return _ordersDao.insertOrderWithItems(order: order, items: items);
   }
 
   // =====================================================
@@ -95,8 +77,9 @@ class PurchaseOrdersLocalDataSourceImpl
   Future<bool> updateOrder(
     int id,
     PurchaseOrdersCompanion order,
-  ) {
-    return _ordersDao.updateOrder(id, order);
+    List<PurchaseItemsCompanion> items,
+  ) async {
+    return await _ordersDao.replaceDraft(id, order, items) == id;
   }
 
   // =====================================================
@@ -143,9 +126,7 @@ class PurchaseOrdersLocalDataSourceImpl
 
   @override
   Stream<List<PurchaseOrderModel>> watchAllOrders() {
-    return _ordersDao.watchAllOrders().map(
-          PurchaseOrderMapper.ordersFromDb,
-        );
+    return _ordersDao.watchAllOrders().map(PurchaseOrderMapper.ordersFromDb);
   }
 
   // =====================================================
@@ -153,12 +134,8 @@ class PurchaseOrdersLocalDataSourceImpl
   // =====================================================
 
   @override
-  Future<List<PurchaseOrderModel>> getOrdersBySupplier(
-    int supplierId,
-  ) async {
-    final orders = await _ordersDao.getOrdersBySupplier(
-      supplierId,
-    );
+  Future<List<PurchaseOrderModel>> getOrdersBySupplier(int supplierId) async {
+    final orders = await _ordersDao.getOrdersBySupplier(supplierId);
 
     return PurchaseOrderMapper.ordersFromDb(orders);
   }
@@ -168,9 +145,7 @@ class PurchaseOrdersLocalDataSourceImpl
   // =====================================================
 
   @override
-  Stream<List<PurchaseOrderModel>> watchOrdersBySupplier(
-    int supplierId,
-  ) {
+  Stream<List<PurchaseOrderModel>> watchOrdersBySupplier(int supplierId) {
     return _ordersDao
         .watchOrdersBySupplier(supplierId)
         .map(PurchaseOrderMapper.ordersFromDb);
@@ -181,12 +156,8 @@ class PurchaseOrdersLocalDataSourceImpl
   // =====================================================
 
   @override
-  Future<List<PurchaseOrderModel>> getOrdersByStatus(
-    String status,
-  ) async {
-    final orders = await _ordersDao.getOrdersByStatus(
-      status,
-    );
+  Future<List<PurchaseOrderModel>> getOrdersByStatus(String status) async {
+    final orders = await _ordersDao.getOrdersByStatus(status);
 
     return PurchaseOrderMapper.ordersFromDb(orders);
   }
@@ -196,12 +167,8 @@ class PurchaseOrdersLocalDataSourceImpl
   // =====================================================
 
   @override
-  Future<List<PurchaseItemModel>> getOrderItems(
-    int orderId,
-  ) async {
-    final items = await _itemsDao.getItemsByPurchaseOrderId(
-      orderId,
-    );
+  Future<List<PurchaseItemModel>> getOrderItems(int orderId) async {
+    final items = await _itemsDao.getItemsByPurchaseOrderId(orderId);
 
     return PurchaseOrderMapper.itemsFromDb(items);
   }
@@ -211,9 +178,7 @@ class PurchaseOrdersLocalDataSourceImpl
   // =====================================================
 
   @override
-  Stream<List<PurchaseItemModel>> watchOrderItems(
-    int orderId,
-  ) {
+  Stream<List<PurchaseItemModel>> watchOrderItems(int orderId) {
     return _itemsDao
         .watchItemsByPurchaseOrderId(orderId)
         .map(PurchaseOrderMapper.itemsFromDb);
@@ -224,10 +189,7 @@ class PurchaseOrdersLocalDataSourceImpl
   // =====================================================
 
   @override
-  Future<bool> updateOrderItem(
-    int id,
-    PurchaseItemsCompanion item,
-  ) {
+  Future<bool> updateOrderItem(int id, PurchaseItemsCompanion item) {
     return _itemsDao.updatePurchaseItem(id, item);
   }
 

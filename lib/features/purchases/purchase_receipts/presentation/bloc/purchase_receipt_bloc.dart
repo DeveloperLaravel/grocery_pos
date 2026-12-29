@@ -51,27 +51,23 @@ class PurchaseReceiptBloc
     LoadAllReceipts event,
     Emitter<PurchaseReceiptState> emit,
   ) async {
-    emit(state.copyWith(
-      isLoading: true,
-      errorMessage: null,
-    ));
+    emit(state.copyWith(isLoading: true, errorMessage: null));
 
     final result = await _getPurchaseReceipts();
 
     result.fold(
       (error) {
-        emit(state.copyWith(
-          isLoading: false,
-          errorMessage: error,
-        ));
+        emit(state.copyWith(isLoading: false, errorMessage: error));
       },
       (receipts) {
-        emit(state.copyWith(
-          receipts: receipts,
-          isLoading: false,
-          isLoaded: true,
-          errorMessage: null,
-        ));
+        emit(
+          state.copyWith(
+            receipts: receipts,
+            isLoading: false,
+            isLoaded: true,
+            errorMessage: null,
+          ),
+        );
       },
     );
   }
@@ -84,30 +80,31 @@ class PurchaseReceiptBloc
     ConfirmReceipt event,
     Emitter<PurchaseReceiptState> emit,
   ) async {
-    emit(state.copyWith(
-      isSubmitting: true,
-      errorMessage: null,
-      successMessage: null,
-    ));
+    if (state.isSubmitting) return;
+    emit(
+      state.copyWith(
+        isSubmitting: true,
+        errorMessage: null,
+        successMessage: null,
+      ),
+    );
 
     final result = await _confirmPurchaseReceipt(event.receiptId);
 
     await result.fold<Future<void>>(
       (error) async {
-        emit(state.copyWith(
-          isSubmitting: false,
-          errorMessage: error,
-        ));
+        emit(state.copyWith(isSubmitting: false, errorMessage: error));
       },
       (receipt) async {
-        emit(state.copyWith(
-          isSubmitting: false,
-          selectedReceipt: receipt,
-          successMessage: 'تم تأكيد سند الاستلام وتحديث المخزون بنجاح.',
-          errorMessage: null,
-        ));
+        emit(
+          state.copyWith(
+            isSubmitting: false,
+            selectedReceipt: receipt,
+            successMessage: 'تم تأكيد سند الاستلام وتحديث المخزون بنجاح.',
+            errorMessage: null,
+          ),
+        );
 
-        add(const PurchaseReceiptEvent.loadAll());
         add(
           PurchaseReceiptEvent.loadByPurchaseOrder(
             purchaseOrderId: receipt.purchaseOrderId,
@@ -123,24 +120,17 @@ class PurchaseReceiptBloc
   ) async {
     await _cancelSubscription();
 
-    emit(state.copyWith(
-      isWatching: true,
-      errorMessage: null,
-    ));
+    emit(state.copyWith(isWatching: true, errorMessage: null));
 
     _receiptsSubscription = _getPurchaseReceipts.watch().listen(
       (receipts) {
         if (!isClosed) {
-          add(PurchaseReceiptEvent.receiptsUpdated(
-            receipts: receipts,
-          ));
+          add(PurchaseReceiptEvent.receiptsUpdated(receipts: receipts));
         }
       },
       onError: (Object error) {
         if (!isClosed) {
-          add(PurchaseReceiptEvent.streamError(
-            message: error.toString(),
-          ));
+          add(PurchaseReceiptEvent.streamError(message: error.toString()));
         }
       },
     );
@@ -154,26 +144,22 @@ class PurchaseReceiptBloc
     LoadReceiptById event,
     Emitter<PurchaseReceiptState> emit,
   ) async {
-    emit(state.copyWith(
-      isLoading: true,
-      errorMessage: null,
-    ));
+    emit(state.copyWith(isLoading: true, errorMessage: null));
 
     final result = await _getPurchaseReceiptById(event.id);
 
     result.fold(
       (error) {
-        emit(state.copyWith(
-          isLoading: false,
-          errorMessage: error,
-        ));
+        emit(state.copyWith(isLoading: false, errorMessage: error));
       },
       (receipt) {
-        emit(state.copyWith(
-          selectedReceipt: receipt,
-          isLoading: false,
-          errorMessage: null,
-        ));
+        emit(
+          state.copyWith(
+            selectedReceipt: receipt,
+            isLoading: false,
+            errorMessage: null,
+          ),
+        );
       },
     );
   }
@@ -186,11 +172,14 @@ class PurchaseReceiptBloc
     CreateReceipt event,
     Emitter<PurchaseReceiptState> emit,
   ) async {
-    emit(state.copyWith(
-      isSubmitting: true,
-      errorMessage: null,
-      successMessage: null,
-    ));
+    if (state.isSubmitting) return;
+    emit(
+      state.copyWith(
+        isSubmitting: true,
+        errorMessage: null,
+        successMessage: null,
+      ),
+    );
 
     final result = await _createPurchaseReceipt(
       receipt: event.receipt,
@@ -199,23 +188,23 @@ class PurchaseReceiptBloc
 
     await result.fold<Future<void>>(
       (error) async {
-        emit(state.copyWith(
-          isSubmitting: false,
-          errorMessage: error,
-        ));
+        emit(state.copyWith(isSubmitting: false, errorMessage: error));
       },
       (receiptId) async {
-        emit(state.copyWith(
-          isSubmitting: false,
-          successMessage: 'تم إنشاء سند الاستلام بنجاح.',
-          errorMessage: null,
-        ));
-
-        add(const PurchaseReceiptEvent.loadAll());
+        emit(
+          state.copyWith(
+            isSubmitting: false,
+            successMessage: 'تم إنشاء سند الاستلام بنجاح.',
+            errorMessage: null,
+          ),
+        );
 
         add(
-          PurchaseReceiptEvent.loadById(id: receiptId),
+          PurchaseReceiptEvent.loadByPurchaseOrder(
+            purchaseOrderId: event.receipt.purchaseOrderId,
+          ),
         );
+        add(PurchaseReceiptEvent.loadById(id: receiptId));
       },
     );
   }
@@ -228,11 +217,14 @@ class PurchaseReceiptBloc
     ReceiveReceiptItems event,
     Emitter<PurchaseReceiptState> emit,
   ) async {
-    emit(state.copyWith(
-      isSubmitting: true,
-      errorMessage: null,
-      successMessage: null,
-    ));
+    if (state.isSubmitting) return;
+    emit(
+      state.copyWith(
+        isSubmitting: true,
+        errorMessage: null,
+        successMessage: null,
+      ),
+    );
 
     final result = await _receivePurchaseItems(
       receiptId: event.receiptId,
@@ -241,25 +233,20 @@ class PurchaseReceiptBloc
 
     await result.fold<Future<void>>(
       (error) async {
-        emit(state.copyWith(
-          isSubmitting: false,
-          errorMessage: error,
-        ));
+        emit(state.copyWith(isSubmitting: false, errorMessage: error));
       },
       (_) async {
-        emit(state.copyWith(
-          isSubmitting: false,
-          successMessage: 'تمت إضافة الأصناف إلى سند الاستلام.',
-          errorMessage: null,
-        ));
-
-        add(const PurchaseReceiptEvent.loadAll());
-
-        add(
-          PurchaseReceiptEvent.loadById(
-            id: event.receiptId,
+        emit(
+          state.copyWith(
+            isSubmitting: false,
+            successMessage: 'تمت إضافة الأصناف إلى سند الاستلام.',
+            errorMessage: null,
           ),
         );
+
+        if (!state.isWatching) add(const PurchaseReceiptEvent.loadAll());
+
+        add(PurchaseReceiptEvent.loadById(id: event.receiptId));
       },
     );
   }
@@ -272,10 +259,7 @@ class PurchaseReceiptBloc
     LoadReceiptsByPurchaseOrder event,
     Emitter<PurchaseReceiptState> emit,
   ) async {
-    emit(state.copyWith(
-      isLoading: true,
-      errorMessage: null,
-    ));
+    emit(state.copyWith(isLoading: true, errorMessage: null));
 
     final result = await _getPurchaseReceipts.byPurchaseOrder(
       event.purchaseOrderId,
@@ -283,18 +267,17 @@ class PurchaseReceiptBloc
 
     result.fold(
       (error) {
-        emit(state.copyWith(
-          isLoading: false,
-          errorMessage: error,
-        ));
+        emit(state.copyWith(isLoading: false, errorMessage: error));
       },
       (receipts) {
-        emit(state.copyWith(
-          receipts: receipts,
-          isLoading: false,
-          isLoaded: true,
-          errorMessage: null,
-        ));
+        emit(
+          state.copyWith(
+            receipts: receipts,
+            isLoading: false,
+            isLoaded: true,
+            errorMessage: null,
+          ),
+        );
       },
     );
   }
@@ -309,28 +292,22 @@ class PurchaseReceiptBloc
   ) async {
     await _cancelSubscription();
 
-    emit(state.copyWith(
-      isWatching: true,
-      errorMessage: null,
-    ));
+    emit(state.copyWith(isWatching: true, errorMessage: null));
 
-    _receiptsSubscription =
-        _getPurchaseReceipts.watchByPurchaseOrder(event.purchaseOrderId).listen(
-      (receipts) {
-        if (!isClosed) {
-          add(PurchaseReceiptEvent.receiptsUpdated(
-            receipts: receipts,
-          ));
-        }
-      },
-      onError: (Object error) {
-        if (!isClosed) {
-          add(PurchaseReceiptEvent.streamError(
-            message: error.toString(),
-          ));
-        }
-      },
-    );
+    _receiptsSubscription = _getPurchaseReceipts
+        .watchByPurchaseOrder(event.purchaseOrderId)
+        .listen(
+          (receipts) {
+            if (!isClosed) {
+              add(PurchaseReceiptEvent.receiptsUpdated(receipts: receipts));
+            }
+          },
+          onError: (Object error) {
+            if (!isClosed) {
+              add(PurchaseReceiptEvent.streamError(message: error.toString()));
+            }
+          },
+        );
   }
 
   // =========================================================
@@ -341,24 +318,28 @@ class PurchaseReceiptBloc
     PurchaseReceiptsUpdated event,
     Emitter<PurchaseReceiptState> emit,
   ) {
-    emit(state.copyWith(
-      receipts: event.receipts,
-      isWatching: true,
-      isLoaded: true,
-      isLoading: false,
-      errorMessage: null,
-    ));
+    emit(
+      state.copyWith(
+        receipts: event.receipts,
+        isWatching: true,
+        isLoaded: true,
+        isLoading: false,
+        errorMessage: null,
+      ),
+    );
   }
 
   void _onStreamError(
     PurchaseReceiptStreamError event,
     Emitter<PurchaseReceiptState> emit,
   ) {
-    emit(state.copyWith(
-      errorMessage: event.message,
-      isWatching: false,
-      isLoading: false,
-    ));
+    emit(
+      state.copyWith(
+        errorMessage: event.message,
+        isWatching: false,
+        isLoading: false,
+      ),
+    );
   }
 
   // =========================================================
@@ -369,9 +350,7 @@ class PurchaseReceiptBloc
     ClearSelectedReceipt event,
     Emitter<PurchaseReceiptState> emit,
   ) {
-    emit(state.copyWith(
-      selectedReceipt: null,
-    ));
+    emit(state.copyWith(selectedReceipt: null));
   }
 
   // =========================================================
@@ -382,10 +361,7 @@ class PurchaseReceiptBloc
     ClearReceiptMessages event,
     Emitter<PurchaseReceiptState> emit,
   ) {
-    emit(state.copyWith(
-      errorMessage: null,
-      successMessage: null,
-    ));
+    emit(state.copyWith(errorMessage: null, successMessage: null));
   }
 
   // =========================================================

@@ -1,3 +1,4 @@
+import '../../../../../app/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -7,6 +8,8 @@ import '../../domain/entities/expense_category.dart';
 import '../bloc/expense_categories_bloc.dart';
 import '../bloc/expense_categories_event.dart';
 import '../bloc/expense_categories_state.dart';
+
+part '../widgets/category_details_widgets.dart';
 
 class ExpenseCategoryDetailsPage extends StatefulWidget {
   final int categoryId;
@@ -20,8 +23,6 @@ class ExpenseCategoryDetailsPage extends StatefulWidget {
 
 class _ExpenseCategoryDetailsPageState
     extends State<ExpenseCategoryDetailsPage> {
-  static const primary = Color(0xFF087F5B);
-
   @override
   void initState() {
     super.initState();
@@ -36,18 +37,14 @@ class _ExpenseCategoryDetailsPageState
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: const Color(0xFFF5F8F6),
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         appBar: AppBar(
-          backgroundColor: Colors.white,
-          foregroundColor: const Color(0xFF173B32),
+          backgroundColor: Theme.of(context).colorScheme.surface,
+          foregroundColor: Theme.of(context).colorScheme.onSurface,
           elevation: 0,
           title: const Text(
             'تفاصيل التصنيف',
-            style: TextStyle(
-              fontFamily: 'Cairo',
-              fontSize: 17,
-              fontWeight: FontWeight.bold,
-            ),
+            style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
           ),
           actions: [
             IconButton(
@@ -91,8 +88,10 @@ class _ExpenseCategoryDetailsPageState
           },
           builder: (context, state) {
             if (state.isLoading) {
-              return const Center(
-                child: CircularProgressIndicator(color: primary),
+              return Center(
+                child: CircularProgressIndicator(
+                  color: Theme.of(context).colorScheme.primary,
+                ),
               );
             }
 
@@ -103,7 +102,7 @@ class _ExpenseCategoryDetailsPageState
             }
 
             return RefreshIndicator(
-              color: primary,
+              color: Theme.of(context).colorScheme.primary,
               onRefresh: () async {
                 context.read<ExpenseCategoriesBloc>().add(
                   ExpenseCategoriesEvent.loadDetails(widget.categoryId),
@@ -145,7 +144,7 @@ class _ExpenseCategoryDetailsPageState
       width: double.infinity,
       padding: const EdgeInsets.all(22),
       decoration: BoxDecoration(
-        gradient: LinearGradient(colors: [primary, const Color(0xFF246653)]),
+        color: Theme.of(context).colorScheme.primary,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Column(
@@ -154,12 +153,14 @@ class _ExpenseCategoryDetailsPageState
             width: 75,
             height: 75,
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.16),
+              color: Theme.of(
+                context,
+              ).colorScheme.onPrimary.withValues(alpha: 0.16),
               borderRadius: BorderRadius.circular(22),
             ),
             child: Icon(
               _iconFromName(category.icon),
-              color: Colors.white,
+              color: Theme.of(context).colorScheme.onPrimary,
               size: 37,
             ),
           ),
@@ -167,9 +168,8 @@ class _ExpenseCategoryDetailsPageState
           Text(
             category.name,
             textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontFamily: 'Cairo',
-              color: Colors.white,
+            style: TextStyle(
+              color: Theme.of(context).colorScheme.onPrimary,
               fontSize: 21,
               fontWeight: FontWeight.bold,
             ),
@@ -177,7 +177,12 @@ class _ExpenseCategoryDetailsPageState
           const SizedBox(height: 5),
           Text(
             category.code,
-            style: const TextStyle(color: Colors.white70, fontSize: 13),
+            style: TextStyle(
+              color: Theme.of(
+                context,
+              ).colorScheme.onPrimary.withValues(alpha: 0.82),
+              fontSize: 13,
+            ),
           ),
           const SizedBox(height: 15),
           Row(
@@ -191,9 +196,15 @@ class _ExpenseCategoryDetailsPageState
                   vertical: 6,
                 ),
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.13),
+                  color: Theme.of(
+                    context,
+                  ).colorScheme.onPrimary.withValues(alpha: 0.13),
                   borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: Colors.white24),
+                  border: Border.all(
+                    color: Theme.of(
+                      context,
+                    ).colorScheme.onPrimary.withValues(alpha: 0.24),
+                  ),
                 ),
                 child: Row(
                   children: [
@@ -203,16 +214,17 @@ class _ExpenseCategoryDetailsPageState
                       decoration: BoxDecoration(
                         color: color,
                         shape: BoxShape.circle,
-                        border: Border.all(color: Colors.white),
+                        border: Border.all(
+                          color: Theme.of(context).colorScheme.onPrimary,
+                        ),
                       ),
                     ),
                     const SizedBox(width: 6),
-                    const Text(
+                    Text(
                       'لون التصنيف',
                       style: TextStyle(
-                        fontFamily: 'Cairo',
                         fontSize: 10,
-                        color: Colors.white,
+                        color: Theme.of(context).colorScheme.onPrimary,
                       ),
                     ),
                   ],
@@ -229,7 +241,9 @@ class _ExpenseCategoryDetailsPageState
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 6),
       decoration: BoxDecoration(
-        color: active ? const Color(0xFFDAF5E8) : const Color(0xFFE8E8E8),
+        color: active
+            ? Theme.of(context).colorScheme.secondaryContainer
+            : Theme.of(context).colorScheme.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Row(
@@ -237,16 +251,19 @@ class _ExpenseCategoryDetailsPageState
           Icon(
             active ? Icons.check_circle : Icons.pause_circle,
             size: 14,
-            color: active ? primary : Colors.grey,
+            color: active
+                ? Theme.of(context).colorScheme.primary
+                : Theme.of(context).colorScheme.onSurfaceVariant,
           ),
           const SizedBox(width: 5),
           Text(
             active ? 'نشط' : 'غير نشط',
             style: TextStyle(
-              fontFamily: 'Cairo',
               fontSize: 11,
               fontWeight: FontWeight.bold,
-              color: active ? primary : Colors.grey,
+              color: active
+                  ? Theme.of(context).colorScheme.primary
+                  : Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
         ],
@@ -258,20 +275,16 @@ class _ExpenseCategoryDetailsPageState
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE8EFEB)),
+        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text(
             'الإجراءات',
-            style: TextStyle(
-              fontFamily: 'Cairo',
-              fontWeight: FontWeight.bold,
-              fontSize: 14,
-            ),
+            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
           ),
           const SizedBox(height: 12),
           Row(
@@ -280,7 +293,7 @@ class _ExpenseCategoryDetailsPageState
                 child: _ActionButton(
                   title: 'تعديل',
                   icon: Icons.edit_outlined,
-                  color: primary,
+                  color: Theme.of(context).colorScheme.primary,
                   onTap: () async {
                     final changed = await context.push<bool>(
                       '/expense-categories/${category.id}/edit',
@@ -304,7 +317,7 @@ class _ExpenseCategoryDetailsPageState
                   icon: category.isActive
                       ? Icons.pause_circle_outline
                       : Icons.check_circle_outline,
-                  color: Colors.orange,
+                  color: AppColors.warning,
                   onTap: () {
                     final bloc = context.read<ExpenseCategoriesBloc>();
 
@@ -321,7 +334,7 @@ class _ExpenseCategoryDetailsPageState
                 child: _ActionButton(
                   title: 'حذف',
                   icon: Icons.delete_outline,
-                  color: Colors.red,
+                  color: Theme.of(context).colorScheme.error,
                   onTap: () => _confirmDelete(category),
                 ),
               ),
@@ -403,20 +416,21 @@ class _ExpenseCategoryDetailsPageState
       icon: Icons.account_tree_outlined,
       trailing: Text(
         children.length.toString(),
-        style: const TextStyle(
-          fontFamily: 'Cairo',
-          color: primary,
+        style: TextStyle(
+          color: Theme.of(context).colorScheme.primary,
           fontWeight: FontWeight.bold,
         ),
       ),
       children: [
         if (children.isEmpty)
-          const Padding(
+          Padding(
             padding: EdgeInsets.symmetric(vertical: 15),
             child: Center(
               child: Text(
                 'لا توجد تصنيفات فرعية',
-                style: TextStyle(fontFamily: 'Cairo', color: Colors.grey),
+                style: TextStyle(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
               ),
             ),
           )
@@ -428,15 +442,19 @@ class _ExpenseCategoryDetailsPageState
                 width: 39,
                 height: 39,
                 decoration: BoxDecoration(
-                  color: primary.withValues(alpha: 0.1),
+                  color: Theme.of(
+                    context,
+                  ).colorScheme.primary.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(11),
                 ),
-                child: Icon(_iconFromName(child.icon), color: primary),
+                child: Icon(
+                  _iconFromName(child.icon),
+                  color: Theme.of(context).colorScheme.primary,
+                ),
               ),
               title: Text(
                 child.name,
                 style: const TextStyle(
-                  fontFamily: 'Cairo',
                   fontSize: 13,
                   fontWeight: FontWeight.bold,
                 ),
@@ -445,7 +463,9 @@ class _ExpenseCategoryDetailsPageState
               trailing: Icon(
                 child.isActive ? Icons.check_circle : Icons.pause_circle,
                 size: 19,
-                color: child.isActive ? primary : Colors.grey,
+                color: child.isActive
+                    ? Theme.of(context).colorScheme.primary
+                    : Theme.of(context).colorScheme.onSurfaceVariant,
               ),
               onTap: () {
                 context.push('/expense-categories/${child.id}');
@@ -461,15 +481,15 @@ class _ExpenseCategoryDetailsPageState
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.search_off, color: Colors.grey.shade400, size: 60),
+          Icon(
+            Icons.search_off,
+            color: Theme.of(context).colorScheme.outline,
+            size: 60,
+          ),
           const SizedBox(height: 12),
           const Text(
             'التصنيف غير موجود',
-            style: TextStyle(
-              fontFamily: 'Cairo',
-              fontSize: 16,
-              fontWeight: FontWeight.bold,
-            ),
+            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 12),
           FilledButton(
@@ -486,13 +506,10 @@ class _ExpenseCategoryDetailsPageState
       context: context,
       builder: (dialogContext) {
         return AlertDialog(
-          title: const Text(
-            'تأكيد الحذف',
-            style: TextStyle(fontFamily: 'Cairo'),
-          ),
+          title: const Text('تأكيد الحذف', style: TextStyle()),
           content: Text(
             'هل تريد حذف التصنيف "${category.name}"؟',
-            style: const TextStyle(fontFamily: 'Cairo'),
+            style: const TextStyle(),
           ),
           actions: [
             TextButton(
@@ -500,7 +517,9 @@ class _ExpenseCategoryDetailsPageState
               child: const Text('إلغاء'),
             ),
             FilledButton(
-              style: FilledButton.styleFrom(backgroundColor: Colors.red),
+              style: FilledButton.styleFrom(
+                backgroundColor: Theme.of(context).colorScheme.error,
+              ),
               onPressed: () {
                 context.read<ExpenseCategoriesBloc>().add(
                   ExpenseCategoriesEvent.delete(category.id),
@@ -524,12 +543,14 @@ class _ExpenseCategoryDetailsPageState
   }
 
   Color _parseColor(String? value) {
-    if (value == null || value.isEmpty) return primary;
+    if (value == null || value.isEmpty) {
+      return Theme.of(context).colorScheme.primary;
+    }
 
     try {
       return Color(int.parse('FF${value.replaceAll('#', '')}', radix: 16));
     } catch (_) {
-      return primary;
+      return Theme.of(context).colorScheme.primary;
     }
   }
 
@@ -557,8 +578,10 @@ class _ExpenseCategoryDetailsPageState
   void _showMessage(String message, {bool isError = false}) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(message, style: const TextStyle(fontFamily: 'Cairo')),
-        backgroundColor: isError ? Colors.red : primary,
+        content: Text(message, style: const TextStyle()),
+        backgroundColor: isError
+            ? Theme.of(context).colorScheme.error
+            : Theme.of(context).colorScheme.primary,
       ),
     );
   }
@@ -567,146 +590,3 @@ class _ExpenseCategoryDetailsPageState
 // =====================================================
 // SECTION CARD
 // =====================================================
-
-class _SectionCard extends StatelessWidget {
-  final String title;
-  final IconData icon;
-  final List<Widget> children;
-  final Widget? trailing;
-
-  const _SectionCard({
-    required this.title,
-    required this.icon,
-    required this.children,
-    this.trailing,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE8EFEB)),
-      ),
-      child: Column(
-        children: [
-          Row(
-            children: [
-              Icon(icon, color: const Color(0xFF087F5B)),
-              const SizedBox(width: 9),
-              Expanded(
-                child: Text(
-                  title,
-                  style: const TextStyle(
-                    fontFamily: 'Cairo',
-                    fontSize: 14,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
-              ?trailing,
-            ],
-          ),
-          const Divider(height: 24),
-          ...children,
-        ],
-      ),
-    );
-  }
-}
-
-// =====================================================
-// INFO ROW
-// =====================================================
-
-class _InfoRow extends StatelessWidget {
-  final String title;
-  final String value;
-  final IconData icon;
-
-  const _InfoRow({
-    required this.title,
-    required this.value,
-    required this.icon,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 15),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(icon, size: 18, color: Colors.grey),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              title,
-              style: const TextStyle(
-                fontFamily: 'Cairo',
-                fontSize: 12,
-                color: Colors.grey,
-              ),
-            ),
-          ),
-          const SizedBox(width: 12),
-          Flexible(
-            child: Text(
-              value,
-              textAlign: TextAlign.start,
-              style: const TextStyle(
-                fontFamily: 'Cairo',
-                fontSize: 12,
-                fontWeight: FontWeight.bold,
-                color: Color(0xFF173B32),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-// =====================================================
-// ACTION BUTTON
-// =====================================================
-
-class _ActionButton extends StatelessWidget {
-  final String title;
-  final IconData icon;
-  final Color color;
-  final VoidCallback onTap;
-
-  const _ActionButton({
-    required this.title,
-    required this.icon,
-    required this.color,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return OutlinedButton(
-      onPressed: onTap,
-      style: OutlinedButton.styleFrom(
-        foregroundColor: color,
-        side: BorderSide(color: color.withValues(alpha: 0.35)),
-        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 5),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11)),
-      ),
-      child: Column(
-        children: [
-          Icon(icon, size: 19),
-          const SizedBox(height: 4),
-          Text(
-            title,
-            style: const TextStyle(fontFamily: 'Cairo', fontSize: 10),
-          ),
-        ],
-      ),
-    );
-  }
-}

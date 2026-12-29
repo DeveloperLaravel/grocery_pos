@@ -15,11 +15,10 @@ class SupplierDetailsDialog extends StatelessWidget {
     required this.onManageProducts,
   });
 
-  static const Color primary = Color(0xFF087F5B);
-
   String money(double value) => '${NumberFormat('#,##0.00').format(value)} د.ل';
 
   Widget _section(
+    BuildContext context,
     String title,
     IconData icon,
     List<Widget> children,
@@ -29,7 +28,7 @@ class SupplierDetailsDialog extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 14),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        border: Border.all(color: const Color(0xFFE6ECE8)),
+        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
@@ -37,14 +36,13 @@ class SupplierDetailsDialog extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(icon, color: primary, size: 19),
-              const SizedBox(width: 8),
-              Text(
-                title,
-                style: const TextStyle(
-                  fontWeight: FontWeight.bold,
-                ),
+              Icon(
+                icon,
+                color: Theme.of(context).colorScheme.primary,
+                size: 19,
               ),
+              const SizedBox(width: 8),
+              Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
             ],
           ),
           const Divider(height: 22),
@@ -68,19 +66,13 @@ class SupplierDetailsDialog extends StatelessWidget {
             width: 125,
             child: Text(
               label,
-              style: const TextStyle(
-                color: Colors.grey,
-                fontSize: 12,
-              ),
+              style: const TextStyle(color: Colors.grey, fontSize: 12),
             ),
           ),
           Expanded(
             child: Text(
               value,
-              style: const TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-              ),
+              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
             ),
           ),
         ],
@@ -92,36 +84,29 @@ class SupplierDetailsDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     return Dialog(
       insetPadding: const EdgeInsets.all(16),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       child: ConstrainedBox(
-        constraints: const BoxConstraints(
-          maxWidth: 650,
-          maxHeight: 800,
-        ),
+        constraints: const BoxConstraints(maxWidth: 650, maxHeight: 800),
         child: Column(
           children: [
             Container(
               padding: const EdgeInsets.all(18),
-              decoration: const BoxDecoration(
-                color: primary,
-                borderRadius: BorderRadius.vertical(
-                  top: Radius.circular(16),
-                ),
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.primary,
+                borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
               ),
               child: Row(
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.person_outline,
-                    color: Colors.white,
+                    color: Theme.of(context).colorScheme.onPrimary,
                   ),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
                       supplier.name,
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.onPrimary,
                         fontWeight: FontWeight.bold,
                         fontSize: 17,
                       ),
@@ -129,9 +114,9 @@ class SupplierDetailsDialog extends StatelessWidget {
                   ),
                   IconButton(
                     onPressed: () => Navigator.pop(context),
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.close,
-                      color: Colors.white,
+                      color: Theme.of(context).colorScheme.onPrimary,
                     ),
                   ),
                 ],
@@ -143,6 +128,7 @@ class SupplierDetailsDialog extends StatelessWidget {
                 child: Column(
                   children: [
                     _section(
+                      context,
                       'البيانات الأساسية',
                       Icons.person_outline,
                       [
@@ -157,24 +143,18 @@ class SupplierDetailsDialog extends StatelessWidget {
                           'المورد المفضل',
                           supplier.isPreferred ? 'نعم' : 'لا',
                         ),
-                        _info(
-                          'الحالة',
-                          supplier.isActive ? 'نشط' : 'متوقف',
-                        ),
+                        _info('الحالة', supplier.isActive ? 'نشط' : 'متوقف'),
                       ],
                     ),
+                    _section(context, 'بيانات الاتصال', Icons.phone_outlined, [
+                      _info('الهاتف', supplier.phone),
+                      _info('هاتف إضافي', supplier.secondaryPhone),
+                      _info('واتساب', supplier.whatsapp),
+                      _info('البريد', supplier.email),
+                      _info('الموقع', supplier.website),
+                    ]),
                     _section(
-                      'بيانات الاتصال',
-                      Icons.phone_outlined,
-                      [
-                        _info('الهاتف', supplier.phone),
-                        _info('هاتف إضافي', supplier.secondaryPhone),
-                        _info('واتساب', supplier.whatsapp),
-                        _info('البريد', supplier.email),
-                        _info('الموقع', supplier.website),
-                      ],
-                    ),
-                    _section(
+                      context,
                       'العنوان والبيانات القانونية',
                       Icons.location_on_outlined,
                       [
@@ -185,13 +165,11 @@ class SupplierDetailsDialog extends StatelessWidget {
                         _info('العنوان', supplier.address),
                         _info('الرقم الوطني', supplier.nationalId),
                         _info('الرقم الضريبي', supplier.taxNumber),
-                        _info(
-                          'السجل التجاري',
-                          supplier.commercialRegister,
-                        ),
+                        _info('السجل التجاري', supplier.commercialRegister),
                       ],
                     ),
                     _section(
+                      context,
                       'الحسابات والائتمان',
                       Icons.account_balance_wallet_outlined,
                       [
@@ -199,33 +177,19 @@ class SupplierDetailsDialog extends StatelessWidget {
                           'الرصيد الافتتاحي',
                           money(supplier.openingBalance),
                         ),
-                        _info(
-                          'الرصيد الحالي',
-                          money(supplier.currentBalance),
-                        ),
-                        _info(
-                          'حد الائتمان',
-                          money(supplier.creditLimit),
-                        ),
+                        _info('الرصيد الحالي', money(supplier.currentBalance)),
+                        _info('حد الائتمان', money(supplier.creditLimit)),
                         _info(
                           'السماح بالائتمان',
                           supplier.allowCredit ? 'نعم' : 'لا',
                         ),
-                        _info(
-                          'مدة السداد',
-                          '${supplier.paymentTermsDays} يوم',
-                        ),
-                        _info(
-                          'طريقة الدفع',
-                          supplier.preferredPaymentMethod,
-                        ),
-                        _info(
-                          'التقييم',
-                          '${supplier.rating} / 5',
-                        ),
+                        _info('مدة السداد', '${supplier.paymentTermsDays} يوم'),
+                        _info('طريقة الدفع', supplier.preferredPaymentMethod),
+                        _info('التقييم', '${supplier.rating} / 5'),
                       ],
                     ),
                     _section(
+                      context,
                       'البيانات المصرفية',
                       Icons.account_balance_outlined,
                       [
@@ -237,29 +201,16 @@ class SupplierDetailsDialog extends StatelessWidget {
                         _info('SWIFT', supplier.swiftCode),
                       ],
                     ),
-                    _section(
-                      'سجل التعامل',
-                      Icons.history,
-                      [
-                        _info(
-                          'آخر عملية شراء',
-                          supplier.lastPurchaseAt?.toString(),
-                        ),
-                        _info(
-                          'آخر دفعة',
-                          supplier.lastPaymentAt?.toString(),
-                        ),
-                        _info(
-                          'تاريخ الإضافة',
-                          supplier.createdAt.toString(),
-                        ),
-                        _info(
-                          'آخر تحديث',
-                          supplier.updatedAt.toString(),
-                        ),
-                        _info('ملاحظات', supplier.notes),
-                      ],
-                    ),
+                    _section(context, 'سجل التعامل', Icons.history, [
+                      _info(
+                        'آخر عملية شراء',
+                        supplier.lastPurchaseAt?.toString(),
+                      ),
+                      _info('آخر دفعة', supplier.lastPaymentAt?.toString()),
+                      _info('تاريخ الإضافة', supplier.createdAt.toString()),
+                      _info('آخر تحديث', supplier.updatedAt.toString()),
+                      _info('ملاحظات', supplier.notes),
+                    ]),
                   ],
                 ),
               ),
@@ -272,7 +223,7 @@ class SupplierDetailsDialog extends StatelessWidget {
                     width: double.infinity,
                     child: OutlinedButton.icon(
                       onPressed: onManageProducts,
-                      icon: const Icon(Icons.inventory_2_outlined),
+                      icon: Icon(Icons.inventory_2_outlined),
                       label: const Text('إدارة منتجات المورد'),
                     ),
                   ),
@@ -282,10 +233,10 @@ class SupplierDetailsDialog extends StatelessWidget {
                     child: FilledButton.icon(
                       onPressed: onEdit,
                       style: FilledButton.styleFrom(
-                        backgroundColor: primary,
+                        backgroundColor: Theme.of(context).colorScheme.primary,
                         padding: const EdgeInsets.symmetric(vertical: 14),
                       ),
-                      icon: const Icon(Icons.edit_outlined),
+                      icon: Icon(Icons.edit_outlined),
                       label: const Text('تعديل بيانات المورد'),
                     ),
                   ),

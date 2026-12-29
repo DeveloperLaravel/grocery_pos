@@ -31,3 +31,11 @@ abstract class ReturnEntity with _$ReturnEntity {
     required DateTime updatedAt,
   }) = _ReturnEntity;
 }
+
+extension ReturnSettlement on ReturnEntity {
+  double get debtOffset =>
+      ((totalAmount * 1000).round() -
+          (refundedAmount * 1000).round() -
+          (remainingRefundAmount * 1000).round()) /
+      1000;
+}

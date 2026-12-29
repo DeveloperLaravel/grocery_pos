@@ -1,3 +1,4 @@
+import '../../domain/entities/receipt_policy.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -15,10 +16,7 @@ import '../bloc/purchase_receipt_state.dart';
 class PurchaseReceiptPage extends StatefulWidget {
   final int purchaseOrderId;
 
-  const PurchaseReceiptPage({
-    super.key,
-    required this.purchaseOrderId,
-  });
+  const PurchaseReceiptPage({super.key, required this.purchaseOrderId});
 
   @override
   State<PurchaseReceiptPage> createState() => _PurchaseReceiptPageState();
@@ -33,20 +31,16 @@ class _PurchaseReceiptPageState extends State<PurchaseReceiptPage> {
       if (!mounted) return;
 
       context.read<PurchaseOrderBloc>().add(
-            PurchaseOrderEvent.getByIdRequested(
-              id: widget.purchaseOrderId,
-            ),
-          );
+        PurchaseOrderEvent.getByIdRequested(id: widget.purchaseOrderId),
+      );
       context.read<PurchaseOrderBloc>().add(
-            PurchaseOrderEvent.watchItemsRequested(
-              orderId: widget.purchaseOrderId,
-            ),
-          );
+        PurchaseOrderEvent.watchItemsRequested(orderId: widget.purchaseOrderId),
+      );
       context.read<PurchaseReceiptBloc>().add(
-            PurchaseReceiptEvent.watchByPurchaseOrder(
-              purchaseOrderId: widget.purchaseOrderId,
-            ),
-          );
+        PurchaseReceiptEvent.watchByPurchaseOrder(
+          purchaseOrderId: widget.purchaseOrderId,
+        ),
+      );
     });
   }
 
@@ -56,10 +50,8 @@ class _PurchaseReceiptPageState extends State<PurchaseReceiptPage> {
   }) async {
     final draft = await showDialog<_ReceiptDraftInput>(
       context: context,
-      builder: (_) => _CreateReceiptDialog(
-        items: purchaseItems,
-        receipts: receipts,
-      ),
+      builder: (_) =>
+          _CreateReceiptDialog(items: purchaseItems, receipts: receipts),
     );
 
     if (draft == null || !mounted) return;
@@ -78,21 +70,21 @@ class _PurchaseReceiptPageState extends State<PurchaseReceiptPage> {
         .toList();
 
     context.read<PurchaseReceiptBloc>().add(
-          PurchaseReceiptEvent.create(
-            receipt: PurchaseReceipt(
-              id: 0,
-              purchaseOrderId: widget.purchaseOrderId,
-              receiptNumber: draft.receiptNumber,
-              receivedAt: now,
-              status: 'draft',
-              notes: draft.notes,
-              createdAt: now,
-              updatedAt: now,
-              items: items,
-            ),
-            items: items,
-          ),
-        );
+      PurchaseReceiptEvent.create(
+        receipt: PurchaseReceipt(
+          id: 0,
+          purchaseOrderId: widget.purchaseOrderId,
+          receiptNumber: draft.receiptNumber,
+          receivedAt: now,
+          status: 'draft',
+          notes: draft.notes,
+          createdAt: now,
+          updatedAt: now,
+          items: items,
+        ),
+        items: items,
+      ),
+    );
   }
 
   Future<void> _confirmReceipt(PurchaseReceipt receipt) async {
@@ -119,8 +111,8 @@ class _PurchaseReceiptPageState extends State<PurchaseReceiptPage> {
 
     if (confirmed == true && mounted) {
       context.read<PurchaseReceiptBloc>().add(
-            PurchaseReceiptEvent.confirm(receiptId: receipt.id),
-          );
+        PurchaseReceiptEvent.confirm(receiptId: receipt.id),
+      );
     }
   }
 
@@ -143,13 +135,16 @@ class _PurchaseReceiptPageState extends State<PurchaseReceiptPage> {
       listener: (context, state) {
         if (state.successMessage != null) {
           _showMessage(state.successMessage!, isError: false);
+          context.read<PurchaseOrderBloc>().add(
+            PurchaseOrderEvent.getByIdRequested(id: widget.purchaseOrderId),
+          );
         }
         if (state.errorMessage != null) {
           _showMessage(state.errorMessage!, isError: true);
         }
         context.read<PurchaseReceiptBloc>().add(
-              const PurchaseReceiptEvent.clearMessages(),
-            );
+          const PurchaseReceiptEvent.clearMessages(),
+        );
       },
       builder: (context, receiptState) {
         return BlocBuilder<PurchaseOrderBloc, PurchaseOrderState>(
@@ -174,25 +169,26 @@ class _PurchaseReceiptPageState extends State<PurchaseReceiptPage> {
                     tooltip: 'تحديث',
                     onPressed: () {
                       context.read<PurchaseReceiptBloc>().add(
-                            PurchaseReceiptEvent.loadByPurchaseOrder(
-                              purchaseOrderId: widget.purchaseOrderId,
-                            ),
-                          );
+                        PurchaseReceiptEvent.loadByPurchaseOrder(
+                          purchaseOrderId: widget.purchaseOrderId,
+                        ),
+                      );
                     },
                     icon: const Icon(Icons.refresh),
                   ),
                 ],
               ),
-              floatingActionButton: orderState.items.isEmpty
+              floatingActionButton:
+                  orderState.items.isEmpty || order?.canReceive != true
                   ? null
                   : FloatingActionButton.extended(
                       heroTag: 'purchase-receipts-add',
                       onPressed: receiptState.isSubmitting
                           ? null
                           : () => _createReceipt(
-                                purchaseItems: orderState.items,
-                                receipts: receiptState.receipts,
-                              ),
+                              purchaseItems: orderState.items,
+                              receipts: receiptState.receipts,
+                            ),
                       icon: const Icon(Icons.add),
                       label: const Text('إنشاء سند'),
                     ),
@@ -248,9 +244,9 @@ class _PurchaseReceiptPageState extends State<PurchaseReceiptPage> {
             Expanded(
               child: Text(
                 'سندات الاستلام',
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
+                style: Theme.of(
+                  context,
+                ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
               ),
             ),
             Text('${receiptState.receipts.length}'),
@@ -303,16 +299,16 @@ class _OrderSummaryCard extends StatelessWidget {
                   Text(
                     'أمر الشراء ${order.invoiceNumber}',
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     'المورد رقم ${order.supplierId} • '
                     'إجمالي الأمر ${order.total.toStringAsFixed(2)}',
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: colors.onSurfaceVariant,
-                        ),
+                      color: colors.onSurfaceVariant,
+                    ),
                   ),
                 ],
               ),
@@ -416,10 +412,7 @@ class _CreateReceiptDialog extends StatefulWidget {
   final List<PurchaseItem> items;
   final List<PurchaseReceipt> receipts;
 
-  const _CreateReceiptDialog({
-    required this.items,
-    required this.receipts,
-  });
+  const _CreateReceiptDialog({required this.items, required this.receipts});
 
   @override
   State<_CreateReceiptDialog> createState() => _CreateReceiptDialogState();
@@ -472,45 +465,19 @@ class _CreateReceiptDialogState extends State<_CreateReceiptDialog> {
 
     if (!_formKey.currentState!.validate()) return;
 
-    final items = <_ReceiptItemInput>[];
-
-    for (final item in widget.items) {
-      final quantity = double.parse(_quantityControllers[item.id]!.text.trim());
-      final rejectedQuantity =
-          double.parse(_rejectedControllers[item.id]!.text.trim());
-
-      if (rejectedQuantity > quantity) {
-        setState(() {
-          _itemsError = 'الكمية المرفوضة لا يمكن أن تتجاوز الكمية المستلمة.';
-        });
-        return;
-      }
-
-      if (quantity == 0) continue;
-
-      if (quantity > _remainingQuantity(item)) {
-        setState(() {
-          _itemsError = 'الكمية المستلمة تتجاوز الكمية المتبقية في أمر الشراء.';
-        });
-        return;
-      }
-
-      items.add(
-        _ReceiptItemInput(
-          purchaseItemId: item.id,
-          quantity: quantity,
-          rejectedQuantity: rejectedQuantity,
-        ),
-      );
-    }
-
-    if (items.isEmpty) {
-      setState(() {
-        _itemsError = 'أدخل كمية مستلمة لصنف واحد على الأقل.';
+    final List<ReceiptEntry> items;
+    try {
+      items = ReceiptPolicy.validate(widget.items, widget.receipts, {
+        for (final row in widget.items)
+          row.id: (
+            quantity: double.parse(_quantityControllers[row.id]!.text.trim()),
+            rejected: double.parse(_rejectedControllers[row.id]!.text.trim()),
+          ),
       });
+    } on StateError catch (e) {
+      setState(() => _itemsError = e.message);
       return;
     }
-
     Navigator.pop(
       context,
       _ReceiptDraftInput(
@@ -531,18 +498,8 @@ class _CreateReceiptDialogState extends State<_CreateReceiptDialog> {
     return null;
   }
 
-  double _remainingQuantity(PurchaseItem purchaseItem) {
-    final alreadyReceived = widget.receipts
-        .where((receipt) => !receipt.isCancelled)
-        .expand((receipt) => receipt.items)
-        .where((item) => item.purchaseItemId == purchaseItem.id)
-        .fold<double>(0, (total, item) => total + item.acceptedQuantity);
-
-    return (purchaseItem.quantity - alreadyReceived)
-        .clamp(0.0, double.infinity)
-        .toDouble();
-  }
-
+  double _remainingQuantity(PurchaseItem item) =>
+      ReceiptPolicy.remaining(item, widget.receipts);
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
@@ -598,8 +555,8 @@ class _CreateReceiptDialogState extends State<_CreateReceiptDialog> {
                                 controller: _quantityControllers[item.id],
                                 keyboardType:
                                     const TextInputType.numberWithOptions(
-                                  decimal: true,
-                                ),
+                                      decimal: true,
+                                    ),
                                 decoration: const InputDecoration(
                                   labelText: 'المستلم',
                                   border: OutlineInputBorder(),
@@ -613,8 +570,8 @@ class _CreateReceiptDialogState extends State<_CreateReceiptDialog> {
                                 controller: _rejectedControllers[item.id],
                                 keyboardType:
                                     const TextInputType.numberWithOptions(
-                                  decimal: true,
-                                ),
+                                      decimal: true,
+                                    ),
                                 decoration: const InputDecoration(
                                   labelText: 'المرفوض',
                                   border: OutlineInputBorder(),
@@ -647,10 +604,7 @@ class _CreateReceiptDialogState extends State<_CreateReceiptDialog> {
           onPressed: () => Navigator.pop(context),
           child: const Text('إلغاء'),
         ),
-        FilledButton(
-          onPressed: _submit,
-          child: const Text('إنشاء'),
-        ),
+        FilledButton(onPressed: _submit, child: const Text('إنشاء')),
       ],
     );
   }
@@ -659,24 +613,12 @@ class _CreateReceiptDialogState extends State<_CreateReceiptDialog> {
 class _ReceiptDraftInput {
   final String receiptNumber;
   final String? notes;
-  final List<_ReceiptItemInput> items;
+  final List<ReceiptEntry> items;
 
   const _ReceiptDraftInput({
     required this.receiptNumber,
     required this.notes,
     required this.items,
-  });
-}
-
-class _ReceiptItemInput {
-  final int purchaseItemId;
-  final double quantity;
-  final double rejectedQuantity;
-
-  const _ReceiptItemInput({
-    required this.purchaseItemId,
-    required this.quantity,
-    required this.rejectedQuantity,
   });
 }
 

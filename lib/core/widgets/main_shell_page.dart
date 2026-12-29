@@ -51,10 +51,7 @@ class MainShellPage extends StatelessWidget {
               return Row(
                 children: [
                   if (!settings && wide) ...[
-                    if (home)
-                      SizedBox(width: 164, child: _HomeRail())
-                    else
-                      SizedBox(width: 232, child: _Menu(group, false)),
+                    SizedBox(width: 232, child: _Menu(group, false)),
                     const VerticalDivider(width: 1),
                   ],
                   Expanded(
@@ -436,47 +433,4 @@ Future<void> _guide(
     ),
   );
   if (context.mounted && path != null) context.go(path);
-}
-
-class _HomeRail extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    final c = Theme.of(context).colorScheme;
-    return Material(
-      color: c.primary,
-      child: ListView(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 16),
-        children: [
-          Icon(Icons.shopping_basket_outlined, size: 42, color: c.onPrimary),
-          const SizedBox(height: 20),
-          for (final section in sections)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 6),
-              child: ListTile(
-                selected: section.items.first.path == '/home',
-                selectedTileColor: c.primaryContainer,
-                selectedColor: c.onPrimaryContainer,
-                textColor: c.onPrimary,
-                iconColor: c.onPrimary,
-                contentPadding: const EdgeInsets.symmetric(horizontal: 8),
-                horizontalTitleGap: 6,
-                minLeadingWidth: 22,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(13),
-                ),
-                leading: Icon(section.items.first.icon, size: 21),
-                title: Text(
-                  section.title,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 13,
-                  ),
-                ),
-                onTap: () => context.go(section.items.first.path),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
 }

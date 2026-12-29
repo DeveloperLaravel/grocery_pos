@@ -1,3 +1,4 @@
+import '../../../../core/utils/return_plan.dart';
 import 'package:fpdart/fpdart.dart';
 
 import '../entities/return_entity.dart';
@@ -29,13 +30,9 @@ abstract class ReturnsRepository {
 
   TaskEither<String, List<ReturnEntity>> getReturnsBySaleId(int saleId);
 
-  Stream<Either<String, List<ReturnEntity>>> watchReturnsBySaleId(
-    int saleId,
-  );
+  Stream<Either<String, List<ReturnEntity>>> watchReturnsBySaleId(int saleId);
 
-  TaskEither<String, List<ReturnEntity>> getReturnsByStatus(
-    String status,
-  );
+  TaskEither<String, List<ReturnEntity>> getReturnsByStatus(String status);
 
   TaskEither<String, ReturnEntity?> getByReturnNumber(String number);
 
@@ -88,17 +85,13 @@ abstract class ReturnsRepository {
 
   TaskEither<String, ReturnItemEntity?> getItemById(int id);
 
-  TaskEither<String, List<ReturnItemEntity>> getItemsByReturnId(
-    int returnId,
-  );
+  TaskEither<String, List<ReturnItemEntity>> getItemsByReturnId(int returnId);
 
   Stream<Either<String, List<ReturnItemEntity>>> watchItemsByReturnId(
     int returnId,
   );
 
-  TaskEither<String, List<ReturnItemEntity>> getItemsByProductId(
-    int productId,
-  );
+  TaskEither<String, List<ReturnItemEntity>> getItemsByProductId(int productId);
 
   TaskEither<String, List<ReturnItemEntity>> getItemsBySaleItemId(
     int saleItemId,
@@ -180,5 +173,20 @@ abstract class ReturnsRepository {
 
   TaskEither<String, double> getTotalAmount(int returnId);
   TaskEither<String, int> draftFromInvoice(
-      String invoice, String number, String disposition);
+    String invoice,
+    String number,
+    String disposition,
+  );
+
+  TaskEither<String, List<InvoiceOption>> recentInvoices();
+
+  TaskEither<String, ReturnPlan> previewInvoice(String invoice);
+
+  TaskEither<String, int> saveSelection(
+    String invoice,
+    Map<int, ReturnChoice> choices,
+    String reason,
+    int expectedTotal,
+    int expectedOffset,
+  );
 }

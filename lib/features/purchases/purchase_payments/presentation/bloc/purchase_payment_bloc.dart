@@ -49,28 +49,28 @@ class PurchasePaymentBloc
 
   PurchasePaymentState _currentLoaded() {
     return state.maybeWhen(
-      loaded: (
-        payments,
-        selectedPayment,
-        totalPaid,
-        paymentCount,
-        activeOrderId,
-        isSaving,
-        isDeleting,
-        errorMessage,
-        successMessage,
-      ) =>
-          PurchasePaymentState.loaded(
-        payments: payments,
-        selectedPayment: selectedPayment,
-        totalPaid: totalPaid,
-        paymentCount: paymentCount,
-        activeOrderId: activeOrderId,
-        isSaving: isSaving,
-        isDeleting: isDeleting,
-        errorMessage: errorMessage,
-        successMessage: successMessage,
-      ),
+      loaded:
+          (
+            payments,
+            selectedPayment,
+            totalPaid,
+            paymentCount,
+            activeOrderId,
+            isSaving,
+            isDeleting,
+            errorMessage,
+            successMessage,
+          ) => PurchasePaymentState.loaded(
+            payments: payments,
+            selectedPayment: selectedPayment,
+            totalPaid: totalPaid,
+            paymentCount: paymentCount,
+            activeOrderId: activeOrderId,
+            isSaving: isSaving,
+            isDeleting: isDeleting,
+            errorMessage: errorMessage,
+            successMessage: successMessage,
+          ),
       orElse: () => const PurchasePaymentState.loaded(),
     );
   }
@@ -91,35 +91,38 @@ class PurchasePaymentBloc
     bool clearSuccess = false,
   }) {
     _currentLoaded().maybeWhen(
-      loaded: (
-        currentPayments,
-        currentSelectedPayment,
-        currentTotalPaid,
-        currentPaymentCount,
-        currentOrderId,
-        currentIsSaving,
-        currentIsDeleting,
-        currentErrorMessage,
-        currentSuccessMessage,
-      ) {
-        emit(
-          PurchasePaymentState.loaded(
-            payments: payments ?? currentPayments,
-            selectedPayment: clearSelectedPayment
-                ? null
-                : selectedPayment ?? currentSelectedPayment,
-            totalPaid: totalPaid ?? currentTotalPaid,
-            paymentCount: paymentCount ?? currentPaymentCount,
-            activeOrderId: activeOrderId ?? currentOrderId,
-            isSaving: isSaving ?? currentIsSaving,
-            isDeleting: isDeleting ?? currentIsDeleting,
-            errorMessage:
-                clearError ? null : errorMessage ?? currentErrorMessage,
-            successMessage:
-                clearSuccess ? null : successMessage ?? currentSuccessMessage,
-          ),
-        );
-      },
+      loaded:
+          (
+            currentPayments,
+            currentSelectedPayment,
+            currentTotalPaid,
+            currentPaymentCount,
+            currentOrderId,
+            currentIsSaving,
+            currentIsDeleting,
+            currentErrorMessage,
+            currentSuccessMessage,
+          ) {
+            emit(
+              PurchasePaymentState.loaded(
+                payments: payments ?? currentPayments,
+                selectedPayment: clearSelectedPayment
+                    ? null
+                    : selectedPayment ?? currentSelectedPayment,
+                totalPaid: totalPaid ?? currentTotalPaid,
+                paymentCount: paymentCount ?? currentPaymentCount,
+                activeOrderId: activeOrderId ?? currentOrderId,
+                isSaving: isSaving ?? currentIsSaving,
+                isDeleting: isDeleting ?? currentIsDeleting,
+                errorMessage: clearError
+                    ? null
+                    : errorMessage ?? currentErrorMessage,
+                successMessage: clearSuccess
+                    ? null
+                    : successMessage ?? currentSuccessMessage,
+              ),
+            );
+          },
       orElse: () {},
     );
   }
@@ -145,9 +148,7 @@ class PurchasePaymentBloc
     );
   }
 
-  Future<void> _reloadCurrentOrder(
-    Emitter<PurchasePaymentState> emit,
-  ) async {
+  Future<void> _reloadCurrentOrder(Emitter<PurchasePaymentState> emit) async {
     final orderId = _currentOrderId;
     if (orderId == null) return;
 
@@ -162,9 +163,7 @@ class PurchasePaymentBloc
     await _loadOrderStatistics(orderId, emit);
   }
 
-  Future<void> _reloadCurrentView(
-    Emitter<PurchasePaymentState> emit,
-  ) async {
+  Future<void> _reloadCurrentView(Emitter<PurchasePaymentState> emit) async {
     if (_currentOrderId != null) {
       await _reloadCurrentOrder(emit);
       return;
@@ -194,10 +193,7 @@ class PurchasePaymentBloc
     );
   }
 
-  Future<void> _onLoadById(
-    int id,
-    Emitter<PurchasePaymentState> emit,
-  ) async {
+  Future<void> _onLoadById(int id, Emitter<PurchasePaymentState> emit) async {
     final result = await queryUseCases.getPaymentById(id);
     result.fold(
       (error) => _emitLoaded(emit, errorMessage: error),
@@ -260,19 +256,21 @@ class PurchasePaymentBloc
     _currentOrderId = orderId;
     emit(const PurchasePaymentState.loading());
 
-    _paymentsSubscription = queryUseCases.watchPaymentsByOrder(orderId).listen(
-      (payments) {
-        add(
-          PurchasePaymentEvent.orderPaymentsUpdated(
-            orderId: orderId,
-            payments: payments,
-          ),
+    _paymentsSubscription = queryUseCases
+        .watchPaymentsByOrder(orderId)
+        .listen(
+          (payments) {
+            add(
+              PurchasePaymentEvent.orderPaymentsUpdated(
+                orderId: orderId,
+                payments: payments,
+              ),
+            );
+          },
+          onError: (Object error) {
+            add(PurchasePaymentEvent.watchFailed(message: error.toString()));
+          },
         );
-      },
-      onError: (Object error) {
-        add(PurchasePaymentEvent.watchFailed(message: error.toString()));
-      },
-    );
   }
 
   Future<void> _onCreate(
@@ -280,16 +278,15 @@ class PurchasePaymentBloc
     Emitter<PurchasePaymentState> emit,
   ) async {
     if (!payment.amount.isFinite || payment.amount <= 0) {
-      _emitLoaded(emit,
-          errorMessage: 'Payment amount must be greater than zero');
+      _emitLoaded(emit, errorMessage: 'أدخل مبلغاً أكبر من صفر');
       return;
     }
     if (payment.paymentNumber.trim().isEmpty) {
-      _emitLoaded(emit, errorMessage: 'Payment number is required');
+      _emitLoaded(emit, errorMessage: 'أدخل رقم الدفعة');
       return;
     }
     if (payment.purchaseOrderId <= 0) {
-      _emitLoaded(emit, errorMessage: 'Invalid purchase order');
+      _emitLoaded(emit, errorMessage: 'أمر الشراء غير صالح');
       return;
     }
 
@@ -307,7 +304,7 @@ class PurchasePaymentBloc
           isSaving: false,
           selectedPayment: createdPayment,
           activeOrderId: createdPayment.purchaseOrderId,
-          successMessage: 'Payment created successfully',
+          successMessage: 'تم تسجيل الدفعة',
           clearError: true,
         );
         await _reloadCurrentOrder(emit);
@@ -324,7 +321,7 @@ class PurchasePaymentBloc
         payment.amount <= 0 ||
         payment.paymentNumber.trim().isEmpty ||
         payment.purchaseOrderId <= 0) {
-      _emitLoaded(emit, errorMessage: 'Invalid payment data');
+      _emitLoaded(emit, errorMessage: 'بيانات الدفعة غير صحيحة');
       return;
     }
 
@@ -342,7 +339,7 @@ class PurchasePaymentBloc
           isSaving: false,
           selectedPayment: updatedPayment,
           activeOrderId: updatedPayment.purchaseOrderId,
-          successMessage: 'Payment updated successfully',
+          successMessage: 'تم تحديث الدفعة',
           clearError: true,
         );
         await _reloadCurrentOrder(emit);
@@ -350,10 +347,7 @@ class PurchasePaymentBloc
     );
   }
 
-  Future<void> _onDelete(
-    int id,
-    Emitter<PurchasePaymentState> emit,
-  ) async {
+  Future<void> _onDelete(int id, Emitter<PurchasePaymentState> emit) async {
     if (id <= 0) {
       _emitLoaded(emit, errorMessage: 'Invalid payment ID');
       return;

@@ -109,7 +109,7 @@ class SupplierMapper {
   SuppliersCompanion toCompanion(Supplier entity) {
     return SuppliersCompanion(
       // Primary Key
-      id: Value(entity.id),
+      id: entity.id > 0 ? Value(entity.id) : const Value.absent(),
 
       // Code
       supplierCode: Value(entity.supplierCode),

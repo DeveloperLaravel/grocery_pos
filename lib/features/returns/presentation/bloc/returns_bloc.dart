@@ -83,14 +83,26 @@ class ReturnsBloc extends Bloc<ReturnsEvent, ReturnsState> {
 
     on<DraftInvoiceRequested>((event, emit) async {
       if (state.isSaving || state.isProcessing) return;
-      emit(state.copyWith(
-          isSaving: true, errorMessage: null, successMessage: null));
-      final result =
-          await draft(event.invoice, event.number, event.disposition).run();
+      emit(
+        state.copyWith(
+          isSaving: true,
+          errorMessage: null,
+          successMessage: null,
+        ),
+      );
+      final result = await draft(
+        event.invoice,
+        event.number,
+        event.disposition,
+      ).run();
       if (emit.isDone) return;
       result.match((error) => _setError(emit, error), (id) {
-        emit(state.copyWith(
-            isSaving: false, successMessage: 'حُفظت مسودة المرتجع رقم $id'));
+        emit(
+          state.copyWith(
+            isSaving: false,
+            successMessage: 'حُفظت مسودة المرتجع رقم $id',
+          ),
+        );
         if (!isClosed) add(const ReturnsEvent.loadAll());
       });
     });
@@ -105,11 +117,13 @@ class ReturnsBloc extends Bloc<ReturnsEvent, ReturnsState> {
 
     on<LoadReturnsStatistics>(_onLoadStatistics);
     on<ReturnsStreamAllUpdated>((event, emit) {
-      emit(state.copyWith(
-        returns: event.returns,
-        isLoading: false,
-        errorMessage: null,
-      ));
+      emit(
+        state.copyWith(
+          returns: event.returns,
+          isLoading: false,
+          errorMessage: null,
+        ),
+      );
     });
 
     on<ReturnsStreamAllFailed>((event, emit) {
@@ -117,23 +131,21 @@ class ReturnsBloc extends Bloc<ReturnsEvent, ReturnsState> {
     });
 
     on<ReturnsStreamReturnUpdated>((event, emit) {
-      emit(state.copyWith(
-        selectedReturn: event.returnData,
-        isLoading: false,
-        errorMessage: event.returnData == null ? 'المرتجع غير موجود' : null,
-      ));
+      emit(
+        state.copyWith(
+          selectedReturn: event.returnData,
+          isLoading: false,
+          errorMessage: event.returnData == null ? 'المرتجع غير موجود' : null,
+        ),
+      );
     });
 
     on<ReturnsStreamReturnFailed>((event, emit) {
       _setError(emit, event.message);
     });
     on<ClearReturnsMessage>(
-      (event, emit) => emit(
-        state.copyWith(
-          errorMessage: null,
-          successMessage: null,
-        ),
-      ),
+      (event, emit) =>
+          emit(state.copyWith(errorMessage: null, successMessage: null)),
     );
   }
 
@@ -141,36 +153,35 @@ class ReturnsBloc extends Bloc<ReturnsEvent, ReturnsState> {
   // HELPERS
   // =====================================================
 
-  void _setError(
-    Emitter<ReturnsState> emit,
-    String message,
-  ) {
-    emit(state.copyWith(
-      isLoading: false,
-      isSaving: false,
-      isDeleting: false,
-      isProcessing: false,
-      errorMessage: message,
-      successMessage: null,
-    ));
+  void _setError(Emitter<ReturnsState> emit, String message) {
+    emit(
+      state.copyWith(
+        isLoading: false,
+        isSaving: false,
+        isDeleting: false,
+        isProcessing: false,
+        errorMessage: message,
+        successMessage: null,
+      ),
+    );
   }
 
-  Future<void> _refreshStatistics(
-    Emitter<ReturnsState> emit,
-  ) async {
+  Future<void> _refreshStatistics(Emitter<ReturnsState> emit) async {
     final countResult = await _getReturnsCount().run();
     final amountResult = await _getTotalReturnedAmount().run();
 
-    emit(state.copyWith(
-      returnsCount: countResult.fold(
-        (_) => state.returnsCount,
-        (value) => value,
+    emit(
+      state.copyWith(
+        returnsCount: countResult.fold(
+          (_) => state.returnsCount,
+          (value) => value,
+        ),
+        totalReturnedAmount: amountResult.fold(
+          (_) => state.totalReturnedAmount,
+          (value) => value,
+        ),
       ),
-      totalReturnedAmount: amountResult.fold(
-        (_) => state.totalReturnedAmount,
-        (value) => value,
-      ),
-    ));
+    );
   }
 
   // =====================================================
@@ -181,23 +192,13 @@ class ReturnsBloc extends Bloc<ReturnsEvent, ReturnsState> {
     LoadAllReturns event,
     Emitter<ReturnsState> emit,
   ) async {
-    emit(state.copyWith(
-      isLoading: true,
-      errorMessage: null,
-    ));
+    emit(state.copyWith(isLoading: true, errorMessage: null));
 
     final result = await _getAllReturns().run();
 
-    result.match(
-      (error) => _setError(emit, error),
-      (data) {
-        emit(state.copyWith(
-          returns: data,
-          isLoading: false,
-          errorMessage: null,
-        ));
-      },
-    );
+    result.match((error) => _setError(emit, error), (data) {
+      emit(state.copyWith(returns: data, isLoading: false, errorMessage: null));
+    });
   }
 
   // =====================================================
@@ -236,23 +237,19 @@ class ReturnsBloc extends Bloc<ReturnsEvent, ReturnsState> {
     LoadReturnById event,
     Emitter<ReturnsState> emit,
   ) async {
-    emit(state.copyWith(
-      isLoading: true,
-      errorMessage: null,
-    ));
+    emit(state.copyWith(isLoading: true, errorMessage: null));
 
     final result = await _getReturnById(event.id).run();
 
-    result.match(
-      (error) => _setError(emit, error),
-      (data) {
-        emit(state.copyWith(
+    result.match((error) => _setError(emit, error), (data) {
+      emit(
+        state.copyWith(
           selectedReturn: data,
           isLoading: false,
           errorMessage: data == null ? 'المرتجع غير موجود' : null,
-        ));
-      },
-    );
+        ),
+      );
+    });
   }
 
   // =====================================================
@@ -265,10 +262,7 @@ class ReturnsBloc extends Bloc<ReturnsEvent, ReturnsState> {
   ) async {
     await _returnSubscription?.cancel();
 
-    emit(state.copyWith(
-      isLoading: true,
-      errorMessage: null,
-    ));
+    emit(state.copyWith(isLoading: true, errorMessage: null));
 
     _returnSubscription = _watchReturnById(event.id).listen(
       (result) {
@@ -280,11 +274,13 @@ class ReturnsBloc extends Bloc<ReturnsEvent, ReturnsState> {
           },
           (data) {
             if (!isClosed) {
-              emit(state.copyWith(
-                selectedReturn: data,
-                isLoading: false,
-                errorMessage: data == null ? 'المرتجع غير موجود' : null,
-              ));
+              emit(
+                state.copyWith(
+                  selectedReturn: data,
+                  isLoading: false,
+                  errorMessage: data == null ? 'المرتجع غير موجود' : null,
+                ),
+              );
             }
           },
         );
@@ -311,11 +307,9 @@ class ReturnsBloc extends Bloc<ReturnsEvent, ReturnsState> {
 
     result.match(
       (error) => _setError(emit, error),
-      (data) => emit(state.copyWith(
-        returns: data,
-        isLoading: false,
-        errorMessage: null,
-      )),
+      (data) => emit(
+        state.copyWith(returns: data, isLoading: false, errorMessage: null),
+      ),
     );
   }
 
@@ -339,11 +333,13 @@ class ReturnsBloc extends Bloc<ReturnsEvent, ReturnsState> {
           (error) => add(ReturnsEvent.streamAllFailed(message: error)),
           (data) {
             if (!isClosed) {
-              emit(state.copyWith(
-                returns: data,
-                isLoading: false,
-                errorMessage: null,
-              ));
+              emit(
+                state.copyWith(
+                  returns: data,
+                  isLoading: false,
+                  errorMessage: null,
+                ),
+              );
             }
           },
         );
@@ -370,11 +366,9 @@ class ReturnsBloc extends Bloc<ReturnsEvent, ReturnsState> {
 
     result.match(
       (error) => _setError(emit, error),
-      (data) => emit(state.copyWith(
-        returns: data,
-        isLoading: false,
-        errorMessage: null,
-      )),
+      (data) => emit(
+        state.copyWith(returns: data, isLoading: false, errorMessage: null),
+      ),
     );
   }
 
@@ -386,20 +380,19 @@ class ReturnsBloc extends Bloc<ReturnsEvent, ReturnsState> {
     SearchReturnByNumber event,
     Emitter<ReturnsState> emit,
   ) async {
-    emit(state.copyWith(
-      isLoading: true,
-      errorMessage: null,
-    ));
+    emit(state.copyWith(isLoading: true, errorMessage: null));
 
     final result = await _getReturnByNumber(event.number).run();
 
     result.match(
       (error) => _setError(emit, error),
-      (data) => emit(state.copyWith(
-        selectedReturn: data,
-        isLoading: false,
-        errorMessage: data == null ? 'لم يتم العثور على المرتجع' : null,
-      )),
+      (data) => emit(
+        state.copyWith(
+          selectedReturn: data,
+          isLoading: false,
+          errorMessage: data == null ? 'لم يتم العثور على المرتجع' : null,
+        ),
+      ),
     );
   }
 
@@ -411,11 +404,9 @@ class ReturnsBloc extends Bloc<ReturnsEvent, ReturnsState> {
     CreateReturnEvent event,
     Emitter<ReturnsState> emit,
   ) async {
-    emit(state.copyWith(
-      isSaving: true,
-      errorMessage: null,
-      successMessage: null,
-    ));
+    emit(
+      state.copyWith(isSaving: true, errorMessage: null, successMessage: null),
+    );
 
     final result = await _createReturn(
       returnNumber: event.returnNumber,
@@ -428,12 +419,11 @@ class ReturnsBloc extends Bloc<ReturnsEvent, ReturnsState> {
       createdBy: event.createdBy,
     ).run();
 
-    await result.match(
-      (error) async => _setError(emit, error),
-      (id) async {
-        final fetched = await _getReturnById(id).run();
+    await result.match((error) async => _setError(emit, error), (id) async {
+      final fetched = await _getReturnById(id).run();
 
-        emit(state.copyWith(
+      emit(
+        state.copyWith(
           selectedReturn: fetched.fold(
             (_) => state.selectedReturn,
             (value) => value,
@@ -441,11 +431,11 @@ class ReturnsBloc extends Bloc<ReturnsEvent, ReturnsState> {
           isSaving: false,
           successMessage: 'تم إنشاء المرتجع بنجاح',
           errorMessage: null,
-        ));
+        ),
+      );
 
-        await _refreshStatistics(emit);
-      },
-    );
+      await _refreshStatistics(emit);
+    });
   }
 
   // =====================================================
@@ -456,22 +446,21 @@ class ReturnsBloc extends Bloc<ReturnsEvent, ReturnsState> {
     DeleteDraftReturnEvent event,
     Emitter<ReturnsState> emit,
   ) async {
-    emit(state.copyWith(
-      isDeleting: true,
-      errorMessage: null,
-    ));
+    if (state.isProcessing || state.isDeleting || state.isSaving) return;
+    emit(state.copyWith(isDeleting: true, errorMessage: null));
 
     final result = await _deleteDraftReturn(event.returnId).run();
 
-    await result.match(
-      (error) async => _setError(emit, error),
-      (deleted) async {
-        if (deleted == 0) {
-          _setError(emit, 'لم يتم العثور على المرتجع');
-          return;
-        }
+    await result.match((error) async => _setError(emit, error), (
+      deleted,
+    ) async {
+      if (deleted == 0) {
+        _setError(emit, 'لم يتم العثور على المرتجع');
+        return;
+      }
 
-        emit(state.copyWith(
+      emit(
+        state.copyWith(
           selectedReturn: state.selectedReturn?.id == event.returnId
               ? null
               : state.selectedReturn,
@@ -479,11 +468,11 @@ class ReturnsBloc extends Bloc<ReturnsEvent, ReturnsState> {
           isDeleting: false,
           successMessage: 'تم حذف المرتجع بنجاح',
           errorMessage: null,
-        ));
+        ),
+      );
 
-        await _refreshStatistics(emit);
-      },
-    );
+      await _refreshStatistics(emit);
+    });
   }
 
   // =====================================================
@@ -494,10 +483,7 @@ class ReturnsBloc extends Bloc<ReturnsEvent, ReturnsState> {
     UpdateReturnNotesEvent event,
     Emitter<ReturnsState> emit,
   ) async {
-    emit(state.copyWith(
-      isSaving: true,
-      errorMessage: null,
-    ));
+    emit(state.copyWith(isSaving: true, errorMessage: null));
 
     final result = await _updateReturnNotes(
       returnId: event.returnId,
@@ -505,17 +491,18 @@ class ReturnsBloc extends Bloc<ReturnsEvent, ReturnsState> {
       notes: event.notes,
     ).run();
 
-    await result.match(
-      (error) async => _setError(emit, error),
-      (updated) async {
-        if (!updated) {
-          _setError(emit, 'تعذر تعديل بيانات المرتجع');
-          return;
-        }
+    await result.match((error) async => _setError(emit, error), (
+      updated,
+    ) async {
+      if (!updated) {
+        _setError(emit, 'تعذر تعديل بيانات المرتجع');
+        return;
+      }
 
-        final fetched = await _getReturnById(event.returnId).run();
+      final fetched = await _getReturnById(event.returnId).run();
 
-        emit(state.copyWith(
+      emit(
+        state.copyWith(
           selectedReturn: fetched.fold(
             (_) => state.selectedReturn,
             (value) => value,
@@ -523,9 +510,9 @@ class ReturnsBloc extends Bloc<ReturnsEvent, ReturnsState> {
           isSaving: false,
           successMessage: 'تم تعديل بيانات المرتجع',
           errorMessage: null,
-        ));
-      },
-    );
+        ),
+      );
+    });
   }
 
   // =====================================================
@@ -540,12 +527,11 @@ class ReturnsBloc extends Bloc<ReturnsEvent, ReturnsState> {
 
     final result = await _recalculateReturn(event.returnId).run();
 
-    await result.match(
-      (error) async => _setError(emit, error),
-      (_) async {
-        final fetched = await _getReturnById(event.returnId).run();
+    await result.match((error) async => _setError(emit, error), (_) async {
+      final fetched = await _getReturnById(event.returnId).run();
 
-        emit(state.copyWith(
+      emit(
+        state.copyWith(
           selectedReturn: fetched.fold(
             (_) => state.selectedReturn,
             (value) => value,
@@ -553,9 +539,9 @@ class ReturnsBloc extends Bloc<ReturnsEvent, ReturnsState> {
           isProcessing: false,
           successMessage: 'تم تحديث إجماليات المرتجع',
           errorMessage: null,
-        ));
-      },
-    );
+        ),
+      );
+    });
   }
 
   // =====================================================
@@ -566,22 +552,19 @@ class ReturnsBloc extends Bloc<ReturnsEvent, ReturnsState> {
     ConfirmReturnEvent event,
     Emitter<ReturnsState> emit,
   ) async {
-    emit(state.copyWith(
-      isProcessing: true,
-      errorMessage: null,
-    ));
+    if (state.isProcessing || state.isDeleting || state.isSaving) return;
+    emit(state.copyWith(isProcessing: true, errorMessage: null));
 
     final result = await _confirmReturn(
       returnId: event.returnId,
       confirmedBy: event.confirmedBy,
     ).run();
 
-    await result.match(
-      (error) async => _setError(emit, error),
-      (_) async {
-        final fetched = await _getReturnById(event.returnId).run();
+    await result.match((error) async => _setError(emit, error), (_) async {
+      final fetched = await _getReturnById(event.returnId).run();
 
-        emit(state.copyWith(
+      emit(
+        state.copyWith(
           selectedReturn: fetched.fold(
             (_) => state.selectedReturn,
             (value) => value,
@@ -595,11 +578,11 @@ class ReturnsBloc extends Bloc<ReturnsEvent, ReturnsState> {
           isProcessing: false,
           successMessage: 'تم تأكيد المرتجع بنجاح',
           errorMessage: null,
-        ));
+        ),
+      );
 
-        await _refreshStatistics(emit);
-      },
-    );
+      await _refreshStatistics(emit);
+    });
   }
 
   // =====================================================
@@ -610,22 +593,19 @@ class ReturnsBloc extends Bloc<ReturnsEvent, ReturnsState> {
     CancelReturnEvent event,
     Emitter<ReturnsState> emit,
   ) async {
-    emit(state.copyWith(
-      isProcessing: true,
-      errorMessage: null,
-    ));
+    if (state.isProcessing || state.isDeleting || state.isSaving) return;
+    emit(state.copyWith(isProcessing: true, errorMessage: null));
 
     final result = await _cancelReturn(
       returnId: event.returnId,
       cancelledBy: event.cancelledBy,
     ).run();
 
-    await result.match(
-      (error) async => _setError(emit, error),
-      (_) async {
-        final fetched = await _getReturnById(event.returnId).run();
+    await result.match((error) async => _setError(emit, error), (_) async {
+      final fetched = await _getReturnById(event.returnId).run();
 
-        emit(state.copyWith(
+      emit(
+        state.copyWith(
           selectedReturn: fetched.fold(
             (_) => state.selectedReturn,
             (value) => value,
@@ -639,9 +619,9 @@ class ReturnsBloc extends Bloc<ReturnsEvent, ReturnsState> {
           isProcessing: false,
           successMessage: 'تم إلغاء المرتجع بنجاح',
           errorMessage: null,
-        ));
-      },
-    );
+        ),
+      );
+    });
   }
 
   // =====================================================
@@ -652,11 +632,8 @@ class ReturnsBloc extends Bloc<ReturnsEvent, ReturnsState> {
     RecordReturnRefundEvent event,
     Emitter<ReturnsState> emit,
   ) async {
-    if (state.isProcessing) return;
-    emit(state.copyWith(
-      isProcessing: true,
-      errorMessage: null,
-    ));
+    if (state.isProcessing || state.isDeleting || state.isSaving) return;
+    emit(state.copyWith(isProcessing: true, errorMessage: null));
 
     final result = await _recordRefund(
       returnId: event.returnId,
@@ -667,12 +644,11 @@ class ReturnsBloc extends Bloc<ReturnsEvent, ReturnsState> {
       expectedRefundedMillimes: event.expectedRefundedMillimes,
     ).run();
 
-    await result.match(
-      (error) async => _setError(emit, error),
-      (_) async {
-        final fetched = await _getReturnById(event.returnId).run();
+    await result.match((error) async => _setError(emit, error), (_) async {
+      final fetched = await _getReturnById(event.returnId).run();
 
-        emit(state.copyWith(
+      emit(
+        state.copyWith(
           selectedReturn: fetched.fold(
             (_) => state.selectedReturn,
             (value) => value,
@@ -686,11 +662,11 @@ class ReturnsBloc extends Bloc<ReturnsEvent, ReturnsState> {
           isProcessing: false,
           successMessage: 'تم تسجيل عملية الاسترداد',
           errorMessage: null,
-        ));
+        ),
+      );
 
-        await _refreshStatistics(emit);
-      },
-    );
+      await _refreshStatistics(emit);
+    });
   }
 
   // =====================================================

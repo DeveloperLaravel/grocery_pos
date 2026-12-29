@@ -1,3 +1,4 @@
+import '../../../../../app/theme/app_colors.dart';
 import 'dart:ui' as ui;
 import 'expense_editor.dart';
 
@@ -9,6 +10,8 @@ import '../../domain/entities/expense.dart';
 import '../bloc/expenses_bloc.dart';
 import '../bloc/expenses_event.dart';
 import '../bloc/expenses_state.dart';
+
+part '../widgets/expense_stat_card.dart';
 
 class ExpensesPage extends StatefulWidget {
   final int? currentUserId;
@@ -31,9 +34,7 @@ class ExpensesPage extends StatefulWidget {
 class _ExpensesPageState extends State<ExpensesPage> {
   final TextEditingController _searchController = TextEditingController();
 
-  String _selectedFilter = 'all';
-
-  static const Color _primary = Color(0xFF087F5B);
+  String get _selectedFilter => context.read<ExpensesBloc>().state.currentTab;
 
   @override
   void initState() {
@@ -71,16 +72,16 @@ class _ExpensesPageState extends State<ExpensesPage> {
   Color _statusColor(String status) {
     switch (status) {
       case 'paid':
-        return Colors.green;
+        return AppColors.success;
 
       case 'draft':
-        return Colors.orange;
+        return AppColors.warning;
 
       case 'cancelled':
-        return Colors.red;
+        return Theme.of(context).colorScheme.error;
 
       default:
-        return Colors.blueGrey;
+        return Theme.of(context).colorScheme.onSurfaceVariant;
     }
   }
 
@@ -121,13 +122,9 @@ class _ExpensesPageState extends State<ExpensesPage> {
   // =====================================================
 
   void _search(String value) {
-    setState(() {});
-
     context.read<ExpensesBloc>().add(
-          ExpensesEvent.searchExpenses(
-            keyword: value,
-          ),
-        );
+      ExpensesEvent.searchExpenses(keyword: value),
+    );
   }
 
   // =====================================================
@@ -135,9 +132,7 @@ class _ExpensesPageState extends State<ExpensesPage> {
   // =====================================================
 
   void _filter(String value) {
-    setState(() {
-      _selectedFilter = value;
-    });
+    if (value == 'all') _searchController.clear();
 
     final bloc = context.read<ExpensesBloc>();
 
@@ -145,9 +140,7 @@ class _ExpensesPageState extends State<ExpensesPage> {
       case 'paid':
       case 'draft':
       case 'cancelled':
-        bloc.add(
-          ExpensesEvent.filterByStatus(status: value),
-        );
+        bloc.add(ExpensesEvent.filterByStatus(status: value));
         break;
 
       default:
@@ -180,28 +173,24 @@ class _ExpensesPageState extends State<ExpensesPage> {
 
     if (result == null || !mounted) return;
 
-    setState(() {
-      _selectedFilter = 'date';
-    });
-
     context.read<ExpensesBloc>().add(
-          ExpensesEvent.filterByDateRange(
-            startDate: DateTime(
-              result.start.year,
-              result.start.month,
-              result.start.day,
-            ),
-            endDate: DateTime(
-              result.end.year,
-              result.end.month,
-              result.end.day,
-              23,
-              59,
-              59,
-              999,
-            ),
-          ),
-        );
+      ExpensesEvent.filterByDateRange(
+        startDate: DateTime(
+          result.start.year,
+          result.start.month,
+          result.start.day,
+        ),
+        endDate: DateTime(
+          result.end.year,
+          result.end.month,
+          result.end.day,
+          23,
+          59,
+          59,
+          999,
+        ),
+      ),
+    );
   }
 
   // =====================================================
@@ -256,7 +245,7 @@ class _ExpensesPageState extends State<ExpensesPage> {
               ),
               FilledButton(
                 style: FilledButton.styleFrom(
-                  backgroundColor: Colors.red,
+                  backgroundColor: Theme.of(context).colorScheme.error,
                 ),
                 onPressed: () {
                   if (reasonController.text.trim().isEmpty) {
@@ -275,12 +264,12 @@ class _ExpensesPageState extends State<ExpensesPage> {
 
     if (confirmed == true && mounted) {
       context.read<ExpensesBloc>().add(
-            ExpensesEvent.cancelExpense(
-              id: expenseId,
-              cancelledBy: widget.currentUserId!,
-              reason: reasonController.text.trim(),
-            ),
-          );
+        ExpensesEvent.cancelExpense(
+          id: expenseId,
+          cancelledBy: widget.currentUserId!,
+          reason: reasonController.text.trim(),
+        ),
+      );
     }
 
     reasonController.dispose();
@@ -296,10 +285,7 @@ class _ExpensesPageState extends State<ExpensesPage> {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
-        SnackBar(
-          content: Text(message),
-          behavior: SnackBarBehavior.floating,
-        ),
+        SnackBar(content: Text(message), behavior: SnackBarBehavior.floating),
       );
   }
 
@@ -332,52 +318,40 @@ class _ExpensesPageState extends State<ExpensesPage> {
               child: RefreshIndicator(
                 onRefresh: () async {
                   context.read<ExpensesBloc>().add(
-                        const ExpensesEvent.loadExpenses(),
-                      );
+                    const ExpensesEvent.loadExpenses(),
+                  );
 
                   context.read<ExpensesBloc>().add(
-                        const ExpensesEvent.loadStatistics(),
-                      );
+                    const ExpensesEvent.loadStatistics(),
+                  );
 
                   context.read<ExpensesBloc>().add(
-                        const ExpensesEvent.loadCounts(),
-                      );
+                    const ExpensesEvent.loadCounts(),
+                  );
                 },
                 child: CustomScrollView(
                   physics: const AlwaysScrollableScrollPhysics(),
                   slivers: [
                     // HEADER
-                    SliverToBoxAdapter(
-                      child: _buildHeader(context),
-                    ),
+                    SliverToBoxAdapter(child: _buildHeader(context)),
 
                     // STATISTICS
-                    SliverToBoxAdapter(
-                      child: _buildStatistics(state),
-                    ),
+                    SliverToBoxAdapter(child: _buildStatistics(state)),
 
                     // SEARCH
-                    SliverToBoxAdapter(
-                      child: _buildSearch(context),
-                    ),
+                    SliverToBoxAdapter(child: _buildSearch(context)),
 
                     // FILTERS
-                    SliverToBoxAdapter(
-                      child: _buildFilters(context),
-                    ),
+                    SliverToBoxAdapter(child: _buildFilters(context)),
 
                     // LIST HEADER
-                    SliverToBoxAdapter(
-                      child: _buildListHeader(state),
-                    ),
+                    SliverToBoxAdapter(child: _buildListHeader(state)),
 
                     // LIST
                     if (state.isLoading && state.expenses.isEmpty)
                       const SliverFillRemaining(
                         hasScrollBody: false,
-                        child: Center(
-                          child: CircularProgressIndicator(),
-                        ),
+                        child: Center(child: CircularProgressIndicator()),
                       )
                     else if (state.expenses.isEmpty)
                       SliverFillRemaining(
@@ -386,12 +360,7 @@ class _ExpensesPageState extends State<ExpensesPage> {
                       )
                     else
                       SliverPadding(
-                        padding: const EdgeInsets.fromLTRB(
-                          16,
-                          4,
-                          16,
-                          100,
-                        ),
+                        padding: const EdgeInsets.fromLTRB(16, 4, 16, 100),
                         sliver: SliverLayoutBuilder(
                           builder: (context, constraints) {
                             final width = constraints.crossAxisExtent;
@@ -399,45 +368,43 @@ class _ExpensesPageState extends State<ExpensesPage> {
                             final columns = width >= 1200
                                 ? 3
                                 : width >= 750
-                                    ? 2
-                                    : 1;
+                                ? 2
+                                : 1;
 
                             if (columns == 1) {
                               return SliverList(
-                                delegate: SliverChildBuilderDelegate(
-                                  (context, index) {
-                                    return Padding(
-                                      padding: const EdgeInsets.only(
-                                        bottom: 12,
-                                      ),
-                                      child: _buildExpenseCard(
-                                        context,
-                                        state.expenses[index],
-                                      ),
-                                    );
-                                  },
-                                  childCount: state.expenses.length,
-                                ),
+                                delegate: SliverChildBuilderDelegate((
+                                  context,
+                                  index,
+                                ) {
+                                  return Padding(
+                                    padding: const EdgeInsets.only(bottom: 12),
+                                    child: _buildExpenseCard(
+                                      context,
+                                      state.expenses[index],
+                                    ),
+                                  );
+                                }, childCount: state.expenses.length),
                               );
                             }
 
                             return SliverGrid(
-                              delegate: SliverChildBuilderDelegate(
-                                (context, index) {
-                                  return _buildExpenseCard(
-                                    context,
-                                    state.expenses[index],
-                                  );
-                                },
-                                childCount: state.expenses.length,
-                              ),
+                              delegate: SliverChildBuilderDelegate((
+                                context,
+                                index,
+                              ) {
+                                return _buildExpenseCard(
+                                  context,
+                                  state.expenses[index],
+                                );
+                              }, childCount: state.expenses.length),
                               gridDelegate:
                                   SliverGridDelegateWithFixedCrossAxisCount(
-                                crossAxisCount: columns,
-                                mainAxisSpacing: 12,
-                                crossAxisSpacing: 12,
-                                mainAxisExtent: 180,
-                              ),
+                                    crossAxisCount: columns,
+                                    mainAxisSpacing: 12,
+                                    crossAxisSpacing: 12,
+                                    mainAxisExtent: 180,
+                                  ),
                             );
                           },
                         ),
@@ -450,16 +417,15 @@ class _ExpensesPageState extends State<ExpensesPage> {
         ),
         floatingActionButton: FloatingActionButton.extended(
           heroTag: 'expenses-add',
-          onPressed: widget.onAddExpense ?? () => editExpense(context, widget.currentUserId),
-          backgroundColor: _primary,
-          foregroundColor: Colors.white,
+          onPressed:
+              widget.onAddExpense ??
+              () => editExpense(context, widget.currentUserId),
+          backgroundColor: Theme.of(context).colorScheme.primary,
+          foregroundColor: Theme.of(context).colorScheme.onPrimary,
           icon: const Icon(Icons.add_rounded),
           label: const Text(
             'إضافة مصروف',
-            style: TextStyle(
-              fontWeight: FontWeight.bold,
-              fontFamily: 'Cairo',
-            ),
+            style: TextStyle(fontWeight: FontWeight.bold),
           ),
         ),
       ),
@@ -479,12 +445,14 @@ class _ExpensesPageState extends State<ExpensesPage> {
             width: 50,
             height: 50,
             decoration: BoxDecoration(
-              color: _primary.withValues(alpha: 0.12),
+              color: Theme.of(
+                context,
+              ).colorScheme.primary.withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(16),
             ),
-            child: const Icon(
+            child: Icon(
               Icons.account_balance_wallet_rounded,
-              color: _primary,
+              color: Theme.of(context).colorScheme.primary,
               size: 27,
             ),
           ),
@@ -495,15 +463,15 @@ class _ExpensesPageState extends State<ExpensesPage> {
               children: [
                 Text(
                   'المصروفات',
-                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.w900,
-                      ),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900),
                 ),
                 Text(
                   'إدارة ومتابعة مصروفات المتجر',
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      ),
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
                 ),
               ],
             ),
@@ -512,16 +480,16 @@ class _ExpensesPageState extends State<ExpensesPage> {
             tooltip: 'تحديث',
             onPressed: () {
               context.read<ExpensesBloc>().add(
-                    const ExpensesEvent.loadExpenses(),
-                  );
+                const ExpensesEvent.loadExpenses(),
+              );
 
               context.read<ExpensesBloc>().add(
-                    const ExpensesEvent.loadStatistics(),
-                  );
+                const ExpensesEvent.loadStatistics(),
+              );
 
               context.read<ExpensesBloc>().add(
-                    const ExpensesEvent.loadCounts(),
-                  );
+                const ExpensesEvent.loadCounts(),
+              );
             },
             icon: const Icon(Icons.refresh_rounded),
           ),
@@ -547,28 +515,28 @@ class _ExpensesPageState extends State<ExpensesPage> {
               value: _money(state.totalExpenses),
               count: '${state.totalCount} مصروف',
               icon: Icons.payments_outlined,
-              color: _primary,
+              color: Theme.of(context).colorScheme.primary,
             ),
             _StatData(
               title: 'المدفوعة',
               value: '${state.paidCount}',
               count: 'مصروف مدفوع',
               icon: Icons.check_circle_outline,
-              color: Colors.green,
+              color: AppColors.success,
             ),
             _StatData(
               title: 'المسودات',
               value: '${state.draftCount}',
               count: 'مصروف غير مدفوع',
               icon: Icons.pending_actions_outlined,
-              color: Colors.orange,
+              color: AppColors.warning,
             ),
             _StatData(
               title: 'الملغاة',
               value: '${state.cancelledCount}',
               count: 'مصروف ملغي',
               icon: Icons.cancel_outlined,
-              color: Colors.red,
+              color: Theme.of(context).colorScheme.error,
             ),
           ];
 
@@ -583,75 +551,13 @@ class _ExpensesPageState extends State<ExpensesPage> {
               mainAxisExtent: 112,
             ),
             itemBuilder: (context, index) {
-              return _buildStatCard(cards[index]);
+              return _ExpenseStatCard(cards[index]);
             },
           );
         },
       ),
     );
   }
-
-  Widget _buildStatCard(_StatData data) {
-    return Card(
-      elevation: 0,
-      margin: EdgeInsets.zero,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: BorderSide(
-          color: Theme.of(context).dividerColor.withValues(alpha: 0.3),
-        ),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Icon(
-                  data.icon,
-                  color: data.color,
-                  size: 19,
-                ),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: Text(
-                    data.title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.bodySmall,
-                  ),
-                ),
-              ],
-            ),
-            const Spacer(),
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: AlignmentDirectional.centerStart,
-              child: Text(
-                data.value,
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w900,
-                    ),
-              ),
-            ),
-            Text(
-              data.count,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  // =====================================================
-  // SEARCH
-  // =====================================================
 
   Widget _buildSearch(BuildContext context) {
     return Padding(
@@ -675,15 +581,11 @@ class _ExpensesPageState extends State<ExpensesPage> {
           fillColor: Theme.of(context).colorScheme.surface,
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(15),
-            borderSide: BorderSide(
-              color: Theme.of(context).dividerColor,
-            ),
+            borderSide: BorderSide(color: Theme.of(context).dividerColor),
           ),
           enabledBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(15),
-            borderSide: BorderSide(
-              color: Theme.of(context).dividerColor,
-            ),
+            borderSide: BorderSide(color: Theme.of(context).dividerColor),
           ),
         ),
       ),
@@ -723,27 +625,23 @@ class _ExpensesPageState extends State<ExpensesPage> {
                         filter.$3,
                         size: 17,
                         color: selected
-                            ? Colors.white
+                            ? Theme.of(context).colorScheme.onPrimary
                             : Theme.of(context).colorScheme.onSurface,
                       ),
                       label: Text(filter.$2),
-                      selectedColor: _primary,
+                      selectedColor: Theme.of(context).colorScheme.primary,
                       labelStyle: TextStyle(
                         color: selected
-                            ? Colors.white
+                            ? Theme.of(context).colorScheme.onPrimary
                             : Theme.of(context).colorScheme.onSurface,
                         fontWeight: FontWeight.bold,
-                        fontFamily: 'Cairo',
                       ),
                       onSelected: (_) => _filter(filter.$1),
                     ),
                   );
                 }),
                 ActionChip(
-                  avatar: const Icon(
-                    Icons.date_range_rounded,
-                    size: 17,
-                  ),
+                  avatar: const Icon(Icons.date_range_rounded, size: 17),
                   label: const Text('حسب التاريخ'),
                   onPressed: _selectDateRange,
                 ),
@@ -755,13 +653,11 @@ class _ExpensesPageState extends State<ExpensesPage> {
               alignment: AlignmentDirectional.centerStart,
               child: TextButton.icon(
                 onPressed: () {
-                  setState(() {
-                    _selectedFilter = 'all';
-                  });
+                  _searchController.clear();
 
                   context.read<ExpensesBloc>().add(
-                        const ExpensesEvent.clearFilters(),
-                      );
+                    const ExpensesEvent.clearFilters(),
+                  );
                 },
                 icon: const Icon(Icons.filter_alt_off_outlined),
                 label: const Text('إزالة فلتر التاريخ'),
@@ -781,19 +677,15 @@ class _ExpensesPageState extends State<ExpensesPage> {
       padding: const EdgeInsets.fromLTRB(16, 22, 16, 12),
       child: Row(
         children: [
-          const Icon(
+          Icon(
             Icons.receipt_long_rounded,
-            color: _primary,
+            color: Theme.of(context).colorScheme.primary,
           ),
           const SizedBox(width: 8),
           const Expanded(
             child: Text(
               'سجل المصروفات',
-              style: TextStyle(
-                fontSize: 17,
-                fontWeight: FontWeight.w900,
-                fontFamily: 'Cairo',
-              ),
+              style: TextStyle(fontSize: 17, fontWeight: FontWeight.w900),
             ),
           ),
           Text(
@@ -812,10 +704,7 @@ class _ExpensesPageState extends State<ExpensesPage> {
   // EXPENSE CARD
   // =====================================================
 
-  Widget _buildExpenseCard(
-    BuildContext context,
-    Expense expense,
-  ) {
+  Widget _buildExpenseCard(BuildContext context, Expense expense) {
     final color = _statusColor(expense.status);
     final cancelled = expense.status == 'cancelled';
 
@@ -851,10 +740,7 @@ class _ExpensesPageState extends State<ExpensesPage> {
                       color: color.withValues(alpha: 0.10),
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: Icon(
-                      Icons.receipt_long_rounded,
-                      color: color,
-                    ),
+                    child: Icon(Icons.receipt_long_rounded, color: color),
                   ),
                   const SizedBox(width: 10),
                   Expanded(
@@ -868,7 +754,6 @@ class _ExpensesPageState extends State<ExpensesPage> {
                           style: const TextStyle(
                             fontWeight: FontWeight.bold,
                             fontSize: 14,
-                            fontFamily: 'Cairo',
                           ),
                         ),
                         Text(
@@ -898,7 +783,9 @@ class _ExpensesPageState extends State<ExpensesPage> {
                   Text(
                     _money(expense.totalAmount),
                     style: TextStyle(
-                      color: cancelled ? Colors.red : _primary,
+                      color: cancelled
+                          ? Theme.of(context).colorScheme.error
+                          : Theme.of(context).colorScheme.primary,
                       fontSize: 15,
                       fontWeight: FontWeight.w900,
                     ),
@@ -924,21 +811,22 @@ class _ExpensesPageState extends State<ExpensesPage> {
                       tooltip: 'تعديل',
                       visualDensity: VisualDensity.compact,
                       onPressed: widget.onEditExpense == null
-                          ? () => editExpense(context, widget.currentUserId, expense)
+                          ? () => editExpense(
+                              context,
+                              widget.currentUserId,
+                              expense,
+                            )
                           : () => widget.onEditExpense!(expense),
-                      icon: const Icon(
-                        Icons.edit_outlined,
-                        size: 19,
-                      ),
+                      icon: const Icon(Icons.edit_outlined, size: 19),
                     ),
                     IconButton(
                       tooltip: 'إلغاء المصروف',
                       visualDensity: VisualDensity.compact,
                       onPressed: () => _showCancelDialog(expense),
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.delete_outline_rounded,
                         size: 20,
-                        color: Colors.red,
+                        color: Theme.of(context).colorScheme.error,
                       ),
                     ),
                   ],
@@ -959,10 +847,7 @@ class _ExpensesPageState extends State<ExpensesPage> {
     final color = _statusColor(status);
 
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 9,
-        vertical: 5,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.10),
         borderRadius: BorderRadius.circular(9),
@@ -970,11 +855,7 @@ class _ExpensesPageState extends State<ExpensesPage> {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
-            _statusIcon(status),
-            size: 14,
-            color: color,
-          ),
+          Icon(_statusIcon(status), size: 14, color: color),
           const SizedBox(width: 4),
           Text(
             _statusText(status),
@@ -982,7 +863,6 @@ class _ExpensesPageState extends State<ExpensesPage> {
               color: color,
               fontSize: 11,
               fontWeight: FontWeight.bold,
-              fontFamily: 'Cairo',
             ),
           ),
         ],
@@ -1008,21 +888,23 @@ class _ExpensesPageState extends State<ExpensesPage> {
               width: 90,
               height: 90,
               decoration: BoxDecoration(
-                color: _primary.withValues(alpha: 0.10),
+                color: Theme.of(
+                  context,
+                ).colorScheme.primary.withValues(alpha: 0.10),
                 borderRadius: BorderRadius.circular(28),
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.receipt_long_outlined,
-                color: _primary,
+                color: Theme.of(context).colorScheme.primary,
                 size: 44,
               ),
             ),
             const SizedBox(height: 18),
             Text(
               searching ? 'لا توجد نتائج' : 'لا توجد مصروفات',
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
+              style: Theme.of(
+                context,
+              ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
             Text(
@@ -1038,20 +920,18 @@ class _ExpensesPageState extends State<ExpensesPage> {
                 onPressed: () {
                   _searchController.clear();
 
-                  setState(() {
-                    _selectedFilter = 'all';
-                  });
-
                   context.read<ExpensesBloc>().add(
-                        const ExpensesEvent.clearFilters(),
-                      );
+                    const ExpensesEvent.clearFilters(),
+                  );
                 },
                 icon: const Icon(Icons.filter_alt_off_outlined),
                 label: const Text('إزالة الفلاتر'),
               )
             else
               FilledButton.icon(
-                onPressed: widget.onAddExpense ?? () => editExpense(context, widget.currentUserId),
+                onPressed:
+                    widget.onAddExpense ??
+                    () => editExpense(context, widget.currentUserId),
                 icon: const Icon(Icons.add),
                 label: const Text('إضافة مصروف'),
               ),
@@ -1086,51 +966,26 @@ class _ExpensesPageState extends State<ExpensesPage> {
                       style: TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.w900,
-                        fontFamily: 'Cairo',
                       ),
                     ),
                     const SizedBox(height: 20),
                     _detailRow('رقم المصروف', expense.expenseNumber),
                     _detailRow('العنوان', expense.title),
                     _detailRow('المبلغ', _money(expense.amount)),
-                    _detailRow(
-                      'الضريبة',
-                      _money(expense.taxAmount),
-                    ),
-                    _detailRow(
-                      'الخصم',
-                      _money(expense.discountAmount),
-                    ),
-                    _detailRow(
-                      'الإجمالي',
-                      _money(expense.totalAmount),
-                    ),
-                    _detailRow(
-                      'التاريخ',
-                      _date(expense.expenseDate),
-                    ),
-                    _detailRow(
-                      'المستلم',
-                      expense.recipientName ?? 'غير محدد',
-                    ),
+                    _detailRow('الضريبة', _money(expense.taxAmount)),
+                    _detailRow('الخصم', _money(expense.discountAmount)),
+                    _detailRow('الإجمالي', _money(expense.totalAmount)),
+                    _detailRow('التاريخ', _date(expense.expenseDate)),
+                    _detailRow('المستلم', expense.recipientName ?? 'غير محدد'),
                     _detailRow(
                       'رقم المرجع',
                       expense.referenceNumber ?? 'غير محدد',
                     ),
-                    _detailRow(
-                      'الحالة',
-                      _statusText(expense.status),
-                    ),
+                    _detailRow('الحالة', _statusText(expense.status)),
                     if (expense.description?.isNotEmpty == true)
-                      _detailRow(
-                        'الوصف',
-                        expense.description!,
-                      ),
+                      _detailRow('الوصف', expense.description!),
                     if (expense.notes?.isNotEmpty == true)
-                      _detailRow(
-                        'ملاحظات',
-                        expense.notes!,
-                      ),
+                      _detailRow('ملاحظات', expense.notes!),
                   ],
                 ),
               ),
@@ -1160,10 +1015,7 @@ class _ExpensesPageState extends State<ExpensesPage> {
           Expanded(
             child: Text(
               value,
-              style: const TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: 13,
-              ),
+              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
             ),
           ),
         ],
@@ -1175,19 +1027,3 @@ class _ExpensesPageState extends State<ExpensesPage> {
 // =====================================================
 // STATISTICS MODEL
 // =====================================================
-
-class _StatData {
-  final String title;
-  final String value;
-  final String count;
-  final IconData icon;
-  final Color color;
-
-  const _StatData({
-    required this.title,
-    required this.value,
-    required this.count,
-    required this.icon,
-    required this.color,
-  });
-}

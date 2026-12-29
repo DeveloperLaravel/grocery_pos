@@ -1,3 +1,4 @@
+import '../../domain/entities/expense_category_input.dart';
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -27,6 +28,36 @@ class ExpenseCategoriesBloc
 
   final ActivateExpenseCategory _activate;
   final DeactivateExpenseCategory _deactivate;
+
+  void submitCategory({
+    ExpenseCategory? loadedCategory,
+    required String name,
+    required String code,
+    required String description,
+    required String sortOrder,
+    int? parentId,
+    String? selectedIcon,
+    String? selectedColor,
+    required bool isActive,
+  }) {
+    if (state.isSaving) return;
+    final c = CategoryInput.build(
+      loadedCategory: loadedCategory,
+      name: name,
+      code: code,
+      description: description,
+      sortOrder: sortOrder,
+      parentId: parentId,
+      selectedIcon: selectedIcon,
+      selectedColor: selectedColor,
+      isActive: isActive,
+    );
+    add(
+      loadedCategory == null
+          ? ExpenseCategoriesEvent.create(c)
+          : ExpenseCategoriesEvent.update(c),
+    );
+  }
 
   StreamSubscription? _subscription;
 
@@ -73,16 +104,10 @@ class ExpenseCategoriesBloc
 
     result.fold(
       (error) {
-        emit(state.copyWith(
-          isLoading: false,
-          errorMessage: error,
-        ));
+        emit(state.copyWith(isLoading: false, errorMessage: error));
       },
       (categories) {
-        emit(state.copyWith(
-          isLoading: false,
-          categories: categories,
-        ));
+        emit(state.copyWith(isLoading: false, categories: categories));
       },
     );
 
@@ -108,21 +133,13 @@ class ExpenseCategoriesBloc
             add(ExpenseCategoriesEvent.streamFailed(error));
           },
           (categories) {
-            add(
-              ExpenseCategoriesEvent.categoriesReceived(
-                categories,
-              ),
-            );
+            add(ExpenseCategoriesEvent.categoriesReceived(categories));
           },
         );
       },
       onError: (error) {
         if (!isClosed) {
-          add(
-            ExpenseCategoriesEvent.streamFailed(
-              error.toString(),
-            ),
-          );
+          add(ExpenseCategoriesEvent.streamFailed(error.toString()));
         }
       },
     );
@@ -137,9 +154,7 @@ class ExpenseCategoriesBloc
   ) async {
     final keyword = event.keyword.trim();
 
-    emit(state.copyWith(
-      searchQuery: keyword,
-    ));
+    emit(state.copyWith(searchQuery: keyword));
 
     if (keyword.isEmpty) {
       final result = await _getAll();
@@ -189,50 +204,38 @@ class ExpenseCategoriesBloc
     CategoriesReceived event,
     Emitter<ExpenseCategoriesState> emit,
   ) {
-    emit(state.copyWith(
-      categories: _filterCategories(
-        event.categories,
-        state.searchQuery,
+    emit(
+      state.copyWith(
+        categories: _filterCategories(event.categories, state.searchQuery),
+        isLoading: false,
       ),
-      isLoading: false,
-    ));
+    );
   }
 
   void _onStreamFailed(
     StreamFailed event,
     Emitter<ExpenseCategoriesState> emit,
   ) {
-    emit(state.copyWith(
-      isLoading: false,
-      errorMessage: event.message,
-    ));
+    emit(state.copyWith(isLoading: false, errorMessage: event.message));
   }
 
   Future<void> _onLoadDetails(
     LoadDetails event,
     Emitter<ExpenseCategoriesState> emit,
   ) async {
-    emit(state.copyWith(
-      isLoading: true,
-      selectedCategory: null,
-      children: [],
-    ));
+    emit(state.copyWith(isLoading: true, selectedCategory: null, children: []));
 
     final result = await _getById(event.id);
 
     await result.fold(
       (error) async {
-        emit(state.copyWith(
-          isLoading: false,
-          errorMessage: error,
-        ));
+        emit(state.copyWith(isLoading: false, errorMessage: error));
       },
       (category) async {
         if (category == null) {
-          emit(state.copyWith(
-            isLoading: false,
-            errorMessage: 'التصنيف غير موجود',
-          ));
+          emit(
+            state.copyWith(isLoading: false, errorMessage: 'التصنيف غير موجود'),
+          );
           return;
         }
 
@@ -240,18 +243,22 @@ class ExpenseCategoriesBloc
 
         childrenResult.fold(
           (error) {
-            emit(state.copyWith(
-              isLoading: false,
-              selectedCategory: category,
-              errorMessage: error,
-            ));
+            emit(
+              state.copyWith(
+                isLoading: false,
+                selectedCategory: category,
+                errorMessage: error,
+              ),
+            );
           },
           (children) {
-            emit(state.copyWith(
-              isLoading: false,
-              selectedCategory: category,
-              children: children,
-            ));
+            emit(
+              state.copyWith(
+                isLoading: false,
+                selectedCategory: category,
+                children: children,
+              ),
+            );
           },
         );
       },
@@ -306,26 +313,23 @@ class ExpenseCategoriesBloc
     Create event,
     Emitter<ExpenseCategoriesState> emit,
   ) async {
-    emit(state.copyWith(
-      isSaving: true,
-      errorMessage: null,
-      successMessage: null,
-    ));
+    emit(
+      state.copyWith(isSaving: true, errorMessage: null, successMessage: null),
+    );
 
     final result = await _create(event.category);
 
     result.fold(
       (error) {
-        emit(state.copyWith(
-          isSaving: false,
-          errorMessage: error,
-        ));
+        emit(state.copyWith(isSaving: false, errorMessage: error));
       },
       (id) {
-        emit(state.copyWith(
-          isSaving: false,
-          successMessage: 'تم إنشاء التصنيف بنجاح',
-        ));
+        emit(
+          state.copyWith(
+            isSaving: false,
+            successMessage: 'تم إنشاء التصنيف بنجاح',
+          ),
+        );
       },
     );
   }
@@ -338,34 +342,30 @@ class ExpenseCategoriesBloc
     Update event,
     Emitter<ExpenseCategoriesState> emit,
   ) async {
-    emit(state.copyWith(
-      isSaving: true,
-      errorMessage: null,
-      successMessage: null,
-    ));
+    emit(
+      state.copyWith(isSaving: true, errorMessage: null, successMessage: null),
+    );
 
     final result = await _update(event.category);
 
     result.fold(
       (error) {
-        emit(state.copyWith(
-          isSaving: false,
-          errorMessage: error,
-        ));
+        emit(state.copyWith(isSaving: false, errorMessage: error));
       },
       (updated) {
         if (!updated) {
-          emit(state.copyWith(
-            isSaving: false,
-            errorMessage: 'التصنيف غير موجود',
-          ));
+          emit(
+            state.copyWith(isSaving: false, errorMessage: 'التصنيف غير موجود'),
+          );
           return;
         }
 
-        emit(state.copyWith(
-          isSaving: false,
-          successMessage: 'تم تحديث التصنيف بنجاح',
-        ));
+        emit(
+          state.copyWith(
+            isSaving: false,
+            successMessage: 'تم تحديث التصنيف بنجاح',
+          ),
+        );
       },
     );
   }
@@ -378,30 +378,32 @@ class ExpenseCategoriesBloc
     Delete event,
     Emitter<ExpenseCategoriesState> emit,
   ) async {
-    emit(state.copyWith(
-      isDeleting: true,
-      errorMessage: null,
-      successMessage: null,
-    ));
+    emit(
+      state.copyWith(
+        isDeleting: true,
+        errorMessage: null,
+        successMessage: null,
+      ),
+    );
 
     final result = await _delete(event.id);
 
     result.fold(
       (error) {
-        emit(state.copyWith(
-          isDeleting: false,
-          errorMessage: error,
-        ));
+        emit(state.copyWith(isDeleting: false, errorMessage: error));
       },
       (deleted) {
-        emit(state.copyWith(
-          isDeleting: false,
-          successMessage:
-              deleted > 0 ? 'تم حذف التصنيف بنجاح' : 'التصنيف غير موجود',
-          selectedCategory: state.selectedCategory?.id == event.id
-              ? null
-              : state.selectedCategory,
-        ));
+        emit(
+          state.copyWith(
+            isDeleting: false,
+            successMessage: deleted > 0
+                ? 'تم حذف التصنيف بنجاح'
+                : 'التصنيف غير موجود',
+            selectedCategory: state.selectedCategory?.id == event.id
+                ? null
+                : state.selectedCategory,
+          ),
+        );
       },
     );
   }
@@ -421,9 +423,13 @@ class ExpenseCategoriesBloc
         emit(state.copyWith(errorMessage: error));
       },
       (count) {
-        emit(state.copyWith(
-          successMessage: count > 0 ? 'تم تفعيل التصنيف' : 'التصنيف غير موجود',
-        ));
+        emit(
+          state.copyWith(
+            successMessage: count > 0
+                ? 'تم تفعيل التصنيف'
+                : 'التصنيف غير موجود',
+          ),
+        );
       },
     );
   }
@@ -443,9 +449,13 @@ class ExpenseCategoriesBloc
         emit(state.copyWith(errorMessage: error));
       },
       (count) {
-        emit(state.copyWith(
-          successMessage: count > 0 ? 'تم تعطيل التصنيف' : 'التصنيف غير موجود',
-        ));
+        emit(
+          state.copyWith(
+            successMessage: count > 0
+                ? 'تم تعطيل التصنيف'
+                : 'التصنيف غير موجود',
+          ),
+        );
       },
     );
   }
@@ -458,10 +468,7 @@ class ExpenseCategoriesBloc
     ClearMessage event,
     Emitter<ExpenseCategoriesState> emit,
   ) {
-    emit(state.copyWith(
-      errorMessage: null,
-      successMessage: null,
-    ));
+    emit(state.copyWith(errorMessage: null, successMessage: null));
   }
 
   @override
@@ -469,4 +476,15 @@ class ExpenseCategoriesBloc
     await _subscription?.cancel();
     return super.close();
   }
+}
+
+extension CategoryView on ExpenseCategoriesState {
+  Map<int, String> optionsFor(int? current) => {
+    for (final item in categories)
+      if (item.isActive || item.id == current) item.id: item.name,
+  };
+  int get activeCount => categories.where((c) => c.isActive).length;
+  int get inactiveCount => categories.length - activeCount;
+  Iterable<ExpenseCategory> eligibleParents(int? id) =>
+      parents.where((c) => c.id != id);
 }

@@ -28,17 +28,16 @@ class SupplierCrudUseCases {
 
   SupplierCrudUseCases(this._repository);
 
-  TaskEither<Failure, int> insert(Supplier supplier) =>
-      _task(() => _repository.insertSupplier(supplier));
+  TaskEither<Failure, int> insert(Supplier supplier) => _task(
+    () => _repository.insertSupplier(
+      supplier.copyWith(currentBalance: supplier.openingBalance),
+    ),
+  );
 
   TaskEither<Failure, int> update({
     required int id,
     required Supplier supplier,
-  }) =>
-      _task(() => _repository.updateSupplier(
-            id: id,
-            supplier: supplier,
-          ));
+  }) => _task(() => _repository.updateSupplier(id: id, supplier: supplier));
 
   TaskEither<Failure, int> delete(int id) =>
       _task(() => _repository.deleteSupplier(id));
@@ -95,11 +94,9 @@ class SupplierSearchUseCases {
   TaskEither<Failure, List<Supplier>> paginate({
     required int limit,
     required int offset,
-  }) =>
-      _task(() => _repository.getSuppliersPaginated(
-            limit: limit,
-            offset: offset,
-          ));
+  }) => _task(
+    () => _repository.getSuppliersPaginated(limit: limit, offset: offset),
+  );
 }
 
 // =========================================================
@@ -145,10 +142,7 @@ class SupplierFinancialUseCases {
     required int id,
     required double balance,
   }) =>
-      _task(() => _repository.updateSupplierBalance(
-            id: id,
-            balance: balance,
-          ));
+      _task(() => _repository.updateSupplierBalance(id: id, balance: balance));
 
   TaskEither<Failure, double> getTotalBalance() =>
       _task(_repository.getTotalSupplierBalance);
@@ -167,47 +161,30 @@ class SupplierManagementUseCases {
   TaskEither<Failure, int> updateRating({
     required int id,
     required double rating,
-  }) =>
-      _task(() => _repository.updateSupplierRating(
-            id: id,
-            rating: rating,
-          ));
+  }) => _task(() => _repository.updateSupplierRating(id: id, rating: rating));
 
   TaskEither<Failure, int> togglePreferred({
     required int id,
     required bool isPreferred,
-  }) =>
-      _task(() => _repository.togglePreferredStatus(
-            id: id,
-            isPreferred: isPreferred,
-          ));
+  }) => _task(
+    () => _repository.togglePreferredStatus(id: id, isPreferred: isPreferred),
+  );
 
   TaskEither<Failure, int> toggleStatus({
     required int id,
     required bool isActive,
   }) =>
-      _task(() => _repository.toggleSupplierStatus(
-            id: id,
-            isActive: isActive,
-          ));
+      _task(() => _repository.toggleSupplierStatus(id: id, isActive: isActive));
 
   TaskEither<Failure, int> updateLastPurchase({
     required int id,
     required DateTime date,
-  }) =>
-      _task(() => _repository.updateLastPurchaseAt(
-            id: id,
-            date: date,
-          ));
+  }) => _task(() => _repository.updateLastPurchaseAt(id: id, date: date));
 
   TaskEither<Failure, int> updateLastPayment({
     required int id,
     required DateTime date,
-  }) =>
-      _task(() => _repository.updateLastPaymentAt(
-            id: id,
-            date: date,
-          ));
+  }) => _task(() => _repository.updateLastPaymentAt(id: id, date: date));
 }
 
 // =========================================================
@@ -272,12 +249,6 @@ class SupplierValidationUseCases {
 
   SupplierValidationUseCases(this._repository);
 
-  TaskEither<Failure, bool> codeExists(
-    String code, {
-    int? excludeId,
-  }) =>
-      _task(() => _repository.supplierCodeExists(
-            code,
-            excludeId: excludeId,
-          ));
+  TaskEither<Failure, bool> codeExists(String code, {int? excludeId}) =>
+      _task(() => _repository.supplierCodeExists(code, excludeId: excludeId));
 }

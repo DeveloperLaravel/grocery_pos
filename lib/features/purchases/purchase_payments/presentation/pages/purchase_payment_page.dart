@@ -9,41 +9,39 @@ import '../bloc/purchase_payment_state.dart';
 class PurchasePaymentPage extends StatelessWidget {
   final int orderId;
 
-  const PurchasePaymentPage({
-    super.key,
-    required this.orderId,
-  });
+  const PurchasePaymentPage({super.key, required this.orderId});
 
   @override
   Widget build(BuildContext context) {
     return BlocConsumer<PurchasePaymentBloc, PurchasePaymentState>(
       listener: (context, state) {
         state.maybeWhen(
-          loaded: (
-            payments,
-            selectedPayment,
-            totalPaid,
-            paymentCount,
-            activeOrderId,
-            isSaving,
-            isDeleting,
-            errorMessage,
-            successMessage,
-          ) {
-            if (errorMessage != null) {
-              _showMessage(context, errorMessage, isError: true);
-              context.read<PurchasePaymentBloc>().add(
+          loaded:
+              (
+                payments,
+                selectedPayment,
+                totalPaid,
+                paymentCount,
+                activeOrderId,
+                isSaving,
+                isDeleting,
+                errorMessage,
+                successMessage,
+              ) {
+                if (errorMessage != null) {
+                  _showMessage(context, errorMessage, isError: true);
+                  context.read<PurchasePaymentBloc>().add(
                     const PurchasePaymentEvent.clearMessages(),
                   );
-            }
+                }
 
-            if (successMessage != null) {
-              _showMessage(context, successMessage);
-              context.read<PurchasePaymentBloc>().add(
+                if (successMessage != null) {
+                  _showMessage(context, successMessage);
+                  context.read<PurchasePaymentBloc>().add(
                     const PurchasePaymentEvent.clearMessages(),
                   );
-            }
-          },
+                }
+              },
           orElse: () {},
         );
       },
@@ -56,8 +54,8 @@ class PurchasePaymentPage extends StatelessWidget {
                 tooltip: 'تحديث',
                 onPressed: () {
                   context.read<PurchasePaymentBloc>().add(
-                        const PurchasePaymentEvent.refresh(),
-                      );
+                    const PurchasePaymentEvent.refresh(),
+                  );
                 },
                 icon: const Icon(Icons.refresh_rounded),
               ),
@@ -72,36 +70,31 @@ class PurchasePaymentPage extends StatelessWidget {
           ),
           body: SafeArea(
             child: state.when(
-              initial: () => const Center(
-                child: CircularProgressIndicator(),
-              ),
-              loading: () => const Center(
-                child: CircularProgressIndicator(),
-              ),
-              error: (message) => _ErrorView(
-                message: message,
-                onRetry: () => _watch(context),
-              ),
-              loaded: (
-                payments,
-                selectedPayment,
-                totalPaid,
-                paymentCount,
-                activeOrderId,
-                isSaving,
-                isDeleting,
-                errorMessage,
-                successMessage,
-              ) {
-                return _buildContent(
-                  context,
-                  payments: payments,
-                  totalPaid: totalPaid,
-                  paymentCount: paymentCount,
-                  isSaving: isSaving,
-                  isDeleting: isDeleting,
-                );
-              },
+              initial: () => const Center(child: CircularProgressIndicator()),
+              loading: () => const Center(child: CircularProgressIndicator()),
+              error: (message) =>
+                  _ErrorView(message: message, onRetry: () => _watch(context)),
+              loaded:
+                  (
+                    payments,
+                    selectedPayment,
+                    totalPaid,
+                    paymentCount,
+                    activeOrderId,
+                    isSaving,
+                    isDeleting,
+                    errorMessage,
+                    successMessage,
+                  ) {
+                    return _buildContent(
+                      context,
+                      payments: payments,
+                      totalPaid: totalPaid,
+                      paymentCount: paymentCount,
+                      isSaving: isSaving,
+                      isDeleting: isDeleting,
+                    );
+                  },
             ),
           ),
         );
@@ -120,8 +113,8 @@ class PurchasePaymentPage extends StatelessWidget {
     return RefreshIndicator(
       onRefresh: () async {
         context.read<PurchasePaymentBloc>().add(
-              const PurchasePaymentEvent.refresh(),
-            );
+          const PurchasePaymentEvent.refresh(),
+        );
         await Future.delayed(const Duration(milliseconds: 400));
       },
       child: CustomScrollView(
@@ -137,42 +130,26 @@ class PurchasePaymentPage extends StatelessWidget {
             ),
           ),
           SliverPadding(
-            padding: const EdgeInsetsDirectional.fromSTEB(
-              16,
-              8,
-              16,
-              100,
-            ),
+            padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 100),
             sliver: payments.isEmpty
                 ? SliverFillRemaining(
                     hasScrollBody: false,
-                    child: _EmptyState(
-                      onAdd: () => _openPaymentForm(context),
-                    ),
+                    child: _EmptyState(onAdd: () => _openPaymentForm(context)),
                   )
                 : SliverList(
-                    delegate: SliverChildBuilderDelegate(
-                      (context, index) {
-                        final payment = payments[index];
+                    delegate: SliverChildBuilderDelegate((context, index) {
+                      final payment = payments[index];
 
-                        return Padding(
-                          padding: const EdgeInsets.only(bottom: 12),
-                          child: _PaymentCard(
-                            payment: payment,
-                            onEdit: () => _openPaymentForm(
-                              context,
-                              payment: payment,
-                            ),
-                            onDelete: () => _deletePayment(
-                              context,
-                              payment,
-                            ),
-                            isDeleting: isDeleting,
-                          ),
-                        );
-                      },
-                      childCount: payments.length,
-                    ),
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: _PaymentCard(
+                          payment: payment,
+                          onEdit: () =>
+                              _openPaymentForm(context, payment: payment),
+                          isDeleting: isDeleting,
+                        ),
+                      );
+                    }, childCount: payments.length),
                   ),
           ),
         ],
@@ -182,8 +159,8 @@ class PurchasePaymentPage extends StatelessWidget {
 
   void _watch(BuildContext context) {
     context.read<PurchasePaymentBloc>().add(
-          PurchasePaymentEvent.watchByOrder(orderId: orderId),
-        );
+      PurchasePaymentEvent.watchByOrder(orderId: orderId),
+    );
   }
 
   void _openPaymentForm(
@@ -193,10 +170,7 @@ class PurchasePaymentPage extends StatelessWidget {
     final result = await showDialog<PurchasePayment>(
       context: context,
       barrierDismissible: false,
-      builder: (_) => _PaymentFormDialog(
-        orderId: orderId,
-        payment: payment,
-      ),
+      builder: (_) => _PaymentFormDialog(orderId: orderId, payment: payment),
     );
 
     if (result == null || !context.mounted) return;
@@ -207,45 +181,6 @@ class PurchasePaymentPage extends StatelessWidget {
       bloc.add(PurchasePaymentEvent.create(payment: result));
     } else {
       bloc.add(PurchasePaymentEvent.update(payment: result));
-    }
-  }
-
-  Future<void> _deletePayment(
-    BuildContext context,
-    PurchasePayment payment,
-  ) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        icon: const Icon(
-          Icons.delete_outline_rounded,
-          color: Colors.red,
-          size: 35,
-        ),
-        title: const Text('حذف الدفعة'),
-        content: Text(
-          'هل أنت متأكد من حذف الدفعة رقم ${payment.paymentNumber}؟',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('إلغاء'),
-          ),
-          FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: Colors.red,
-            ),
-            onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('حذف'),
-          ),
-        ],
-      ),
-    );
-
-    if (confirmed == true && context.mounted) {
-      context.read<PurchasePaymentBloc>().add(
-            PurchasePaymentEvent.delete(id: payment.id),
-          );
     }
   }
 
@@ -321,18 +256,12 @@ class _StatisticsSection extends StatelessWidget {
               ),
               child: Row(
                 children: [
-                  Icon(
-                    Icons.info_outline_rounded,
-                    color: colors.primary,
-                  ),
+                  Icon(Icons.info_outline_rounded, color: colors.primary),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
                       'هذه الدفعات مرتبطة بأمر الشراء رقم $paymentCount',
-                      style: TextStyle(
-                        color: colors.onSurface,
-                        fontSize: 12,
-                      ),
+                      style: TextStyle(color: colors.onSurface, fontSize: 12),
                     ),
                   ),
                 ],
@@ -367,9 +296,7 @@ class _StatisticCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: colors.surface,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(
-          color: colors.outlineVariant.withValues(alpha: 0.6),
-        ),
+        border: Border.all(color: colors.outlineVariant.withValues(alpha: 0.6)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -386,10 +313,7 @@ class _StatisticCard extends StatelessWidget {
           const SizedBox(height: 14),
           Text(
             title,
-            style: TextStyle(
-              color: colors.onSurfaceVariant,
-              fontSize: 12,
-            ),
+            style: TextStyle(color: colors.onSurfaceVariant, fontSize: 12),
           ),
           const SizedBox(height: 6),
           FittedBox(
@@ -417,13 +341,13 @@ class _StatisticCard extends StatelessWidget {
 class _PaymentCard extends StatelessWidget {
   final PurchasePayment payment;
   final VoidCallback onEdit;
-  final VoidCallback onDelete;
+
   final bool isDeleting;
 
   const _PaymentCard({
     required this.payment,
     required this.onEdit,
-    required this.onDelete,
+
     required this.isDeleting,
   });
 
@@ -533,18 +457,9 @@ class _PaymentCard extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
                 TextButton.icon(
-                  onPressed: onEdit,
+                  onPressed: isDeleting ? null : onEdit,
                   icon: const Icon(Icons.edit_outlined, size: 17),
                   label: const Text('تعديل'),
-                ),
-                const SizedBox(width: 8),
-                TextButton.icon(
-                  onPressed: isDeleting ? null : onDelete,
-                  style: TextButton.styleFrom(
-                    foregroundColor: colors.error,
-                  ),
-                  icon: const Icon(Icons.delete_outline, size: 17),
-                  label: const Text('حذف'),
                 ),
               ],
             ),
@@ -563,10 +478,7 @@ class _PaymentFormDialog extends StatefulWidget {
   final int orderId;
   final PurchasePayment? payment;
 
-  const _PaymentFormDialog({
-    required this.orderId,
-    this.payment,
-  });
+  const _PaymentFormDialog({required this.orderId, this.payment});
 
   @override
   State<_PaymentFormDialog> createState() => _PaymentFormDialogState();
@@ -599,7 +511,9 @@ class _PaymentFormDialogState extends State<_PaymentFormDialog> {
     final payment = widget.payment;
 
     _numberController = TextEditingController(
-      text: payment?.paymentNumber ?? '',
+      text:
+          payment?.paymentNumber ??
+          'PAY-${DateTime.now().microsecondsSinceEpoch}',
     );
 
     _amountController = TextEditingController(
@@ -610,9 +524,7 @@ class _PaymentFormDialogState extends State<_PaymentFormDialog> {
       text: payment?.referenceNumber ?? '',
     );
 
-    _notesController = TextEditingController(
-      text: payment?.notes ?? '',
-    );
+    _notesController = TextEditingController(text: payment?.notes ?? '');
 
     _paymentDate = payment?.paymentDate ?? DateTime.now();
 
@@ -656,7 +568,9 @@ class _PaymentFormDialogState extends State<_PaymentFormDialog> {
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
-                        isEditing ? 'تعديل الدفعة' : 'إضافة دفعة جديدة',
+                        isEditing
+                            ? 'تعديل المرجع والملاحظات'
+                            : 'إضافة دفعة جديدة',
                         style: const TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
@@ -672,6 +586,7 @@ class _PaymentFormDialogState extends State<_PaymentFormDialog> {
                 const SizedBox(height: 22),
                 TextFormField(
                   controller: _numberController,
+                  readOnly: isEditing,
                   decoration: const InputDecoration(
                     labelText: 'رقم الدفعة',
                     prefixIcon: Icon(Icons.numbers_rounded),
@@ -687,6 +602,7 @@ class _PaymentFormDialogState extends State<_PaymentFormDialog> {
                 const SizedBox(height: 16),
                 TextFormField(
                   controller: _amountController,
+                  readOnly: isEditing,
                   keyboardType: const TextInputType.numberWithOptions(
                     decimal: true,
                   ),
@@ -696,9 +612,7 @@ class _PaymentFormDialogState extends State<_PaymentFormDialog> {
                     suffixText: 'د.ل',
                   ),
                   validator: (value) {
-                    final amount = double.tryParse(
-                      value?.trim() ?? '',
-                    );
+                    final amount = double.tryParse(value?.trim() ?? '');
 
                     if (amount == null || !amount.isFinite || amount <= 0) {
                       return 'أدخل مبلغاً صحيحاً أكبر من صفر';
@@ -720,16 +634,18 @@ class _PaymentFormDialogState extends State<_PaymentFormDialog> {
                       child: Text(entry.value),
                     );
                   }).toList(),
-                  onChanged: (value) {
-                    if (value != null) {
-                      setState(() => _paymentMethod = value);
-                    }
-                  },
+                  onChanged: isEditing
+                      ? null
+                      : (value) {
+                          if (value != null) {
+                            setState(() => _paymentMethod = value);
+                          }
+                        },
                 ),
                 const SizedBox(height: 16),
                 InkWell(
                   borderRadius: BorderRadius.circular(14),
-                  onTap: _selectDate,
+                  onTap: isEditing ? null : _selectDate,
                   child: InputDecorator(
                     decoration: const InputDecoration(
                       labelText: 'تاريخ الدفع',
@@ -770,9 +686,7 @@ class _PaymentFormDialogState extends State<_PaymentFormDialog> {
                       child: FilledButton.icon(
                         onPressed: _submit,
                         icon: const Icon(Icons.save_rounded),
-                        label: Text(
-                          isEditing ? 'حفظ التعديلات' : 'حفظ الدفعة',
-                        ),
+                        label: Text(isEditing ? 'حفظ التعديلات' : 'حفظ الدفعة'),
                       ),
                     ),
                   ],
@@ -792,10 +706,7 @@ class _PaymentFormDialogState extends State<_PaymentFormDialog> {
       firstDate: DateTime(2000),
       lastDate: DateTime(2100),
       builder: (context, child) {
-        return Theme(
-          data: Theme.of(context),
-          child: child!,
-        );
+        return Theme(data: Theme.of(context), child: child!);
       },
     );
 
@@ -864,18 +775,12 @@ class _EmptyState extends StatelessWidget {
           const SizedBox(height: 20),
           const Text(
             'لا توجد دفعات حتى الآن',
-            style: TextStyle(
-              fontSize: 17,
-              fontWeight: FontWeight.bold,
-            ),
+            style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 8),
           Text(
             'ابدأ بتسجيل أول دفعة لأمر الشراء',
-            style: TextStyle(
-              color: colors.onSurfaceVariant,
-              fontSize: 12,
-            ),
+            style: TextStyle(color: colors.onSurfaceVariant, fontSize: 12),
           ),
           const SizedBox(height: 20),
           FilledButton.icon(
@@ -897,10 +802,7 @@ class _ErrorView extends StatelessWidget {
   final String message;
   final VoidCallback onRetry;
 
-  const _ErrorView({
-    required this.message,
-    required this.onRetry,
-  });
+  const _ErrorView({required this.message, required this.onRetry});
 
   @override
   Widget build(BuildContext context) {
@@ -935,7 +837,7 @@ class _ErrorView extends StatelessWidget {
 // ======================================================
 
 String _money(double amount) {
-  return '${amount.toStringAsFixed(2)} د.ل';
+  return '${amount.toStringAsFixed(3)} د.ل';
 }
 
 String _date(DateTime date) {

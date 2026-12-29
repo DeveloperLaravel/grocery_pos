@@ -30,6 +30,8 @@ class SuppliersDao extends DatabaseAccessor<AppDatabase>
   }) {
     return (update(suppliers)..where((t) => t.id.equals(id))).write(
       supplier.copyWith(
+        currentBalance: const Value.absent(),
+        openingBalance: const Value.absent(),
         updatedAt: Value(DateTime.now()),
       ),
     );
@@ -40,11 +42,7 @@ class SuppliersDao extends DatabaseAccessor<AppDatabase>
   // =====================================================
 
   Future<List<SupplierDb>> getAllSuppliers() {
-    return (select(suppliers)
-          ..orderBy([
-            (t) => OrderingTerm.desc(t.id),
-          ]))
-        .get();
+    return (select(suppliers)..orderBy([(t) => OrderingTerm.desc(t.id)])).get();
   }
 
   // =====================================================
@@ -54,9 +52,7 @@ class SuppliersDao extends DatabaseAccessor<AppDatabase>
   Future<List<SupplierDb>> getActiveSuppliers() {
     return (select(suppliers)
           ..where((t) => t.isActive.equals(true))
-          ..orderBy([
-            (t) => OrderingTerm.asc(t.name),
-          ]))
+          ..orderBy([(t) => OrderingTerm.asc(t.name)]))
         .get();
   }
 
@@ -65,11 +61,9 @@ class SuppliersDao extends DatabaseAccessor<AppDatabase>
   // =====================================================
 
   Stream<List<SupplierDb>> watchAllSuppliers() {
-    return (select(suppliers)
-          ..orderBy([
-            (t) => OrderingTerm.desc(t.id),
-          ]))
-        .watch();
+    return (select(
+      suppliers,
+    )..orderBy([(t) => OrderingTerm.desc(t.id)])).watch();
   }
 
   // =====================================================
@@ -79,9 +73,7 @@ class SuppliersDao extends DatabaseAccessor<AppDatabase>
   Stream<List<SupplierDb>> watchActiveSuppliers() {
     return (select(suppliers)
           ..where((t) => t.isActive.equals(true))
-          ..orderBy([
-            (t) => OrderingTerm.asc(t.name),
-          ]))
+          ..orderBy([(t) => OrderingTerm.asc(t.name)]))
         .watch();
   }
 
@@ -98,8 +90,9 @@ class SuppliersDao extends DatabaseAccessor<AppDatabase>
   // =====================================================
 
   Stream<SupplierDb?> watchSupplierById(int id) {
-    return (select(suppliers)..where((t) => t.id.equals(id)))
-        .watchSingleOrNull();
+    return (select(
+      suppliers,
+    )..where((t) => t.id.equals(id))).watchSingleOrNull();
   }
 
   // =====================================================
@@ -107,8 +100,9 @@ class SuppliersDao extends DatabaseAccessor<AppDatabase>
   // =====================================================
 
   Future<SupplierDb?> getSupplierByCode(String code) {
-    return (select(suppliers)..where((t) => t.supplierCode.equals(code)))
-        .getSingleOrNull();
+    return (select(
+      suppliers,
+    )..where((t) => t.supplierCode.equals(code))).getSingleOrNull();
   }
 
   // =====================================================
@@ -136,9 +130,7 @@ class SuppliersDao extends DatabaseAccessor<AppDatabase>
                 t.companyName.like(pattern) |
                 t.contactPerson.like(pattern),
           )
-          ..orderBy([
-            (t) => OrderingTerm.asc(t.name),
-          ]))
+          ..orderBy([(t) => OrderingTerm.asc(t.name)]))
         .get();
   }
 
@@ -167,9 +159,7 @@ class SuppliersDao extends DatabaseAccessor<AppDatabase>
       );
     }
 
-    queryBuilder.orderBy([
-      (t) => OrderingTerm.asc(t.name),
-    ]);
+    queryBuilder.orderBy([(t) => OrderingTerm.asc(t.name)]);
 
     return queryBuilder.watch();
   }
@@ -178,14 +168,10 @@ class SuppliersDao extends DatabaseAccessor<AppDatabase>
   // 12. Get Suppliers By Category
   // =====================================================
 
-  Future<List<SupplierDb>> getSuppliersByCategory(
-    String category,
-  ) {
+  Future<List<SupplierDb>> getSuppliersByCategory(String category) {
     return (select(suppliers)
           ..where((t) => t.supplierCategory.equals(category))
-          ..orderBy([
-            (t) => OrderingTerm.asc(t.name),
-          ]))
+          ..orderBy([(t) => OrderingTerm.asc(t.name)]))
         .get();
   }
 
@@ -193,14 +179,10 @@ class SuppliersDao extends DatabaseAccessor<AppDatabase>
   // 13. Get Suppliers By Level
   // =====================================================
 
-  Future<List<SupplierDb>> getSuppliersByLevel(
-    String level,
-  ) {
+  Future<List<SupplierDb>> getSuppliersByLevel(String level) {
     return (select(suppliers)
           ..where((t) => t.supplierLevel.equals(level))
-          ..orderBy([
-            (t) => OrderingTerm.asc(t.name),
-          ]))
+          ..orderBy([(t) => OrderingTerm.asc(t.name)]))
         .get();
   }
 
@@ -210,12 +192,8 @@ class SuppliersDao extends DatabaseAccessor<AppDatabase>
 
   Future<List<SupplierDb>> getPreferredSuppliers() {
     return (select(suppliers)
-          ..where(
-            (t) => t.isPreferred.equals(true) & t.isActive.equals(true),
-          )
-          ..orderBy([
-            (t) => OrderingTerm.desc(t.rating),
-          ]))
+          ..where((t) => t.isPreferred.equals(true) & t.isActive.equals(true))
+          ..orderBy([(t) => OrderingTerm.desc(t.rating)]))
         .get();
   }
 
@@ -226,9 +204,7 @@ class SuppliersDao extends DatabaseAccessor<AppDatabase>
   Future<List<SupplierDb>> getSuppliersWithDebt() {
     return (select(suppliers)
           ..where((t) => t.currentBalance.isBiggerThanValue(0))
-          ..orderBy([
-            (t) => OrderingTerm.desc(t.currentBalance),
-          ]))
+          ..orderBy([(t) => OrderingTerm.desc(t.currentBalance)]))
         .get();
   }
 
@@ -238,9 +214,7 @@ class SuppliersDao extends DatabaseAccessor<AppDatabase>
 
   Future<List<SupplierDb>> getCreditSuppliers() {
     return (select(suppliers)
-          ..where(
-            (t) => t.allowCredit.equals(true) & t.isActive.equals(true),
-          ))
+          ..where((t) => t.allowCredit.equals(true) & t.isActive.equals(true)))
         .get();
   }
 
@@ -248,12 +222,10 @@ class SuppliersDao extends DatabaseAccessor<AppDatabase>
   // 17. Get Suppliers By Type
   // =====================================================
 
-  Future<List<SupplierDb>> getSuppliersByType(
-    String supplierType,
-  ) {
-    return (select(suppliers)
-          ..where((t) => t.supplierType.equals(supplierType)))
-        .get();
+  Future<List<SupplierDb>> getSuppliersByType(String supplierType) {
+    return (select(
+      suppliers,
+    )..where((t) => t.supplierType.equals(supplierType))).get();
   }
 
   // =====================================================
@@ -265,9 +237,7 @@ class SuppliersDao extends DatabaseAccessor<AppDatabase>
     required int offset,
   }) {
     return (select(suppliers)
-          ..orderBy([
-            (t) => OrderingTerm.desc(t.id),
-          ])
+          ..orderBy([(t) => OrderingTerm.desc(t.id)])
           ..limit(limit, offset: offset))
         .get();
   }
@@ -292,10 +262,7 @@ class SuppliersDao extends DatabaseAccessor<AppDatabase>
   // 20. Update Supplier Rating
   // =====================================================
 
-  Future<int> updateSupplierRating({
-    required int id,
-    required double rating,
-  }) {
+  Future<int> updateSupplierRating({required int id, required double rating}) {
     return (update(suppliers)..where((t) => t.id.equals(id))).write(
       SuppliersCompanion(
         rating: Value(rating),
@@ -324,10 +291,7 @@ class SuppliersDao extends DatabaseAccessor<AppDatabase>
   // 22. Update Last Purchase Date
   // =====================================================
 
-  Future<int> updateLastPurchaseAt({
-    required int id,
-    required DateTime date,
-  }) {
+  Future<int> updateLastPurchaseAt({required int id, required DateTime date}) {
     return (update(suppliers)..where((t) => t.id.equals(id))).write(
       SuppliersCompanion(
         lastPurchaseAt: Value(date),
@@ -340,10 +304,7 @@ class SuppliersDao extends DatabaseAccessor<AppDatabase>
   // 23. Update Last Payment Date
   // =====================================================
 
-  Future<int> updateLastPaymentAt({
-    required int id,
-    required DateTime date,
-  }) {
+  Future<int> updateLastPaymentAt({required int id, required DateTime date}) {
     return (update(suppliers)..where((t) => t.id.equals(id))).write(
       SuppliersCompanion(
         lastPaymentAt: Value(date),
@@ -356,10 +317,7 @@ class SuppliersDao extends DatabaseAccessor<AppDatabase>
   // 24. Toggle Active Status
   // =====================================================
 
-  Future<int> toggleSupplierStatus({
-    required int id,
-    required bool isActive,
-  }) {
+  Future<int> toggleSupplierStatus({required int id, required bool isActive}) {
     return (update(suppliers)..where((t) => t.id.equals(id))).write(
       SuppliersCompanion(
         isActive: Value(isActive),
@@ -383,10 +341,7 @@ class SuppliersDao extends DatabaseAccessor<AppDatabase>
   // =====================================================
 
   Future<int> archiveSupplier(int id) {
-    return toggleSupplierStatus(
-      id: id,
-      isActive: false,
-    );
+    return toggleSupplierStatus(id: id, isActive: false);
   }
 
   // =====================================================
@@ -437,10 +392,7 @@ class SuppliersDao extends DatabaseAccessor<AppDatabase>
   // 30. Check Supplier Code Exists
   // =====================================================
 
-  Future<bool> supplierCodeExists(
-    String code, {
-    int? excludeId,
-  }) async {
+  Future<bool> supplierCodeExists(String code, {int? excludeId}) async {
     final query = select(suppliers)..where((t) => t.supplierCode.equals(code));
 
     if (excludeId != null) {

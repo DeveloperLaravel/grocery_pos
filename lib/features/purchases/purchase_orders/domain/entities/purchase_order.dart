@@ -12,11 +12,7 @@ enum PurchaseOrderStatus {
   cancelled,
 }
 
-enum PurchasePaymentStatus {
-  unpaid,
-  partiallyPaid,
-  paid,
-}
+enum PurchasePaymentStatus { unpaid, partiallyPaid, paid }
 
 @freezed
 abstract class PurchaseOrder with _$PurchaseOrder {
@@ -56,6 +52,10 @@ abstract class PurchaseOrder with _$PurchaseOrder {
 
   bool get isCancelled => status == PurchaseOrderStatus.cancelled;
 
+  bool get canPost => !isDraft && !isCancelled;
+  bool get canReceive =>
+      status == PurchaseOrderStatus.confirmed ||
+      status == PurchaseOrderStatus.partiallyReceived;
   bool get canEdit => status == PurchaseOrderStatus.draft;
 
   bool get isPaid => paymentStatus == PurchasePaymentStatus.paid;

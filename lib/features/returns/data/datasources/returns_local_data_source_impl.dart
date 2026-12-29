@@ -1,3 +1,4 @@
+import '../../../../core/utils/return_plan.dart';
 import 'package:injectable/injectable.dart';
 
 import '../../../../core/database/daos/returns/returns_dao.dart';
@@ -14,10 +15,7 @@ class ReturnsLocalDataSourceImpl implements ReturnsLocalDataSource {
   final ReturnsDao _returnsDao;
   final ReturnItemsDao _itemsDao;
 
-  ReturnsLocalDataSourceImpl(
-    this._returnsDao,
-    this._itemsDao,
-  );
+  ReturnsLocalDataSourceImpl(this._returnsDao, this._itemsDao);
 
   // =====================================================
   // RETURNS
@@ -55,8 +53,8 @@ class ReturnsLocalDataSourceImpl implements ReturnsLocalDataSource {
   @override
   Stream<List<ReturnModel>> watchAllReturns() {
     return _returnsDao.watchAllReturns().map(
-          (rows) => rows.map((e) => e.toModel()).toList(),
-        );
+      (rows) => rows.map((e) => e.toModel()).toList(),
+    );
   }
 
   @override
@@ -67,9 +65,7 @@ class ReturnsLocalDataSourceImpl implements ReturnsLocalDataSource {
 
   @override
   Stream<ReturnModel?> watchReturnById(int id) {
-    return _returnsDao.watchReturnById(id).map(
-          (row) => row?.toModel(),
-        );
+    return _returnsDao.watchReturnById(id).map((row) => row?.toModel());
   }
 
   @override
@@ -80,9 +76,9 @@ class ReturnsLocalDataSourceImpl implements ReturnsLocalDataSource {
 
   @override
   Stream<List<ReturnModel>> watchReturnsBySaleId(int saleId) {
-    return _returnsDao.watchReturnsBySaleId(saleId).map(
-          (rows) => rows.map((e) => e.toModel()).toList(),
-        );
+    return _returnsDao
+        .watchReturnsBySaleId(saleId)
+        .map((rows) => rows.map((e) => e.toModel()).toList());
   }
 
   @override
@@ -114,10 +110,7 @@ class ReturnsLocalDataSourceImpl implements ReturnsLocalDataSource {
   }
 
   @override
-  Future<void> cancelReturn({
-    required int returnId,
-    required int cancelledBy,
-  }) {
+  Future<void> cancelReturn({required int returnId, required int cancelledBy}) {
     return _returnsDao.cancelReturn(
       returnId: returnId,
       cancelledBy: cancelledBy,
@@ -188,34 +181,26 @@ class ReturnsLocalDataSourceImpl implements ReturnsLocalDataSource {
   }
 
   @override
-  Future<List<ReturnItemModel>> getItemsByReturnId(
-    int returnId,
-  ) async {
+  Future<List<ReturnItemModel>> getItemsByReturnId(int returnId) async {
     final rows = await _itemsDao.getItemsByReturnId(returnId);
     return rows.map((e) => e.toModel()).toList();
   }
 
   @override
-  Stream<List<ReturnItemModel>> watchItemsByReturnId(
-    int returnId,
-  ) {
-    return _itemsDao.watchItemsByReturnId(returnId).map(
-          (rows) => rows.map((e) => e.toModel()).toList(),
-        );
+  Stream<List<ReturnItemModel>> watchItemsByReturnId(int returnId) {
+    return _itemsDao
+        .watchItemsByReturnId(returnId)
+        .map((rows) => rows.map((e) => e.toModel()).toList());
   }
 
   @override
-  Future<List<ReturnItemModel>> getItemsByProductId(
-    int productId,
-  ) async {
+  Future<List<ReturnItemModel>> getItemsByProductId(int productId) async {
     final rows = await _itemsDao.getItemsByProductId(productId);
     return rows.map((e) => e.toModel()).toList();
   }
 
   @override
-  Future<List<ReturnItemModel>> getItemsBySaleItemId(
-    int saleItemId,
-  ) async {
+  Future<List<ReturnItemModel>> getItemsBySaleItemId(int saleItemId) async {
     final rows = await _itemsDao.getItemsBySaleItemId(saleItemId);
     return rows.map((e) => e.toModel()).toList();
   }
@@ -368,6 +353,30 @@ class ReturnsLocalDataSourceImpl implements ReturnsLocalDataSource {
 
   @override
   Future<int> draftFromInvoice(
-          String invoice, String number, String disposition) =>
-      _returnsDao.draftFromInvoice(invoice, number, disposition);
+    String invoice,
+    String number,
+    String disposition,
+  ) => _returnsDao.draftFromInvoice(invoice, number, disposition);
+
+  @override
+  Future<List<InvoiceOption>> recentInvoices() => _returnsDao.recentInvoices();
+
+  @override
+  Future<ReturnPlan> previewInvoice(String invoice) =>
+      _returnsDao.previewInvoice(invoice);
+
+  @override
+  Future<int> saveSelection(
+    String invoice,
+    Map<int, ReturnChoice> choices,
+    String reason,
+    int expectedTotal,
+    int expectedOffset,
+  ) => _returnsDao.saveSelection(
+    invoice,
+    choices,
+    reason,
+    expectedTotal,
+    expectedOffset,
+  );
 }

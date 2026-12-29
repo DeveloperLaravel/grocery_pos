@@ -1,3 +1,4 @@
+import '../../../../core/utils/return_plan.dart';
 import '../models/return_item_model.dart';
 import '../models/return_model.dart';
 
@@ -28,15 +29,9 @@ abstract class ReturnsLocalDataSource {
 
   Future<void> recalculateReturn(int returnId);
 
-  Future<void> confirmReturn({
-    required int returnId,
-    required int confirmedBy,
-  });
+  Future<void> confirmReturn({required int returnId, required int confirmedBy});
 
-  Future<void> cancelReturn({
-    required int returnId,
-    required int cancelledBy,
-  });
+  Future<void> cancelReturn({required int returnId, required int cancelledBy});
 
   Future<int> deleteDraftReturn(int returnId);
 
@@ -132,5 +127,20 @@ abstract class ReturnsLocalDataSource {
   Future<double> getTotalBaseQuantity(int returnId);
   Future<double> getTotalAmount(int returnId);
   Future<int> draftFromInvoice(
-      String invoice, String number, String disposition);
+    String invoice,
+    String number,
+    String disposition,
+  );
+
+  Future<List<InvoiceOption>> recentInvoices();
+
+  Future<ReturnPlan> previewInvoice(String invoice);
+
+  Future<int> saveSelection(
+    String invoice,
+    Map<int, ReturnChoice> choices,
+    String reason,
+    int expectedTotal,
+    int expectedOffset,
+  );
 }

@@ -8,12 +8,7 @@ import '../../tables/purchases/purchase_items_table.dart';
 
 part 'purchase_orders_dao.g.dart';
 
-@DriftAccessor(
-  tables: [
-    PurchaseOrders,
-    PurchaseItems,
-  ],
-)
+@DriftAccessor(tables: [PurchaseOrders, PurchaseItems])
 @lazySingleton
 class PurchaseOrdersDao extends DatabaseAccessor<AppDatabase>
     with _$PurchaseOrdersDaoMixin {
@@ -35,34 +30,44 @@ class PurchaseOrdersDao extends DatabaseAccessor<AppDatabase>
     required PurchaseOrdersCompanion order,
     required List<PurchaseItemsCompanion> items,
   }) {
-    return attachedDatabase.purchaseTransactionsDao
-        .insertOrderWithItems(order: order, items: items);
+    return attachedDatabase.purchaseTransactionsDao.insertOrderWithItems(
+      order: order,
+      items: items,
+    );
   }
 
   // =====================================================
   // UPDATE
   // =====================================================
 
-  Future<bool> updateOrder(
+  Future<int> replaceDraft(
     int id,
-    PurchaseOrdersCompanion order,
-  ) async {
+    PurchaseOrdersCompanion header,
+    List<PurchaseItemsCompanion> lines,
+  ) => attachedDatabase.purchaseTransactionsDao.insertOrderWithItems(
+    draftId: id,
+    order: header,
+    items: lines,
+  );
+
+  Future<bool> updateOrder(int id, PurchaseOrdersCompanion order) async {
     if ((order.paidAmount.present && order.paidAmount.value != 0) ||
         (order.status.present &&
-            !{'draft', 'confirmed', 'cancelled'}
-                .contains(order.status.value))) {
+            !{
+              'draft',
+              'confirmed',
+              'cancelled',
+            }.contains(order.status.value))) {
       throw StateError('لا يمكن تسجيل دفعة أو استلام بتعديل مباشر');
     }
-    final updated = await (update(purchaseOrders)
-          ..where((t) =>
-              t.id.equals(id) &
-              t.status.equals('draft') &
-              t.paidAmount.equals(0.0)))
-        .write(
-      order.copyWith(
-        updatedAt: Value(DateTime.now()),
-      ),
-    );
+    final updated =
+        await (update(purchaseOrders)..where(
+              (t) =>
+                  t.id.equals(id) &
+                  t.status.equals('draft') &
+                  t.paidAmount.equals(0.0),
+            ))
+            .write(order.copyWith(updatedAt: Value(DateTime.now())));
 
     return updated > 0;
   }
@@ -72,11 +77,12 @@ class PurchaseOrdersDao extends DatabaseAccessor<AppDatabase>
   // =====================================================
 
   Future<int> deleteOrder(int id) {
-    return (delete(purchaseOrders)
-          ..where((t) =>
+    return (delete(purchaseOrders)..where(
+          (t) =>
               t.id.equals(id) &
               t.status.equals('draft') &
-              t.paidAmount.equals(0.0)))
+              t.paidAmount.equals(0.0),
+        ))
         .go();
   }
 
@@ -85,8 +91,9 @@ class PurchaseOrdersDao extends DatabaseAccessor<AppDatabase>
   // =====================================================
 
   Future<PurchaseOrderDb?> getOrderById(int id) {
-    return (select(purchaseOrders)..where((t) => t.id.equals(id)))
-        .getSingleOrNull();
+    return (select(
+      purchaseOrders,
+    )..where((t) => t.id.equals(id))).getSingleOrNull();
   }
 
   // =====================================================
@@ -94,11 +101,9 @@ class PurchaseOrdersDao extends DatabaseAccessor<AppDatabase>
   // =====================================================
 
   Future<List<PurchaseOrderDb>> getAllOrders() {
-    return (select(purchaseOrders)
-          ..orderBy([
-            (t) => OrderingTerm.desc(t.purchaseDate),
-          ]))
-        .get();
+    return (select(
+      purchaseOrders,
+    )..orderBy([(t) => OrderingTerm.desc(t.purchaseDate)])).get();
   }
 
   // =====================================================
@@ -106,25 +111,19 @@ class PurchaseOrdersDao extends DatabaseAccessor<AppDatabase>
   // =====================================================
 
   Stream<List<PurchaseOrderDb>> watchAllOrders() {
-    return (select(purchaseOrders)
-          ..orderBy([
-            (t) => OrderingTerm.desc(t.purchaseDate),
-          ]))
-        .watch();
+    return (select(
+      purchaseOrders,
+    )..orderBy([(t) => OrderingTerm.desc(t.purchaseDate)])).watch();
   }
 
   // =====================================================
   // GET BY SUPPLIER
   // =====================================================
 
-  Future<List<PurchaseOrderDb>> getOrdersBySupplier(
-    int supplierId,
-  ) {
+  Future<List<PurchaseOrderDb>> getOrdersBySupplier(int supplierId) {
     return (select(purchaseOrders)
           ..where((t) => t.supplierId.equals(supplierId))
-          ..orderBy([
-            (t) => OrderingTerm.desc(t.purchaseDate),
-          ]))
+          ..orderBy([(t) => OrderingTerm.desc(t.purchaseDate)]))
         .get();
   }
 
@@ -132,14 +131,10 @@ class PurchaseOrdersDao extends DatabaseAccessor<AppDatabase>
   // WATCH BY SUPPLIER
   // =====================================================
 
-  Stream<List<PurchaseOrderDb>> watchOrdersBySupplier(
-    int supplierId,
-  ) {
+  Stream<List<PurchaseOrderDb>> watchOrdersBySupplier(int supplierId) {
     return (select(purchaseOrders)
           ..where((t) => t.supplierId.equals(supplierId))
-          ..orderBy([
-            (t) => OrderingTerm.desc(t.purchaseDate),
-          ]))
+          ..orderBy([(t) => OrderingTerm.desc(t.purchaseDate)]))
         .watch();
   }
 
@@ -147,14 +142,10 @@ class PurchaseOrdersDao extends DatabaseAccessor<AppDatabase>
   // GET BY STATUS
   // =====================================================
 
-  Future<List<PurchaseOrderDb>> getOrdersByStatus(
-    String status,
-  ) {
+  Future<List<PurchaseOrderDb>> getOrdersByStatus(String status) {
     return (select(purchaseOrders)
           ..where((t) => t.status.equals(status))
-          ..orderBy([
-            (t) => OrderingTerm.desc(t.purchaseDate),
-          ]))
+          ..orderBy([(t) => OrderingTerm.desc(t.purchaseDate)]))
         .get();
   }
 
@@ -162,36 +153,30 @@ class PurchaseOrdersDao extends DatabaseAccessor<AppDatabase>
   // GET PURCHASE ITEMS
   // =====================================================
 
-  Future<List<PurchaseItemDb>> getOrderItems(
-    int orderId,
-  ) {
-    return (select(purchaseItems)
-          ..where((t) => t.purchaseOrderId.equals(orderId)))
-        .get();
+  Future<List<PurchaseItemDb>> getOrderItems(int orderId) {
+    return (select(
+      purchaseItems,
+    )..where((t) => t.purchaseOrderId.equals(orderId))).get();
   }
 
   // =====================================================
   // WATCH PURCHASE ITEMS
   // =====================================================
 
-  Stream<List<PurchaseItemDb>> watchOrderItems(
-    int orderId,
-  ) {
-    return (select(purchaseItems)
-          ..where((t) => t.purchaseOrderId.equals(orderId)))
-        .watch();
+  Stream<List<PurchaseItemDb>> watchOrderItems(int orderId) {
+    return (select(
+      purchaseItems,
+    )..where((t) => t.purchaseOrderId.equals(orderId))).watch();
   }
 
   // =====================================================
   // UPDATE ITEM
   // =====================================================
 
-  Future<bool> updateOrderItem(
-    int id,
-    PurchaseItemsCompanion item,
-  ) async {
-    final updated = await (update(purchaseItems)..where((t) => t.id.equals(id)))
-        .write(item);
+  Future<bool> updateOrderItem(int id, PurchaseItemsCompanion item) async {
+    final updated = await (update(
+      purchaseItems,
+    )..where((t) => t.id.equals(id))).write(item);
 
     return updated > 0;
   }
@@ -208,15 +193,21 @@ class PurchaseOrdersDao extends DatabaseAccessor<AppDatabase>
     if (!{'confirmed', 'partially_received', 'received'}.contains(status)) {
       throw ArgumentError.value(status);
     }
-    final rows = await (update(purchaseOrders)
-          ..where((t) =>
-              t.id.equals(orderId) &
-              t.status.isIn(['confirmed', 'partially_received'])))
-        .write(PurchaseOrdersCompanion(
-      status: Value(status),
-      updatedAt: Value(DateTime.now()),
-      completedAt: Value(status == 'received' ? DateTime.now() : null),
-    ));
+    final rows =
+        await (update(purchaseOrders)..where(
+              (t) =>
+                  t.id.equals(orderId) &
+                  t.status.isIn(['confirmed', 'partially_received']),
+            ))
+            .write(
+              PurchaseOrdersCompanion(
+                status: Value(status),
+                updatedAt: Value(DateTime.now()),
+                completedAt: Value(
+                  status == 'received' ? DateTime.now() : null,
+                ),
+              ),
+            );
     if (rows != 1) throw StateError('تغيرت حالة الأمر');
   }
 }

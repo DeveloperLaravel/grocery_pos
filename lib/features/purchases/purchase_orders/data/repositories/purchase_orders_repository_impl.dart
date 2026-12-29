@@ -67,8 +67,9 @@ class PurchaseOrderRepositoryImpl implements PurchaseOrderRepository {
         return const Left('يجب إضافة صنف واحد على الأقل لأمر الشراء.');
       }
 
-      if (order.status != PurchaseOrderStatus.draft) {
-        return const Left('يجب إنشاء أمر الشراء كمسودة أولاً.');
+      if (order.status != PurchaseOrderStatus.draft &&
+          order.status != PurchaseOrderStatus.confirmed) {
+        return const Left('حالة أمر الشراء غير صالحة.');
       }
 
       final orderId = await _localDataSource.insertOrder(
@@ -93,13 +94,20 @@ class PurchaseOrderRepositoryImpl implements PurchaseOrderRepository {
   @override
   Future<Either<String, bool>> updateOrder(PurchaseOrder order) async {
     try {
-      if (!order.canEdit) {
+      if (!order.canEdit && order.status != PurchaseOrderStatus.confirmed) {
         return const Left('لا يمكن تعديل أمر الشراء إلا إذا كان مسودة.');
       }
 
       final updated = await _localDataSource.updateOrder(
         order.id,
         _orderToCompanion(order),
+        order.items
+            .map(
+              (i) => PurchaseOrderMapper.itemToCompanion(
+                i,
+              ).copyWith(id: i.id > 0 ? Value(i.id) : const Value.absent()),
+            )
+            .toList(),
       );
 
       return Right(updated);

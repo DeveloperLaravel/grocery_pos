@@ -1,3 +1,4 @@
+import '../../../../core/utils/return_plan.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:injectable/injectable.dart';
 
@@ -69,12 +70,33 @@ class RecordRefund {
   }
 }
 
-@injectable
+@lazySingleton
 class DraftInvoiceReturn {
   final ReturnsRepository repository;
   DraftInvoiceReturn(this.repository);
 
   TaskEither<String, int> call(
-          String invoice, String number, String disposition) =>
-      repository.draftFromInvoice(invoice.trim(), number.trim(), disposition);
+    String invoice,
+    String number,
+    String disposition,
+  ) => repository.draftFromInvoice(invoice.trim(), number.trim(), disposition);
+
+  TaskEither<String, List<InvoiceOption>> recent() =>
+      repository.recentInvoices();
+  TaskEither<String, ReturnPlan> preview(String invoice) =>
+      repository.previewInvoice(invoice.trim());
+  TaskEither<String, int> save(
+    ReturnPlan plan,
+    Map<int, ReturnChoice> choices,
+    String reason,
+  ) {
+    final amounts = plan.summary(choices);
+    return repository.saveSelection(
+      plan.invoice,
+      choices,
+      reason,
+      amounts.total,
+      amounts.offset,
+    );
+  }
 }

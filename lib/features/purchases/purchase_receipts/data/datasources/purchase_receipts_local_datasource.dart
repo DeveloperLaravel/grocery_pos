@@ -1,3 +1,4 @@
+import '../../domain/entities/receipt_policy.dart';
 import '../../../../../core/utils/quantity_utils.dart';
 import '../../../../../core/utils/sale_posting.dart';
 import 'package:drift/drift.dart';
@@ -103,6 +104,13 @@ class PurchaseReceiptsLocalDataSourceImpl
     }
 
     return _database.transaction(() async {
+      final parent = await _database.purchaseOrdersDao.getOrderById(
+        receipt.purchaseOrderId,
+      );
+      if (parent == null ||
+          !{'confirmed', 'partially_received'}.contains(parent.status)) {
+        throw StateError('اعتمد أمر الشراء قبل الاستلام');
+      }
       final receiptId = await _receiptsDao.insertReceipt(
         PurchaseReceiptsCompanion.insert(
           purchaseOrderId: receipt.purchaseOrderId,
@@ -209,25 +217,9 @@ class PurchaseReceiptsLocalDataSourceImpl
       final lines = await _database.purchaseOrdersDao.getOrderItems(orderId);
       final byId = {for (final row in lines) row.id: row};
       final accepted = await _itemsDao.confirmedQuantities(orderId);
-      final basis = lines.fold<int>(
-        0,
-        (sum, line) => sum + millimes(line.total),
-      );
-      final invoiceUnits = millimes(order.total);
-      if (basis == 0 && invoiceUnits > 0) {
-        throw StateError('لا توجد قيمة بنود لتوزيع تكلفة الشراء');
-      }
-      // Allocate invoice adjustments by line value, then by accepted quantity.
-      final costs = <int, int>{};
-      var cumulative = 0;
-      var allocated = 0;
-      for (final line
-          in (lines.toList()..sort((a, b) => a.id.compareTo(b.id)))) {
-        cumulative += millimes(line.total);
-        final target = proportionalUnits(invoiceUnits, cumulative, basis);
-        costs[line.id] = target - allocated;
-        allocated = target;
-      }
+      final costs = ReceiptPolicy.allocate(millimes(order.total), {
+        for (final line in lines) line.id: millimes(line.total),
+      });
       var receiptUnits = 0;
       for (final receiptItem in receiptItems) {
         final purchaseItem = byId[receiptItem.purchaseItemId];

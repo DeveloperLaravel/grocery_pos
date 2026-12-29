@@ -1,3 +1,5 @@
+import '../../../../../app/theme/app_colors.dart';
+import '../../domain/entities/expense_category_input.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -12,11 +14,7 @@ class ExpenseCategoryFormPage extends StatefulWidget {
   final ExpenseCategory? category;
   final int? categoryId;
 
-  const ExpenseCategoryFormPage({
-    super.key,
-    this.category,
-    this.categoryId,
-  });
+  const ExpenseCategoryFormPage({super.key, this.category, this.categoryId});
 
   bool get isEditing => category != null || categoryId != null;
 
@@ -26,8 +24,6 @@ class ExpenseCategoryFormPage extends StatefulWidget {
 }
 
 class _ExpenseCategoryFormPageState extends State<ExpenseCategoryFormPage> {
-  static const primary = Color(0xFF087F5B);
-
   final _formKey = GlobalKey<FormState>();
 
   late final TextEditingController _nameController;
@@ -55,16 +51,26 @@ class _ExpenseCategoryFormPageState extends State<ExpenseCategoryFormPage> {
     {'name': 'medical_services', 'icon': Icons.medical_services},
   ];
 
-  final List<String> _colors = [
-    '#087F5B',
-    '#246653',
-    '#D6A84F',
-    '#2196F3',
-    '#9C27B0',
-    '#E67E22',
-    '#E53935',
-    '#607D8B',
-  ];
+  List<String> get _colors {
+    final scheme = Theme.of(context).colorScheme;
+    return {
+      ?_selectedColor,
+      for (final c in [
+        scheme.primary,
+        scheme.secondary,
+        scheme.tertiary,
+        scheme.error,
+        AppColors.info,
+        AppColors.success,
+        AppColors.warning,
+        scheme.onSurfaceVariant,
+      ])
+        '#${(c.toARGB32() & 0xffffff)
+                .toRadixString(16)
+                .padLeft(6, '0')
+                .toUpperCase()}',
+    }.toList();
+  }
 
   @override
   void initState() {
@@ -74,13 +80,9 @@ class _ExpenseCategoryFormPageState extends State<ExpenseCategoryFormPage> {
     _loadedCategory = category;
     _isResolvingCategory = category == null && widget.categoryId != null;
 
-    _nameController = TextEditingController(
-      text: category?.name ?? '',
-    );
+    _nameController = TextEditingController(text: category?.name ?? '');
 
-    _codeController = TextEditingController(
-      text: category?.code ?? '',
-    );
+    _codeController = TextEditingController(text: category?.code ?? '');
 
     _descriptionController = TextEditingController(
       text: category?.description ?? '',
@@ -92,17 +94,17 @@ class _ExpenseCategoryFormPageState extends State<ExpenseCategoryFormPage> {
 
     _parentId = category?.parentId;
     _selectedIcon = category?.icon ?? 'category';
-    _selectedColor = category?.color ?? '#087F5B';
+    _selectedColor = category?.color;
     _isActive = category?.isActive ?? true;
 
     if (_isResolvingCategory) {
       context.read<ExpenseCategoriesBloc>().add(
-            ExpenseCategoriesEvent.loadDetails(widget.categoryId!),
-          );
+        ExpenseCategoriesEvent.loadDetails(widget.categoryId!),
+      );
     } else {
       context.read<ExpenseCategoriesBloc>().add(
-            const ExpenseCategoriesEvent.loadParents(),
-          );
+        const ExpenseCategoriesEvent.loadParents(),
+      );
     }
   }
 
@@ -123,7 +125,7 @@ class _ExpenseCategoryFormPageState extends State<ExpenseCategoryFormPage> {
     _sortOrderController.text = category.sortOrder.toString();
     _parentId = category.parentId;
     _selectedIcon = category.icon ?? 'category';
-    _selectedColor = category.color ?? '#087F5B';
+    _selectedColor = category.color;
     _isActive = category.isActive;
   }
 
@@ -132,18 +134,14 @@ class _ExpenseCategoryFormPageState extends State<ExpenseCategoryFormPage> {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: const Color(0xFFF5F8F6),
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         appBar: AppBar(
-          backgroundColor: Colors.white,
-          foregroundColor: const Color(0xFF173B32),
+          backgroundColor: Theme.of(context).colorScheme.surface,
+          foregroundColor: Theme.of(context).colorScheme.onSurface,
           elevation: 0,
           title: Text(
             widget.isEditing ? 'تعديل تصنيف المصروفات' : 'إضافة تصنيف جديد',
-            style: const TextStyle(
-              fontFamily: 'Cairo',
-              fontSize: 17,
-              fontWeight: FontWeight.bold,
-            ),
+            style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
           ),
         ),
         body: BlocConsumer<ExpenseCategoriesBloc, ExpenseCategoriesState>(
@@ -154,8 +152,8 @@ class _ExpenseCategoryFormPageState extends State<ExpenseCategoryFormPage> {
               _loadCategory(loadedCategory!);
               setState(() => _isResolvingCategory = false);
               context.read<ExpenseCategoriesBloc>().add(
-                    const ExpenseCategoriesEvent.loadParents(),
-                  );
+                const ExpenseCategoriesEvent.loadParents(),
+              );
             } else if (_isResolvingCategory &&
                 !state.isLoading &&
                 state.errorMessage != null) {
@@ -166,22 +164,19 @@ class _ExpenseCategoryFormPageState extends State<ExpenseCategoryFormPage> {
             }
 
             if (state.errorMessage != null) {
-              _showMessage(
-                state.errorMessage!,
-                isError: true,
-              );
+              _showMessage(state.errorMessage!, isError: true);
 
               context.read<ExpenseCategoriesBloc>().add(
-                    const ExpenseCategoriesEvent.clearMessage(),
-                  );
+                const ExpenseCategoriesEvent.clearMessage(),
+              );
             }
 
             if (state.successMessage != null) {
               _showMessage(state.successMessage!);
 
               context.read<ExpenseCategoriesBloc>().add(
-                    const ExpenseCategoriesEvent.clearMessage(),
-                  );
+                const ExpenseCategoriesEvent.clearMessage(),
+              );
 
               if (!state.isSaving) {
                 context.pop(true);
@@ -190,8 +185,10 @@ class _ExpenseCategoryFormPageState extends State<ExpenseCategoryFormPage> {
           },
           builder: (context, state) {
             if (_isResolvingCategory) {
-              return const Center(
-                child: CircularProgressIndicator(color: primary),
+              return Center(
+                child: CircularProgressIndicator(
+                  color: Theme.of(context).colorScheme.primary,
+                ),
               );
             }
 
@@ -220,9 +217,7 @@ class _ExpenseCategoryFormPageState extends State<ExpenseCategoryFormPage> {
                       padding: const EdgeInsets.all(16),
                       child: Center(
                         child: ConstrainedBox(
-                          constraints: const BoxConstraints(
-                            maxWidth: 850,
-                          ),
+                          constraints: const BoxConstraints(maxWidth: 850),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
@@ -268,7 +263,18 @@ class _ExpenseCategoryFormPageState extends State<ExpenseCategoryFormPage> {
                                   children: [
                                     DropdownButtonFormField<int?>(
                                       // ignore: deprecated_member_use
-                                      value: _parentId,
+                                      key: ValueKey((
+                                        _parentId,
+                                        state.parents.length,
+                                      )),
+                                      initialValue:
+                                          state
+                                              .eligibleParents(
+                                                _loadedCategory?.id,
+                                              )
+                                              .any((c) => c.id == _parentId)
+                                          ? _parentId
+                                          : null,
                                       isExpanded: true,
                                       decoration: _decoration(
                                         'التصنيف الأب',
@@ -279,22 +285,19 @@ class _ExpenseCategoryFormPageState extends State<ExpenseCategoryFormPage> {
                                           value: null,
                                           child: Text(
                                             'تصنيف رئيسي (بدون أب)',
-                                            style: TextStyle(
-                                              fontFamily: 'Cairo',
-                                            ),
+                                            style: TextStyle(),
                                           ),
                                         ),
-                                        ...state.parents
-                                            .where((item) =>
-                                                item.id != _loadedCategory?.id)
+                                        ...state
+                                            .eligibleParents(
+                                              _loadedCategory?.id,
+                                            )
                                             .map(
                                               (item) => DropdownMenuItem<int?>(
                                                 value: item.id,
                                                 child: Text(
                                                   item.name,
-                                                  style: const TextStyle(
-                                                    fontFamily: 'Cairo',
-                                                  ),
+                                                  style: const TextStyle(),
                                                 ),
                                               ),
                                             ),
@@ -326,7 +329,6 @@ class _ExpenseCategoryFormPageState extends State<ExpenseCategoryFormPage> {
                                     const Text(
                                       'اختر أيقونة التصنيف',
                                       style: TextStyle(
-                                        fontFamily: 'Cairo',
                                         fontWeight: FontWeight.bold,
                                       ),
                                     ),
@@ -344,21 +346,28 @@ class _ExpenseCategoryFormPageState extends State<ExpenseCategoryFormPage> {
                                               _selectedIcon = item['name'];
                                             });
                                           },
-                                          borderRadius:
-                                              BorderRadius.circular(12),
+                                          borderRadius: BorderRadius.circular(
+                                            12,
+                                          ),
                                           child: Container(
                                             width: 48,
                                             height: 48,
                                             decoration: BoxDecoration(
                                               color: selected
-                                                  ? primary.withValues(
-                                                      alpha: 0.12)
-                                                  : const Color(0xFFF5F8F6),
+                                                  ? Theme.of(context)
+                                                        .colorScheme
+                                                        .primary
+                                                        .withValues(alpha: 0.12)
+                                                  : Theme.of(
+                                                      context,
+                                                    ).scaffoldBackgroundColor,
                                               borderRadius:
                                                   BorderRadius.circular(12),
                                               border: Border.all(
                                                 color: selected
-                                                    ? primary
+                                                    ? Theme.of(
+                                                        context,
+                                                      ).colorScheme.primary
                                                     : Colors.transparent,
                                                 width: 1.5,
                                               ),
@@ -366,8 +375,12 @@ class _ExpenseCategoryFormPageState extends State<ExpenseCategoryFormPage> {
                                             child: Icon(
                                               item['icon'] as IconData,
                                               color: selected
-                                                  ? primary
-                                                  : Colors.grey,
+                                                  ? Theme.of(
+                                                      context,
+                                                    ).colorScheme.primary
+                                                  : Theme.of(context)
+                                                        .colorScheme
+                                                        .onSurfaceVariant,
                                             ),
                                           ),
                                         );
@@ -377,7 +390,6 @@ class _ExpenseCategoryFormPageState extends State<ExpenseCategoryFormPage> {
                                     const Text(
                                       'لون التصنيف',
                                       style: TextStyle(
-                                        fontFamily: 'Cairo',
                                         fontWeight: FontWeight.bold,
                                       ),
                                     ),
@@ -395,8 +407,9 @@ class _ExpenseCategoryFormPageState extends State<ExpenseCategoryFormPage> {
                                               _selectedColor = hex;
                                             });
                                           },
-                                          borderRadius:
-                                              BorderRadius.circular(30),
+                                          borderRadius: BorderRadius.circular(
+                                            30,
+                                          ),
                                           child: Container(
                                             width: 36,
                                             height: 36,
@@ -405,15 +418,19 @@ class _ExpenseCategoryFormPageState extends State<ExpenseCategoryFormPage> {
                                               shape: BoxShape.circle,
                                               border: Border.all(
                                                 color: selected
-                                                    ? Colors.black
+                                                    ? Theme.of(
+                                                        context,
+                                                      ).colorScheme.shadow
                                                     : Colors.transparent,
                                                 width: 2,
                                               ),
                                             ),
                                             child: selected
-                                                ? const Icon(
+                                                ? Icon(
                                                     Icons.check,
-                                                    color: Colors.white,
+                                                    color: Theme.of(
+                                                      context,
+                                                    ).colorScheme.onPrimary,
                                                     size: 19,
                                                   )
                                                 : null,
@@ -431,20 +448,18 @@ class _ExpenseCategoryFormPageState extends State<ExpenseCategoryFormPage> {
                                 child: SwitchListTile(
                                   contentPadding: EdgeInsets.zero,
                                   value: _isActive,
-                                  activeThumbColor: primary,
+                                  activeThumbColor: Theme.of(
+                                    context,
+                                  ).colorScheme.primary,
                                   title: const Text(
                                     'التصنيف نشط',
                                     style: TextStyle(
-                                      fontFamily: 'Cairo',
                                       fontWeight: FontWeight.bold,
                                     ),
                                   ),
                                   subtitle: const Text(
                                     'السماح باستخدام هذا التصنيف',
-                                    style: TextStyle(
-                                      fontFamily: 'Cairo',
-                                      fontSize: 12,
-                                    ),
+                                    style: TextStyle(fontSize: 12),
                                   ),
                                   onChanged: (value) {
                                     setState(() {
@@ -474,14 +489,14 @@ class _ExpenseCategoryFormPageState extends State<ExpenseCategoryFormPage> {
       width: double.infinity,
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: primary,
+        color: Theme.of(context).colorScheme.primary,
         borderRadius: BorderRadius.circular(17),
       ),
       child: Row(
         children: [
-          const Icon(
+          Icon(
             Icons.account_tree_outlined,
-            color: Colors.white,
+            color: Theme.of(context).colorScheme.onPrimary,
             size: 35,
           ),
           const SizedBox(width: 14),
@@ -493,18 +508,18 @@ class _ExpenseCategoryFormPageState extends State<ExpenseCategoryFormPage> {
                   widget.isEditing
                       ? 'تحديث بيانات التصنيف'
                       : 'إنشاء تصنيف مصروف جديد',
-                  style: const TextStyle(
-                    fontFamily: 'Cairo',
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.onPrimary,
                     fontWeight: FontWeight.bold,
                     fontSize: 15,
                   ),
                 ),
-                const Text(
+                Text(
                   'نظم مصروفات المتجر بطريقة واضحة',
                   style: TextStyle(
-                    fontFamily: 'Cairo',
-                    color: Colors.white70,
+                    color: Theme.of(
+                      context,
+                    ).colorScheme.onPrimary.withValues(alpha: 0.82),
                     fontSize: 11,
                   ),
                 ),
@@ -525,26 +540,27 @@ class _ExpenseCategoryFormPageState extends State<ExpenseCategoryFormPage> {
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: const Color(0xFFE8EFEB),
-        ),
+        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Icon(icon, color: primary, size: 20),
+              Icon(
+                icon,
+                color: Theme.of(context).colorScheme.primary,
+                size: 20,
+              ),
               const SizedBox(width: 9),
               Text(
                 title,
-                style: const TextStyle(
-                  fontFamily: 'Cairo',
+                style: TextStyle(
                   fontWeight: FontWeight.bold,
                   fontSize: 14,
-                  color: Color(0xFF173B32),
+                  color: Theme.of(context).colorScheme.onSurface,
                 ),
               ),
             ],
@@ -570,89 +586,55 @@ class _ExpenseCategoryFormPageState extends State<ExpenseCategoryFormPage> {
       textDirection: TextDirection.rtl,
       keyboardType: keyboardType,
       maxLines: maxLines,
-      style: const TextStyle(
-        fontFamily: 'Cairo',
-        fontSize: 13,
-      ),
-      decoration: _decoration(label, icon).copyWith(
-        hintText: hint,
-      ),
+      style: const TextStyle(fontSize: 13),
+      decoration: _decoration(label, icon).copyWith(hintText: hint),
       validator: (value) {
-        if (required && (value == null || value.trim().isEmpty)) {
-          return 'هذا الحقل مطلوب';
-        }
-
-        if (label == 'اسم التصنيف' &&
-            value != null &&
-            value.trim().length > 100) {
-          return 'الاسم يجب ألا يتجاوز 100 حرف';
-        }
-
-        if (label == 'كود التصنيف' &&
-            value != null &&
-            value.trim().length > 30) {
-          return 'الكود يجب ألا يتجاوز 30 حرفاً';
-        }
-
-        if (label == 'ترتيب العرض' &&
-            value != null &&
-            int.tryParse(value.trim()) == null) {
-          return 'أدخل رقماً صحيحاً';
-        }
-
-        return null;
+        return CategoryInput.validate(value, label, required);
       },
     );
   }
 
-  InputDecoration _decoration(
-    String label,
-    IconData icon,
-  ) {
+  InputDecoration _decoration(String label, IconData icon) {
     return InputDecoration(
       labelText: label,
-      labelStyle: const TextStyle(
-        fontFamily: 'Cairo',
-        fontSize: 12,
+      labelStyle: const TextStyle(fontSize: 12),
+      prefixIcon: Icon(
+        icon,
+        color: Theme.of(context).colorScheme.primary,
+        size: 20,
       ),
-      prefixIcon: Icon(icon, color: primary, size: 20),
       filled: true,
-      fillColor: const Color(0xFFFAFCFB),
-      contentPadding: const EdgeInsets.symmetric(
-        horizontal: 14,
-        vertical: 14,
-      ),
+      fillColor: Theme.of(context).colorScheme.surfaceContainerLow,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(
-          color: Color(0xFFE3EBE6),
+        borderSide: BorderSide(
+          color: Theme.of(context).colorScheme.outlineVariant,
         ),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(
-          color: Color(0xFFE3EBE6),
+        borderSide: BorderSide(
+          color: Theme.of(context).colorScheme.outlineVariant,
         ),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(
-          color: primary,
+        borderSide: BorderSide(
+          color: Theme.of(context).colorScheme.primary,
           width: 1.5,
         ),
       ),
     );
   }
 
-  Widget _buildBottomActions(
-    ExpenseCategoriesState state,
-  ) {
+  Widget _buildBottomActions(ExpenseCategoriesState state) {
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: const BoxDecoration(
-        color: Colors.white,
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.surface,
         border: Border(
-          top: BorderSide(color: Color(0xFFE8EFEB)),
+          top: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
         ),
       ),
       child: SafeArea(
@@ -664,16 +646,15 @@ class _ExpenseCategoryFormPageState extends State<ExpenseCategoryFormPage> {
                 onPressed: state.isSaving ? null : () => context.pop(),
                 style: OutlinedButton.styleFrom(
                   padding: const EdgeInsets.symmetric(vertical: 15),
-                  side: const BorderSide(color: primary),
-                  foregroundColor: primary,
+                  side: BorderSide(
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
+                  foregroundColor: Theme.of(context).colorScheme.primary,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),
                 ),
-                child: const Text(
-                  'إلغاء',
-                  style: TextStyle(fontFamily: 'Cairo'),
-                ),
+                child: const Text('إلغاء', style: TextStyle()),
               ),
             ),
             const SizedBox(width: 12),
@@ -682,25 +663,25 @@ class _ExpenseCategoryFormPageState extends State<ExpenseCategoryFormPage> {
               child: FilledButton.icon(
                 onPressed: state.isSaving ? null : _save,
                 style: FilledButton.styleFrom(
-                  backgroundColor: primary,
+                  backgroundColor: Theme.of(context).colorScheme.primary,
                   padding: const EdgeInsets.symmetric(vertical: 15),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),
                 ),
                 icon: state.isSaving
-                    ? const SizedBox(
+                    ? SizedBox(
                         width: 17,
                         height: 17,
                         child: CircularProgressIndicator(
-                          color: Colors.white,
+                          color: Theme.of(context).colorScheme.onPrimary,
                           strokeWidth: 2,
                         ),
                       )
                     : const Icon(Icons.save_outlined),
                 label: Text(
                   widget.isEditing ? 'حفظ التعديلات' : 'حفظ التصنيف',
-                  style: const TextStyle(fontFamily: 'Cairo'),
+                  style: const TextStyle(),
                 ),
               ),
             ),
@@ -715,60 +696,35 @@ class _ExpenseCategoryFormPageState extends State<ExpenseCategoryFormPage> {
 
     final bloc = context.read<ExpenseCategoriesBloc>();
 
-    final now = DateTime.now();
-
-    final category = ExpenseCategory(
-      id: _loadedCategory?.id ?? 0,
-      name: _nameController.text.trim(),
-      code: _codeController.text.trim(),
+    bloc.submitCategory(
+      loadedCategory: _loadedCategory,
+      name: _nameController.text,
+      code: _codeController.text,
+      description: _descriptionController.text,
+      sortOrder: _sortOrderController.text,
       parentId: _parentId,
-      description: _descriptionController.text.trim().isEmpty
-          ? null
-          : _descriptionController.text.trim(),
-      icon: _selectedIcon,
-      color: _selectedColor,
+      selectedIcon: _selectedIcon,
+      selectedColor: _selectedColor,
       isActive: _isActive,
-      sortOrder: int.parse(
-        _sortOrderController.text.trim().isEmpty
-            ? '0'
-            : _sortOrderController.text.trim(),
-      ),
-      createdAt: _loadedCategory?.createdAt ?? now,
-      updatedAt: now,
-    );
-
-    bloc.add(
-      widget.isEditing
-          ? ExpenseCategoriesEvent.update(category)
-          : ExpenseCategoriesEvent.create(category),
     );
   }
 
-  void _showMessage(
-    String message, {
-    bool isError = false,
-  }) {
+  void _showMessage(String message, {bool isError = false}) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(
-          message,
-          style: const TextStyle(fontFamily: 'Cairo'),
-        ),
-        backgroundColor: isError ? Colors.red : primary,
+        content: Text(message, style: const TextStyle()),
+        backgroundColor: isError
+            ? Theme.of(context).colorScheme.error
+            : Theme.of(context).colorScheme.primary,
       ),
     );
   }
 
   Color _parseColor(String value) {
     try {
-      return Color(
-        int.parse(
-          'FF${value.replaceAll('#', '')}',
-          radix: 16,
-        ),
-      );
+      return Color(int.parse('FF${value.replaceAll('#', '')}', radix: 16));
     } catch (_) {
-      return primary;
+      return Theme.of(context).colorScheme.primary;
     }
   }
 }

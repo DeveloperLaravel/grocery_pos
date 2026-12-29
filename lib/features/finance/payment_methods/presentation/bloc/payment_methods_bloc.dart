@@ -1,3 +1,4 @@
+import '../../domain/entities/payment_method_input.dart';
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -34,6 +35,39 @@ class PaymentMethodsBloc
   // =====================================================
   // SUBSCRIPTION
   // =====================================================
+
+  void submitMethod({
+    PaymentMethod? old,
+    required String name,
+    required String code,
+    required String description,
+    required PaymentMethodType type,
+    required String accountName,
+    required String accountNumber,
+    required String bankName,
+    required bool active,
+    required bool preferred,
+    required String order,
+  }) {
+    final method = PaymentInput.build(
+      old: old,
+      name: name,
+      code: code,
+      description: description,
+      type: type,
+      accountName: accountName,
+      accountNumber: accountNumber,
+      bankName: bankName,
+      active: active,
+      preferred: preferred,
+      order: order,
+    );
+    add(
+      old == null
+          ? PaymentMethodsEvent.create(method)
+          : PaymentMethodsEvent.update(method),
+    );
+  }
 
   StreamSubscription? _subscription;
 
@@ -98,25 +132,16 @@ class PaymentMethodsBloc
     LoadPaymentMethods event,
     Emitter<PaymentMethodsState> emit,
   ) async {
-    emit(state.copyWith(
-      isLoading: true,
-      errorMessage: null,
-    ));
+    emit(state.copyWith(isLoading: true, errorMessage: null));
 
     final result = await _getAllPaymentMethods();
 
     result.fold(
       (error) {
-        emit(state.copyWith(
-          isLoading: false,
-          errorMessage: error,
-        ));
+        emit(state.copyWith(isLoading: false, errorMessage: error));
       },
       (methods) {
-        emit(state.copyWith(
-          isLoading: false,
-          methods: methods,
-        ));
+        emit(state.copyWith(isLoading: false, methods: methods));
       },
     );
   }
@@ -130,16 +155,10 @@ class PaymentMethodsBloc
   ) {
     event.result.fold(
       (error) {
-        emit(state.copyWith(
-          isLoading: false,
-          errorMessage: error,
-        ));
+        emit(state.copyWith(isLoading: false, errorMessage: error));
       },
       (methods) {
-        emit(state.copyWith(
-          isLoading: false,
-          methods: methods,
-        ));
+        emit(state.copyWith(isLoading: false, methods: methods));
       },
     );
   }
@@ -148,25 +167,16 @@ class PaymentMethodsBloc
     LoadPaymentMethodById event,
     Emitter<PaymentMethodsState> emit,
   ) async {
-    emit(state.copyWith(
-      isLoading: true,
-      errorMessage: null,
-    ));
+    emit(state.copyWith(isLoading: true, errorMessage: null));
 
     final result = await _getPaymentMethodById(event.id);
 
     result.fold(
       (error) {
-        emit(state.copyWith(
-          isLoading: false,
-          errorMessage: error,
-        ));
+        emit(state.copyWith(isLoading: false, errorMessage: error));
       },
       (method) {
-        emit(state.copyWith(
-          isLoading: false,
-          selectedMethod: method,
-        ));
+        emit(state.copyWith(isLoading: false, selectedMethod: method));
       },
     );
   }
@@ -179,25 +189,16 @@ class PaymentMethodsBloc
     LoadDefaultPaymentMethod event,
     Emitter<PaymentMethodsState> emit,
   ) async {
-    emit(state.copyWith(
-      isLoading: true,
-      errorMessage: null,
-    ));
+    emit(state.copyWith(isLoading: true, errorMessage: null));
 
     final result = await _getDefaultPaymentMethod();
 
     result.fold(
       (error) {
-        emit(state.copyWith(
-          isLoading: false,
-          errorMessage: error,
-        ));
+        emit(state.copyWith(isLoading: false, errorMessage: error));
       },
       (method) {
-        emit(state.copyWith(
-          isLoading: false,
-          selectedMethod: method,
-        ));
+        emit(state.copyWith(isLoading: false, selectedMethod: method));
       },
     );
   }
@@ -212,10 +213,7 @@ class PaymentMethodsBloc
   ) async {
     await _cancelSubscription();
 
-    emit(state.copyWith(
-      isLoading: true,
-      errorMessage: null,
-    ));
+    emit(state.copyWith(isLoading: true, errorMessage: null));
 
     _subscription = _watchAllPaymentMethods().listen(
       (result) {
@@ -225,9 +223,7 @@ class PaymentMethodsBloc
       },
       onError: (error) {
         if (!isClosed) {
-          add(PaymentMethodsEvent.watchResult(
-            Left(error.toString()),
-          ));
+          add(PaymentMethodsEvent.watchResult(Left(error.toString())));
         }
       },
     );
@@ -243,10 +239,7 @@ class PaymentMethodsBloc
   ) async {
     await _cancelSubscription();
 
-    emit(state.copyWith(
-      isLoading: true,
-      errorMessage: null,
-    ));
+    emit(state.copyWith(isLoading: true, errorMessage: null));
 
     _subscription = _watchActivePaymentMethods().listen(
       (result) {
@@ -256,9 +249,7 @@ class PaymentMethodsBloc
       },
       onError: (error) {
         if (!isClosed) {
-          add(PaymentMethodsEvent.watchResult(
-            Left(error.toString()),
-          ));
+          add(PaymentMethodsEvent.watchResult(Left(error.toString())));
         }
       },
     );
@@ -272,26 +263,32 @@ class PaymentMethodsBloc
     CreatePaymentMethodEvent event,
     Emitter<PaymentMethodsState> emit,
   ) async {
-    emit(state.copyWith(
-      isSaving: true,
-      errorMessage: null,
-      successMessage: null,
-    ));
+    if (state.isSaving || state.isDeleting) return;
+    emit(
+      state.copyWith(isSaving: true, errorMessage: null, successMessage: null),
+    );
 
     final result = await _createPaymentMethod(event.method);
 
     await result.fold<Future<void>>(
       (error) async {
-        emit(state.copyWith(
-          isSaving: false,
-          errorMessage: error,
-        ));
+        emit(
+          state.copyWith(
+            isSaving: false,
+            errorMessage:
+                error.contains('UNIQUE constraint failed: payment_methods.code')
+                ? 'رمز طريقة الدفع مستخدم بالفعل'
+                : error,
+          ),
+        );
       },
       (id) async {
-        emit(state.copyWith(
-          isSaving: false,
-          successMessage: 'Payment method created successfully.',
-        ));
+        emit(
+          state.copyWith(
+            isSaving: false,
+            successMessage: 'تم إضافة طريقة الدفع',
+          ),
+        );
 
         await _refreshMethods(emit);
       },
@@ -306,34 +303,42 @@ class PaymentMethodsBloc
     UpdatePaymentMethodEvent event,
     Emitter<PaymentMethodsState> emit,
   ) async {
-    emit(state.copyWith(
-      isSaving: true,
-      errorMessage: null,
-      successMessage: null,
-    ));
+    if (state.isSaving || state.isDeleting) return;
+    emit(
+      state.copyWith(isSaving: true, errorMessage: null, successMessage: null),
+    );
 
     final result = await _updatePaymentMethod(event.method);
 
     await result.fold<Future<void>>(
       (error) async {
-        emit(state.copyWith(
-          isSaving: false,
-          errorMessage: error,
-        ));
+        emit(
+          state.copyWith(
+            isSaving: false,
+            errorMessage:
+                error.contains('UNIQUE constraint failed: payment_methods.code')
+                ? 'رمز طريقة الدفع مستخدم بالفعل'
+                : error,
+          ),
+        );
       },
       (updated) async {
         if (!updated) {
-          emit(state.copyWith(
-            isSaving: false,
-            errorMessage: 'Payment method was not updated.',
-          ));
+          emit(
+            state.copyWith(
+              isSaving: false,
+              errorMessage: 'تعذر تعديل طريقة الدفع',
+            ),
+          );
           return;
         }
 
-        emit(state.copyWith(
-          isSaving: false,
-          successMessage: 'Payment method updated successfully.',
-        ));
+        emit(
+          state.copyWith(
+            isSaving: false,
+            successMessage: 'تم تعديل طريقة الدفع',
+          ),
+        );
 
         await _refreshMethods(emit);
       },
@@ -353,25 +358,16 @@ class PaymentMethodsBloc
       return;
     }
 
-    emit(state.copyWith(
-      isSearching: true,
-      errorMessage: null,
-    ));
+    emit(state.copyWith(isSearching: true, errorMessage: null));
 
     final result = await _searchPaymentMethods(event.query.trim());
 
     result.fold(
       (error) {
-        emit(state.copyWith(
-          isSearching: false,
-          errorMessage: error,
-        ));
+        emit(state.copyWith(isSearching: false, errorMessage: error));
       },
       (methods) {
-        emit(state.copyWith(
-          isSearching: false,
-          methods: methods,
-        ));
+        emit(state.copyWith(isSearching: false, methods: methods));
       },
     );
   }
@@ -384,26 +380,32 @@ class PaymentMethodsBloc
     SetDefaultPaymentMethodEvent event,
     Emitter<PaymentMethodsState> emit,
   ) async {
-    emit(state.copyWith(
-      isSaving: true,
-      errorMessage: null,
-      successMessage: null,
-    ));
+    if (state.isSaving || state.isDeleting) return;
+    emit(
+      state.copyWith(isSaving: true, errorMessage: null, successMessage: null),
+    );
 
     final result = await _setDefaultPaymentMethod(event.id);
 
     await result.fold<Future<void>>(
       (error) async {
-        emit(state.copyWith(
-          isSaving: false,
-          errorMessage: error,
-        ));
+        emit(
+          state.copyWith(
+            isSaving: false,
+            errorMessage:
+                error.contains('UNIQUE constraint failed: payment_methods.code')
+                ? 'رمز طريقة الدفع مستخدم بالفعل'
+                : error,
+          ),
+        );
       },
       (_) async {
-        emit(state.copyWith(
-          isSaving: false,
-          successMessage: 'Default payment method updated.',
-        ));
+        emit(
+          state.copyWith(
+            isSaving: false,
+            successMessage: 'تم تغيير طريقة الدفع الافتراضية',
+          ),
+        );
 
         await _refreshMethods(emit);
       },
@@ -418,26 +420,32 @@ class PaymentMethodsBloc
     ActivatePaymentMethodEvent event,
     Emitter<PaymentMethodsState> emit,
   ) async {
-    emit(state.copyWith(
-      isSaving: true,
-      errorMessage: null,
-      successMessage: null,
-    ));
+    if (state.isSaving || state.isDeleting) return;
+    emit(
+      state.copyWith(isSaving: true, errorMessage: null, successMessage: null),
+    );
 
     final result = await _activatePaymentMethod(event.id);
 
     await result.fold<Future<void>>(
       (error) async {
-        emit(state.copyWith(
-          isSaving: false,
-          errorMessage: error,
-        ));
+        emit(
+          state.copyWith(
+            isSaving: false,
+            errorMessage:
+                error.contains('UNIQUE constraint failed: payment_methods.code')
+                ? 'رمز طريقة الدفع مستخدم بالفعل'
+                : error,
+          ),
+        );
       },
       (_) async {
-        emit(state.copyWith(
-          isSaving: false,
-          successMessage: 'Payment method activated successfully.',
-        ));
+        emit(
+          state.copyWith(
+            isSaving: false,
+            successMessage: 'تم تفعيل طريقة الدفع',
+          ),
+        );
 
         await _refreshMethods(emit);
       },
@@ -452,26 +460,32 @@ class PaymentMethodsBloc
     DeactivatePaymentMethodEvent event,
     Emitter<PaymentMethodsState> emit,
   ) async {
-    emit(state.copyWith(
-      isSaving: true,
-      errorMessage: null,
-      successMessage: null,
-    ));
+    if (state.isSaving || state.isDeleting) return;
+    emit(
+      state.copyWith(isSaving: true, errorMessage: null, successMessage: null),
+    );
 
     final result = await _deactivatePaymentMethod(event.id);
 
     await result.fold<Future<void>>(
       (error) async {
-        emit(state.copyWith(
-          isSaving: false,
-          errorMessage: error,
-        ));
+        emit(
+          state.copyWith(
+            isSaving: false,
+            errorMessage:
+                error.contains('UNIQUE constraint failed: payment_methods.code')
+                ? 'رمز طريقة الدفع مستخدم بالفعل'
+                : error,
+          ),
+        );
       },
       (_) async {
-        emit(state.copyWith(
-          isSaving: false,
-          successMessage: 'Payment method deactivated successfully.',
-        ));
+        emit(
+          state.copyWith(
+            isSaving: false,
+            successMessage: 'تم تعطيل طريقة الدفع',
+          ),
+        );
 
         await _refreshMethods(emit);
       },
@@ -486,29 +500,31 @@ class PaymentMethodsBloc
     DeletePaymentMethodEvent event,
     Emitter<PaymentMethodsState> emit,
   ) async {
-    emit(state.copyWith(
-      isDeleting: true,
-      errorMessage: null,
-      successMessage: null,
-    ));
+    if (state.isSaving || state.isDeleting) return;
+    emit(
+      state.copyWith(
+        isDeleting: true,
+        errorMessage: null,
+        successMessage: null,
+      ),
+    );
 
     final result = await _deletePaymentMethod(event.id);
 
     await result.fold<Future<void>>(
       (error) async {
-        emit(state.copyWith(
-          isDeleting: false,
-          errorMessage: error,
-        ));
+        emit(state.copyWith(isDeleting: false, errorMessage: error));
       },
       (_) async {
-        emit(state.copyWith(
-          isDeleting: false,
-          successMessage: 'Payment method deleted successfully.',
-          selectedMethod: state.selectedMethod?.id == event.id
-              ? null
-              : state.selectedMethod,
-        ));
+        emit(
+          state.copyWith(
+            isDeleting: false,
+            successMessage: 'تم حذف طريقة الدفع',
+            selectedMethod: state.selectedMethod?.id == event.id
+                ? null
+                : state.selectedMethod,
+          ),
+        );
 
         await _refreshMethods(emit);
       },
@@ -523,11 +539,7 @@ class PaymentMethodsBloc
     CheckPaymentMethodCodeEvent event,
     Emitter<PaymentMethodsState> emit,
   ) async {
-    emit(state.copyWith(
-      isLoading: true,
-      errorMessage: null,
-      codeExists: null,
-    ));
+    emit(state.copyWith(isLoading: true, errorMessage: null, codeExists: null));
 
     final result = await _isPaymentMethodCodeExists(
       event.code,
@@ -536,16 +548,10 @@ class PaymentMethodsBloc
 
     result.fold(
       (error) {
-        emit(state.copyWith(
-          isLoading: false,
-          errorMessage: error,
-        ));
+        emit(state.copyWith(isLoading: false, errorMessage: error));
       },
       (exists) {
-        emit(state.copyWith(
-          isLoading: false,
-          codeExists: exists,
-        ));
+        emit(state.copyWith(isLoading: false, codeExists: exists));
       },
     );
   }
@@ -562,14 +568,10 @@ class PaymentMethodsBloc
 
     result.fold(
       (error) {
-        emit(state.copyWith(
-          errorMessage: error,
-        ));
+        emit(state.copyWith(errorMessage: error));
       },
       (count) {
-        emit(state.copyWith(
-          count: count,
-        ));
+        emit(state.copyWith(count: count));
       },
     );
   }
@@ -582,20 +584,20 @@ class PaymentMethodsBloc
     ResetPaymentMethodsMessageEvent event,
     Emitter<PaymentMethodsState> emit,
   ) {
-    emit(state.copyWith(
-      errorMessage: null,
-      successMessage: null,
-      codeExists: null,
-    ));
+    emit(
+      state.copyWith(
+        errorMessage: null,
+        successMessage: null,
+        codeExists: null,
+      ),
+    );
   }
 
   // =====================================================
   // REFRESH
   // =====================================================
 
-  Future<void> _refreshMethods(
-    Emitter<PaymentMethodsState> emit,
-  ) async {
+  Future<void> _refreshMethods(Emitter<PaymentMethodsState> emit) async {
     final results = await Future.wait([
       _getAllPaymentMethods(),
       _countPaymentMethods(),
@@ -642,5 +644,30 @@ class PaymentMethodsBloc
   Future<void> close() async {
     await _cancelSubscription();
     return super.close();
+  }
+}
+
+extension PaymentView on PaymentMethodsState {
+  Map<int, String> optionsFor(int? current) => {
+    for (final item in methods)
+      if (item.isActive || item.id == current) item.id: item.name,
+  };
+  int get activeCount => methods.where((m) => m.isActive).length;
+  int get inactiveCount => methods.length - activeCount;
+  List<PaymentMethod> matching(
+    String search,
+    String Function(PaymentMethodType) label,
+  ) {
+    final q = search.trim().toLowerCase();
+    return q.isEmpty
+        ? methods
+        : methods
+              .where(
+                (m) =>
+                    m.name.toLowerCase().contains(q) ||
+                    m.code.toLowerCase().contains(q) ||
+                    label(m.type).contains(q),
+              )
+              .toList(growable: false);
   }
 }

@@ -1,3 +1,4 @@
+import 'price_list_item_rules.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:injectable/injectable.dart';
 
@@ -51,9 +52,7 @@ class GetPriceListItemsByList {
   GetPriceListItemsByList(this.repository);
 
   TaskEither<String, List<PriceListItem>> call(int priceListId) {
-    return TaskEither(
-      () => repository.getByPriceList(priceListId),
-    );
+    return TaskEither(() => repository.getByPriceList(priceListId));
   }
 }
 
@@ -68,9 +67,7 @@ class GetPriceListItemsByProduct {
   GetPriceListItemsByProduct(this.repository);
 
   TaskEither<String, List<PriceListItem>> call(int productId) {
-    return TaskEither(
-      () => repository.getByProduct(productId),
-    );
+    return TaskEither(() => repository.getByProduct(productId));
   }
 }
 
@@ -152,6 +149,10 @@ class CreatePriceListItem {
   CreatePriceListItem(this.repository);
 
   TaskEither<String, int> call(PriceListItem item) {
+    final error = PriceListItemRules.errorFor(item);
+    if (error != null) {
+      return TaskEither(() async => left(error));
+    }
     return TaskEither(() => repository.create(item));
   }
 }
@@ -170,9 +171,11 @@ class UpdatePriceListItem {
     required int id,
     required PriceListItem item,
   }) {
-    return TaskEither(
-      () => repository.update(id, item),
-    );
+    final error = PriceListItemRules.errorFor(item);
+    if (error != null) {
+      return TaskEither(() async => left(error));
+    }
+    return TaskEither(() => repository.update(id, item));
   }
 }
 
@@ -186,13 +189,8 @@ class SetPriceListItemActive {
 
   SetPriceListItemActive(this.repository);
 
-  TaskEither<String, bool> call({
-    required int id,
-    required bool active,
-  }) {
-    return TaskEither(
-      () => repository.setActive(id, active),
-    );
+  TaskEither<String, bool> call({required int id, required bool active}) {
+    return TaskEither(() => repository.setActive(id, active));
   }
 }
 
@@ -222,8 +220,6 @@ class DeletePriceListItemsByList {
   DeletePriceListItemsByList(this.repository);
 
   TaskEither<String, int> call(int priceListId) {
-    return TaskEither(
-      () => repository.deleteByPriceList(priceListId),
-    );
+    return TaskEither(() => repository.deleteByPriceList(priceListId));
   }
 }

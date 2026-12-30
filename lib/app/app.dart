@@ -1,3 +1,4 @@
+import '../features/backup/backup.dart' show RestoreSession, RestoreBarrier;
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -32,6 +33,7 @@ class _GroceryAppState extends State<GroceryApp> with WidgetsBindingObserver {
   }
 
   void _check() {
+    if (getIt<RestoreSession>().locked) return;
     final router = AppRouter.router;
     final path = router.routeInformationProvider.value.uri.path;
     if (path != '/license/activate' && path != '/license/status') {
@@ -105,7 +107,10 @@ class _GroceryAppState extends State<GroceryApp> with WidgetsBindingObserver {
                       !settings.counterMotion ||
                       MediaQuery.disableAnimationsOf(context),
                 ),
-                child: child ?? const SizedBox.shrink(),
+                child: RestoreBarrier(
+                  session: getIt<RestoreSession>(),
+                  child: child ?? const SizedBox.shrink(),
+                ),
               ),
             );
           },

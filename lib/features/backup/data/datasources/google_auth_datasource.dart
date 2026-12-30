@@ -12,6 +12,11 @@ import 'package:http/http.dart' as http;
 import 'package:injectable/injectable.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+class DriveLinkFailure implements Exception {
+  final String message;
+  const DriveLinkFailure(this.message);
+}
+
 @lazySingleton
 class GoogleAuthDataSource {
   static const driveScope = 'https://www.googleapis.com/auth/drive.appdata';
@@ -25,10 +30,12 @@ class GoogleAuthDataSource {
   static const _storage = FlutterSecureStorage();
 
   static const _refreshKey = 'grocery_pos_drive_refresh_token';
-  static final _authEndpoint =
-      Uri.parse('https://accounts.google.com/o/oauth2/v2/auth');
-  static final _tokenEndpoint =
-      Uri.parse('https://oauth2.googleapis.com/token');
+  static final _authEndpoint = Uri.parse(
+    'https://accounts.google.com/o/oauth2/v2/auth',
+  );
+  static final _tokenEndpoint = Uri.parse(
+    'https://oauth2.googleapis.com/token',
+  );
 
   bool _androidInitialized = false;
   GoogleSignInAccount? _androidAccount;
@@ -36,9 +43,11 @@ class GoogleAuthDataSource {
   String? _windowsAccessToken;
   DateTime? _windowsExpiresAt;
 
-  Future<void> connect() async {
+  Future<void> connect({
+    void Function(void Function()? cancel)? onWaiting,
+  }) async {
     if (Platform.isAndroid) return _connectAndroid();
-    if (Platform.isWindows) return _connectWindows();
+    if (Platform.isWindows) return _connectWindows(onWaiting);
     throw UnsupportedError('Backup supports Android and Windows only.');
   }
 
@@ -109,7 +118,8 @@ class GoogleAuthDataSource {
 
     if (!_signIn.supportsAuthenticate()) {
       throw StateError(
-          'Google Sign-In is not supported on this Android device.');
+        'Google Sign-In is not supported on this Android device.',
+      );
     }
 
     final account = await _signIn.authenticate(scopeHint: scopes);
@@ -138,8 +148,9 @@ class GoogleAuthDataSource {
 
   Future<Map<String, String>> _androidHeaders() async {
     final account = await _androidUser();
-    final headers =
-        await account.authorizationClient.authorizationHeaders(scopes);
+    final headers = await account.authorizationClient.authorizationHeaders(
+      scopes,
+    );
 
     if (headers == null) {
       throw StateError('صلاحية Google Drive انتهت. أعد ربط الحساب.');
@@ -147,81 +158,130 @@ class GoogleAuthDataSource {
     return headers;
   }
 
-  Future<void> _connectWindows() async {
+  Future<void> _connectWindows(
+    void Function(void Function()? cancel)? onWaiting,
+  ) async {
     final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-    final redirect = Uri.parse('http://127.0.0.1:${server.port}');
-
-    final verifier = _random(64);
-    final challenge = base64Url
-        .encode(sha256.convert(ascii.encode(verifier)).bytes)
-        .replaceAll('=', '');
-    final state = _random(32);
-
-    final url = _authEndpoint.replace(queryParameters: {
-      'client_id': windowsClientId,
-      'redirect_uri': redirect.toString(),
-      'response_type': 'code',
-      'scope': scopes.join(' '),
-      'code_challenge': challenge,
-      'code_challenge_method': 'S256',
-      'state': state,
-      'access_type': 'offline',
-      'prompt': 'consent',
-    });
-
-    final opened = await launchUrl(url, mode: LaunchMode.externalApplication);
-    if (!opened) {
-      await server.close(force: true);
-      throw StateError('تعذر فتح متصفح Google.');
-    }
-
     try {
-      final request = await server.first.timeout(const Duration(minutes: 5));
-      final q = request.uri.queryParameters;
+      final redirect = Uri.parse('http://127.0.0.1:${server.port}');
 
-      if (q['state'] != state) {
-        await _browserReply(request, false, 'Security validation failed.');
-        throw StateError('OAuth state mismatch.');
-      }
+      final verifier = _random(64);
+      final challenge = base64Url
+          .encode(sha256.convert(ascii.encode(verifier)).bytes)
+          .replaceAll('=', '');
+      final state = _random(32);
 
-      if (q['error'] != null) {
-        await _browserReply(request, false, 'Google authorization denied.');
-        throw StateError('Google OAuth: ${q['error']}');
-      }
-
-      final code = q['code'];
-      if (code == null || code.isEmpty) {
-        await _browserReply(request, false, 'Authorization code missing.');
-        throw StateError('Google did not return an authorization code.');
-      }
-
-      await _exchangeWindowsCode(code, redirect, verifier);
-      await _browserReply(
-        request,
-        true,
-        'Google Drive connected. Return to Grocery POS.',
+      final url = _authEndpoint.replace(
+        queryParameters: {
+          'client_id': windowsClientId,
+          'redirect_uri': redirect.toString(),
+          'response_type': 'code',
+          'scope': scopes.join(' '),
+          'code_challenge': challenge,
+          'code_challenge_method': 'S256',
+          'state': state,
+          'access_type': 'offline',
+          'prompt': 'consent',
+        },
       );
+
+      final result = Completer<String?>();
+      // Ignore unrelated requests such as browser probes and stale callbacks.
+      server.listen(
+        (request) async {
+          final q = request.uri.queryParameters;
+          if (result.isCompleted ||
+              request.method != 'GET' ||
+              request.uri.path != '/' ||
+              q['state'] != state ||
+              (!q.containsKey('error') && !q.containsKey('code'))) {
+            request.response.statusCode = HttpStatus.notFound;
+            try {
+              await request.response.close();
+            } catch (_) {}
+            return;
+          }
+          final code = q['code'];
+          final accepted =
+              !q.containsKey('error') && code != null && code.isNotEmpty;
+          result.complete(accepted ? code : '');
+          try {
+            await _browserReply(
+              request,
+              accepted,
+              accepted
+                  ? 'تم استلام رد Google. ارجع إلى تطبيق المبيعات للتأكد من اكتمال الربط.'
+                  : 'لم يكتمل التفويض. ارجع إلى التطبيق وأعد المحاولة.',
+            );
+          } catch (_) {
+            // Closing the browser must not invalidate a received authorization.
+          }
+        },
+        onError: (Object error) {
+          if (!result.isCompleted) result.complete('');
+        },
+      );
+      final opened = await launchUrl(url, mode: LaunchMode.externalApplication);
+      if (!opened) throw const DriveLinkFailure('تعذر فتح المتصفح.');
+      onWaiting?.call(() {
+        if (!result.isCompleted) result.complete(null);
+      });
+      final String? code;
+      try {
+        code = await result.future.timeout(const Duration(minutes: 5));
+      } on TimeoutException {
+        if (!result.isCompleted) result.complete(null);
+        throw const DriveLinkFailure(
+          'انتهت مهلة الربط. أغلق تبويبات تسجيل الدخول القديمة وابدأ الربط من التطبيق من جديد.',
+        );
+      } finally {
+        onWaiting?.call(null);
+      }
+      if (code == null) {
+        throw const DriveLinkFailure(
+          'أُلغي الانتظار. أغلق تبويب الربط القديم.',
+        );
+      }
+      if (code.isEmpty) {
+        throw const DriveLinkFailure(
+          'لم يكتمل تفويض Google. أعد الربط من التطبيق.',
+        );
+      }
+      try {
+        await _exchangeWindowsCode(code, redirect, verifier);
+      } on TimeoutException {
+        throw const DriveLinkFailure(
+          'وصل رد المتصفح لكن انتهت مهلة الاتصال بخدمة Google. أعد الربط.',
+        );
+      }
     } finally {
-      await server.close(force: true);
+      await server.close(force: false);
     }
   }
+
+  static const _desktopSecret = String.fromEnvironment(
+    'GOOGLE_DESKTOP_CLIENT_SECRET',
+  );
 
   Future<void> _exchangeWindowsCode(
     String code,
     Uri redirect,
     String verifier,
   ) async {
-    final response = await http.post(
-      _tokenEndpoint,
-      headers: {'Content-Type': 'application/x-www-form-urlencoded'},
-      body: {
-        'client_id': windowsClientId,
-        'code': code,
-        'code_verifier': verifier,
-        'grant_type': 'authorization_code',
-        'redirect_uri': redirect.toString(),
-      },
-    );
+    final response = await http
+        .post(
+          _tokenEndpoint,
+          headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+          body: {
+            'client_id': windowsClientId,
+            if (_desktopSecret.isNotEmpty) 'client_secret': _desktopSecret,
+            'code': code,
+            'code_verifier': verifier,
+            'grant_type': 'authorization_code',
+            'redirect_uri': redirect.toString(),
+          },
+        )
+        .timeout(const Duration(seconds: 30));
 
     final json = _tokenJson(response);
     final access = json['access_token'] as String?;
@@ -259,15 +319,18 @@ class GoogleAuthDataSource {
       throw StateError('Google Drive غير متصل.');
     }
 
-    final response = await http.post(
-      _tokenEndpoint,
-      headers: {'Content-Type': 'application/x-www-form-urlencoded'},
-      body: {
-        'client_id': windowsClientId,
-        'refresh_token': refresh,
-        'grant_type': 'refresh_token',
-      },
-    );
+    final response = await http
+        .post(
+          _tokenEndpoint,
+          headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+          body: {
+            'client_id': windowsClientId,
+            if (_desktopSecret.isNotEmpty) 'client_secret': _desktopSecret,
+            'refresh_token': refresh,
+            'grant_type': 'refresh_token',
+          },
+        )
+        .timeout(const Duration(seconds: 30));
 
     final json = _tokenJson(response);
     final access = json['access_token'] as String?;
@@ -284,13 +347,30 @@ class GoogleAuthDataSource {
 
   Map<String, dynamic> _tokenJson(http.Response response) {
     final decoded = jsonDecode(response.body);
-    final data =
-        decoded is Map<String, dynamic> ? decoded : <String, dynamic>{};
+    final data = decoded is Map<String, dynamic>
+        ? decoded
+        : <String, dynamic>{};
 
     if (response.statusCode < 200 || response.statusCode >= 300) {
-      throw StateError(
-        'Google OAuth failed (${response.statusCode}): '
-        '${data['error_description'] ?? data['error'] ?? response.body}',
+      final error = data['error'];
+      if (_desktopSecret.isEmpty &&
+          (data['error_description'] ?? '').toString().contains(
+            'client_secret',
+          )) {
+        throw const DriveLinkFailure(
+          'طلبت Google إعداد GOOGLE_DESKTOP_CLIENT_SECRET لعميل Windows. راجع إعدادات عميل سطح المكتب.',
+        );
+      }
+      const known = {
+        'invalid_client',
+        'invalid_grant',
+        'invalid_request',
+        'unauthorized_client',
+        'access_denied',
+      };
+      final reason = known.contains(error) ? error : response.statusCode;
+      throw DriveLinkFailure(
+        'تعذر إكمال تفويض Google ($reason). أعد الربط من التطبيق.',
       );
     }
     return data;
@@ -302,11 +382,14 @@ class GoogleAuthDataSource {
     String message,
   ) async {
     request.response.headers.contentType = ContentType.html;
+    request.response.persistentConnection = false;
+    request.response.headers.set('Cache-Control', 'no-store');
+    request.response.headers.set('Referrer-Policy', 'no-referrer');
     request.response.write(
-      '<!doctype html><html><head><meta charset="utf-8">'
+      '<!doctype html><html lang="ar" dir="rtl"><head><link rel="icon" href="data:,"><meta charset="utf-8">'
       '<title>Grocery POS</title></head><body style="font-family:Segoe UI;padding:40px">'
-      '<h2>${success ? 'Connected' : 'Error'}</h2><p>$message</p>'
-      '<p>You can close this window.</p></body></html>',
+      '<h2>${success ? 'تم استلام الرد' : 'تعذّر التفويض'}</h2><p>$message</p>'
+      '<p>يمكنك إغلاق هذا التبويب.</p></body></html>',
     );
     await request.response.close();
   }

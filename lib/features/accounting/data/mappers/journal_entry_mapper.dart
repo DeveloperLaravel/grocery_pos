@@ -1,53 +1,45 @@
-import 'package:drift/drift.dart';
-
-import '../../../../core/database/app_database.dart';
 import '../../domain/entities/journal_entry.dart';
+import '../models/journal_entry_model.dart';
 
-class JournalEntryMapper {
-  static JournalEntry fromDb(JournalEntryDb db) {
-    return JournalEntry(
-      id: db.id,
-      entryNumber: db.entryNumber,
-      entryDate: db.entryDate,
-      description: db.description,
-      referenceNumber: db.referenceNumber,
-      sourceType: db.sourceType,
-      sourceId: db.sourceId,
-      status: db.status,
-      totalDebit: db.totalDebit,
-      totalCredit: db.totalCredit,
-      reversedEntryId: db.reversedEntryId,
-      isReversal: db.isReversal,
-      createdBy: db.createdBy,
-      postedBy: db.postedBy,
-      postedAt: db.postedAt,
-      notes: db.notes,
-      createdAt: db.createdAt,
-      updatedAt: db.updatedAt,
-    );
-  }
-
-  static JournalEntriesCompanion toCompanion(
-    JournalEntry entity,
-  ) {
-    return JournalEntriesCompanion(
-      entryNumber: Value(entity.entryNumber),
-      entryDate: Value(entity.entryDate),
-      description: Value(entity.description),
-      referenceNumber: Value(entity.referenceNumber),
-      sourceType: Value(entity.sourceType),
-      sourceId: Value(entity.sourceId),
-      status: Value(entity.status),
-      totalDebit: Value(entity.totalDebit),
-      totalCredit: Value(entity.totalCredit),
-      reversedEntryId: Value(entity.reversedEntryId),
-      isReversal: Value(entity.isReversal),
-      createdBy: Value(entity.createdBy),
-      postedBy: Value(entity.postedBy),
-      postedAt: Value(entity.postedAt),
-      notes: Value(entity.notes),
-      createdAt: Value(entity.createdAt),
-      updatedAt: Value(entity.updatedAt),
-    );
-  }
+abstract final class JournalEntryMapper {
+  static JournalEntryModel toModel(JournalEntry entity) => JournalEntryModel(
+    id: entity.id,
+    entryNumber: entity.entryNumber,
+    entryDate: entity.entryDate,
+    description: entity.description,
+    referenceNumber: entity.referenceNumber,
+    sourceType: entity.sourceType,
+    sourceId: entity.sourceId,
+    status: entity.status,
+    totalDebit: entity.totalDebit,
+    totalCredit: entity.totalCredit,
+    reversedEntryId: entity.reversedEntryId,
+    isReversal: entity.isReversal,
+    createdBy: entity.createdBy,
+    postedBy: entity.postedBy,
+    postedAt: entity.postedAt,
+    notes: entity.notes,
+    createdAt: entity.createdAt,
+    updatedAt: entity.updatedAt,
+  );
+  static JournalEntry toEntity(JournalEntryModel model) => JournalEntry(
+    id: model.id,
+    entryNumber: model.entryNumber,
+    entryDate: model.entryDate,
+    description: model.description,
+    referenceNumber: model.referenceNumber,
+    sourceType: model.sourceType,
+    sourceId: model.sourceId,
+    status: model.status,
+    totalDebit: model.totalDebit,
+    totalCredit: model.totalCredit,
+    reversedEntryId: model.reversedEntryId,
+    isReversal: model.isReversal,
+    createdBy: model.createdBy,
+    postedBy: model.postedBy,
+    postedAt: model.postedAt,
+    notes: model.notes,
+    createdAt: model.createdAt,
+    updatedAt: model.updatedAt,
+  );
 }

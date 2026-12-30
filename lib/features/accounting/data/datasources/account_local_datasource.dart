@@ -1,30 +1,27 @@
-import '../../../../core/database/app_database.dart';
+import '../models/account_model.dart';
 
 abstract class AccountLocalDataSource {
-  Future<int> insertAccount(AccountsCompanion account);
+  Future<int> insertAccount(AccountModel account);
 
-  Future<bool> updateAccount(
-    int id,
-    AccountsCompanion account,
-  );
+  Future<bool> updateAccount(int id, AccountModel account);
 
   Future<int> deleteAccount(int id);
 
-  Future<List<AccountDb>> getAllAccounts();
+  Future<List<AccountModel>> getAllAccounts();
 
-  Stream<List<AccountDb>> watchAllAccounts();
+  Stream<List<AccountModel>> watchAllAccounts();
 
-  Future<AccountDb?> getAccountById(int id);
+  Future<AccountModel?> getAccountById(int id);
 
-  Future<AccountDb?> getAccountByCode(String code);
+  Future<AccountModel?> getAccountByCode(String code);
 
-  Future<List<AccountDb>> getChildAccounts(int parentId);
+  Future<List<AccountModel>> getChildAccounts(int parentId);
 
-  Future<List<AccountDb>> getRootAccounts();
+  Future<List<AccountModel>> getRootAccounts();
 
-  Future<List<AccountDb>> getPostingAccounts();
+  Future<List<AccountModel>> getPostingAccounts();
 
-  Future<List<AccountDb>> searchAccounts(String query);
+  Future<List<AccountModel>> searchAccounts(String query);
 
   Future<int> setAccountActive(int id, bool active);
 }

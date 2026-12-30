@@ -10,12 +10,12 @@ class ReturnDetails extends StatelessWidget {
   final ReturnEntity item;
   @override
   Widget build(BuildContext context) {
-    final draft = item.status == 'draft';
-    final confirmed = item.status == 'confirmed';
+    final draft = item.isDraft;
+    final confirmed = item.isConfirmed;
     return SafeArea(
       child: BlocBuilder<ReturnItemsBloc, ReturnItemsState>(
         builder: (ctx, state) {
-          final rows = state.items.where((r) => r.returnId == item.id).toList();
+          final rows = state.forReturn(item.id);
           final ready =
               !state.isLoading && state.errorMessage == null && rows.isNotEmpty;
           return ListView(
@@ -69,9 +69,8 @@ class ReturnDetails extends StatelessWidget {
                   item.remainingRefundAmount,
                   strong: true,
                 ),
-                if (item.remainingRefundAmount > 0)
+                if (item.canRefund)
                   FilledButton.icon(
-                    style: primaryAction,
                     onPressed: ready
                         ? () => Navigator.pop(ctx, 'refund')
                         : null,
@@ -85,7 +84,6 @@ class ReturnDetails extends StatelessWidget {
                 ),
                 const SizedBox(height: 12),
                 FilledButton(
-                  style: primaryAction,
                   onPressed: ready ? () => Navigator.pop(ctx, 'confirm') : null,
                   child: const Text('تأكيد المرتجع'),
                 ),

@@ -1,3 +1,4 @@
+import '../../domain/entities/report_period.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:injectable/injectable.dart';
@@ -30,30 +31,43 @@ abstract class ReportsState with _$ReportsState {
 
 @injectable
 class ReportsBloc extends Bloc<ReportsEvent, ReportsState> {
-  ReportsBloc(GetSalesReport summary, GetDailySalesReport daily,
-      GetTopProductsReport products)
-      : super(const ReportsState()) {
+  ReportsBloc(
+    GetSalesReport summary,
+    GetDailySalesReport daily,
+    GetTopProductsReport products,
+  ) : super(const ReportsState()) {
     on<ReportsEvent>((event, emit) async {
       if (state.loading) return;
       emit(state.copyWith(loading: true, error: null));
       try {
-        final from = event.start;
-        final to = event.end;
+        final period = ReportPeriod(event.start, event.end);
+        final from = period.start;
+        final to = period.end;
         final totals = await summary(startDate: from, endDate: to).run();
+        if (emit.isDone) return;
+        final report = totals.getOrElse((e) => throw e);
         final days = await daily(startDate: from, endDate: to).run();
+        if (emit.isDone) return;
+        final dailyRows = days.getOrElse((e) => throw e);
         final top = await products(startDate: from, endDate: to).run();
         if (emit.isDone) return;
-        emit(ReportsState(
-          start: from,
-          end: to,
-          summary: totals.getOrElse((e) => throw e),
-          days: days.getOrElse((e) => throw e),
-          products: top.getOrElse((e) => throw e),
-        ));
+        emit(
+          ReportsState(
+            start: from,
+            end: to,
+            summary: report,
+            days: dailyRows,
+            products: top.getOrElse((e) => throw e),
+          ),
+        );
       } catch (_) {
         if (!emit.isDone) {
-          emit(state.copyWith(
-              loading: false, error: 'تعذر تحديث التقرير. أعد اختيار الفترة.'));
+          emit(
+            state.copyWith(
+              loading: false,
+              error: 'تعذر تحديث التقرير. أعد اختيار الفترة.',
+            ),
+          );
         }
       }
     });

@@ -24,7 +24,7 @@ import 'package:cryptography/cryptography.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:grocery_pos/features/developer/data/repositories/local_developer_repository.dart';
 import 'package:grocery_pos/features/developer/domain/repositories/developer.dart';
-
+import 'package:grocery_pos/features/developer/domain/usecases/load_developer_panel.dart';
 class _Source implements DeveloperRepository {
   @override
   Future<PanelInfo> details(DeveloperLicense license) async => (
@@ -153,7 +153,9 @@ void main() {
       getIt.registerSingleton(
         LicenseGuard(_Customer()..active = !enabled, dev),
       );
-      getIt.registerFactory(() => DeveloperCubit(dev));
+     getIt.registerFactory(
+  () => DeveloperCubit(LoadDeveloperPanel(dev)),
+);
       getIt.registerFactory(() => HomeBloc(_Dashboard()));
       getIt.registerFactory(() => HistoryCubit(_History()));
       final route = AppRouter.router.configuration.findMatch(

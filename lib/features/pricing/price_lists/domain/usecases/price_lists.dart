@@ -1,3 +1,4 @@
+import 'price_list_rules.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:injectable/injectable.dart';
 
@@ -100,9 +101,7 @@ class GetPriceListsByCustomer {
   GetPriceListsByCustomer(this.repository);
 
   TaskEither<String, List<PriceList>> call(int customerId) {
-    return TaskEither(
-      () => repository.getByCustomer(customerId),
-    );
+    return TaskEither(() => repository.getByCustomer(customerId));
   }
 }
 
@@ -132,6 +131,10 @@ class CreatePriceList {
   CreatePriceList(this.repository);
 
   TaskEither<String, int> call(PriceList priceList) {
+    final error = PriceListRules.nameError(priceList.name);
+    if (error != null) {
+      return TaskEither(() async => left(error));
+    }
     return TaskEither(() => repository.create(priceList));
   }
 }
@@ -150,9 +153,11 @@ class UpdatePriceList {
     required int id,
     required PriceList priceList,
   }) {
-    return TaskEither(
-      () => repository.update(id, priceList),
-    );
+    final error = PriceListRules.nameError(priceList.name);
+    if (error != null) {
+      return TaskEither(() async => left(error));
+    }
+    return TaskEither(() => repository.update(id, priceList));
   }
 }
 
@@ -181,13 +186,8 @@ class SetPriceListActive {
 
   SetPriceListActive(this.repository);
 
-  TaskEither<String, bool> call({
-    required int id,
-    required bool active,
-  }) {
-    return TaskEither(
-      () => repository.setActive(id, active),
-    );
+  TaskEither<String, bool> call({required int id, required bool active}) {
+    return TaskEither(() => repository.setActive(id, active));
   }
 }
 

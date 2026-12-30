@@ -84,16 +84,16 @@ class _SalesView extends StatelessWidget {
                                     Padding(
                                       padding: const EdgeInsets.all(20),
                                       child: Text(
-                                        state.searchQuery.trim().isEmpty
+                                        !state.hasQuery
                                             ? 'لا توجد مبيعات'
                                             : 'لا توجد فاتورة مطابقة',
                                       ),
                                     ),
-                                  if (state.sales.length >= state.limit)
+                                  if (state.hasMore)
                                     TextButton(
                                       onPressed: () => bloc.add(
                                         SalesEvent.limitChanged(
-                                          state.limit + 100,
+                                          state.nextLimit,
                                         ),
                                       ),
                                       child: const Text('تحميل فواتير أقدم'),

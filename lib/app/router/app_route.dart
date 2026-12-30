@@ -1,7 +1,14 @@
+import '../../features/pos/settings/presentation/pages/printing_page.dart';
+import '../../core/staff/staff_gate.dart';
+import '../../features/auth/presentation/pages/auth_page.dart';
+import '../../features/users/presentation/pages/users_page.dart';
+import '../../features/roles/presentation/pages/roles_page.dart';
+import '../../features/permissions/presentation/pages/permissions_page.dart';
+import '../../features/activity_logs/presentation/pages/activity_logs_page.dart';
 import '../../features/pos/cashier_shifts/domain/entities/cashier_shift_filter.dart';
 import '../../features/developer/presentation/pages/developer_activation_page.dart';
 import '../../features/developer/presentation/pages/developer_dashboard_page.dart';
-import '../../features/developer/presentation/bloc/developer_cubit.dart';
+import '../../features/developer/presentation/bloc/developer_bloc.dart';
 import '../settings_page.dart';
 import '../../features/pricing/taxes/presentation/pages/taxe_page.dart';
 import '../../features/accounting/presentation/pages/accounts_page.dart';
@@ -128,11 +135,31 @@ class AppRouter {
   AppRouter._();
   static final GoRouter router = GoRouter(
     initialLocation: '/splash',
-    redirect: (_, state) => getIt<LicenseGuard>().redirect(
-      state.fullPath == '/developer' ? '/developer' : state.uri.path,
-    ),
+    redirect: (_, state) async {
+      final path = state.fullPath == '/developer'
+          ? '/developer'
+          : state.uri.path;
+      final licenseTarget = await getIt<LicenseGuard>().redirect(path);
+      return getIt<StaffGate>().afterLicense(path, licenseTarget);
+    },
 
     routes: [
+      GoRoute(
+        path: '/pos/settings/printing',
+        builder: (_, _) => const PrintingPage(),
+      ),
+      GoRoute(path: '/staff-login', builder: (_, _) => const StaffAuthPage()),
+      GoRoute(path: '/staff', builder: (_, _) => const StaffAuthPage()),
+      GoRoute(path: '/staff/users', builder: (_, _) => const StaffUsersPage()),
+      GoRoute(path: '/staff/roles', builder: (_, _) => const StaffRolesPage()),
+      GoRoute(
+        path: '/staff/permissions',
+        builder: (_, _) => const StaffPermissionsPage(),
+      ),
+      GoRoute(
+        path: '/staff/logs',
+        builder: (_, _) => const StaffActivityLogsPage(),
+      ),
       GoRoute(path: '/license', redirect: (_, _) => '/license/status'),
       GoRoute(path: '/checkout', redirect: (_, _) => '/pos'),
       GoRoute(
@@ -149,7 +176,7 @@ class AppRouter {
           path: '/developer',
           name: AppRoutes.developer,
           builder: (_, _) => BlocProvider(
-            create: (_) => getIt<DeveloperCubit>()..refresh(),
+            create: (_) => getIt<DeveloperBloc>()..refresh(),
             child: const DeveloperPanelPage(),
           ),
         ),

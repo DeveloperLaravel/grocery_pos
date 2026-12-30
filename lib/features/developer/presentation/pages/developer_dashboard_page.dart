@@ -1,9 +1,9 @@
-import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import '../../domain/repositories/developer.dart';
-import '../bloc/developer_cubit.dart';
+import '../../domain/entities/developer_license.dart';
+import '../bloc/developer_bloc.dart';
+import '../widgets/developer_overview.dart';
 
 class DeveloperPanelPage extends StatelessWidget {
   const DeveloperPanelPage({super.key});
@@ -16,33 +16,42 @@ class DeveloperPanelPage extends StatelessWidget {
   };
   @override
   Widget build(BuildContext context) {
-    final cubit = context.read<DeveloperCubit>();
-    return BlocConsumer<DeveloperCubit, DeveloperState>(
+    final bloc = context.read<DeveloperBloc>();
+    return BlocConsumer<DeveloperBloc, DeveloperState>(
       listener: (context, state) {
-        if (state.denied) context.go('/developer/activate');
+        if (state.denied) {
+          context.go('/developer/activate');
+          return;
+        }
+        switch (state.destination) {
+          case DeveloperDestination.sales:
+            context.go('/staff-login');
+            break;
+          case DeveloperDestination.licenseStatus:
+            context.push('/license/status');
+            break;
+          case DeveloperDestination.licenseActivation:
+            context.push('/license/activate');
+            break;
+          case null:
+            break;
+        }
       },
       builder: (context, state) {
         final selected = state.selected;
-        Future<void> open(Permission permission, String path) async {
-          if (await cubit.guard.allows(permission)) {
-            if (context.mounted) context.push(path);
-          } else if (context.mounted) {
-            cubit.refresh();
-          }
-        }
-
+        final colors = Theme.of(context).colorScheme;
         return Scaffold(
           appBar: AppBar(
             title: const Text('لوحة المطور'),
             actions: [
               IconButton(
                 tooltip: 'إعادة التحقق',
-                onPressed: () => cubit.refresh(selected),
+                onPressed: () => bloc.refresh(selected),
                 icon: const Icon(Icons.refresh),
               ),
             ],
           ),
-          body: state.loading || state.denied
+          body: state.loading || state.denied || state.info == null
               ? const Center(child: CircularProgressIndicator())
               : Align(
                   alignment: Alignment.topCenter,
@@ -52,51 +61,43 @@ class DeveloperPanelPage extends StatelessWidget {
                       padding: const EdgeInsets.all(24),
                       children: [
                         Card(
-                          color: const Color(0xff087f5b),
+                          color: colors.primaryContainer,
                           child: ListTile(
                             contentPadding: const EdgeInsets.all(20),
-                            leading: const Icon(
-                              Icons.shield,
-                              color: Colors.white,
-                            ),
-                            title: const Text(
-                              'حالة المطور • الترخيص ساري',
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
+                            textColor: colors.onPrimaryContainer,
+                            iconColor: colors.onPrimaryContainer,
+                            leading: const Icon(Icons.shield),
+                            title: const Text('حالة المطور • الترخيص ساري'),
                             subtitle: Text(
-                              state.permissions.contains(
-                                    Permission.saleOverride,
-                                  )
+                              state.info!.sales
                                   ? 'اختبار المبيعات مصرح به'
                                   : 'ترخيص المطور لا يشمل اختبار المبيعات',
-                              style: const TextStyle(color: Colors.white),
                             ),
                           ),
                         ),
                         const SizedBox(height: 20),
-                        _Overview(state.info!),
+                        DeveloperOverview(
+                          state.info!,
+                          onSales: () => bloc.open(DeveloperDestination.sales),
+                        ),
                         Wrap(
                           spacing: 12,
                           runSpacing: 12,
                           children: [
-                            for (final entry in sections.entries)
-                              if (state.permissions.contains(entry.key))
-                                SizedBox(
-                                  width: 235,
-                                  child: Card(
-                                    clipBehavior: Clip.antiAlias,
-                                    child: ListTile(
-                                      dense: state.compact,
-                                      selected: entry.key == selected,
-                                      leading: Icon(entry.value.$1),
-                                      title: Text(entry.value.$2),
-                                      onTap: () => cubit.refresh(entry.key),
-                                    ),
+                            for (final section in state.sections)
+                              SizedBox(
+                                width: 235,
+                                child: Card(
+                                  clipBehavior: Clip.antiAlias,
+                                  child: ListTile(
+                                    dense: state.compact,
+                                    selected: section == selected,
+                                    leading: Icon(sections[section]!.$1),
+                                    title: Text(sections[section]!.$2),
+                                    onTap: () => bloc.refresh(section),
                                   ),
                                 ),
+                              ),
                           ],
                         ),
                         const SizedBox(height: 20),
@@ -121,7 +122,7 @@ class DeveloperPanelPage extends StatelessWidget {
                                       ),
                                       value: state.compact,
                                       onChanged: (value) =>
-                                          cubit.refresh(selected, value),
+                                          bloc.refresh(selected, value),
                                     )
                                   else
                                     SelectableText(
@@ -133,14 +134,15 @@ class DeveloperPanelPage extends StatelessWidget {
                                     Wrap(
                                       children: [
                                         TextButton(
-                                          onPressed: () =>
-                                              open(selected, '/license/status'),
+                                          onPressed: () => bloc.open(
+                                            DeveloperDestination.licenseStatus,
+                                          ),
                                           child: const Text('تفاصيل الترخيص'),
                                         ),
                                         TextButton(
-                                          onPressed: () => open(
-                                            selected,
-                                            '/license/activate',
+                                          onPressed: () => bloc.open(
+                                            DeveloperDestination
+                                                .licenseActivation,
                                           ),
                                           child: const Text(
                                             'تفعيل أو استيراد ترخيص',
@@ -162,72 +164,6 @@ class DeveloperPanelPage extends StatelessWidget {
                 ),
         );
       },
-    );
-  }
-}
-
-class _Overview extends StatelessWidget {
-  const _Overview(this.info);
-  final PanelInfo info;
-  @override
-  Widget build(BuildContext context) {
-    final license = info.license;
-    return Card(
-      child: Column(
-        children: [
-          ListTile(
-            title: const Text('نوع الترخيص • مطور'),
-            subtitle: Text('تاريخ الانتهاء  ${license.expires}'),
-          ),
-          ListTile(
-            title: const Text('بصمة الجهاز'),
-            subtitle: SelectableText(
-              license.fingerprint,
-              textDirection: TextDirection.ltr,
-            ),
-            trailing: IconButton(
-              tooltip: 'نسخ البصمة',
-              icon: const Icon(Icons.copy),
-              onPressed: () async {
-                await Clipboard.setData(
-                  ClipboardData(text: license.fingerprint),
-                );
-                if (context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('تم نسخ البصمة')),
-                  );
-                }
-              },
-            ),
-          ),
-          const ListTile(
-            title: Text('المفتاح العام للمطور • تم التحقق من التوقيع بنجاح'),
-          ),
-          ListTile(
-            title: Text('إصدار التطبيق  ${info.version}'),
-            subtitle: Text('قاعدة البيانات  ${info.database}'),
-          ),
-          ExpansionTile(
-            title: const Text('تفاصيل ترخيص المطور'),
-            children: [
-              ListTile(
-                title: Text('تاريخ الإصدار  ${license.issued}'),
-                subtitle: Text(
-                  license.permissions.map((p) => p.name).join(' • '),
-                ),
-              ),
-            ],
-          ),
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: FilledButton.icon(
-              onPressed: info.sales ? () => context.go('/home') : null,
-              icon: const Icon(Icons.point_of_sale),
-              label: const Text('الدخول إلى نظام المبيعات للاختبار'),
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

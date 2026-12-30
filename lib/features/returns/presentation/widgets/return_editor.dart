@@ -1,3 +1,4 @@
+import '../../domain/usecases/return_line_input.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/utils/return_plan.dart';
@@ -31,7 +32,7 @@ class _EditorState extends State<ReturnEditor> {
       },
       builder: (ctx, s) {
         final plan = s.plan;
-        final totals = plan?.summary(s.choices);
+        final totals = s.totals;
         final compact =
             MediaQuery.sizeOf(ctx).height -
                     MediaQuery.viewInsetsOf(ctx).bottom <
@@ -47,8 +48,7 @@ class _EditorState extends State<ReturnEditor> {
             SizedBox(
               width: double.infinity,
               child: FilledButton.icon(
-                style: totals.total > 0 ? primaryAction : null,
-                onPressed: s.busy || totals.total <= 0
+                onPressed: !s.canSave
                     ? null
                     : () => send(ReturnEditorEvent.save(reason.text)),
                 icon: const Icon(Icons.save_outlined),
@@ -112,7 +112,6 @@ class _EditorState extends State<ReturnEditor> {
                           ),
                           const SizedBox(height: 10),
                           FilledButton.icon(
-                            style: primaryAction,
                             onPressed: () =>
                                 send(ReturnEditorEvent.lookup(invoice.text)),
                             icon: const Icon(Icons.receipt_long),
@@ -217,11 +216,12 @@ class _Line extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final pick = choice;
+    final less = pick == null ? null : line.step(pick.quantity, -1);
+    final more = pick == null ? null : line.step(pick.quantity, 1);
     void change(ReturnChoice? value) => context.read<ReturnEditorBloc>().add(
       ReturnEditorEvent.change(line.id, value),
     );
-    void update(double qty) =>
-        change((quantity: qty, disposition: pick?.disposition ?? 'inspection'));
+    void update(double qty) => change(line.selectQuantity(qty, pick));
     Future<void> edit() async {
       var value = countText(pick?.quantity ?? line.available);
       final form = GlobalKey<FormState>();
@@ -242,20 +242,8 @@ class _Line extends StatelessWidget {
                 labelText:
                     'الكمية حتى ${countText(line.available)} ${line.unit}',
               ),
-              onChanged: (v) =>
-                  value = v.trim().replaceAll('٫', '.').replaceAll(',', '.'),
-              validator: (_) {
-                final q = double.tryParse(value);
-                if (q == null) return 'أدخل رقماً';
-                try {
-                  line.quote(q);
-                } on StateError catch (e) {
-                  return e.message;
-                } on ArgumentError {
-                  return 'راجع دقة الكمية';
-                }
-                return null;
-              },
+              onChanged: (v) => value = v,
+              validator: (_) => line.quantityError(value),
             ),
           ),
           actions: [
@@ -266,7 +254,7 @@ class _Line extends StatelessWidget {
             FilledButton(
               onPressed: () {
                 if (form.currentState!.validate()) {
-                  Navigator.pop(ctx, double.parse(value));
+                  Navigator.pop(ctx, line.parseQuantity(value));
                 }
               },
               child: const Text('تطبيق'),
@@ -308,9 +296,7 @@ class _Line extends StatelessWidget {
                   children: [
                     IconButton(
                       tooltip: 'إنقاص',
-                      onPressed: pick.quantity > 1
-                          ? () => update(pick.quantity - 1)
-                          : null,
+                      onPressed: less != null ? () => update(less) : null,
                       icon: const Icon(Icons.remove_circle_outline),
                     ),
                     TextButton(
@@ -319,15 +305,13 @@ class _Line extends StatelessWidget {
                     ),
                     IconButton(
                       tooltip: 'زيادة',
-                      onPressed: pick.quantity + 1 <= line.available
-                          ? () => update(pick.quantity + 1)
-                          : null,
+                      onPressed: more != null ? () => update(more) : null,
                       icon: const Icon(Icons.add_circle_outline),
                     ),
                   ],
                 ),
                 Text(
-                  money(line.quote(pick.quantity).total / 1000),
+                  money(line.lineValue(pick)),
                   style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
               ],

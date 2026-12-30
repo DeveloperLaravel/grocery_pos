@@ -110,9 +110,7 @@ class AccountsBloc extends Bloc<AccountsEvent, AccountsState> {
 
     result.fold(
       (error) => emit(AccountsState.error(error)),
-      (account) => emit(
-        AccountsState.accountLoaded(account),
-      ),
+      (account) => emit(AccountsState.accountLoaded(account)),
     );
   }
 
@@ -126,9 +124,7 @@ class AccountsBloc extends Bloc<AccountsEvent, AccountsState> {
 
     result.fold(
       (error) => emit(AccountsState.error(error)),
-      (account) => emit(
-        AccountsState.accountLoaded(account),
-      ),
+      (account) => emit(AccountsState.accountLoaded(account)),
     );
   }
 
@@ -196,18 +192,13 @@ class AccountsBloc extends Bloc<AccountsEvent, AccountsState> {
 
     final result = await _insertAccount(event.account).run();
 
-    await result.fold(
-      (error) async => emit(AccountsState.error(error)),
-      (id) async {
-        emit(
-          const AccountsState.success(
-            message: 'تم إضافة الحساب بنجاح',
-          ),
-        );
+    await result.fold((error) async => emit(AccountsState.error(error)), (
+      id,
+    ) async {
+      emit(const AccountsState.success(message: 'تم إضافة الحساب بنجاح'));
 
-        await _reloadAccounts(emit);
-      },
-    );
+      await _reloadAccounts(emit);
+    });
   }
 
   Future<void> _onUpdate(
@@ -221,27 +212,18 @@ class AccountsBloc extends Bloc<AccountsEvent, AccountsState> {
       account: event.account,
     ).run();
 
-    await result.fold(
-      (error) async => emit(AccountsState.error(error)),
-      (success) async {
-        if (!success) {
-          emit(
-            const AccountsState.error(
-              'لم يتم العثور على الحساب المطلوب',
-            ),
-          );
-          return;
-        }
+    await result.fold((error) async => emit(AccountsState.error(error)), (
+      success,
+    ) async {
+      if (!success) {
+        emit(const AccountsState.error('لم يتم العثور على الحساب المطلوب'));
+        return;
+      }
 
-        emit(
-          const AccountsState.success(
-            message: 'تم تعديل الحساب بنجاح',
-          ),
-        );
+      emit(const AccountsState.success(message: 'تم تعديل الحساب بنجاح'));
 
-        await _reloadAccounts(emit);
-      },
-    );
+      await _reloadAccounts(emit);
+    });
   }
 
   Future<void> _onDelete(
@@ -252,27 +234,18 @@ class AccountsBloc extends Bloc<AccountsEvent, AccountsState> {
 
     final result = await _deleteAccount(event.id).run();
 
-    await result.fold(
-      (error) async => emit(AccountsState.error(error)),
-      (rows) async {
-        if (rows == 0) {
-          emit(
-            const AccountsState.error(
-              'الحساب غير موجود',
-            ),
-          );
-          return;
-        }
+    await result.fold((error) async => emit(AccountsState.error(error)), (
+      rows,
+    ) async {
+      if (rows == 0) {
+        emit(const AccountsState.error('الحساب غير موجود'));
+        return;
+      }
 
-        emit(
-          const AccountsState.success(
-            message: 'تم حذف الحساب بنجاح',
-          ),
-        );
+      emit(const AccountsState.success(message: 'تم حذف الحساب بنجاح'));
 
-        await _reloadAccounts(emit);
-      },
-    );
+      await _reloadAccounts(emit);
+    });
   }
 
   Future<void> _onSetActive(
@@ -286,32 +259,25 @@ class AccountsBloc extends Bloc<AccountsEvent, AccountsState> {
       active: event.active,
     ).run();
 
-    await result.fold(
-      (error) async => emit(AccountsState.error(error)),
-      (rows) async {
-        if (rows == 0) {
-          emit(
-            const AccountsState.error(
-              'الحساب غير موجود',
-            ),
-          );
-          return;
-        }
+    await result.fold((error) async => emit(AccountsState.error(error)), (
+      rows,
+    ) async {
+      if (rows == 0) {
+        emit(const AccountsState.error('الحساب غير موجود'));
+        return;
+      }
 
-        emit(
-          AccountsState.success(
-            message: event.active ? 'تم تفعيل الحساب' : 'تم تعطيل الحساب',
-          ),
-        );
+      emit(
+        AccountsState.success(
+          message: event.active ? 'تم تفعيل الحساب' : 'تم تعطيل الحساب',
+        ),
+      );
 
-        await _reloadAccounts(emit);
-      },
-    );
+      await _reloadAccounts(emit);
+    });
   }
 
-  Future<void> _reloadAccounts(
-    Emitter<AccountsState> emit,
-  ) async {
+  Future<void> _reloadAccounts(Emitter<AccountsState> emit) async {
     final result = await _getAllAccounts().run();
 
     result.fold(

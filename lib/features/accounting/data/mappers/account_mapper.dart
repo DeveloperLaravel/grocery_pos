@@ -1,43 +1,37 @@
-import 'package:drift/drift.dart';
-
-import '../../../../core/database/app_database.dart';
 import '../../domain/entities/account.dart';
+import '../models/account_model.dart';
 
-class AccountMapper {
-  static Account fromDb(AccountDb db) {
-    return Account(
-      id: db.id,
-      code: db.code,
-      name: db.name,
-      nameEn: db.nameEn,
-      description: db.description,
-      accountType: db.accountType,
-      normalBalance: db.normalBalance,
-      parentId: db.parentId,
-      level: db.level,
-      isGroup: db.isGroup,
-      allowPosting: db.allowPosting,
-      isActive: db.isActive,
-      createdAt: db.createdAt,
-      updatedAt: db.updatedAt,
-    );
-  }
-
-  static AccountsCompanion toCompanion(Account entity) {
-    return AccountsCompanion(
-      code: Value(entity.code),
-      name: Value(entity.name),
-      nameEn: Value(entity.nameEn),
-      description: Value(entity.description),
-      accountType: Value(entity.accountType),
-      normalBalance: Value(entity.normalBalance),
-      parentId: Value(entity.parentId),
-      level: Value(entity.level),
-      isGroup: Value(entity.isGroup),
-      allowPosting: Value(entity.allowPosting),
-      isActive: Value(entity.isActive),
-      createdAt: Value(entity.createdAt),
-      updatedAt: Value(entity.updatedAt),
-    );
-  }
+abstract final class AccountMapper {
+  static AccountModel toModel(Account entity) => AccountModel(
+    id: entity.id,
+    code: entity.code,
+    name: entity.name,
+    nameEn: entity.nameEn,
+    description: entity.description,
+    accountType: entity.accountType,
+    normalBalance: entity.normalBalance,
+    parentId: entity.parentId,
+    level: entity.level,
+    isGroup: entity.isGroup,
+    allowPosting: entity.allowPosting,
+    isActive: entity.isActive,
+    createdAt: entity.createdAt,
+    updatedAt: entity.updatedAt,
+  );
+  static Account toEntity(AccountModel model) => Account(
+    id: model.id,
+    code: model.code,
+    name: model.name,
+    nameEn: model.nameEn,
+    description: model.description,
+    accountType: model.accountType,
+    normalBalance: model.normalBalance,
+    parentId: model.parentId,
+    level: model.level,
+    isGroup: model.isGroup,
+    allowPosting: model.allowPosting,
+    isActive: model.isActive,
+    createdAt: model.createdAt,
+    updatedAt: model.updatedAt,
+  );
 }

@@ -10,9 +10,7 @@ class WatchProductImages {
 
   WatchProductImages(this.repository);
 
-  Either<String, Stream<List<ProductImage>>> call(
-    int productId,
-  ) {
+  Either<String, Stream<List<ProductImage>>> call(int productId) {
     if (productId <= 0) {
       return left('رقم المنتج غير صالح');
     }
@@ -22,5 +20,22 @@ class WatchProductImages {
     } catch (e) {
       return left('فشل مراقبة صور المنتج: $e');
     }
+  }
+
+  Stream<String?> primaryPath(int productId) => call(productId).fold(
+    (_) => Stream<String?>.value(null),
+    (images) => images.map(selectPath).distinct(),
+  );
+  static String? selectPath(List<ProductImage> images) {
+    ProductImage? best;
+    for (final image in images) {
+      if (best == null ||
+          (image.isPrimary && !best.isPrimary) ||
+          (image.isPrimary == best.isPrimary &&
+              image.sortOrder < best.sortOrder)) {
+        best = image;
+      }
+    }
+    return best?.imagePath;
   }
 }

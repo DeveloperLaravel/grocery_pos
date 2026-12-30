@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../../../../app/theme/app_colors.dart';
 
 String money(num value) => '${value.toStringAsFixed(3)} د.ل';
 String countText(double number) =>
@@ -7,10 +6,7 @@ String countText(double number) =>
 Duration motion(BuildContext context) => MediaQuery.disableAnimationsOf(context)
     ? Duration.zero
     : const Duration(milliseconds: 180);
-Color brand(BuildContext context) =>
-    Theme.of(context).brightness == Brightness.dark
-    ? AppColors.primaryLight
-    : AppColors.primary;
+Color brand(BuildContext context) => Theme.of(context).colorScheme.primary;
 const dispositions = {
   'inspection': 'للفحص',
   'restock': 'صالح للبيع',
@@ -22,10 +18,6 @@ const statuses = {
   'confirmed': 'مؤكد',
   'cancelled': 'ملغي',
 };
-const primaryAction = ButtonStyle(
-  backgroundColor: WidgetStatePropertyAll(AppColors.primary),
-  foregroundColor: WidgetStatePropertyAll(Colors.white),
-);
 
 class ReturnPanel extends StatelessWidget {
   const ReturnPanel({super.key, required this.child, this.selected = false});
@@ -34,17 +26,17 @@ class ReturnPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = Theme.of(context).colorScheme;
-    return AnimatedContainer(
-      duration: motion(context),
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: selected
-            ? Color.alphaBlend(brand(context).withAlpha(21), c.surface)
-            : c.surface,
+    return Material(
+      animationDuration: motion(context),
+      color: selected
+          ? Color.alphaBlend(c.primary.withAlpha(21), c.surface)
+          : c.surface,
+      shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: selected ? brand(context) : c.outlineVariant),
+        side: BorderSide(color: selected ? c.primary : c.outlineVariant),
       ),
-      child: child,
+      clipBehavior: Clip.antiAlias,
+      child: Padding(padding: const EdgeInsets.all(14), child: child),
     );
   }
 }

@@ -1,3 +1,5 @@
+import 'dart:async';
+import '../widgets/counter/scan_input.dart';
 import '../widgets/counter/review.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -45,6 +47,29 @@ class _CounterViewState extends State<_CounterView> {
   final target = GlobalKey();
   final flights = <OverlayEntry>{};
   bool reviewing = false;
+  int? latest;
+  final basketScroll = ScrollController();
+  late final StreamSubscription<ScanFeedback> feedback;
+  @override
+  void initState() {
+    super.initState();
+    feedback = context.read<CheckoutBloc>().scans.listen((event) {
+      if (!mounted) return;
+      if (event.askQuantity) {
+        if (ModalRoute.of(context)?.isCurrent == true) {
+          add(event.id, null, code: event.code);
+        }
+        return;
+      }
+      setState(() => latest = event.id);
+      unawaited(scanSound());
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && basketScroll.hasClients) basketScroll.jumpTo(0);
+      });
+    });
+  }
+
+  void scan(String code) => context.read<CheckoutBloc>().add(ScanBarcode(code));
 
   @override
   void dispose() {
@@ -52,6 +77,8 @@ class _CounterViewState extends State<_CounterView> {
       entry.remove();
       entry.dispose();
     }
+    feedback.cancel();
+    basketScroll.dispose();
     tender.dispose();
     discount.dispose();
     tax.dispose();
@@ -61,10 +88,10 @@ class _CounterViewState extends State<_CounterView> {
   void send(CheckoutEvent event) => context.read<CheckoutBloc>().add(event);
   void change(int id, num delta) => send(CheckoutEvent.change(id, delta));
 
-  Future<void> add(int id, BuildContext? origin) async {
+  Future<void> add(int id, BuildContext? origin, {String? code}) async {
     final draft = context.read<CheckoutBloc>().state.draft;
     if (draft == null) return;
-    if (draft.packs[id]?.decimal == true) {
+    if (draft.requiresQuantity(id)) {
       final value = await showDialog<double>(
         context: context,
         builder: (dialog) {
@@ -81,13 +108,8 @@ class _CounterViewState extends State<_CounterView> {
                   decimal: true,
                 ),
                 validator: (s) {
-                  amount = double.tryParse(s ?? '');
-                  return amount != null &&
-                          amount!.isFinite &&
-                          amount! > 0 &&
-                          amount! <= draft.available(id)
-                      ? null
-                      : 'راجع الكمية المتاحة';
+                  amount = draft.checkedQuantity(id, s ?? '');
+                  return amount != null ? null : 'راجع الكمية المتاحة';
                 },
               ),
             ),
@@ -108,7 +130,13 @@ class _CounterViewState extends State<_CounterView> {
           );
         },
       );
-      if (mounted && value != null) change(id, value);
+      if (mounted && value != null) {
+        if (code == null) {
+          change(id, value);
+        } else {
+          context.read<CheckoutBloc>().add(ScanBarcode(code, quantity: value));
+        }
+      }
       return;
     }
     change(id, 1);
@@ -173,6 +201,7 @@ class _CounterViewState extends State<_CounterView> {
       return;
     }
     if (draft == null) return;
+    if (!draft.basket.containsKey(latest)) latest = null;
     if (state.error != null) {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
@@ -210,229 +239,302 @@ class _CounterViewState extends State<_CounterView> {
       ),
       BlocListener<CheckoutBloc, CheckoutState>(listener: onState),
     ],
-    child: BlocBuilder<CheckoutBloc, CheckoutState>(
-      builder: (context, state) {
-        final draft = state.draft;
-        if (draft == null) {
-          return Scaffold(
-            appBar: AppBar(title: const Text('بيع جديد')),
-            body: Center(
-              child: state.error == null
-                  ? const CircularProgressIndicator()
-                  : Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(state.error!),
-                        FilledButton(
-                          onPressed: () =>
-                              send(CheckoutEvent.load(widget.shiftId)),
-                          child: const Text('إعادة المحاولة'),
+    child: LayoutBuilder(
+      builder: (context, limits) {
+        final width = limits.maxWidth;
+        return BlocBuilder<CheckoutBloc, CheckoutState>(
+          builder: (context, state) {
+            final draft = state.draft;
+            if (draft == null) {
+              return Scaffold(
+                appBar: AppBar(title: const Text('بيع جديد')),
+                body: Center(
+                  child: state.error == null
+                      ? const CircularProgressIndicator()
+                      : Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(state.error!),
+                            FilledButton(
+                              onPressed: () =>
+                                  send(CheckoutEvent.load(widget.shiftId)),
+                              child: const Text('إعادة المحاولة'),
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
-            ),
-          );
-        }
-        final busy = state.busy || state.saleId != null;
-        final colors = Theme.of(context).colorScheme;
-        final settings = AppSettingsScope.of(context);
-        final catalog = context.watch<CounterCatalogCubit>().state;
-        final visuals = catalog.visuals;
-        final count = draft.itemCount;
-        final wide = MediaQuery.sizeOf(context).width >= 900;
-        final cart = BasketLines(
-          draft: draft,
-          visuals: visuals,
-          change: change,
-          showPhotos: settings.counterPhotos,
-        );
-        final payment = CounterPayment(
-          draft: draft,
-          tender: tender,
-          discount: discount,
-          tax: tax,
-          pay: pay,
-          select: (id) => select(id),
-          onTender: (s) => send(CheckoutEvent.amounts(tender: s)),
-          onTax: (s) => send(CheckoutEvent.amounts(tax: s)),
-          onDiscount: (s) => send(CheckoutEvent.amounts(discount: s)),
-          addBuyer: () async {
-            final id = await editCustomer(context);
-            if (mounted && id != null) select(id, refresh: true);
-          },
-        );
-        final grid = CounterGrid(
-          draft: draft,
-          visuals: visuals,
-          add: add,
-          showPhotos: settings.counterPhotos,
-          compact: settings.compactMode,
-        );
-        final checkout = FilledButton.icon(
-          style: FilledButton.styleFrom(minimumSize: const Size(0, 54)),
-          onPressed: busy || draft.issue != null ? null : () => review(draft),
-          icon: const Icon(Icons.print_outlined),
-          label: Text(
-            busy
-                ? 'جارٍ الحفظ…'
-                : draft.needsReview
-                ? 'مراجعة البيع والطباعة'
-                : 'اعتماد البيع والطباعة',
-          ),
-        );
-        final title = Text(
-          'السلة • $count',
-          key: target,
-          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 17),
-        );
-        final mobileReview = !wide && reviewing;
-        return Directionality(
-          textDirection: TextDirection.rtl,
-          child: PopScope(
-            canPop: !busy && !mobileReview,
-            onPopInvokedWithResult: (popped, result) {
-              if (!popped && mounted && mobileReview && !busy) {
-                setState(() => reviewing = false);
-              }
-            },
-            child: Scaffold(
-              appBar: AppBar(
-                backgroundColor: colors.primary,
-                foregroundColor: colors.onPrimary,
-                actions: [
-                  if (catalog.failed)
-                    IconButton(
-                      tooltip: 'إعادة تحميل صور المنتجات والتصنيفات',
-                      icon: const Icon(Icons.refresh),
-                      onPressed: () => context
-                          .read<CounterCatalogCubit>()
-                          .start(draft.products.keys),
-                    ),
-                ],
-                leading: mobileReview
-                    ? BackButton(
-                        onPressed: busy
-                            ? null
-                            : () => setState(() => reviewing = false),
-                      )
-                    : null,
-                title: Text(
-                  '${mobileReview ? "مراجعة البيع" : "نقطة البيع"} • ${draft.session.name}',
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(color: colors.onPrimary),
                 ),
+              );
+            }
+            final busy = state.busy || state.saleId != null;
+            final colors = Theme.of(context).colorScheme;
+            final settings = AppSettingsScope.of(context);
+            final catalog = context.watch<CounterCatalogCubit>().state;
+            final visuals = catalog.visuals;
+            final count = draft.itemCount;
+            final wide = width >= 840;
+            final counts = [
+              'الأصناف ${draft.productCount}',
+              'القطع ${draft.pieceCount}',
+              for (final e in draft.weightedTotals.entries)
+                '${counterQuantity(e.value)} ${e.key}',
+            ].join('  •  ');
+            final cart = BasketLines(
+              latest: latest,
+              draft: draft,
+              visuals: visuals,
+              change: change,
+              showPhotos: settings.counterPhotos,
+            );
+            final payment = CounterPayment(
+              draft: draft,
+              tender: tender,
+              discount: discount,
+              tax: tax,
+              pay: pay,
+              select: (id) => select(id),
+              onTender: (s) => send(CheckoutEvent.amounts(tender: s)),
+              onTax: (s) => send(CheckoutEvent.amounts(tax: s)),
+              onDiscount: (s) => send(CheckoutEvent.amounts(discount: s)),
+              addBuyer: () async {
+                final id = await editCustomer(context);
+                if (mounted && id != null) select(id, refresh: true);
+              },
+            );
+            final grid = CounterGrid(
+              draft: draft,
+              visuals: visuals,
+              add: add,
+              onScan: scan,
+              showPhotos: settings.counterPhotos,
+              compact: settings.compactMode,
+            );
+            final checkout = FilledButton.icon(
+              style: FilledButton.styleFrom(minimumSize: const Size(0, 54)),
+              onPressed: busy || draft.issue != null
+                  ? null
+                  : () => review(draft),
+              icon: const Icon(Icons.print_outlined),
+              label: Text(
+                busy
+                    ? 'جارٍ الحفظ…'
+                    : draft.needsReview
+                    ? 'مراجعة البيع والطباعة'
+                    : 'اعتماد البيع والطباعة',
               ),
-              body: SafeArea(
-                child: AbsorbPointer(
-                  absorbing: busy,
-                  child: Padding(
-                    padding: EdgeInsets.all(wide ? 16 : 10),
-                    child: wide
-                        ? Row(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              Expanded(
-                                flex: 3,
-                                child: Column(
+            );
+            final title = Text(
+              'السلة  •  $counts',
+              key: target,
+              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 17),
+            );
+            final mobileReview = !wide && reviewing;
+            return ScanInput(
+              enabled: !busy && draft.autoSearchBarcode,
+              onScan: scan,
+              child: Directionality(
+                textDirection: TextDirection.rtl,
+                child: PopScope(
+                  canPop: !busy && !mobileReview,
+                  onPopInvokedWithResult: (popped, result) {
+                    if (!popped && mounted && mobileReview && !busy) {
+                      setState(() => reviewing = false);
+                    }
+                  },
+                  child: Scaffold(
+                    appBar: AppBar(
+                      backgroundColor: colors.primary,
+                      foregroundColor: colors.onPrimary,
+                      actions: [
+                        if (catalog.failed)
+                          IconButton(
+                            tooltip: 'إعادة تحميل صور المنتجات والتصنيفات',
+                            icon: const Icon(Icons.refresh),
+                            onPressed: () => context
+                                .read<CounterCatalogCubit>()
+                                .start(draft.products.keys),
+                          ),
+                      ],
+                      leading: mobileReview
+                          ? BackButton(
+                              onPressed: busy
+                                  ? null
+                                  : () => setState(() => reviewing = false),
+                            )
+                          : null,
+                      title: Text(
+                        '${mobileReview ? "مراجعة البيع" : "نقطة البيع"} • ${draft.session.name}',
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(color: colors.onPrimary),
+                      ),
+                    ),
+                    body: SafeArea(
+                      child: AbsorbPointer(
+                        absorbing: busy,
+                        child: Padding(
+                          padding: EdgeInsets.all(wide ? 16 : 10),
+                          child: wide
+                              ? Row(
                                   crossAxisAlignment:
                                       CrossAxisAlignment.stretch,
                                   children: [
-                                    Expanded(flex: 3, child: grid),
-                                    const SizedBox(height: 10),
+                                    Expanded(
+                                      flex: 3,
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.stretch,
+                                        children: [
+                                          Expanded(flex: 9, child: grid),
+                                          const SizedBox(height: 10),
+                                          Expanded(
+                                            flex: 11,
+                                            child: Card(
+                                              child: Padding(
+                                                padding: const EdgeInsets.all(
+                                                  10,
+                                                ),
+                                                child: Column(
+                                                  crossAxisAlignment:
+                                                      CrossAxisAlignment
+                                                          .stretch,
+                                                  children: [
+                                                    SingleChildScrollView(
+                                                      scrollDirection:
+                                                          Axis.horizontal,
+                                                      child: title,
+                                                    ),
+                                                    Expanded(
+                                                      child: ListView(
+                                                        controller:
+                                                            basketScroll,
+                                                        children: [cart],
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    const SizedBox(width: 12),
                                     Expanded(
                                       flex: 2,
                                       child: Card(
-                                        child: ListView(
-                                          padding: const EdgeInsets.all(12),
-                                          children: [title, cart],
+                                        child: Padding(
+                                          padding: const EdgeInsets.all(14),
+                                          child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.stretch,
+                                            children: [
+                                              Expanded(
+                                                child: ListView(
+                                                  padding:
+                                                      const EdgeInsets.only(
+                                                        top: 10,
+                                                      ),
+                                                  children: [payment],
+                                                ),
+                                              ),
+                                              const SizedBox(height: 8),
+                                              checkout,
+                                            ],
+                                          ),
                                         ),
                                       ),
                                     ),
                                   ],
-                                ),
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                flex: 2,
-                                child: Card(
-                                  child: Padding(
-                                    padding: const EdgeInsets.all(14),
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.stretch,
-                                      children: [
-                                        Expanded(
-                                          child: ListView(
+                                )
+                              : Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: [
+                                    Expanded(
+                                      child: IndexedStack(
+                                        index: reviewing ? 1 : 0,
+                                        children: [
+                                          grid,
+                                          ListView(
+                                            controller: basketScroll,
                                             padding: const EdgeInsets.only(
-                                              top: 10,
+                                              top: 8,
                                             ),
-                                            children: [payment],
+                                            children: [
+                                              Text(
+                                                'السلة  •  $counts',
+                                                style: Theme.of(
+                                                  context,
+                                                ).textTheme.titleMedium,
+                                              ),
+                                              cart,
+                                              const Divider(),
+                                              const SizedBox(height: 12),
+                                              payment,
+                                            ],
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    const SizedBox(height: 8),
+                                    if (!reviewing &&
+                                        latest != null &&
+                                        draft.basket.containsKey(latest))
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 12,
+                                          vertical: 8,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: colors.primaryContainer,
+                                          borderRadius: BorderRadius.circular(
+                                            12,
                                           ),
                                         ),
-                                        const SizedBox(height: 8),
-                                        checkout,
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          )
-                        : Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              Expanded(
-                                child: IndexedStack(
-                                  index: reviewing ? 1 : 0,
-                                  children: [
-                                    grid,
-                                    ListView(
-                                      padding: const EdgeInsets.only(top: 8),
-                                      children: [
-                                        Text(
-                                          'السلة • $count',
-                                          style: Theme.of(
-                                            context,
-                                          ).textTheme.titleMedium,
+                                        child: Text(
+                                          'آخر مسح • ${draft.products[latest]!.name} × ${counterQuantity(draft.basket[latest]!)}  •  ${moneyText(draft.lineTotal(latest!))} د.ل',
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(
+                                            color: colors.onPrimaryContainer,
+                                            fontWeight: FontWeight.bold,
+                                          ),
                                         ),
-                                        cart,
-                                        const Divider(),
-                                        const SizedBox(height: 12),
-                                        payment,
-                                      ],
-                                    ),
+                                      ),
+                                    if (reviewing)
+                                      checkout
+                                    else
+                                      FilledButton.icon(
+                                        key: target,
+                                        icon: const Icon(
+                                          Icons.shopping_cart_outlined,
+                                        ),
+                                        style: FilledButton.styleFrom(
+                                          minimumSize: const Size(0, 54),
+                                        ),
+                                        onPressed: count == 0
+                                            ? null
+                                            : () {
+                                                FocusScope.of(
+                                                  context,
+                                                ).unfocus();
+                                                setState(
+                                                  () => reviewing = true,
+                                                );
+                                              },
+                                        label: Text(
+                                          '$counts  •  ${moneyText(draft.total)} د.ل',
+                                        ),
+                                      ),
                                   ],
                                 ),
-                              ),
-                              const SizedBox(height: 8),
-                              if (reviewing)
-                                checkout
-                              else
-                                FilledButton.icon(
-                                  key: target,
-                                  icon: const Icon(
-                                    Icons.shopping_cart_outlined,
-                                  ),
-                                  style: FilledButton.styleFrom(
-                                    minimumSize: const Size(0, 54),
-                                  ),
-                                  onPressed: count == 0
-                                      ? null
-                                      : () {
-                                          FocusScope.of(context).unfocus();
-                                          setState(() => reviewing = true);
-                                        },
-                                  label: Text(
-                                    'السلة ($count)   •   ${moneyText(draft.total)} د.ل',
-                                  ),
-                                ),
-                            ],
-                          ),
+                        ),
+                      ),
+                    ),
                   ),
                 ),
               ),
-            ),
-          ),
+            );
+          },
         );
       },
     ),

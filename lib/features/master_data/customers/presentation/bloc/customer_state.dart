@@ -1,3 +1,4 @@
+import '../../domain/usecases/customer_counts.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import '../../domain/entities/customer.dart';
@@ -16,4 +17,8 @@ abstract class CustomerState with _$CustomerState {
     String? errorMessage,
     String? successMessage,
   }) = _CustomerState;
+}
+
+extension CustomerListViewState on CustomerState {
+  CustomerCounts get counts => countCustomers(customers);
 }

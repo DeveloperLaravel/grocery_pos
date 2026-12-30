@@ -23,3 +23,8 @@ abstract class ReturnItemsState with _$ReturnItemsState {
     String? successMessage,
   }) = _ReturnItemsState;
 }
+
+extension ReturnRows on ReturnItemsState {
+  List<ReturnItemEntity> forReturn(int id) =>
+      items.where((row) => row.returnId == id).toList();
+}

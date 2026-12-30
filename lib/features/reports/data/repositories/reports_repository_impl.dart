@@ -4,11 +4,8 @@ import '../../domain/repositories/reports_repository.dart';
 import '../datasources/reports_local_datasource.dart';
 import '../mappers/reports_mapper.dart';
 import '../../domain/entities/sales_report.dart';
-import '../models/sales_report_model.dart';
 import '../../domain/entities/daily_sales_report_entity.dart';
-import '../models/daily_sales_report_model.dart';
 import '../../domain/entities/top_product_report_entity.dart';
-import '../models/top_product_report_model.dart';
 
 @LazySingleton(as: ReportsRepository)
 class ReportsRepositoryImpl implements ReportsRepository {
@@ -24,7 +21,7 @@ class ReportsRepositoryImpl implements ReportsRepository {
       startDate: startDate,
       endDate: endDate,
     );
-    return SalesReportModel.fromMap(rows).toEntity();
+    return rows.toEntity();
   }, (_, _) => 'تعذر تحميل التقرير للفترة المحددة');
 
   @override
@@ -36,9 +33,7 @@ class ReportsRepositoryImpl implements ReportsRepository {
       startDate: startDate,
       endDate: endDate,
     );
-    return rows
-        .map((row) => DailySalesReportModel.fromMap(row).toEntity())
-        .toList(growable: false);
+    return rows.map((row) => row.toEntity()).toList(growable: false);
   }, (_, _) => 'تعذر تحميل التقرير للفترة المحددة');
 
   @override
@@ -52,8 +47,6 @@ class ReportsRepositoryImpl implements ReportsRepository {
       endDate: endDate,
       limit: limit,
     );
-    return rows
-        .map((row) => TopProductReportModel.fromMap(row).toEntity())
-        .toList(growable: false);
+    return rows.map((row) => row.toEntity()).toList(growable: false);
   }, (_, _) => 'تعذر تحميل التقرير للفترة المحددة');
 }

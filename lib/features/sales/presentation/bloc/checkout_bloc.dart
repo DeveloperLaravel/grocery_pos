@@ -1,18 +1,29 @@
+import 'dart:async';
 import 'package:injectable/injectable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../domain/usecases/counter_checkout.dart';
 import 'checkout_models.dart';
 
+typedef ScanFeedback = ({int id, String code, bool askQuantity});
+
 @injectable
-class CheckoutBloc extends Bloc<CheckoutEvent, CheckoutState> {
+class CheckoutBloc extends Bloc<CounterAction, CheckoutState> {
   final CounterCheckout checkout;
   CheckoutBloc(this.checkout) : super(const CheckoutState()) {
-    on<CheckoutEvent>(
+    on<CounterAction>(
       _handle,
       transformer: (events, mapper) => events.asyncExpand(mapper),
     );
   }
-  Future<void> _handle(CheckoutEvent event, Emitter<CheckoutState> emit) async {
+  final _feedback = StreamController<ScanFeedback>.broadcast();
+  Stream<ScanFeedback> get scans => _feedback.stream;
+  @override
+  Future<void> close() async {
+    await super.close();
+    await _feedback.close();
+  }
+
+  Future<void> _handle(CounterAction event, Emitter<CheckoutState> emit) async {
     if (state.saleId != null) return;
     try {
       final draft = state.draft;
@@ -23,6 +34,22 @@ class CheckoutBloc extends Bloc<CheckoutEvent, CheckoutState> {
       }
       if (draft == null) return;
       switch (event) {
+        case ScanBarcode(:final code, :final quantity):
+          final key = checkout.resolveBarcode(draft, code);
+          if (draft.requiresQuantity(key) && quantity == null) {
+            _feedback.add((id: key, code: code, askQuantity: true));
+            return;
+          }
+          if (quantity != null &&
+              (!quantity.isFinite ||
+                  quantity <= 0 ||
+                  !draft.requiresQuantity(key))) {
+            throw StateError('راجع كمية الصنف');
+          }
+          final next = draft.change(key, quantity ?? 1);
+          emit(CheckoutState(draft: next));
+          _feedback.add((id: key, code: code, askQuantity: false));
+          return;
         case ChangeQuantity(:final id, :final delta):
           emit(CheckoutState(draft: draft.change(id, delta)));
         case ChangeAmounts(:final tender, :final discount, :final tax):

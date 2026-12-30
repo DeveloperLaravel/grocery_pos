@@ -1,41 +1,33 @@
-import 'package:drift/drift.dart';
-
-import '../../../../core/database/app_database.dart';
 import '../../domain/entities/journal_entry_line.dart';
+import '../models/journal_entry_line_model.dart';
 
-class JournalEntryLineMapper {
-  static JournalEntryLine fromDb(
-    JournalEntryLineDb db,
-  ) {
-    return JournalEntryLine(
-      id: db.id,
-      journalEntryId: db.journalEntryId,
-      accountId: db.accountId,
-      lineNumber: db.lineNumber,
-      description: db.description,
-      debitAmount: db.debitAmount,
-      creditAmount: db.creditAmount,
-      partyType: db.partyType,
-      partyId: db.partyId,
-      costCenterId: db.costCenterId,
-      createdAt: db.createdAt,
-    );
-  }
-
-  static JournalEntryLinesCompanion toCompanion(
-    JournalEntryLine entity,
-  ) {
-    return JournalEntryLinesCompanion(
-      journalEntryId: Value(entity.journalEntryId),
-      accountId: Value(entity.accountId),
-      lineNumber: Value(entity.lineNumber),
-      description: Value(entity.description),
-      debitAmount: Value(entity.debitAmount),
-      creditAmount: Value(entity.creditAmount),
-      partyType: Value(entity.partyType),
-      partyId: Value(entity.partyId),
-      costCenterId: Value(entity.costCenterId),
-      createdAt: Value(entity.createdAt),
-    );
-  }
+abstract final class JournalEntryLineMapper {
+  static JournalEntryLineModel toModel(JournalEntryLine entity) =>
+      JournalEntryLineModel(
+        id: entity.id,
+        journalEntryId: entity.journalEntryId,
+        accountId: entity.accountId,
+        lineNumber: entity.lineNumber,
+        description: entity.description,
+        debitAmount: entity.debitAmount,
+        creditAmount: entity.creditAmount,
+        partyType: entity.partyType,
+        partyId: entity.partyId,
+        costCenterId: entity.costCenterId,
+        createdAt: entity.createdAt,
+      );
+  static JournalEntryLine toEntity(JournalEntryLineModel model) =>
+      JournalEntryLine(
+        id: model.id,
+        journalEntryId: model.journalEntryId,
+        accountId: model.accountId,
+        lineNumber: model.lineNumber,
+        description: model.description,
+        debitAmount: model.debitAmount,
+        creditAmount: model.creditAmount,
+        partyType: model.partyType,
+        partyId: model.partyId,
+        costCenterId: model.costCenterId,
+        createdAt: model.createdAt,
+      );
 }

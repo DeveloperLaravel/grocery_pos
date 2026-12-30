@@ -2,9 +2,9 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:grocery_pos/app/di/injection.dart';
-import 'package:grocery_pos/core/database/daos/master_data/products/product_images_dao.dart';
+import '../../product_images/domain/usecases/watch_product_images.dart';
 
-class ProductImage extends StatelessWidget {
+class ProductImage extends StatefulWidget {
   final int productId;
   final Widget fallback;
 
@@ -15,13 +15,38 @@ class ProductImage extends StatelessWidget {
   });
 
   @override
+  State<ProductImage> createState() => _ProductImageState();
+}
+
+class _ProductImageState extends State<ProductImage> {
+  late Stream<String?> _paths;
+  @override
+  void initState() {
+    super.initState();
+    _bind();
+  }
+
+  void _bind() {
+    _paths = getIt<WatchProductImages>().primaryPath(widget.productId);
+  }
+
+  @override
+  void didUpdateWidget(ProductImage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.productId != widget.productId) {
+      _bind();
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return FutureBuilder<String?>(
-      future: getIt<ProductImagesDao>().getPrimaryImagePath(productId),
+    return StreamBuilder<String?>(
+      key: ValueKey(widget.productId),
+      stream: _paths,
       builder: (context, snapshot) {
         final path = snapshot.data?.trim();
         if (path == null || path.isEmpty) {
-          return Center(child: fallback);
+          return Center(child: widget.fallback);
         }
 
         final isNetwork =
@@ -30,7 +55,7 @@ class ProductImage extends StatelessWidget {
         return Image(
           image: isNetwork ? NetworkImage(path) : FileImage(File(path)),
           fit: BoxFit.cover,
-          errorBuilder: (_, _, _) => Center(child: fallback),
+          errorBuilder: (_, _, _) => Center(child: widget.fallback),
         );
       },
     );

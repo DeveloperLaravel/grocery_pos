@@ -1,3 +1,4 @@
+import '../../domain/usecases/prepare_pos_settings.dart';
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -60,6 +61,37 @@ class PosSettingsBloc extends Bloc<PosSettingsEvent, PosSettingsState> {
   // ============================================================
   // Load Settings
   // ============================================================
+
+  void submit({
+    required PosSetting draft,
+    required int terminalId,
+    required int storeId,
+    required String discount,
+    required String currency,
+    required String symbol,
+  }) {
+    if (state.isSaving ||
+        state.isUpdating ||
+        state.isLoading ||
+        !state.isWatching ||
+        state.terminalId != terminalId) {
+      return;
+    }
+    final value = PreparePosSettings.fromForm(
+      draft: draft,
+      saved: state.settings,
+      terminalId: terminalId,
+      storeId: storeId,
+      discount: discount,
+      currency: currency,
+      symbol: symbol,
+    );
+    add(
+      state.settings == null
+          ? PosSettingsEvent.save(settings: value)
+          : PosSettingsEvent.update(settings: value),
+    );
+  }
 
   Future<void> _onLoad(
     LoadPosSettings event,
@@ -180,6 +212,9 @@ class PosSettingsBloc extends Bloc<PosSettingsEvent, PosSettingsState> {
     SavePosSettingsRequested event,
     Emitter<PosSettingsState> emit,
   ) async {
+    if (state.isSaving || state.isUpdating || state.isLoading) {
+      return;
+    }
     emit(
       state.copyWith(isSaving: true, errorMessage: null, successMessage: null),
     );
@@ -211,6 +246,9 @@ class PosSettingsBloc extends Bloc<PosSettingsEvent, PosSettingsState> {
     UpdatePosSettingsRequested event,
     Emitter<PosSettingsState> emit,
   ) async {
+    if (state.isSaving || state.isUpdating || state.isLoading) {
+      return;
+    }
     emit(
       state.copyWith(
         isUpdating: true,

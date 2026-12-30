@@ -1,7 +1,4 @@
-// ignore: implementation_imports
-import 'package:fpdart/src/task_either.dart';
-// ignore: implementation_imports
-import 'package:fpdart/src/unit.dart';
+import 'package:fpdart/fpdart.dart';
 import 'package:grocery_pos/core/error/failure.dart';
 import 'package:grocery_pos/features/backup/domain/entities/backup_file.dart';
 import 'package:injectable/injectable.dart';
@@ -11,14 +8,15 @@ import '../repositories/backup_repository.dart';
 class ConnectGoogleDrive {
   final BackupRepository repository;
   ConnectGoogleDrive(this.repository);
-  TaskEither<Failure, Unit> call() => repository.connect();
+  TaskEither<Failure, Unit> call({
+    void Function(void Function()? cancel)? onWaiting,
+  }) => repository.connect(onWaiting: onWaiting);
 }
 
 @injectable
 class DisconnectGoogleDrive {
   final BackupRepository repository;
   DisconnectGoogleDrive(this.repository);
-  // ignore: always_declare_return_types
   TaskEither<Failure, Unit> call() => repository.disconnect();
 }
 
@@ -26,7 +24,6 @@ class DisconnectGoogleDrive {
 class IsGoogleDriveConnected {
   final BackupRepository repository;
   IsGoogleDriveConnected(this.repository);
-  // ignore: always_declare_return_types
   TaskEither<Failure, bool> call() => repository.isConnected();
 }
 

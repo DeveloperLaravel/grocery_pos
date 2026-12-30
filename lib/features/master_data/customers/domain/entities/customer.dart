@@ -141,3 +141,8 @@ class Customer {
     required this.updatedAt,
   });
 }
+
+extension CustomerBalance on Customer {
+  int get balanceMillimes => (currentBalance * 1000).round();
+  bool get hasDebt => balanceMillimes > 0;
+}

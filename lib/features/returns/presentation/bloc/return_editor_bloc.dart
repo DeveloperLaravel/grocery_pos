@@ -1,3 +1,4 @@
+import '../../domain/usecases/return_line_input.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:injectable/injectable.dart';
@@ -60,10 +61,7 @@ class ReturnEditorBloc extends Bloc<ReturnEditorEvent, ReturnEditorState> {
       _change(emit, {
         if (event.select)
           for (final l in plan.lines)
-            l.id: (
-              quantity: l.available,
-              disposition: state.choices[l.id]?.disposition ?? 'inspection',
-            ),
+            l.id: l.selectQuantity(l.available, state.choices[l.id]),
       });
     });
     on<_Change>((event, emit) {
@@ -104,4 +102,10 @@ class ReturnEditorBloc extends Bloc<ReturnEditorEvent, ReturnEditorState> {
       emit(state.copyWith(error: 'راجع دقة الكمية'));
     }
   }
+}
+
+extension ReturnDraftDisplay on ReturnEditorState {
+  ({int total, int offset, int refund})? get totals => plan?.summary(choices);
+  bool get canSave =>
+      !busy && saved == null && choices.isNotEmpty && (totals?.total ?? 0) > 0;
 }

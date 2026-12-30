@@ -1,15 +1,13 @@
-import '../../../../core/database/app_database.dart';
+import '../models/journal_entry_line_model.dart';
 
 abstract class JournalEntryLineLocalDataSource {
-  Future<int> insertLine(JournalEntryLinesCompanion line);
+  Future<int> insertLine(JournalEntryLineModel line);
 
-  Future<void> insertLines(
-    List<JournalEntryLinesCompanion> lines,
-  );
+  Future<void> insertLines(List<JournalEntryLineModel> lines);
 
-  Future<List<JournalEntryLineDb>> getLinesByEntry(int entryId);
+  Future<List<JournalEntryLineModel>> getLinesByEntry(int entryId);
 
-  Stream<List<JournalEntryLineDb>> watchLinesByEntry(int entryId);
+  Stream<List<JournalEntryLineModel>> watchLinesByEntry(int entryId);
 
   Future<int> deleteLinesByEntry(int entryId);
 

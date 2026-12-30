@@ -1,16 +1,20 @@
+import '../models/daily_sales_report_model.dart';
+import '../models/top_product_report_model.dart';
+import '../models/sales_report_model.dart';
+
 abstract class ReportsLocalDataSource {
-  Future<Map<String, dynamic>> getSalesReport({
+  Future<SalesReportModel> getSalesReport({
     required DateTime startDate,
     required DateTime endDate,
   });
 
-  Future<List<Map<String, dynamic>>> getTopProducts({
+  Future<List<TopProductReportModel>> getTopProducts({
     required DateTime startDate,
     required DateTime endDate,
     required int limit,
   });
 
-  Future<List<Map<String, dynamic>>> getDailySales({
+  Future<List<DailySalesReportModel>> getDailySales({
     required DateTime startDate,
     required DateTime endDate,
   });

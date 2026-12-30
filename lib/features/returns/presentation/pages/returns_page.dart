@@ -1,3 +1,5 @@
+import '../../domain/usecases/refund_input.dart';
+import '../../domain/usecases/return_review.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart' show DateFormat;
@@ -62,16 +64,9 @@ class _ReturnsViewState extends State<_ReturnsView> {
           }
         },
         builder: (ctx, s) {
-          final busy = s.isDeleting || s.isSaving || s.isProcessing;
-          final q = search.text.trim().toLowerCase();
-          final rows = s.returns
-              .where(
-                (r) =>
-                    (status == 'all' || status == r.status) &&
-                    (r.returnNumber.toLowerCase().contains(q) ||
-                        r.saleId.toString() == q),
-              )
-              .toList();
+          final busy = s.busy;
+          final q = search.text.trim();
+          final rows = s.visible(q, status);
           return Align(
             alignment: Alignment.topCenter,
             child: ConstrainedBox(
@@ -107,7 +102,6 @@ class _ReturnsViewState extends State<_ReturnsView> {
                                     icon: const Icon(Icons.refresh),
                                   ),
                                   FilledButton.icon(
-                                    style: primaryAction,
                                     onPressed: busy ? null : _create,
                                     icon: const Icon(Icons.add),
                                     label: const Text('مرتجع جديد'),
@@ -208,17 +202,16 @@ class _ReturnsViewState extends State<_ReturnsView> {
                                       Text(
                                         statuses[r.status] ?? r.status,
                                         style: TextStyle(
-                                          color: r.status == 'confirmed'
+                                          color: r.isConfirmed
                                               ? brand(ctx)
-                                              : r.status == 'cancelled'
+                                              : r.isCancelled
                                               ? Theme.of(ctx).colorScheme.error
                                               : null,
                                           fontWeight: FontWeight.bold,
                                         ),
                                       ),
                                       Text(money(r.totalAmount)),
-                                      if (r.status == 'confirmed' &&
-                                          r.remainingRefundAmount > 0)
+                                      if (r.canRefund)
                                         Text(
                                           'للزبون ${money(r.remainingRefundAmount)}',
                                         ),
@@ -290,10 +283,7 @@ class _ReturnsViewState extends State<_ReturnsView> {
   }
 
   Future<void> _recordPayment(ReturnEntity item) async {
-    var amount = item.remainingRefundAmount.toStringAsFixed(3);
-    var method = 'cash';
-    var key = 'REF-${item.id}-${DateTime.now().microsecondsSinceEpoch}';
-    var shift = '';
+    final input = RefundInput(item);
     final form = GlobalKey<FormState>();
     final ok = await showDialog<bool>(
       context: context,
@@ -310,28 +300,18 @@ class _ReturnsViewState extends State<_ReturnsView> {
                     'التسجيل محلي فقط ولا يحوّل أموالاً إلى البطاقة أو البنك.',
                   ),
                   TextFormField(
-                    initialValue: amount,
+                    initialValue: input.amount,
                     decoration: const InputDecoration(
                       labelText: 'المبلغ بالدينار',
                     ),
                     keyboardType: const TextInputType.numberWithOptions(
                       decimal: true,
                     ),
-                    onChanged: (value) => amount = value.trim(),
-                    validator: (_) {
-                      final value = double.tryParse(amount);
-                      return value == null ||
-                              !value.isFinite ||
-                              value <= 0 ||
-                              value > item.remainingRefundAmount + 0.000001 ||
-                              (value * 1000 - (value * 1000).round()).abs() >
-                                  0.000001
-                          ? 'راجع المبلغ حتى ثلاث منازل'
-                          : null;
-                    },
+                    onChanged: (value) => input.amount = value.trim(),
+                    validator: (_) => input.amountError,
                   ),
                   DropdownButton<String>(
-                    value: method,
+                    value: input.method,
                     isExpanded: true,
                     items: const [
                       DropdownMenuItem(value: 'cash', child: Text('نقدي')),
@@ -342,27 +322,26 @@ class _ReturnsViewState extends State<_ReturnsView> {
                       ),
                     ],
                     onChanged: (value) =>
-                        refresh(() => method = value ?? method),
+                        refresh(() => input.method = value ?? input.method),
                   ),
                   TextFormField(
-                    initialValue: key,
+                    initialValue: input.key,
                     decoration: const InputDecoration(
                       labelText: 'مرجع عملية الاسترداد الفريد',
                     ),
                     maxLength: 100,
-                    onChanged: (value) => key = value.trim(),
-                    validator: (_) => key.isEmpty ? 'أدخل مرجع العملية' : null,
+                    onChanged: (value) => input.key = value.trim(),
+                    validator: (_) => input.keyError,
                   ),
-                  if (method == 'cash')
+                  if (input.needsShift)
                     TextFormField(
-                      initialValue: shift,
+                      initialValue: input.shift,
                       keyboardType: TextInputType.number,
                       decoration: const InputDecoration(
                         labelText: 'معرّف الوردية المفتوحة',
                       ),
-                      onChanged: (value) => shift = value.trim(),
-                      validator: (_) =>
-                          (int.tryParse(shift) ?? 0) < 1 ? 'حدد الوردية' : null,
+                      onChanged: (value) => input.shift = value.trim(),
+                      validator: (_) => input.shiftError,
                     ),
                 ],
               ),
@@ -389,11 +368,11 @@ class _ReturnsViewState extends State<_ReturnsView> {
     context.read<ReturnsBloc>().add(
       ReturnsEvent.recordRefund(
         returnId: item.id,
-        amount: double.parse(amount),
-        method: method,
-        operationKey: key,
-        shiftId: method == 'cash' ? int.parse(shift) : null,
-        expectedRefundedMillimes: (item.refundedAmount * 1000).round(),
+        amount: input.value,
+        method: input.method,
+        operationKey: input.key,
+        shiftId: input.shiftId,
+        expectedRefundedMillimes: item.refundedMillimes,
       ),
     );
   }
@@ -407,7 +386,7 @@ class _ReturnsViewState extends State<_ReturnsView> {
         title: const Text('معرّف الموظف المنفّذ'),
         content: TextField(
           keyboardType: TextInputType.number,
-          onChanged: (text) => id = int.tryParse(text.trim()),
+          onChanged: (text) => id = RefundInput.positiveId(text),
         ),
         actions: [
           TextButton(
@@ -416,7 +395,7 @@ class _ReturnsViewState extends State<_ReturnsView> {
           ),
           FilledButton(
             onPressed: () {
-              if ((id ?? 0) > 0) Navigator.pop(dialog, id);
+              if (id != null) Navigator.pop(dialog, id);
             },
             child: const Text('تأكيد'),
           ),
@@ -456,7 +435,7 @@ class _ReturnsViewState extends State<_ReturnsView> {
       title: 'إلغاء المرتجع',
       message: 'هل أنت متأكد من إلغاء هذا المرتجع؟',
       confirmText: 'إلغاء المرتجع',
-      color: Colors.red,
+      color: Theme.of(context).colorScheme.error,
     );
 
     if (!confirmed || !mounted) return;
@@ -477,7 +456,7 @@ class _ReturnsViewState extends State<_ReturnsView> {
       title: 'حذف المسودة',
       message: 'هل تريد حذف مسودة المرتجع نهائياً؟',
       confirmText: 'حذف',
-      color: Colors.red,
+      color: Theme.of(context).colorScheme.error,
     );
 
     if (!confirmed || !mounted) return;
@@ -522,39 +501,14 @@ class _Stats extends StatelessWidget {
   const _Stats();
   @override
   Widget build(BuildContext context) =>
-      BlocSelector<ReturnsBloc, ReturnsState, List<ReturnEntity>>(
-        selector: (s) => s.returns,
-        builder: (ctx, list) {
-          final confirmed = list.where((x) => x.status == 'confirmed');
+      BlocSelector<ReturnsBloc, ReturnsState, ReturnCounts>(
+        selector: (s) => s.summary,
+        builder: (ctx, counts) {
           final data = [
-            (
-              'إجمالي المؤكد',
-              money(
-                confirmed.fold<int>(
-                      0,
-                      (a, r) => a + (r.totalAmount * 1000).round(),
-                    ) /
-                    1000,
-              ),
-              Icons.receipt_long_outlined,
-            ),
-            (
-              'متبقي للزبائن',
-              money(
-                confirmed.fold<int>(
-                      0,
-                      (a, r) => a + (r.remainingRefundAmount * 1000).round(),
-                    ) /
-                    1000,
-              ),
-              Icons.payments_outlined,
-            ),
-            ('مؤكد', '${confirmed.length}', Icons.task_alt),
-            (
-              'مسودة',
-              '${list.where((x) => x.status == 'draft').length}',
-              Icons.edit_note,
-            ),
+            ('إجمالي المؤكد', money(counts.total), Icons.receipt_long_outlined),
+            ('متبقي للزبائن', money(counts.remaining), Icons.payments_outlined),
+            ('مؤكد', '${counts.confirmed}', Icons.task_alt),
+            ('مسودة', '${counts.drafts}', Icons.edit_note),
           ];
           return LayoutBuilder(
             builder: (ctx, b) {

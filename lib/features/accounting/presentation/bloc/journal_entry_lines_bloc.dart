@@ -43,19 +43,13 @@ class JournalEntryLinesBloc
     });
 
     on<JournalEntryLineInsertRequested>(_onInsert);
-    on<JournalEntryLinesInsertMultipleRequested>(
-      _onInsertMultiple,
-    );
+    on<JournalEntryLinesInsertMultipleRequested>(_onInsertMultiple);
 
     on<JournalEntryLinesDeleteRequested>(_onDelete);
 
-    on<JournalEntryLinesGetTotalDebitRequested>(
-      _onGetTotalDebit,
-    );
+    on<JournalEntryLinesGetTotalDebitRequested>(_onGetTotalDebit);
 
-    on<JournalEntryLinesGetTotalCreditRequested>(
-      _onGetTotalCredit,
-    );
+    on<JournalEntryLinesGetTotalCreditRequested>(_onGetTotalCredit);
   }
 
   Future<void> _onLoad(
@@ -67,12 +61,8 @@ class JournalEntryLinesBloc
     final result = await _getLines(event.entryId).run();
 
     result.fold(
-      (error) => emit(
-        JournalEntryLinesState.error(error),
-      ),
-      (lines) => emit(
-        JournalEntryLinesState.loaded(lines),
-      ),
+      (error) => emit(JournalEntryLinesState.error(error)),
+      (lines) => emit(JournalEntryLinesState.loaded(lines)),
     );
   }
 
@@ -81,24 +71,20 @@ class JournalEntryLinesBloc
     Emitter<JournalEntryLinesState> emit,
   ) async {
     await _subscription?.cancel();
-
+    if (isClosed || emit.isDone) return;
     emit(const JournalEntryLinesState.loading());
 
     _subscription = _watchLines(event.entryId).listen(
       (result) {
+        if (isClosed) return;
         result.fold(
-          (error) => add(
-            JournalEntryLinesEvent.watchError(error),
-          ),
-          (lines) => add(
-            JournalEntryLinesEvent.watchData(lines),
-          ),
+          (error) => add(JournalEntryLinesEvent.watchError(error)),
+          (lines) => add(JournalEntryLinesEvent.watchData(lines)),
         );
       },
       onError: (Object error, StackTrace stackTrace) {
-        add(
-          JournalEntryLinesEvent.watchError(error.toString()),
-        );
+        if (isClosed) return;
+        add(JournalEntryLinesEvent.watchError(error.toString()));
       },
     );
   }
@@ -112,9 +98,7 @@ class JournalEntryLinesBloc
     final result = await _insertLine(event.line).run();
 
     await result.fold(
-      (error) async => emit(
-        JournalEntryLinesState.error(error),
-      ),
+      (error) async => emit(JournalEntryLinesState.error(error)),
       (id) async {
         emit(
           const JournalEntryLinesState.success(
@@ -132,19 +116,13 @@ class JournalEntryLinesBloc
     Emitter<JournalEntryLinesState> emit,
   ) async {
     if (event.lines.isEmpty) {
-      emit(
-        const JournalEntryLinesState.error(
-          'يجب إضافة سطر واحد على الأقل',
-        ),
-      );
+      emit(const JournalEntryLinesState.error('يجب إضافة سطر واحد على الأقل'));
       return;
     }
 
     final entryId = event.lines.first.journalEntryId;
 
-    if (event.lines.any(
-      (line) => line.journalEntryId != entryId,
-    )) {
+    if (event.lines.any((line) => line.journalEntryId != entryId)) {
       emit(
         const JournalEntryLinesState.error(
           'لا يمكن إضافة تفاصيل لأكثر من قيد في نفس العملية',
@@ -158,9 +136,7 @@ class JournalEntryLinesBloc
     final result = await _insertLines(event.lines).run();
 
     await result.fold(
-      (error) async => emit(
-        JournalEntryLinesState.error(error),
-      ),
+      (error) async => emit(JournalEntryLinesState.error(error)),
       (_) async {
         emit(
           const JournalEntryLinesState.success(
@@ -182,9 +158,7 @@ class JournalEntryLinesBloc
     final result = await _deleteLines(event.entryId).run();
 
     await result.fold(
-      (error) async => emit(
-        JournalEntryLinesState.error(error),
-      ),
+      (error) async => emit(JournalEntryLinesState.error(error)),
       (rows) async {
         emit(
           const JournalEntryLinesState.success(
@@ -206,12 +180,8 @@ class JournalEntryLinesBloc
     final result = await _getTotalDebit(event.entryId).run();
 
     result.fold(
-      (error) => emit(
-        JournalEntryLinesState.error(error),
-      ),
-      (total) => emit(
-        JournalEntryLinesState.totalDebitLoaded(total),
-      ),
+      (error) => emit(JournalEntryLinesState.error(error)),
+      (total) => emit(JournalEntryLinesState.totalDebitLoaded(total)),
     );
   }
 
@@ -224,12 +194,8 @@ class JournalEntryLinesBloc
     final result = await _getTotalCredit(event.entryId).run();
 
     result.fold(
-      (error) => emit(
-        JournalEntryLinesState.error(error),
-      ),
-      (total) => emit(
-        JournalEntryLinesState.totalCreditLoaded(total),
-      ),
+      (error) => emit(JournalEntryLinesState.error(error)),
+      (total) => emit(JournalEntryLinesState.totalCreditLoaded(total)),
     );
   }
 
@@ -240,12 +206,8 @@ class JournalEntryLinesBloc
     final result = await _getLines(entryId).run();
 
     result.fold(
-      (error) => emit(
-        JournalEntryLinesState.error(error),
-      ),
-      (lines) => emit(
-        JournalEntryLinesState.loaded(lines),
-      ),
+      (error) => emit(JournalEntryLinesState.error(error)),
+      (lines) => emit(JournalEntryLinesState.loaded(lines)),
     );
   }
 

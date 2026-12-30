@@ -44,14 +44,17 @@ class JournalEntriesBloc
       if (_posting) return;
       _posting = true;
       try {
-        final result = await posting(event.id,
-                reverse: event.reverse, reason: event.reason)
-            .run();
+        final result = await posting(
+          event.id,
+          reverse: event.reverse,
+          reason: event.reason,
+        ).run();
         if (emit.isDone) return;
         result.match(
           (message) => emit(JournalEntriesState.error(message)),
           (id) => emit(
-              JournalEntriesState.success(message: 'تم حفظ القيد رقم $id')),
+            JournalEntriesState.success(message: 'تم حفظ القيد رقم $id'),
+          ),
         );
         if (!isClosed) add(const JournalEntriesEvent.load());
       } finally {
@@ -98,24 +101,20 @@ class JournalEntriesBloc
     Emitter<JournalEntriesState> emit,
   ) async {
     await _subscription?.cancel();
-
+    if (isClosed || emit.isDone) return;
     emit(const JournalEntriesState.loading());
 
     _subscription = _watchAll().listen(
       (result) {
+        if (isClosed) return;
         result.fold(
-          (error) => add(
-            JournalEntriesEvent.watchError(error),
-          ),
-          (entries) => add(
-            JournalEntriesEvent.watchData(entries),
-          ),
+          (error) => add(JournalEntriesEvent.watchError(error)),
+          (entries) => add(JournalEntriesEvent.watchData(entries)),
         );
       },
       onError: (Object error, StackTrace stackTrace) {
-        add(
-          JournalEntriesEvent.watchError(error.toString()),
-        );
+        if (isClosed) return;
+        add(JournalEntriesEvent.watchError(error.toString()));
       },
     );
   }
@@ -130,9 +129,7 @@ class JournalEntriesBloc
 
     result.fold(
       (error) => emit(JournalEntriesState.error(error)),
-      (entry) => emit(
-        JournalEntriesState.entryLoaded(entry),
-      ),
+      (entry) => emit(JournalEntriesState.entryLoaded(entry)),
     );
   }
 
@@ -146,9 +143,7 @@ class JournalEntriesBloc
 
     result.fold(
       (error) => emit(JournalEntriesState.error(error)),
-      (entry) => emit(
-        JournalEntriesState.entryLoaded(entry),
-      ),
+      (entry) => emit(JournalEntriesState.entryLoaded(entry)),
     );
   }
 
@@ -162,9 +157,7 @@ class JournalEntriesBloc
 
     result.fold(
       (error) => emit(JournalEntriesState.error(error)),
-      (entries) => emit(
-        JournalEntriesState.loaded(entries),
-      ),
+      (entries) => emit(JournalEntriesState.loaded(entries)),
     );
   }
 
@@ -174,16 +167,11 @@ class JournalEntriesBloc
   ) async {
     emit(const JournalEntriesState.loading());
 
-    final result = await _getByDateRange(
-      from: event.from,
-      to: event.to,
-    ).run();
+    final result = await _getByDateRange(from: event.from, to: event.to).run();
 
     result.fold(
       (error) => emit(JournalEntriesState.error(error)),
-      (entries) => emit(
-        JournalEntriesState.loaded(entries),
-      ),
+      (entries) => emit(JournalEntriesState.loaded(entries)),
     );
   }
 
@@ -195,20 +183,17 @@ class JournalEntriesBloc
 
     final result = await _insert(event.entry).run();
 
-    await result.fold(
-      (error) async => emit(
-        JournalEntriesState.error(error),
-      ),
-      (id) async {
-        emit(
-          const JournalEntriesState.success(
-            message: 'تم إنشاء قيد اليومية بنجاح',
-          ),
-        );
+    await result.fold((error) async => emit(JournalEntriesState.error(error)), (
+      id,
+    ) async {
+      emit(
+        const JournalEntriesState.success(
+          message: 'تم إنشاء قيد اليومية بنجاح',
+        ),
+      );
 
-        await _reload(emit);
-      },
-    );
+      await _reload(emit);
+    });
   }
 
   Future<void> _onUpdate(
@@ -217,34 +202,22 @@ class JournalEntriesBloc
   ) async {
     emit(const JournalEntriesState.loading());
 
-    final result = await _update(
-      id: event.id,
-      entry: event.entry,
-    ).run();
+    final result = await _update(id: event.id, entry: event.entry).run();
 
-    await result.fold(
-      (error) async => emit(
-        JournalEntriesState.error(error),
-      ),
-      (success) async {
-        if (!success) {
-          emit(
-            const JournalEntriesState.error(
-              'القيد غير موجود أو لا يمكن تعديله',
-            ),
-          );
-          return;
-        }
-
+    await result.fold((error) async => emit(JournalEntriesState.error(error)), (
+      success,
+    ) async {
+      if (!success) {
         emit(
-          const JournalEntriesState.success(
-            message: 'تم تعديل القيد بنجاح',
-          ),
+          const JournalEntriesState.error('القيد غير موجود أو لا يمكن تعديله'),
         );
+        return;
+      }
 
-        await _reload(emit);
-      },
-    );
+      emit(const JournalEntriesState.success(message: 'تم تعديل القيد بنجاح'));
+
+      await _reload(emit);
+    });
   }
 
   Future<void> _onDeleteDraft(
@@ -255,34 +228,23 @@ class JournalEntriesBloc
 
     final result = await _deleteDraft(event.id).run();
 
-    await result.fold(
-      (error) async => emit(
-        JournalEntriesState.error(error),
-      ),
-      (rows) async {
-        if (rows == 0) {
-          emit(
-            const JournalEntriesState.error(
-              'القيد غير موجود أو ليس مسودة',
-            ),
-          );
-          return;
-        }
+    await result.fold((error) async => emit(JournalEntriesState.error(error)), (
+      rows,
+    ) async {
+      if (rows == 0) {
+        emit(const JournalEntriesState.error('القيد غير موجود أو ليس مسودة'));
+        return;
+      }
 
-        emit(
-          const JournalEntriesState.success(
-            message: 'تم حذف مسودة القيد بنجاح',
-          ),
-        );
+      emit(
+        const JournalEntriesState.success(message: 'تم حذف مسودة القيد بنجاح'),
+      );
 
-        await _reload(emit);
-      },
-    );
+      await _reload(emit);
+    });
   }
 
-  Future<void> _reload(
-    Emitter<JournalEntriesState> emit,
-  ) async {
+  Future<void> _reload(Emitter<JournalEntriesState> emit) async {
     final result = await _getAll().run();
 
     result.fold(

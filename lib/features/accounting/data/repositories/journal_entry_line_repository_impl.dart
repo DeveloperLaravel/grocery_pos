@@ -17,51 +17,41 @@ class JournalEntryLineRepositoryImpl implements JournalEntryLineRepository {
   @override
   TaskEither<String, int> insertLine(JournalEntryLine line) {
     return TaskEither.tryCatch(
-      () => _local.insertLine(
-        JournalEntryLineMapper.toCompanion(line),
-      ),
+      () => _local.insertLine(JournalEntryLineMapper.toModel(line)),
       (error, stackTrace) => error.toString(),
     );
   }
 
   @override
-  TaskEither<String, Unit> insertLines(
-    List<JournalEntryLine> lines,
-  ) {
-    return TaskEither.tryCatch(
-      () async {
-        await _local.insertLines(
-          lines.map(JournalEntryLineMapper.toCompanion).toList(),
-        );
-        return unit;
-      },
-      (error, stackTrace) => error.toString(),
-    );
+  TaskEither<String, Unit> insertLines(List<JournalEntryLine> lines) {
+    return TaskEither.tryCatch(() async {
+      await _local.insertLines(
+        lines.map(JournalEntryLineMapper.toModel).toList(),
+      );
+      return unit;
+    }, (error, stackTrace) => error.toString());
   }
 
   @override
-  TaskEither<String, List<JournalEntryLine>> getLinesByEntry(
-    int entryId,
-  ) {
-    return TaskEither.tryCatch(
-      () async {
-        final result = await _local.getLinesByEntry(entryId);
-        return result.map(JournalEntryLineMapper.fromDb).toList();
-      },
-      (error, stackTrace) => error.toString(),
-    );
+  TaskEither<String, List<JournalEntryLine>> getLinesByEntry(int entryId) {
+    return TaskEither.tryCatch(() async {
+      final result = await _local.getLinesByEntry(entryId);
+      return result.map(JournalEntryLineMapper.toEntity).toList();
+    }, (error, stackTrace) => error.toString());
   }
 
   @override
   Stream<Either<String, List<JournalEntryLine>>> watchLinesByEntry(
     int entryId,
   ) {
-    return _local.watchLinesByEntry(entryId).transform(
+    return _local
+        .watchLinesByEntry(entryId)
+        .transform(
           StreamTransformer.fromHandlers(
             handleData: (data, sink) {
               sink.add(
                 Either.right(
-                  data.map(JournalEntryLineMapper.fromDb).toList(),
+                  data.map(JournalEntryLineMapper.toEntity).toList(),
                 ),
               );
             },

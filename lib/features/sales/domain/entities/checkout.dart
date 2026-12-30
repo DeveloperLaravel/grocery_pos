@@ -102,6 +102,43 @@ abstract class Checkout with _$Checkout {
   }
 
   Buyer? get buyer => people[client];
+  int get productCount => basket.keys.map(productOf).toSet().length;
+  int get pieceCount => basket.entries
+      .where((e) => !requiresQuantity(e.key))
+      .fold<int>(0, (sum, e) => sum + e.value.toInt());
+  Map<String, num> get weightedTotals {
+    final totals = <String, num>{};
+    for (final line in basket.entries) {
+      if (!requiresQuantity(line.key)) continue;
+      final unit = products[line.key]!.baseUnit;
+      totals[unit] = (totals[unit] ?? 0) + line.value;
+    }
+    return totals;
+  }
+
+  bool canIncrement(int id) => available(id) + 1e-9 >= 1;
+  bool get validTender => readMoney(tender) != null;
+  bool get showDiscount => (settings?.allowDiscount ?? true) || discount != '0';
+  bool get adjustmentsExpanded => discount != '0' || tax != '0';
+  bool isTender(int amount) => readMoney(tender) == amount;
+  Iterable<int> get cashSuggestions => const [
+    10000,
+    20000,
+    50000,
+    100000,
+  ].where((amount) => amount > calc.payable);
+  bool requiresQuantity(int id) => packs[id]?.decimal == true;
+  double? checkedQuantity(int id, String input) {
+    final n = double.tryParse(
+      input.trim().replaceAll('٫', '.').replaceAll(',', '.'),
+    );
+    return n != null && n.isFinite && n > 0 && n <= available(id) + 1e-9
+        ? n
+        : null;
+  }
+
+  bool get showPayment => hasValidAmounts && total > 0;
+  bool get showsDebt => showPayment && buyer != null && calc.due > 0;
   int get gross => basket.entries.fold<int>(0, (s, e) => s + lineTotal(e.key));
   int get total => gross - (readMoney(discount) ?? 0) + (readMoney(tax) ?? 0);
   CheckoutTotals get calc => CheckoutTotals(

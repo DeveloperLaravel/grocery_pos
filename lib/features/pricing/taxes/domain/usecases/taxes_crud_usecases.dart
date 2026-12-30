@@ -1,3 +1,4 @@
+import 'tax_rules.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:injectable/injectable.dart';
 
@@ -15,9 +16,13 @@ class CreateTax {
   CreateTax(this._repository);
 
   TaskEither<Exception, int> call(Tax tax) {
-    return TaskEither(
-      () => _repository.createTax(tax),
-    );
+    final error =
+        TaxRules.nameError(tax.name) ??
+        TaxRules.rateError(tax.rate.toString(), tax.taxType);
+    if (error != null) {
+      return TaskEither(() async => left(Exception(error)));
+    }
+    return TaskEither(() => _repository.createTax(tax));
   }
 }
 
@@ -31,13 +36,14 @@ class UpdateTax {
 
   UpdateTax(this._repository);
 
-  TaskEither<Exception, bool> call({
-    required int id,
-    required Tax tax,
-  }) {
-    return TaskEither(
-      () => _repository.updateTax(id, tax),
-    );
+  TaskEither<Exception, bool> call({required int id, required Tax tax}) {
+    final error =
+        TaxRules.nameError(tax.name) ??
+        TaxRules.rateError(tax.rate.toString(), tax.taxType);
+    if (error != null) {
+      return TaskEither(() async => left(Exception(error)));
+    }
+    return TaskEither(() => _repository.updateTax(id, tax));
   }
 }
 
@@ -51,13 +57,8 @@ class SetTaxActive {
 
   SetTaxActive(this._repository);
 
-  TaskEither<Exception, bool> call({
-    required int id,
-    required bool active,
-  }) {
-    return TaskEither(
-      () => _repository.setTaxActive(id, active),
-    );
+  TaskEither<Exception, bool> call({required int id, required bool active}) {
+    return TaskEither(() => _repository.setTaxActive(id, active));
   }
 }
 
@@ -72,8 +73,6 @@ class DeleteTax {
   DeleteTax(this._repository);
 
   TaskEither<Exception, int> call(int id) {
-    return TaskEither(
-      () => _repository.deleteTax(id),
-    );
+    return TaskEither(() => _repository.deleteTax(id));
   }
 }

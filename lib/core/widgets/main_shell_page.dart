@@ -1,4 +1,4 @@
-import 'package:grocery_pos/core/widgets/workspace_banner.dart';
+import 'store_sidebar.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -41,17 +41,26 @@ class MainShellPage extends StatelessWidget {
         resizeToAvoidBottomInset: false,
         drawer: settings
             ? null
-            : Drawer(child: SafeArea(child: _Menu(group, true))),
+            : Drawer(
+                child: SafeArea(
+                  child: StoreSidebar(current: group, drawer: true),
+                ),
+              ),
         body: SafeArea(
-          child: LayoutBuilder(
-            builder: (context, size) {
+          child: Builder(
+            builder: (context) {
+              // Keep the keyed branch navigators in the normal build phase.
+              final width = MediaQuery.sizeOf(context).width;
               final home = path == '/home';
-              final wide = size.maxWidth >= (home ? 1024 : 1080);
-              final compact = size.maxWidth < 760;
+              final wide = width >= (home ? 1024 : 1080);
+              final compact = width < 760;
               return Row(
                 children: [
                   if (!settings && wide) ...[
-                    SizedBox(width: 232, child: _Menu(group, false)),
+                    SizedBox(
+                      width: StoreSidebar.width,
+                      child: StoreSidebar(current: group),
+                    ),
                     const VerticalDivider(width: 1),
                   ],
                   Expanded(
@@ -115,6 +124,13 @@ class MainShellPage extends StatelessWidget {
                                   )
                                 else
                                   Expanded(child: _Tabs(group, selected)),
+                                IconButton(
+                                  tooltip: 'حسابي وتسجيل الخروج',
+                                  icon: const Icon(
+                                    Icons.account_circle_outlined,
+                                  ),
+                                  onPressed: () => context.go('/staff'),
+                                ),
                                 IconButton(
                                   tooltip: 'ابحث عن أمر أو قسم',
                                   icon: const Icon(Icons.search_rounded),
@@ -234,76 +250,6 @@ class _Tabs extends StatelessWidget {
                     ),
                   ],
                 ),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-class _Menu extends StatelessWidget {
-  final Section current;
-  final bool drawer;
-  const _Menu(this.current, this.drawer);
-
-  @override
-  Widget build(BuildContext context) {
-    final c = Theme.of(context).colorScheme;
-    return Material(
-      color: Theme.of(context).colorScheme.surface,
-      child: ListView(
-        padding: const EdgeInsets.all(12),
-        children: [
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(19),
-              gradient: workspaceGradient(c),
-            ),
-            child: Row(
-              children: [
-                Icon(Icons.storefront_rounded, color: c.onPrimary, size: 30),
-                SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    'إدارة المتجر',
-                    style: TextStyle(
-                      color: c.onPrimary,
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 16),
-          for (final section in sections)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 5),
-              child: ListTile(
-                selected: section == current,
-                selectedColor: c.onPrimary,
-                selectedTileColor: c.primary,
-                contentPadding: const EdgeInsets.symmetric(horizontal: 12),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(13),
-                ),
-                leading: Icon(section.items.first.icon),
-                horizontalTitleGap: 10,
-                title: Text(
-                  section.title,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w600,
-                    fontSize: 14,
-                  ),
-                ),
-                onTap: () {
-                  final router = GoRouter.of(context);
-                  if (drawer) Navigator.pop(context);
-                  router.go(section.items.first.path);
-                },
               ),
             ),
         ],

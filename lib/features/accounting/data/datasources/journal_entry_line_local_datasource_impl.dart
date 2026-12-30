@@ -1,6 +1,7 @@
+import '../mappers/journal_entry_line_storage_mapper.dart';
 import 'package:injectable/injectable.dart';
 
-import '../../../../core/database/app_database.dart';
+import '../models/journal_entry_line_model.dart';
 import '../../../../core/database/daos/accounting/journal_entry_lines_dao.dart';
 import 'journal_entry_line_local_datasource.dart';
 
@@ -12,25 +13,37 @@ class JournalEntryLineLocalDataSourceImpl
   JournalEntryLineLocalDataSourceImpl(this._dao);
 
   @override
-  Future<int> insertLine(JournalEntryLinesCompanion line) {
-    return _dao.insertLine(line);
+  Future<int> insertLine(JournalEntryLineModel line) {
+    return _dao.insertLine(JournalEntryLineStorageMapper.write(line));
   }
 
   @override
-  Future<void> insertLines(
-    List<JournalEntryLinesCompanion> lines,
-  ) {
-    return _dao.insertLines(lines);
+  Future<void> insertLines(List<JournalEntryLineModel> lines) {
+    return _dao.insertLines(
+      lines.map(JournalEntryLineStorageMapper.write).toList(growable: false),
+    );
   }
 
   @override
-  Future<List<JournalEntryLineDb>> getLinesByEntry(int entryId) {
-    return _dao.getLinesByEntry(entryId);
+  Future<List<JournalEntryLineModel>> getLinesByEntry(int entryId) {
+    return _dao
+        .getLinesByEntry(entryId)
+        .then(
+          (rows) => rows
+              .map(JournalEntryLineStorageMapper.read)
+              .toList(growable: false),
+        );
   }
 
   @override
-  Stream<List<JournalEntryLineDb>> watchLinesByEntry(int entryId) {
-    return _dao.watchLinesByEntry(entryId);
+  Stream<List<JournalEntryLineModel>> watchLinesByEntry(int entryId) {
+    return _dao
+        .watchLinesByEntry(entryId)
+        .map(
+          (rows) => rows
+              .map(JournalEntryLineStorageMapper.read)
+              .toList(growable: false),
+        );
   }
 
   @override

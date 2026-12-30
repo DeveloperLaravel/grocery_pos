@@ -17,7 +17,7 @@ import 'package:grocery_pos/features/licensing/data/datasources/remote/license_r
 import 'package:grocery_pos/features/licensing/data/repositories/license_repository_impl.dart';
 import 'package:grocery_pos/features/licensing/domain/usecases/activate_offline_license.dart';
 import 'package:grocery_pos/features/licensing/domain/usecases/import_license.dart';
-
+import 'package:grocery_pos/features/developer/data/datasources/developer_source.dart';
 class MemoryStorage implements LicenseSecureStorage {
   final values = {'device_fingerprint': 'device'};
   @override
@@ -123,12 +123,14 @@ void main() {
         final secure = MemoryStorage();
         secure.values['device_fingerprint'] =
             '12345678-1234-4123-8123-123456789abc';
-        LocalDeveloperRepository restart() => LocalDeveloperRepository(
-          db,
-          TrustedClockService(secure),
-          DeviceFingerprintService(secure),
-          repo,
-        );
+       LocalDeveloperRepository restart() => LocalDeveloperRepository(
+  DeveloperSource(
+    db,
+    TrustedClockService(secure),
+    DeviceFingerprintService(secure),
+    repo,
+  ),
+);
         final doc = await File('$fixtures/developer.json').readAsString();
         final grant = await restart().activate(doc);
         expect(grant!.permissions, {Permission.dashboard, Permission.logs});

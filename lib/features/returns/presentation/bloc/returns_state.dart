@@ -1,3 +1,4 @@
+import '../../domain/usecases/return_review.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:grocery_pos/features/returns/domain/entities/return_entity.dart';
 
@@ -17,4 +18,11 @@ abstract class ReturnsState with _$ReturnsState {
     String? errorMessage,
     String? successMessage,
   }) = _ReturnsState;
+}
+
+extension ReturnsDisplay on ReturnsState {
+  List<ReturnEntity> visible(String input, String status) =>
+      returns.matchingReturns(input, status);
+  ReturnCounts get summary => returns.counts;
+  bool get busy => isDeleting || isSaving || isProcessing;
 }

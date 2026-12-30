@@ -39,3 +39,11 @@ extension ReturnSettlement on ReturnEntity {
           (remainingRefundAmount * 1000).round()) /
       1000;
 }
+
+extension ReturnStatus on ReturnEntity {
+  bool get isDraft => status == 'draft';
+  bool get isConfirmed => status == 'confirmed';
+  bool get isCancelled => status == 'cancelled';
+  bool get canRefund => isConfirmed && remainingRefundAmount > 0;
+  int get refundedMillimes => (refundedAmount * 1000).round();
+}

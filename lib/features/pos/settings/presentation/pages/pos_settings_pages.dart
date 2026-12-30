@@ -9,14 +9,19 @@ import '../bloc/pos_settings_bloc.dart';
 import '../bloc/pos_settings_event.dart';
 import '../bloc/pos_settings_state.dart';
 
+import '../../domain/usecases/prepare_pos_settings.dart';
+part '../widgets/settings_info.dart';
+
 class PosSettingsPage extends StatelessWidget {
   final int terminalId;
   final int storeId;
+  final bool openReceipt;
 
   const PosSettingsPage({
     super.key,
     required this.terminalId,
     required this.storeId,
+    this.openReceipt = false,
   });
 
   @override
@@ -26,6 +31,7 @@ class PosSettingsPage extends StatelessWidget {
       child: _PosSettingsView(
         terminalId: terminalId,
         storeId: storeId,
+        openReceipt: openReceipt,
       ),
     );
   }
@@ -34,10 +40,12 @@ class PosSettingsPage extends StatelessWidget {
 class _PosSettingsView extends StatefulWidget {
   final int terminalId;
   final int storeId;
+  final bool openReceipt;
 
   const _PosSettingsView({
     required this.terminalId,
     required this.storeId,
+    this.openReceipt = false,
   });
 
   @override
@@ -61,9 +69,7 @@ class _PosSettingsViewState extends State<_PosSettingsView>
 
     _draft = _defaultSettings();
 
-    _currencyCodeController = TextEditingController(
-      text: _draft.currencyCode,
-    );
+    _currencyCodeController = TextEditingController(text: _draft.currencyCode);
 
     _currencySymbolController = TextEditingController(
       text: _draft.currencySymbol,
@@ -75,6 +81,7 @@ class _PosSettingsViewState extends State<_PosSettingsView>
 
     _tabController = TabController(
       length: 6,
+      initialIndex: widget.openReceipt ? 1 : 0,
       vsync: this,
     );
 
@@ -82,21 +89,13 @@ class _PosSettingsViewState extends State<_PosSettingsView>
       if (!mounted) return;
 
       context.read<PosSettingsBloc>().add(
-            PosSettingsEvent.watch(
-              terminalId: widget.terminalId,
-            ),
-          );
+        PosSettingsEvent.watch(terminalId: widget.terminalId),
+      );
     });
   }
 
-  PosSetting _defaultSettings() {
-    return PosSetting(
-      id: 0,
-      terminalId: widget.terminalId,
-      storeId: widget.storeId,
-      createdAt: DateTime.now(),
-    );
-  }
+  PosSetting _defaultSettings() =>
+      PreparePosSettings.defaults(widget.terminalId, widget.storeId);
 
   @override
   void dispose() {
@@ -139,48 +138,17 @@ class _PosSettingsViewState extends State<_PosSettingsView>
 
   void _saveSettings() {
     FocusScope.of(context).unfocus();
-
-    final discount = double.tryParse(
-      _maxDiscountController.text.trim(),
-    );
-
-    if (discount == null || !discount.isFinite || discount < 0 || discount > 100) {
-      _showMessage(
-        'نسبة الخصم يجب أن تكون بين 0 و100.',
-        isError: true,
+    try {
+      context.read<PosSettingsBloc>().submit(
+        draft: _draft,
+        terminalId: widget.terminalId,
+        storeId: widget.storeId,
+        currency: _currencyCodeController.text,
+        symbol: _currencySymbolController.text,
+        discount: _maxDiscountController.text,
       );
-      return;
-    }
-
-    final settings = _draft.copyWith(
-      currencyCode: _currencyCodeController.text.trim(),
-      currencySymbol: _currencySymbolController.text.trim(),
-      maxDiscountPercent: discount,
-      terminalId: widget.terminalId,
-      storeId: widget.storeId,
-    );
-
-    final bloc = context.read<PosSettingsBloc>();
-
-    if (bloc.state.isSaving || bloc.state.isUpdating) {
-      return;
-    }
-
-    if (bloc.state.settings == null) {
-      bloc.add(
-        PosSettingsEvent.save(
-          settings: settings,
-        ),
-      );
-    } else {
-      bloc.add(
-        PosSettingsEvent.update(
-          settings: settings.copyWith(
-            id: bloc.state.settings!.id,
-            createdAt: bloc.state.settings!.createdAt,
-          ),
-        ),
-      );
+    } on FormatException catch (e) {
+      _showMessage(e.message, isError: true);
     }
   }
 
@@ -188,20 +156,14 @@ class _PosSettingsViewState extends State<_PosSettingsView>
   // SnackBar
   // =========================================================
 
-  void _showMessage(
-    String message, {
-    bool isError = false,
-  }) {
+  void _showMessage(String message, {bool isError = false}) {
     if (!mounted) return;
 
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
-          content: Text(
-            message,
-            style: const TextStyle(fontFamily: 'Cairo'),
-          ),
+          content: Text(message, style: const TextStyle(fontFamily: 'Cairo')),
           backgroundColor: isError
               ? Theme.of(context).colorScheme.error
               : Theme.of(context).colorScheme.primary,
@@ -216,16 +178,25 @@ class _PosSettingsViewState extends State<_PosSettingsView>
 
   @override
   Widget build(BuildContext context) {
-    // final colors = Theme.of(context).colorScheme;
-
     return BlocConsumer<PosSettingsBloc, PosSettingsState>(
       listenWhen: (before, after) =>
           before.settings != after.settings ||
           before.successMessage != after.successMessage ||
           before.errorMessage != after.errorMessage,
       listener: (context, state) {
-        if (state.settings != null && !state.isSaving &&
-            !state.isUpdating && state.errorMessage == null &&
+        if (state.settings == null &&
+            _lastSynced != null &&
+            state.isWatching &&
+            !state.isLoading &&
+            state.errorMessage == null) {
+          _lastSynced = null;
+          _draft = _defaultSettings();
+          _syncControllers(_draft);
+        }
+        if (state.settings != null &&
+            !state.isSaving &&
+            !state.isUpdating &&
+            state.errorMessage == null &&
             (_lastSynced != state.settings || state.successMessage != null)) {
           _lastSynced = state.settings;
           _draft = state.settings!;
@@ -236,19 +207,16 @@ class _PosSettingsViewState extends State<_PosSettingsView>
           _showMessage(state.successMessage!);
 
           context.read<PosSettingsBloc>().add(
-                const PosSettingsEvent.clearMessages(),
-              );
+            const PosSettingsEvent.clearMessages(),
+          );
         }
 
         if (state.errorMessage != null) {
-          _showMessage(
-            state.errorMessage!,
-            isError: true,
-          );
+          _showMessage(state.errorMessage!, isError: true);
 
           context.read<PosSettingsBloc>().add(
-                const PosSettingsEvent.clearMessages(),
-              );
+            const PosSettingsEvent.clearMessages(),
+          );
         }
       },
       builder: (context, state) {
@@ -265,10 +233,8 @@ class _PosSettingsViewState extends State<_PosSettingsView>
                     ? null
                     : () {
                         context.read<PosSettingsBloc>().add(
-                              PosSettingsEvent.watch(
-                                terminalId: widget.terminalId,
-                              ),
-                            );
+                          PosSettingsEvent.watch(terminalId: widget.terminalId),
+                        );
                       },
                 icon: const Icon(Icons.refresh_rounded),
               ),
@@ -284,24 +250,24 @@ class _PosSettingsViewState extends State<_PosSettingsView>
               _buildHeader(state),
               if (state.isLoading) const LinearProgressIndicator(minHeight: 2),
               Expanded(
-                child: AbsorbPointer(absorbing: isBusy || state.isLoading, child: TabBarView(
-                  controller: _tabController,
-                  children: [
-                    _buildGeneralTab(),
-                    _buildReceiptTab(),
-                    _buildSalesTab(),
-                    _buildShiftsTab(),
-                    _buildPaymentsTab(),
-                    _buildBarcodeTab(),
-                  ],
-                )),
+                child: AbsorbPointer(
+                  absorbing: isBusy || state.isLoading,
+                  child: TabBarView(
+                    controller: _tabController,
+                    children: [
+                      _buildGeneralTab(),
+                      _buildReceiptTab(),
+                      _buildSalesTab(),
+                      _buildShiftsTab(),
+                      _buildPaymentsTab(),
+                      _buildBarcodeTab(),
+                    ],
+                  ),
+                ),
               ),
             ],
           ),
-          bottomNavigationBar: _buildSaveBar(
-            isBusy: isBusy,
-            state: state,
-          ),
+          bottomNavigationBar: _buildSaveBar(isBusy: isBusy, state: state),
         );
       },
     );
@@ -317,41 +283,23 @@ class _PosSettingsViewState extends State<_PosSettingsView>
       isScrollable: true,
       tabAlignment: TabAlignment.start,
       indicatorSize: TabBarIndicatorSize.label,
-      dividerColor: Colors.transparent,
+      dividerHeight: 0,
       labelStyle: const TextStyle(
         fontFamily: 'Cairo',
         fontWeight: FontWeight.bold,
         fontSize: 12,
       ),
-      unselectedLabelStyle: const TextStyle(
-        fontFamily: 'Cairo',
-        fontSize: 12,
-      ),
+      unselectedLabelStyle: const TextStyle(fontFamily: 'Cairo', fontSize: 12),
       tabs: const [
-        Tab(
-          icon: Icon(Icons.tune_rounded),
-          text: 'عام',
-        ),
-        Tab(
-          icon: Icon(Icons.receipt_long_rounded),
-          text: 'الفواتير',
-        ),
-        Tab(
-          icon: Icon(Icons.shopping_cart_rounded),
-          text: 'المبيعات',
-        ),
-        Tab(
-          icon: Icon(Icons.access_time_rounded),
-          text: 'الورديات',
-        ),
+        Tab(icon: Icon(Icons.tune_rounded), text: 'عام'),
+        Tab(icon: Icon(Icons.receipt_long_rounded), text: 'الفواتير'),
+        Tab(icon: Icon(Icons.shopping_cart_rounded), text: 'المبيعات'),
+        Tab(icon: Icon(Icons.access_time_rounded), text: 'الورديات'),
         Tab(
           icon: Icon(Icons.account_balance_wallet_rounded),
           text: 'المدفوعات',
         ),
-        Tab(
-          icon: Icon(Icons.qr_code_scanner_rounded),
-          text: 'الباركود',
-        ),
+        Tab(icon: Icon(Icons.qr_code_scanner_rounded), text: 'الباركود'),
       ],
     );
   }
@@ -369,9 +317,7 @@ class _PosSettingsViewState extends State<_PosSettingsView>
       decoration: BoxDecoration(
         color: colors.surface,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(
-          color: colors.outlineVariant.withValues(alpha: 0.6),
-        ),
+        border: Border.all(color: colors.outlineVariant.withValues(alpha: 0.6)),
       ),
       child: Row(
         children: [
@@ -414,10 +360,7 @@ class _PosSettingsViewState extends State<_PosSettingsView>
             ),
           ),
           Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 10,
-              vertical: 6,
-            ),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
             decoration: BoxDecoration(
               color: state.settings != null
                   ? colors.primaryContainer
@@ -458,22 +401,12 @@ class _PosSettingsViewState extends State<_PosSettingsView>
               label: 'رمز العملة',
               hint: 'LYD',
               icon: Icons.language_rounded,
-              onChanged: (value) {
-                _draft = _draft.copyWith(
-                  currencyCode: value,
-                );
-              },
             ),
             _textField(
               controller: _currencySymbolController,
               label: 'علامة العملة',
               hint: 'د.ل',
               icon: Icons.attach_money_rounded,
-              onChanged: (value) {
-                _draft = _draft.copyWith(
-                  currencySymbol: value,
-                );
-              },
             ),
           ],
         ),
@@ -484,12 +417,11 @@ class _PosSettingsViewState extends State<_PosSettingsView>
           children: [
             _switchTile(
               title: 'مراجعة البيع النقدي المباشر',
-              subtitle: 'عند الإيقاف يتطلب الدفع النقدي المطابق ضغطة اعتماد واحدة. تبقى المراجعة عند اختيار عميل أو وجود باقي أو خصم أو ضريبة.',
+              subtitle:
+                  'عند الإيقاف يتطلب الدفع النقدي المطابق ضغطة اعتماد واحدة. تبقى المراجعة عند اختيار عميل أو وجود باقي أو خصم أو ضريبة.',
               value: _draft.confirmBeforeSale,
               onChanged: (value) {
-                _updateDraft(
-                  _draft.copyWith(confirmBeforeSale: value),
-                );
+                _updateDraft(_draft.copyWith(confirmBeforeSale: value));
               },
             ),
           ],
@@ -514,25 +446,14 @@ class _PosSettingsViewState extends State<_PosSettingsView>
               label: 'حجم الفاتورة',
               value: _draft.receiptFormat,
               items: const [
-                DropdownMenuItem(
-                  value: 'thermal58',
-                  child: Text('حراري 58mm'),
-                ),
-                DropdownMenuItem(
-                  value: 'thermal80',
-                  child: Text('حراري 80mm'),
-                ),
-                DropdownMenuItem(
-                  value: 'A4',
-                  child: Text('ورق A4'),
-                ),
+                DropdownMenuItem(value: 'thermal58', child: Text('حراري 58mm')),
+                DropdownMenuItem(value: 'thermal80', child: Text('حراري 80mm')),
+                DropdownMenuItem(value: 'A4', child: Text('ورق A4')),
               ],
               onChanged: (value) {
                 if (value == null) return;
 
-                _updateDraft(
-                  _draft.copyWith(receiptFormat: value),
-                );
+                _updateDraft(_draft.copyWith(receiptFormat: value));
               },
             ),
           ],
@@ -547,9 +468,7 @@ class _PosSettingsViewState extends State<_PosSettingsView>
               subtitle: 'تفعيل الطباعة التلقائية للفواتير',
               value: _draft.autoPrintReceipt,
               onChanged: (value) {
-                _updateDraft(
-                  _draft.copyWith(autoPrintReceipt: value),
-                );
+                _updateDraft(_draft.copyWith(autoPrintReceipt: value));
               },
             ),
             _switchTile(
@@ -557,9 +476,7 @@ class _PosSettingsViewState extends State<_PosSettingsView>
               subtitle: 'طباعة الفاتورة مباشرة بعد إتمام الدفع',
               value: _draft.printAfterPayment,
               onChanged: (value) {
-                _updateDraft(
-                  _draft.copyWith(printAfterPayment: value),
-                );
+                _updateDraft(_draft.copyWith(printAfterPayment: value));
               },
             ),
             _switchTile(
@@ -567,9 +484,7 @@ class _PosSettingsViewState extends State<_PosSettingsView>
               subtitle: 'إظهار شعار المتجر في الفاتورة',
               value: _draft.showLogo,
               onChanged: (value) {
-                _updateDraft(
-                  _draft.copyWith(showLogo: value),
-                );
+                _updateDraft(_draft.copyWith(showLogo: value));
               },
             ),
             _switchTile(
@@ -577,9 +492,7 @@ class _PosSettingsViewState extends State<_PosSettingsView>
               subtitle: 'طباعة باركود الفاتورة',
               value: _draft.showBarcode,
               onChanged: (value) {
-                _updateDraft(
-                  _draft.copyWith(showBarcode: value),
-                );
+                _updateDraft(_draft.copyWith(showBarcode: value));
               },
             ),
           ],
@@ -605,9 +518,7 @@ class _PosSettingsViewState extends State<_PosSettingsView>
               subtitle: 'السماح بالبيع حتى عند نفاد المخزون',
               value: _draft.allowNegativeStock,
               onChanged: (value) {
-                _updateDraft(
-                  _draft.copyWith(allowNegativeStock: value),
-                );
+                _updateDraft(_draft.copyWith(allowNegativeStock: value));
               },
             ),
             _switchTile(
@@ -615,9 +526,7 @@ class _PosSettingsViewState extends State<_PosSettingsView>
               subtitle: 'السماح للكاشير بتغيير سعر المنتج',
               value: _draft.allowPriceEdit,
               onChanged: (value) {
-                _updateDraft(
-                  _draft.copyWith(allowPriceEdit: value),
-                );
+                _updateDraft(_draft.copyWith(allowPriceEdit: value));
               },
             ),
             _switchTile(
@@ -625,9 +534,7 @@ class _PosSettingsViewState extends State<_PosSettingsView>
               subtitle: 'منع إتمام البيع دون تحديد العميل',
               value: _draft.requireCustomer,
               onChanged: (value) {
-                _updateDraft(
-                  _draft.copyWith(requireCustomer: value),
-                );
+                _updateDraft(_draft.copyWith(requireCustomer: value));
               },
             ),
           ],
@@ -642,9 +549,7 @@ class _PosSettingsViewState extends State<_PosSettingsView>
               subtitle: 'تفعيل الخصم على المنتجات والفواتير',
               value: _draft.allowDiscount,
               onChanged: (value) {
-                _updateDraft(
-                  _draft.copyWith(allowDiscount: value),
-                );
+                _updateDraft(_draft.copyWith(allowDiscount: value));
               },
             ),
             _textField(
@@ -656,23 +561,10 @@ class _PosSettingsViewState extends State<_PosSettingsView>
                 decimal: true,
               ),
               inputFormatters: [
-                FilteringTextInputFormatter.allow(
-                  RegExp(r'^\d*\.?\d*'),
-                ),
+                FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*')),
               ],
-              onChanged: (value) {
-                final parsed = double.tryParse(value);
-
-                if (parsed != null) {
-                  _draft = _draft.copyWith(
-                    maxDiscountPercent: parsed,
-                  );
-                }
-              },
             ),
-            const _InfoTile(
-              message: 'يجب أن تكون نسبة الخصم بين 0 و100.',
-            ),
+            const _InfoTile(message: 'يجب أن تكون نسبة الخصم بين 0 و100.'),
           ],
         ),
         _section(
@@ -685,9 +577,7 @@ class _PosSettingsViewState extends State<_PosSettingsView>
               subtitle: 'حفظ السلة لاستكمال البيع لاحقاً',
               value: _draft.allowHeldSales,
               onChanged: (value) {
-                _updateDraft(
-                  _draft.copyWith(allowHeldSales: value),
-                );
+                _updateDraft(_draft.copyWith(allowHeldSales: value));
               },
             ),
           ],
@@ -713,9 +603,7 @@ class _PosSettingsViewState extends State<_PosSettingsView>
               subtitle: 'منع البيع قبل فتح وردية الكاشير',
               value: _draft.requireOpenShift,
               onChanged: (value) {
-                _updateDraft(
-                  _draft.copyWith(requireOpenShift: value),
-                );
+                _updateDraft(_draft.copyWith(requireOpenShift: value));
               },
             ),
             _switchTile(
@@ -723,9 +611,7 @@ class _PosSettingsViewState extends State<_PosSettingsView>
               subtitle: 'إلزام الكاشير بإدخال النقدية الفعلية',
               value: _draft.requireClosingCount,
               onChanged: (value) {
-                _updateDraft(
-                  _draft.copyWith(requireClosingCount: value),
-                );
+                _updateDraft(_draft.copyWith(requireClosingCount: value));
               },
             ),
             _switchTile(
@@ -733,9 +619,7 @@ class _PosSettingsViewState extends State<_PosSettingsView>
               subtitle: 'السماح بأكثر من وردية حسب إعدادات النظام',
               value: _draft.allowMultipleShifts,
               onChanged: (value) {
-                _updateDraft(
-                  _draft.copyWith(allowMultipleShifts: value),
-                );
+                _updateDraft(_draft.copyWith(allowMultipleShifts: value));
               },
             ),
           ],
@@ -771,14 +655,8 @@ class _PosSettingsViewState extends State<_PosSettingsView>
               label: 'طريقة الدفع',
               value: _draft.defaultPaymentMethod,
               items: const [
-                DropdownMenuItem(
-                  value: 'cash',
-                  child: Text('نقدي'),
-                ),
-                DropdownMenuItem(
-                  value: 'card',
-                  child: Text('بطاقة مصرفية'),
-                ),
+                DropdownMenuItem(value: 'cash', child: Text('نقدي')),
+                DropdownMenuItem(value: 'card', child: Text('بطاقة مصرفية')),
                 DropdownMenuItem(
                   value: 'bank_transfer',
                   child: Text('تحويل مصرفي'),
@@ -787,11 +665,7 @@ class _PosSettingsViewState extends State<_PosSettingsView>
               onChanged: (value) {
                 if (value == null) return;
 
-                _updateDraft(
-                  _draft.copyWith(
-                    defaultPaymentMethod: value,
-                  ),
-                );
+                _updateDraft(_draft.copyWith(defaultPaymentMethod: value));
               },
             ),
           ],
@@ -806,9 +680,7 @@ class _PosSettingsViewState extends State<_PosSettingsView>
               subtitle: 'الدفع باستخدام أكثر من طريقة',
               value: _draft.allowMixedPayments,
               onChanged: (value) {
-                _updateDraft(
-                  _draft.copyWith(allowMixedPayments: value),
-                );
+                _updateDraft(_draft.copyWith(allowMixedPayments: value));
               },
             ),
             _switchTile(
@@ -816,9 +688,7 @@ class _PosSettingsViewState extends State<_PosSettingsView>
               subtitle: 'السماح بتسجيل فواتير غير مدفوعة بالكامل',
               value: _draft.allowCreditSales,
               onChanged: (value) {
-                _updateDraft(
-                  _draft.copyWith(allowCreditSales: value),
-                );
+                _updateDraft(_draft.copyWith(allowCreditSales: value));
               },
             ),
           ],
@@ -841,12 +711,11 @@ class _PosSettingsViewState extends State<_PosSettingsView>
           children: [
             _switchTile(
               title: 'الإضافة بالباركود عند الضغط على Enter',
-              subtitle: 'عند الإيقاف تظهر نتيجة البحث وتضيف المنتج بالضغط عليه.',
+              subtitle:
+                  'عند الإيقاف تظهر نتيجة البحث وتضيف المنتج بالضغط عليه.',
               value: _draft.autoSearchBarcode,
               onChanged: (value) {
-                _updateDraft(
-                  _draft.copyWith(autoSearchBarcode: value),
-                );
+                _updateDraft(_draft.copyWith(autoSearchBarcode: value));
               },
             ),
           ],
@@ -861,9 +730,7 @@ class _PosSettingsViewState extends State<_PosSettingsView>
               subtitle: 'حذف المنتجات من السلة بعد إتمام الفاتورة',
               value: _draft.clearCartAfterSale,
               onChanged: (value) {
-                _updateDraft(
-                  _draft.copyWith(clearCartAfterSale: value),
-                );
+                _updateDraft(_draft.copyWith(clearCartAfterSale: value));
               },
             ),
           ],
@@ -876,9 +743,7 @@ class _PosSettingsViewState extends State<_PosSettingsView>
   // Common Tab Content
   // =========================================================
 
-  Widget _tabContent({
-    required List<Widget> children,
-  }) {
+  Widget _tabContent({required List<Widget> children}) {
     return LayoutBuilder(
       builder: (context, constraints) {
         final maxWidth = constraints.maxWidth > 900 ? 850.0 : double.infinity;
@@ -887,9 +752,7 @@ class _PosSettingsViewState extends State<_PosSettingsView>
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
           child: Center(
             child: ConstrainedBox(
-              constraints: BoxConstraints(
-                maxWidth: maxWidth,
-              ),
+              constraints: BoxConstraints(maxWidth: maxWidth),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: children,
@@ -919,9 +782,7 @@ class _PosSettingsViewState extends State<_PosSettingsView>
       decoration: BoxDecoration(
         color: colors.surface,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(
-          color: colors.outlineVariant.withValues(alpha: 0.6),
-        ),
+        border: Border.all(color: colors.outlineVariant.withValues(alpha: 0.6)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -935,10 +796,7 @@ class _PosSettingsViewState extends State<_PosSettingsView>
                   color: colors.primaryContainer,
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: Icon(
-                  icon,
-                  color: colors.primary,
-                ),
+                child: Icon(icon, color: colors.primary),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -968,9 +826,7 @@ class _PosSettingsViewState extends State<_PosSettingsView>
             ],
           ),
           const SizedBox(height: 14),
-          Divider(
-            color: colors.outlineVariant.withValues(alpha: 0.5),
-          ),
+          Divider(color: colors.outlineVariant.withValues(alpha: 0.5)),
           const SizedBox(height: 8),
           ...children,
         ],
@@ -990,26 +846,28 @@ class _PosSettingsViewState extends State<_PosSettingsView>
   }) {
     final colors = Theme.of(context).colorScheme;
 
-    return SwitchListTile(
-      contentPadding: const EdgeInsets.symmetric(horizontal: 2),
-      value: value,
-      onChanged: onChanged,
-      // ignore: deprecated_member_use
-      activeColor: colors.primary,
-      title: Text(
-        title,
-        style: const TextStyle(
-          fontFamily: 'Cairo',
-          fontSize: 13,
-          fontWeight: FontWeight.w600,
+    return Material(
+      type: MaterialType.transparency,
+      child: SwitchListTile(
+        contentPadding: const EdgeInsets.symmetric(horizontal: 2),
+        value: value,
+        onChanged: onChanged,
+        activeThumbColor: colors.primary,
+        title: Text(
+          title,
+          style: const TextStyle(
+            fontFamily: 'Cairo',
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+          ),
         ),
-      ),
-      subtitle: Text(
-        subtitle,
-        style: TextStyle(
-          fontFamily: 'Cairo',
-          fontSize: 11,
-          color: colors.onSurfaceVariant,
+        subtitle: Text(
+          subtitle,
+          style: TextStyle(
+            fontFamily: 'Cairo',
+            fontSize: 11,
+            color: colors.onSurfaceVariant,
+          ),
         ),
       ),
     );
@@ -1024,7 +882,7 @@ class _PosSettingsViewState extends State<_PosSettingsView>
     required String label,
     required String hint,
     required IconData icon,
-    required ValueChanged<String> onChanged,
+
     TextInputType keyboardType = TextInputType.text,
     List<TextInputFormatter>? inputFormatters,
   }) {
@@ -1034,11 +892,8 @@ class _PosSettingsViewState extends State<_PosSettingsView>
         controller: controller,
         keyboardType: keyboardType,
         inputFormatters: inputFormatters,
-        onChanged: onChanged,
-        style: const TextStyle(
-          fontFamily: 'Cairo',
-          fontSize: 13,
-        ),
+
+        style: const TextStyle(fontFamily: 'Cairo', fontSize: 13),
         decoration: InputDecoration(
           labelText: label,
           hintText: hint,
@@ -1064,9 +919,7 @@ class _PosSettingsViewState extends State<_PosSettingsView>
         // ignore: deprecated_member_use
         value: value,
         isExpanded: true,
-        decoration: InputDecoration(
-          labelText: label,
-        ),
+        decoration: InputDecoration(labelText: label),
         items: items,
         onChanged: onChanged,
       ),
@@ -1088,18 +941,15 @@ class _PosSettingsViewState extends State<_PosSettingsView>
       decoration: BoxDecoration(
         color: colors.surface,
         border: Border(
-          top: BorderSide(
-            color: colors.outlineVariant.withValues(alpha: 0.6),
-          ),
+          top: BorderSide(color: colors.outlineVariant.withValues(alpha: 0.6)),
         ),
       ),
       child: SafeArea(
         top: false,
         child: Center(
+          heightFactor: 1,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(
-              maxWidth: 850,
-            ),
+            constraints: const BoxConstraints(maxWidth: 850),
             child: Row(
               children: [
                 Expanded(
@@ -1109,9 +959,7 @@ class _PosSettingsViewState extends State<_PosSettingsView>
                         : () {
                             _updateDraft(_defaultSettings());
 
-                            _currencyCodeController.text = 'LYD';
-                            _currencySymbolController.text = 'د.ل';
-                            _maxDiscountController.text = '100';
+                            _syncControllers(_draft);
 
                             _showMessage(
                               'تمت إعادة القيم الافتراضية في الصفحة. اضغط حفظ لتطبيقها.',
@@ -1120,9 +968,7 @@ class _PosSettingsViewState extends State<_PosSettingsView>
                     icon: const Icon(Icons.restart_alt_rounded),
                     label: const Text(
                       'استعادة الافتراضي',
-                      style: TextStyle(
-                        fontFamily: 'Cairo',
-                      ),
+                      style: TextStyle(fontFamily: 'Cairo'),
                     ),
                   ),
                 ),
@@ -1130,15 +976,14 @@ class _PosSettingsViewState extends State<_PosSettingsView>
                 Expanded(
                   flex: 2,
                   child: FilledButton.icon(
-                    onPressed: isBusy || state.isLoading ? null : _saveSettings,
+                    onPressed: isBusy || state.isLoading || !state.isWatching
+                        ? null
+                        : _saveSettings,
                     icon: isBusy
                         ? const SizedBox(
                             width: 18,
                             height: 18,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              
-                            ),
+                            child: CircularProgressIndicator(strokeWidth: 2),
                           )
                         : const Icon(Icons.save_rounded),
                     label: Text(
@@ -1154,55 +999,6 @@ class _PosSettingsViewState extends State<_PosSettingsView>
             ),
           ),
         ),
-      ),
-    );
-  }
-}
-
-// =============================================================
-// Information Tile
-// =============================================================
-
-class _InfoTile extends StatelessWidget {
-  final String message;
-
-  const _InfoTile({
-    required this.message,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-
-    return Container(
-      width: double.infinity,
-      margin: const EdgeInsets.only(top: 8),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: colors.primaryContainer.withValues(alpha: 0.45),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(
-            Icons.info_outline_rounded,
-            size: 19,
-            color: colors.primary,
-          ),
-          const SizedBox(width: 9),
-          Expanded(
-            child: Text(
-              message,
-              style: TextStyle(
-                fontFamily: 'Cairo',
-                fontSize: 11,
-                color: colors.onSurface,
-                height: 1.7,
-              ),
-            ),
-          ),
-        ],
       ),
     );
   }

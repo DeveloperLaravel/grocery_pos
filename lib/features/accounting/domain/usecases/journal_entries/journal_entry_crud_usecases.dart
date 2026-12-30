@@ -1,3 +1,4 @@
+import '../../entities/journal_review.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:injectable/injectable.dart';
 
@@ -40,12 +41,23 @@ class DeleteJournalEntryDraft {
   }
 }
 
-@injectable
+@lazySingleton
 class ChangeJournalPosting {
   final JournalEntryRepository repository;
   ChangeJournalPosting(this.repository);
 
-  TaskEither<String, int> call(int id,
-          {required bool reverse, required String reason}) =>
-      repository.changePosting(id, reverse: reverse, reason: reason.trim());
+  TaskEither<String, int> call(
+    int id, {
+    required bool reverse,
+    required String reason,
+  }) {
+    if (reverse && JournalReview.reasonError(reason) != null) {
+      return TaskEither<String, int>.left(JournalReview.reasonError(reason)!);
+    }
+    return repository.changePosting(
+      id,
+      reverse: reverse,
+      reason: reason.trim(),
+    );
+  }
 }

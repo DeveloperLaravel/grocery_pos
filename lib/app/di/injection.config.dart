@@ -102,6 +102,9 @@ import '../../core/services/image_storage_service.dart' as _i703;
 import '../../core/services/image_storage_service_impl.dart' as _i731;
 import '../../core/services/number_sequence_service.dart' as _i215;
 import '../../core/settings/app_settings_controller.dart' as _i315;
+import '../../core/staff/access.dart' as _i204;
+import '../../core/staff/staff_gate.dart' as _i37;
+import '../../core/staff/staff_store.dart' as _i499;
 import '../../features/accounting/data/datasources/account_local_datasource.dart'
     as _i520;
 import '../../features/accounting/data/datasources/account_local_datasource_impl.dart'
@@ -142,6 +145,24 @@ import '../../features/accounting/presentation/bloc/journal_entries_bloc.dart'
     as _i255;
 import '../../features/accounting/presentation/bloc/journal_entry_lines_bloc.dart'
     as _i756;
+import '../../features/activity_logs/data/datasources/activity_logs_source.dart'
+    as _i59;
+import '../../features/activity_logs/data/repositories/activity_logs_repository_impl.dart'
+    as _i131;
+import '../../features/activity_logs/domain/repositories/activity_logs_repository.dart'
+    as _i243;
+import '../../features/activity_logs/domain/usecases/manage_activity_logs.dart'
+    as _i472;
+import '../../features/activity_logs/presentation/bloc/activity_logs_bloc.dart'
+    as _i505;
+import '../../features/auth/data/datasources/auth_source.dart' as _i825;
+import '../../features/auth/data/repositories/auth_repository_impl.dart'
+    as _i153;
+import '../../features/auth/domain/repositories/auth_repository.dart' as _i787;
+import '../../features/auth/domain/usecases/manage_auth.dart' as _i336;
+import '../../features/auth/presentation/bloc/auth_bloc.dart' as _i797;
+import '../../features/backup/data/datasources/backup_database_source.dart'
+    as _i461;
 import '../../features/backup/data/datasources/google_auth_datasource.dart'
     as _i85;
 import '../../features/backup/data/datasources/google_drive_datasource.dart'
@@ -154,11 +175,23 @@ import '../../features/backup/domain/repositories/backup_repository.dart'
     as _i979;
 import '../../features/backup/domain/usecases/backup_usecases.dart' as _i105;
 import '../../features/backup/presentation/bloc/backup_bloc.dart' as _i894;
+import '../../features/backup/presentation/bloc/restore_session.dart' as _i226;
+import '../../features/developer/data/datasources/developer_source.dart'
+    as _i13;
 import '../../features/developer/data/repositories/local_developer_repository.dart'
     as _i672;
 import '../../features/developer/domain/repositories/developer.dart' as _i990;
-import '../../features/developer/presentation/bloc/developer_cubit.dart'
-    as _i1071;
+import '../../features/developer/domain/repositories/developer_repository.dart'
+    as _i41;
+import '../../features/developer/domain/usecases/activate_developer.dart'
+    as _i842;
+import '../../features/developer/domain/usecases/developer_guard.dart' as _i58;
+import '../../features/developer/domain/usecases/load_developer_panel.dart'
+    as _i527;
+import '../../features/developer/presentation/bloc/developer_activation_bloc.dart'
+    as _i530;
+import '../../features/developer/presentation/bloc/developer_bloc.dart'
+    as _i823;
 import '../../features/finance/customer_payments/data/datasources/allocations/customer_payment_allocations_local_data_source.dart'
     as _i109;
 import '../../features/finance/customer_payments/data/datasources/allocations/customer_payment_allocations_local_data_source_impl.dart'
@@ -677,6 +710,16 @@ import '../../features/master_data/suppliers/domain/usecases/supplier_watch_usec
     as _i620;
 import '../../features/master_data/suppliers/presentation/bloc/supplier_bloc.dart'
     as _i880;
+import '../../features/permissions/data/datasources/permissions_source.dart'
+    as _i368;
+import '../../features/permissions/data/repositories/permissions_repository_impl.dart'
+    as _i488;
+import '../../features/permissions/domain/repositories/permissions_repository.dart'
+    as _i811;
+import '../../features/permissions/domain/usecases/manage_permissions.dart'
+    as _i843;
+import '../../features/permissions/presentation/bloc/permissions_bloc.dart'
+    as _i1069;
 import '../../features/pos/cash_movements/data/datasources/cash_movements_local_data_source.dart'
     as _i296;
 import '../../features/pos/cash_movements/data/datasources/cash_movements_local_data_source_impl.dart'
@@ -1106,6 +1149,13 @@ import '../../features/returns/presentation/bloc/return_editor_bloc.dart'
 import '../../features/returns/presentation/bloc/return_items_bloc.dart'
     as _i822;
 import '../../features/returns/presentation/bloc/returns_bloc.dart' as _i732;
+import '../../features/roles/data/datasources/roles_source.dart' as _i416;
+import '../../features/roles/data/repositories/roles_repository_impl.dart'
+    as _i655;
+import '../../features/roles/domain/repositories/roles_repository.dart'
+    as _i1024;
+import '../../features/roles/domain/usecases/manage_roles.dart' as _i414;
+import '../../features/roles/presentation/bloc/roles_bloc.dart' as _i470;
 import '../../features/sales/data/datasources/sales_local_data_source.dart'
     as _i430;
 import '../../features/sales/data/datasources/sales_local_data_source_impl.dart'
@@ -1212,6 +1262,13 @@ import '../../features/transactions/supplier_transactions/domain/repositories/su
     as _i542;
 import '../../features/transactions/supplier_transactions/domain/usecases/supplier_transactions_usecases.dart'
     as _i275;
+import '../../features/users/data/datasources/users_source.dart' as _i935;
+import '../../features/users/data/repositories/users_repository_impl.dart'
+    as _i804;
+import '../../features/users/domain/repositories/users_repository.dart'
+    as _i476;
+import '../../features/users/domain/usecases/manage_users.dart' as _i873;
+import '../../features/users/presentation/bloc/users_bloc.dart' as _i203;
 import 'app_module.dart' as _i460;
 
 extension GetItInjectableX on _i174.GetIt {
@@ -1238,12 +1295,14 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i291.PdfReceiptService>(() => _i291.PdfReceiptService());
     gh.lazySingleton<_i1036.PrinterService>(() => _i1036.PrinterService());
+    gh.lazySingleton<_i204.StaffSession>(() => _i204.StaffSession());
     gh.lazySingleton<_i85.GoogleAuthDataSource>(
       () => _i85.GoogleAuthDataSource(),
     );
     gh.lazySingleton<_i44.LocalBackupDataSource>(
       () => _i44.LocalBackupDataSource(),
     );
+    gh.lazySingleton<_i226.RestoreSession>(() => _i226.RestoreSession());
     gh.lazySingleton<_i541.SupplierMapper>(() => const _i541.SupplierMapper());
     gh.lazySingleton<_i341.ResolveShiftDesk>(() => _i341.ResolveShiftDesk());
     gh.lazySingleton<_i788.PosSettingsMapper>(() => _i788.PosSettingsMapper());
@@ -1443,6 +1502,9 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i775.SupplierTransactionsDao>(
       () => _i775.SupplierTransactionsDao(gh<_i50.AppDatabase>()),
+    );
+    gh.lazySingleton<_i461.BackupDatabaseSource>(
+      () => _i461.BackupDatabaseSource(gh<_i50.AppDatabase>()),
     );
     gh.lazySingleton<_i155.ProfileSource>(
       () => _i155.ProfileSource(gh<_i50.AppDatabase>()),
@@ -1816,6 +1878,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i215.NumberSequenceService>(
       () => _i215.NumberSequenceService(gh<_i188.NumberSequencesDao>()),
     );
+    gh.lazySingleton<_i499.StaffStore>(
+      () => _i499.StaffStore(gh<_i50.AppDatabase>(), gh<_i204.StaffSession>()),
+    );
     gh.lazySingleton<_i149.PriceListsLocalDataSource>(
       () => _i1043.PriceListsLocalDataSourceImpl(gh<_i397.PriceListsDao>()),
     );
@@ -1865,13 +1930,20 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i361.CountExpensesByStatus>(),
       ),
     );
-    gh.lazySingleton<_i979.BackupRepository>(
-      () => _i143.BackupRepositoryImpl(
-        gh<_i85.GoogleAuthDataSource>(),
-        gh<_i958.GoogleDriveDataSource>(),
-        gh<_i44.LocalBackupDataSource>(),
-        gh<_i50.AppDatabase>(),
-      ),
+    gh.factory<_i59.StaffActivityLogsSource>(
+      () => _i59.StaffActivityLogsSource(gh<_i499.StaffStore>()),
+    );
+    gh.factory<_i825.StaffAuthSource>(
+      () => _i825.StaffAuthSource(gh<_i499.StaffStore>()),
+    );
+    gh.factory<_i368.StaffPermissionsSource>(
+      () => _i368.StaffPermissionsSource(gh<_i499.StaffStore>()),
+    );
+    gh.factory<_i416.StaffRolesSource>(
+      () => _i416.StaffRolesSource(gh<_i499.StaffStore>()),
+    );
+    gh.factory<_i935.StaffUsersSource>(
+      () => _i935.StaffUsersSource(gh<_i499.StaffStore>()),
     );
     gh.lazySingleton<_i919.ProductStocksLocalDataSource>(
       () => _i929.ProductStocksLocalDataSourceImpl(gh<_i50.AppDatabase>()),
@@ -2440,6 +2512,9 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i410.ExpenseCategoryLocalDataSource>(),
       ),
     );
+    gh.factory<_i787.StaffAuthRepository>(
+      () => _i153.StaffAuthRepositoryImpl(gh<_i825.StaffAuthSource>()),
+    );
     gh.lazySingleton<_i226.ProductBarcodeRepository>(
       () => _i678.ProductBarcodeRepositoryImpl(
         gh<_i899.ProductBarcodesLocalDataSource>(),
@@ -2666,27 +2741,6 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i465.LoadCounterCatalog>(
       () => _i465.LoadCounterCatalog(gh<_i1.CounterCatalog>()),
     );
-    gh.factory<_i105.ConnectGoogleDrive>(
-      () => _i105.ConnectGoogleDrive(gh<_i979.BackupRepository>()),
-    );
-    gh.factory<_i105.DisconnectGoogleDrive>(
-      () => _i105.DisconnectGoogleDrive(gh<_i979.BackupRepository>()),
-    );
-    gh.factory<_i105.IsGoogleDriveConnected>(
-      () => _i105.IsGoogleDriveConnected(gh<_i979.BackupRepository>()),
-    );
-    gh.factory<_i105.GetBackups>(
-      () => _i105.GetBackups(gh<_i979.BackupRepository>()),
-    );
-    gh.factory<_i105.CreateBackup>(
-      () => _i105.CreateBackup(gh<_i979.BackupRepository>()),
-    );
-    gh.factory<_i105.RestoreBackup>(
-      () => _i105.RestoreBackup(gh<_i979.BackupRepository>()),
-    );
-    gh.factory<_i105.DeleteBackup>(
-      () => _i105.DeleteBackup(gh<_i979.BackupRepository>()),
-    );
     gh.factory<_i179.StockMovementsBloc>(
       () => _i179.StockMovementsBloc(
         gh<_i78.StockMovementCrudUseCases>(),
@@ -2755,6 +2809,14 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i123.ProductImageRepository>(
       () => _i418.ProductImageRepositoryImpl(
         gh<_i448.ProductImageLocalRepository>(),
+      ),
+    );
+    gh.lazySingleton<_i979.BackupRepository>(
+      () => _i143.BackupRepositoryImpl(
+        gh<_i85.GoogleAuthDataSource>(),
+        gh<_i958.GoogleDriveDataSource>(),
+        gh<_i44.LocalBackupDataSource>(),
+        gh<_i461.BackupDatabaseSource>(),
       ),
     );
     gh.factory<_i4.StockTransfersBloc>(
@@ -2833,6 +2895,11 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i420.CustomerPaymentAllocationRepository>(),
       ),
     );
+    gh.factory<_i811.StaffPermissionsRepository>(
+      () => _i488.StaffPermissionsRepositoryImpl(
+        gh<_i368.StaffPermissionsSource>(),
+      ),
+    );
     gh.factory<_i674.CashRegistersBloc>(
       () => _i674.CashRegistersBloc(
         gh<_i678.GetAllRegistersUseCase>(),
@@ -2845,6 +2912,9 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i1027.DeleteRegisterUseCase>(),
       ),
     );
+    gh.lazySingleton<_i37.StaffGate>(
+      () => _i37.StaffGate(gh<_i499.StaffStore>()),
+    );
     gh.lazySingleton<_i434.PriceListItemRepository>(
       () => _i119.PriceListItemRepositoryImpl(
         gh<_i566.PriceListItemsLocalDataSource>(),
@@ -2852,6 +2922,9 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i585.CounterCatalogCubit>(
       () => _i585.CounterCatalogCubit(gh<_i465.LoadCounterCatalog>()),
+    );
+    gh.factory<_i476.StaffUsersRepository>(
+      () => _i804.StaffUsersRepositoryImpl(gh<_i935.StaffUsersSource>()),
     );
     gh.lazySingleton<_i996.PosSettingsRepository>(
       () => _i358.PosSettingsRepositoryImpl(
@@ -3127,6 +3200,10 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i822.RecordRefund>(),
       ),
     );
+    gh.factory<_i843.ManageStaffPermissions>(
+      () =>
+          _i843.ManageStaffPermissions(gh<_i811.StaffPermissionsRepository>()),
+    );
     gh.lazySingleton<_i875.CancelHeldSale>(
       () => _i875.CancelHeldSale(gh<_i388.PosHeldSalesRepository>()),
     );
@@ -3176,10 +3253,21 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i266.BrandRepository>(),
       ),
     );
+    gh.factory<_i243.StaffActivityLogsRepository>(
+      () => _i131.StaffActivityLogsRepositoryImpl(
+        gh<_i59.StaffActivityLogsSource>(),
+      ),
+    );
     gh.lazySingleton<_i686.CustomerPaymentRepository>(
       () => _i181.CustomerPaymentRepositoryImpl(
         gh<_i370.CustomerPaymentsLocalDataSource>(),
       ),
+    );
+    gh.factory<_i1024.StaffRolesRepository>(
+      () => _i655.StaffRolesRepositoryImpl(gh<_i416.StaffRolesSource>()),
+    );
+    gh.factory<_i414.ManageStaffRoles>(
+      () => _i414.ManageStaffRoles(gh<_i1024.StaffRolesRepository>()),
     );
     gh.lazySingleton<_i753.CashierShiftsRepository>(
       () => _i87.CashierShiftsRepositoryImpl(
@@ -3189,17 +3277,6 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i804.StockAdjustmentsRepository>(
       () => _i138.StockAdjustmentsRepositoryImpl(
         gh<_i448.StockAdjustmentsLocalDataSource>(),
-      ),
-    );
-    gh.factory<_i894.BackupBloc>(
-      () => _i894.BackupBloc(
-        gh<_i105.ConnectGoogleDrive>(),
-        gh<_i105.DisconnectGoogleDrive>(),
-        gh<_i105.IsGoogleDriveConnected>(),
-        gh<_i105.GetBackups>(),
-        gh<_i105.CreateBackup>(),
-        gh<_i105.RestoreBackup>(),
-        gh<_i105.DeleteBackup>(),
       ),
     );
     gh.lazySingleton<_i808.ReportsRepository>(
@@ -3274,6 +3351,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i248.ManageCatalog>(
       () => _i248.ManageCatalog(gh<_i742.CatalogRepository>()),
     );
+    gh.factory<_i1069.StaffPermissionsBloc>(
+      () => _i1069.StaffPermissionsBloc(gh<_i843.ManageStaffPermissions>()),
+    );
     gh.factory<_i275.ProductBarcodesBloc>(
       () => _i275.ProductBarcodesBloc(
         getProductBarcodes: gh<_i869.GetProductBarcodesUseCase>(),
@@ -3318,6 +3398,9 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i594.ProductStockStatisticsUseCases(
         gh<_i394.ProductStocksRepository>(),
       ),
+    );
+    gh.factory<_i336.ManageStaffAuth>(
+      () => _i336.ManageStaffAuth(gh<_i787.StaffAuthRepository>()),
     );
     gh.factory<_i192.ProductStocksBloc>(
       () => _i192.ProductStocksBloc(
@@ -3508,6 +3591,9 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i332.DeleteDiscountRule>(),
       ),
     );
+    gh.factory<_i470.StaffRolesBloc>(
+      () => _i470.StaffRolesBloc(gh<_i414.ManageStaffRoles>()),
+    );
     gh.factory<_i880.SupplierBloc>(
       () => _i880.SupplierBloc(
         gh<_i534.SupplierCrudUseCases>(),
@@ -3654,14 +3740,35 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i302.DeactivateExpenseCategory>(),
       ),
     );
-    gh.factory<_i86.GetDailySalesReport>(
+    gh.lazySingleton<_i86.GetDailySalesReport>(
       () => _i86.GetDailySalesReport(gh<_i808.ReportsRepository>()),
     );
-    gh.factory<_i313.GetSalesReport>(
+    gh.lazySingleton<_i313.GetSalesReport>(
       () => _i313.GetSalesReport(gh<_i808.ReportsRepository>()),
     );
-    gh.factory<_i233.GetTopProductsReport>(
+    gh.lazySingleton<_i233.GetTopProductsReport>(
       () => _i233.GetTopProductsReport(gh<_i808.ReportsRepository>()),
+    );
+    gh.factory<_i105.ConnectGoogleDrive>(
+      () => _i105.ConnectGoogleDrive(gh<_i979.BackupRepository>()),
+    );
+    gh.factory<_i105.DisconnectGoogleDrive>(
+      () => _i105.DisconnectGoogleDrive(gh<_i979.BackupRepository>()),
+    );
+    gh.factory<_i105.IsGoogleDriveConnected>(
+      () => _i105.IsGoogleDriveConnected(gh<_i979.BackupRepository>()),
+    );
+    gh.factory<_i105.GetBackups>(
+      () => _i105.GetBackups(gh<_i979.BackupRepository>()),
+    );
+    gh.factory<_i105.CreateBackup>(
+      () => _i105.CreateBackup(gh<_i979.BackupRepository>()),
+    );
+    gh.factory<_i105.RestoreBackup>(
+      () => _i105.RestoreBackup(gh<_i979.BackupRepository>()),
+    );
+    gh.factory<_i105.DeleteBackup>(
+      () => _i105.DeleteBackup(gh<_i979.BackupRepository>()),
     );
     gh.lazySingleton<_i982.WatchPriceListItems>(
       () => _i982.WatchPriceListItems(gh<_i434.PriceListItemRepository>()),
@@ -3843,6 +3950,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i547.WatchAllTerminals>(
       () => _i547.WatchAllTerminals(gh<_i793.PosTerminalsRepository>()),
     );
+    gh.factory<_i797.StaffAuthBloc>(
+      () => _i797.StaffAuthBloc(gh<_i336.ManageStaffAuth>()),
+    );
     gh.lazySingleton<_i466.LicenseRepository>(
       () => _i370.LicenseRepositoryImpl(
         gh<_i454.LicenseLocalDataSource>(),
@@ -3851,7 +3961,19 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i410.DeviceFingerprintService>(),
       ),
     );
-    gh.factory<_i398.ChangeJournalPosting>(
+    gh.factory<_i894.BackupBloc>(
+      () => _i894.BackupBloc(
+        gh<_i105.ConnectGoogleDrive>(),
+        gh<_i105.DisconnectGoogleDrive>(),
+        gh<_i105.IsGoogleDriveConnected>(),
+        gh<_i105.GetBackups>(),
+        gh<_i105.CreateBackup>(),
+        gh<_i105.RestoreBackup>(),
+        gh<_i105.DeleteBackup>(),
+        gh<_i226.RestoreSession>(),
+      ),
+    );
+    gh.lazySingleton<_i398.ChangeJournalPosting>(
       () => _i398.ChangeJournalPosting(gh<_i776.JournalEntryRepository>()),
     );
     gh.lazySingleton<_i212.RegisterDevice>(
@@ -3893,6 +4015,11 @@ extension GetItInjectableX on _i174.GetIt {
       () =>
           _i212.GetActiveDeviceCount(gh<_i127.DeviceRegistrationsRepository>()),
     );
+    gh.factory<_i472.ManageStaffActivityLogs>(
+      () => _i472.ManageStaffActivityLogs(
+        gh<_i243.StaffActivityLogsRepository>(),
+      ),
+    );
     gh.factory<_i835.ProductImagesBloc>(
       () => _i835.ProductImagesBloc(
         gh<_i435.GetProductImages>(),
@@ -3903,13 +4030,8 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i565.DeleteProductImage>(),
       ),
     );
-    gh.lazySingleton<_i990.DeveloperRepository>(
-      () => _i672.LocalDeveloperRepository(
-        gh<_i50.AppDatabase>(),
-        gh<_i958.TrustedClockService>(),
-        gh<_i410.DeviceFingerprintService>(),
-        gh<_i466.LicenseRepository>(),
-      ),
+    gh.factory<_i873.ManageStaffUsers>(
+      () => _i873.ManageStaffUsers(gh<_i476.StaffUsersRepository>()),
     );
     gh.lazySingleton<_i215.CreateTax>(
       () => _i215.CreateTax(gh<_i478.TaxesRepository>()),
@@ -3946,9 +4068,6 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i94.SearchTaxes>(
       () => _i94.SearchTaxes(gh<_i478.TaxesRepository>()),
-    );
-    gh.lazySingleton<_i990.DeveloperGuard>(
-      () => _i990.DeveloperGuard(gh<_i990.DeveloperRepository>()),
     );
     gh.lazySingleton<_i711.StockAdjustmentCrudUseCases>(
       () => _i711.StockAdjustmentCrudUseCases(
@@ -4124,9 +4243,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i449.DeleteHeldSaleItem>(),
       ),
     );
-    gh.factory<_i1071.DeveloperCubit>(
-      () => _i1071.DeveloperCubit(gh<_i990.DeveloperGuard>()),
-    );
     gh.factory<_i554.ReportsBloc>(
       () => _i554.ReportsBloc(
         gh<_i313.GetSalesReport>(),
@@ -4143,14 +4259,14 @@ extension GetItInjectableX on _i174.GetIt {
         deletePosSettings: gh<_i960.DeletePosSettings>(),
       ),
     );
+    gh.factory<_i505.StaffActivityLogsBloc>(
+      () => _i505.StaffActivityLogsBloc(gh<_i472.ManageStaffActivityLogs>()),
+    );
     gh.factory<_i939.QueueSummaryBloc>(
       () => _i939.QueueSummaryBloc(gh<_i289.ReadQueueSummary>()),
     );
-    gh.lazySingleton<_i544.LicenseGuard>(
-      () => _i544.LicenseGuard(
-        gh<_i466.LicenseRepository>(),
-        gh<_i990.DeveloperGuard>(),
-      ),
+    gh.factory<_i203.StaffUsersBloc>(
+      () => _i203.StaffUsersBloc(gh<_i873.ManageStaffUsers>()),
     );
     gh.lazySingleton<_i1042.ResolveTerminalDevice>(
       () => _i1042.ResolveTerminalDevice(
@@ -4244,6 +4360,14 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i341.ResolveShiftDesk>(),
       ),
     );
+    gh.lazySingleton<_i13.DeveloperSource>(
+      () => _i13.DeveloperSource(
+        gh<_i50.AppDatabase>(),
+        gh<_i958.TrustedClockService>(),
+        gh<_i410.DeviceFingerprintService>(),
+        gh<_i466.LicenseRepository>(),
+      ),
+    );
     gh.factory<_i40.ProductsBloc>(
       () => _i40.ProductsBloc(
         catalog: gh<_i248.ManageCatalog>(),
@@ -4266,6 +4390,39 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i1042.ResolveTerminalDevice>(),
         gh<_i667.ListTerminalStores>(),
       ),
+    );
+    gh.lazySingleton<_i41.DeveloperRepository>(
+      () => _i672.LocalDeveloperRepository(gh<_i13.DeveloperSource>()),
+    );
+    gh.lazySingleton<_i41.DeveloperImportRepository>(
+      () => _i672.LocalDeveloperImportRepository(
+        gh<_i13.DeveloperSource>(),
+        gh<_i41.DeveloperRepository>(),
+      ),
+    );
+    gh.lazySingleton<_i58.DeveloperGuard>(
+      () => _i58.DeveloperGuard(gh<_i41.DeveloperRepository>()),
+    );
+    gh.lazySingleton<_i544.LicenseGuard>(
+      () => _i544.LicenseGuard(
+        gh<_i466.LicenseRepository>(),
+        gh<_i990.DeveloperGuard>(),
+      ),
+    );
+    gh.factory<_i842.ActivateDeveloper>(
+      () => _i842.ActivateDeveloper(
+        gh<_i41.DeveloperImportRepository>(),
+        gh<_i41.DeveloperRepository>(),
+      ),
+    );
+    gh.factory<_i527.LoadDeveloperPanel>(
+      () => _i527.LoadDeveloperPanel(gh<_i58.DeveloperGuard>()),
+    );
+    gh.factory<_i530.DeveloperActivationBloc>(
+      () => _i530.DeveloperActivationBloc(gh<_i842.ActivateDeveloper>()),
+    );
+    gh.factory<_i823.DeveloperBloc>(
+      () => _i823.DeveloperBloc(gh<_i527.LoadDeveloperPanel>()),
     );
     return this;
   }

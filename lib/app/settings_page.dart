@@ -1,3 +1,5 @@
+import '../core/widgets/store_sidebar.dart';
+import 'navigation/sections.dart' show sections;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -44,8 +46,9 @@ class _View extends StatelessWidget {
       builder: (context, s) {
         final a = s.draft;
         final ar = a.language == 'ar';
-        final systemReduced = MediaQueryData.fromView(View.of(context))
-            .disableAnimations;
+        final systemReduced = MediaQueryData.fromView(
+          View.of(context),
+        ).disableAnimations;
         final inheritedReduced =
             MediaQuery.disableAnimationsOf(context) &&
             AppSettingsScope.of(context).counterMotion;
@@ -123,37 +126,22 @@ class _Workspace extends StatelessWidget {
     ).push(MaterialPageRoute<void>(builder: (_) => const DeviceOptionsPage()));
   }
 
-  Widget _menu(BuildContext context, {bool sheet = false}) {
+  Widget _menu(BuildContext context, {BuildContext? sheetContext}) {
     final c = Theme.of(context).colorScheme;
     final rows = [
       (
         Icons.storefront_outlined,
         t('بيانات المتجر', 'Stores'),
-        const Color(0xff078534),
+        c.primary,
         '/stores',
       ),
-      (
-        Icons.palette_outlined,
-        t('المظهر', 'Appearance'),
-        const Color(0xff8a37dd),
-        '',
-      ),
-      (
-        Icons.print_outlined,
-        t('الطباعة', 'Printing'),
-        const Color(0xff1684cf),
-        '/pos',
-      ),
-      (
-        Icons.people_outline,
-        t('المستخدمون', 'Users'),
-        const Color(0xffdd8500),
-        'users',
-      ),
+      (Icons.palette_outlined, t('المظهر', 'Appearance'), c.tertiary, ''),
+      (Icons.print_outlined, t('الطباعة', 'Printing'), c.secondary, 'printing'),
+      (Icons.people_outline, t('المستخدمون', 'Users'), c.tertiary, '/staff'),
       (
         Icons.backup_outlined,
         t('النسخ الاحتياطي', 'Backup'),
-        const Color(0xff1976ea),
+        c.primary,
         '/backup',
       ),
       (
@@ -202,98 +190,37 @@ class _Workspace extends StatelessWidget {
                 color: c.onSurface,
               ),
             ),
-            subtitle: path == 'users'
-                ? Text(t('غير متاح حاليًا', 'Currently unavailable'))
-                : path == '/pos'
+            subtitle: path == '/staff'
+                ? Text(t('الحساب والأدوار والصلاحيات', 'Account and roles'))
+                : path == 'printing'
                 ? Text(
                     t(
-                      'اختر الجهاز ثم إعداداته',
-                      'Choose a terminal, then settings',
+                      'إعدادات الفاتورة والطباعة',
+                      'Receipt and printing settings',
                     ),
                   )
                 : null,
-            onTap: path == 'users'
-                ? null
-                : () {
-                    if (sheet) Navigator.of(context).pop();
-                    if (path.isEmpty) return;
-                    if (path == 'device') {
-                      _options(context);
-                      return;
-                    }
-                    if (path == '/backup') {
-                      context.push('/backup');
-                      return;
-                    }
-                    _leave(context, path);
-                  },
+            onTap: () {
+              if (sheetContext != null) {
+                Navigator.of(sheetContext).pop();
+              }
+              if (path == 'printing') {
+                context.push<void>('/pos/settings/printing');
+                return;
+              }
+              if (path.isEmpty) return;
+              if (path == 'device') {
+                _options(context);
+                return;
+              }
+              if (path == '/backup') {
+                context.push('/backup');
+                return;
+              }
+              _leave(context, path);
+            },
           );
         },
-      ),
-    );
-  }
-
-  Widget _rail(BuildContext context) {
-    final ink = state.draft.accent.ink;
-    final links = [
-      (Icons.home_outlined, t('الرئيسية', 'Home'), '/home'),
-      (Icons.inventory_2_outlined, t('المنتجات', 'Products'), '/products'),
-      (Icons.warehouse_outlined, t('المخزون', 'Stock'), '/inventory'),
-      (Icons.receipt_long_outlined, t('الفواتير', 'Invoices'), '/sales'),
-      (Icons.people_outline, t('العملاء', 'Customers'), '/customers'),
-      (Icons.bar_chart_rounded, t('التقارير', 'Reports'), '/manage/reports'),
-      (Icons.settings_outlined, t('الإعدادات', 'Settings'), ''),
-    ];
-    return Container(
-      width: 118,
-      color: Color.lerp(ink, Colors.black, .38),
-      child: ListView(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 16),
-        children: [
-          IconButton(
-            tooltip: t('نقطة البيع', 'Point of sale'),
-            onPressed: () => _leave(context, '/pos'),
-            icon: const Icon(
-              Icons.shopping_basket_outlined,
-              size: 47,
-              color: Colors.white,
-            ),
-          ),
-          const SizedBox(height: 12),
-          for (final (icon, label, path) in links)
-            Material(
-              color: path.isEmpty
-                  ? Color.lerp(ink, Colors.white, .83)
-                  : Colors.transparent,
-              borderRadius: BorderRadius.circular(13),
-              child: InkWell(
-                borderRadius: BorderRadius.circular(13),
-                onTap: path.isEmpty ? null : () => _leave(context, path),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 11),
-                  child: Column(
-                    children: [
-                      Icon(
-                        icon,
-                        size: 29,
-                        color: path.isEmpty ? Colors.black87 : Colors.white,
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        label,
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 15,
-                          color: path.isEmpty ? Colors.black87 : Colors.white,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-        ],
       ),
     );
   }
@@ -313,10 +240,30 @@ class _Workspace extends StatelessWidget {
             absorbing: state.busy,
             child: LayoutBuilder(
               builder: (context, size) {
-                final wide = size.maxWidth >= 1024;
+                final showSidebar = size.maxWidth >= 1080;
+                final contentWidth =
+                    size.maxWidth - (showSidebar ? StoreSidebar.width + 1 : 0);
+                final wide = contentWidth >= 820;
                 return Row(
                   children: [
-                    if (wide) _rail(context),
+                    if (showSidebar) ...[
+                      SizedBox(
+                        width: StoreSidebar.width,
+                        child: StoreSidebar(
+                          current: sections.firstWhere(
+                            (section) =>
+                                section.items.first.path == '/manage/settings',
+                          ),
+                          english: !ar,
+                          onNavigate: (path) {
+                            if (path != '/manage/settings') {
+                              _leave(context, path);
+                            }
+                          },
+                        ),
+                      ),
+                      const VerticalDivider(width: 1),
+                    ],
                     Expanded(
                       child: Padding(
                         padding: EdgeInsets.symmetric(
@@ -336,15 +283,16 @@ class _Workspace extends StatelessWidget {
                                           showModalBottomSheet<void>(
                                             context: context,
                                             useSafeArea: true,
-                                            builder: (_) => Directionality(
-                                              textDirection: ar
-                                                  ? TextDirection.rtl
-                                                  : TextDirection.ltr,
-                                              child: _menu(
-                                                context,
-                                                sheet: true,
-                                              ),
-                                            ),
+                                            builder: (sheetCtx) =>
+                                                Directionality(
+                                                  textDirection: ar
+                                                      ? TextDirection.rtl
+                                                      : TextDirection.ltr,
+                                                  child: _menu(
+                                                    context,
+                                                    sheetContext: sheetCtx,
+                                                  ),
+                                                ),
                                           ),
                                     ),
                                   Expanded(
@@ -399,7 +347,7 @@ class _Workspace extends StatelessWidget {
                                 children: [
                                   if (wide) ...[
                                     SizedBox(
-                                      width: (size.maxWidth * .235)
+                                      width: (contentWidth * .235)
                                           .clamp(240.0, 300.0)
                                           .toDouble(),
                                       child: _menu(context),

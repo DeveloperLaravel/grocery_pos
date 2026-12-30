@@ -1,6 +1,7 @@
+import '../mappers/journal_entry_storage_mapper.dart';
 import 'package:injectable/injectable.dart';
 
-import '../../../../core/database/app_database.dart';
+import '../models/journal_entry_model.dart';
 import '../../../../core/database/daos/accounting/journal_entries_dao.dart';
 import 'journal_entry_local_datasource.dart';
 
@@ -11,16 +12,13 @@ class JournalEntryLocalDataSourceImpl implements JournalEntryLocalDataSource {
   JournalEntryLocalDataSourceImpl(this._dao);
 
   @override
-  Future<int> insertEntry(JournalEntriesCompanion entry) {
-    return _dao.insertEntry(entry);
+  Future<int> insertEntry(JournalEntryModel entry) {
+    return _dao.insertEntry(JournalEntryStorageMapper.write(entry));
   }
 
   @override
-  Future<bool> updateEntry(
-    int id,
-    JournalEntriesCompanion entry,
-  ) {
-    return _dao.updateEntry(id, entry);
+  Future<bool> updateEntry(int id, JournalEntryModel entry) {
+    return _dao.updateEntry(id, JournalEntryStorageMapper.write(entry));
   }
 
   @override
@@ -29,40 +27,66 @@ class JournalEntryLocalDataSourceImpl implements JournalEntryLocalDataSource {
   }
 
   @override
-  Future<List<JournalEntryDb>> getAllEntries() {
-    return _dao.getAllEntries();
+  Future<List<JournalEntryModel>> getAllEntries() {
+    return _dao.getAllEntries().then(
+      (rows) =>
+          rows.map(JournalEntryStorageMapper.read).toList(growable: false),
+    );
   }
 
   @override
-  Stream<List<JournalEntryDb>> watchAllEntries() {
-    return _dao.watchAllEntries();
+  Stream<List<JournalEntryModel>> watchAllEntries() {
+    return _dao.watchAllEntries().map(
+      (rows) =>
+          rows.map(JournalEntryStorageMapper.read).toList(growable: false),
+    );
   }
 
   @override
-  Future<JournalEntryDb?> getEntryById(int id) {
-    return _dao.getEntryById(id);
+  Future<JournalEntryModel?> getEntryById(int id) {
+    return _dao
+        .getEntryById(id)
+        .then(
+          (rows) => rows == null ? null : JournalEntryStorageMapper.read(rows),
+        );
   }
 
   @override
-  Future<JournalEntryDb?> getEntryByNumber(String number) {
-    return _dao.getEntryByNumber(number);
+  Future<JournalEntryModel?> getEntryByNumber(String number) {
+    return _dao
+        .getEntryByNumber(number)
+        .then(
+          (rows) => rows == null ? null : JournalEntryStorageMapper.read(rows),
+        );
   }
 
   @override
-  Future<List<JournalEntryDb>> getEntriesByStatus(String status) {
-    return _dao.getEntriesByStatus(status);
+  Future<List<JournalEntryModel>> getEntriesByStatus(String status) {
+    return _dao
+        .getEntriesByStatus(status)
+        .then(
+          (rows) =>
+              rows.map(JournalEntryStorageMapper.read).toList(growable: false),
+        );
   }
 
   @override
-  Future<List<JournalEntryDb>> getEntriesByDateRange(
+  Future<List<JournalEntryModel>> getEntriesByDateRange(
     DateTime from,
     DateTime to,
   ) {
-    return _dao.getEntriesByDateRange(from, to);
+    return _dao
+        .getEntriesByDateRange(from, to)
+        .then(
+          (rows) =>
+              rows.map(JournalEntryStorageMapper.read).toList(growable: false),
+        );
   }
 
   @override
-  Future<int> changePosting(int id,
-          {required bool reverse, required String reason}) =>
-      _dao.changePosting(id, reverse: reverse, reason: reason);
+  Future<int> changePosting(
+    int id, {
+    required bool reverse,
+    required String reason,
+  }) => _dao.changePosting(id, reverse: reverse, reason: reason);
 }

@@ -1,3 +1,4 @@
+import '../../domain/usecases/invoice_summary.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import '../../domain/entities/sale.dart';
@@ -23,52 +24,21 @@ abstract class SalesState with _$SalesState {
     String? successMessage,
   }) = _SalesState;
 
-  // نتائج البحث
-  List<Sale> get filteredSales {
-    final query = searchQuery.trim().toLowerCase();
-
-    if (query.isEmpty) {
-      return sales;
-    }
-
-    return sales.where((sale) {
-      return sale.invoiceNumber.toString().toLowerCase().contains(query);
-    }).toList();
-  }
-
-  // عدد الفواتير
+  List<Sale> get filteredSales => sales.matchingInvoices(searchQuery);
   int get totalSales => filteredSales.length;
-
-  // إجمالي المبيعات
-  double get totalAmount {
-    return filteredSales.fold(
-      0.0,
-      (sum, sale) => sum + sale.total,
-    );
-  }
-
-  // إجمالي المبالغ المدفوعة
-  double get totalPaid {
-    return filteredSales.fold(
-      0.0,
-      (sum, sale) => sum + sale.paidAmount,
-    );
-  }
-
-  // إجمالي المتبقي
-  double get totalRemaining {
-    return filteredSales.fold(
-      0.0,
-      (sum, sale) {
-        final remaining = sale.total - sale.paidAmount;
-        return sum + (remaining > 0 ? remaining : 0);
-      },
-    );
-  }
+  double get totalAmount => filteredSales.invoiced;
+  double get totalPaid => filteredSales.paid;
+  double get totalRemaining => filteredSales.outstanding;
+  bool get hasMore => sales.length >= limit;
+  int get nextLimit => limit + 100;
+  bool get hasQuery => searchQuery.trim().isNotEmpty;
 
   // مسح الفاتورة المحددة
   SalesState clearSelectedSale() {
     return copyWith(
-        selectedSale: null, selectedItems: const [], isLoadingDetails: false);
+      selectedSale: null,
+      selectedItems: const [],
+      isLoadingDetails: false,
+    );
   }
 }

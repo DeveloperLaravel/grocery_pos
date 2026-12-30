@@ -1,195 +1,145 @@
-import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:intl/intl.dart';
-
 import '../../../../app/di/injection.dart';
 import '../bloc/backup_bloc.dart';
 import '../bloc/backup_event.dart';
 import '../bloc/backup_state.dart';
+import '../widgets/backup_header.dart';
+import '../widgets/backup_tile.dart';
 
 class BackupPage extends StatelessWidget {
   const BackupPage({super.key});
-
   @override
-  Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (_) => getIt<BackupBloc>()..add(const BackupEvent.started()),
-      child: const _BackupView(),
-    );
-  }
-}
-
-class _BackupView extends StatelessWidget {
-  const _BackupView();
-
-  @override
-  Widget build(BuildContext context) {
-    final platform = Platform.isWindows ? 'Windows' : 'Android';
-
-    return Scaffold(
-      appBar: AppBar(title: Text('Google Drive Backup • $platform')),
-      body: BlocConsumer<BackupBloc, BackupState>(
-        listener: (context, state) {
-          final text = state.error ?? state.message;
-          if (text != null) {
-            ScaffoldMessenger.of(context)
-              ..hideCurrentSnackBar()
-              ..showSnackBar(SnackBar(content: Text(text)));
-          }
-        },
-        builder: (context, state) {
-          final bloc = context.read<BackupBloc>();
-          return Column(
-            children: [
-              if (state.loading) const LinearProgressIndicator(),
-              Padding(
-                padding: const EdgeInsets.all(16),
-                child: Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: [
-                        if (!state.connected)
-                          FilledButton.icon(
-                            onPressed: state.loading
-                                ? null
-                                : () => bloc.add(
-                                    const BackupEvent.connectRequested(),
+  Widget build(BuildContext context) => BlocProvider(
+    create: (_) => getIt<BackupBloc>()..add(const BackupEvent.started()),
+    child: BlocConsumer<BackupBloc, BackupState>(
+      listenWhen: (old, next) =>
+          next.message != null &&
+          next.message != old.message &&
+          !next.restartRequired,
+      listener: (context, state) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(content: Text(state.message!)));
+      },
+      builder: (context, state) {
+        final send = context.read<BackupBloc>().add;
+        final theme = Theme.of(context);
+        return PopScope(
+          canPop: !state.loading && !state.restartRequired,
+          child: Scaffold(
+            appBar: AppBar(title: const Text('النسخ الاحتياطي والاستعادة')),
+            body: SafeArea(
+              child: Align(
+                alignment: Alignment.topCenter,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 920),
+                  child: CustomScrollView(
+                    slivers: [
+                      SliverPadding(
+                        padding: const EdgeInsets.all(16),
+                        sliver: SliverToBoxAdapter(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              BackupHeader(
+                                connected: state.connected,
+                                busy: state.loading || state.restartRequired,
+                                onPrimary: () => send(
+                                  state.connected
+                                      ? const BackupEvent.createRequested()
+                                      : const BackupEvent.connectRequested(),
+                                ),
+                                onRefresh: () =>
+                                    send(const BackupEvent.refreshRequested()),
+                                onDisconnect: () => send(
+                                  const BackupEvent.disconnectRequested(),
+                                ),
+                              ),
+                              if (state.loading)
+                                const LinearProgressIndicator(),
+                              if (state.loading)
+                                ValueListenableBuilder<VoidCallback?>(
+                                  valueListenable: context
+                                      .read<BackupBloc>()
+                                      .cancelWaiting,
+                                  builder: (context, cancel, _) =>
+                                      cancel == null
+                                      ? const SizedBox.shrink()
+                                      : Column(
+                                          children: [
+                                            const SizedBox(height: 12),
+                                            const Text(
+                                              'أكمل الربط في المتصفح. إذا ظهر خطأ 403 في وضع الاختبار، أوقف الانتظار واطلب إضافة بريدك إلى مستخدمي الاختبار.',
+                                            ),
+                                            OutlinedButton(
+                                              onPressed: cancel,
+                                              child: const Text(
+                                                'إلغاء الانتظار',
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                ),
+                              if (state.error != null)
+                                Padding(
+                                  padding: const EdgeInsets.only(top: 16),
+                                  child: Text(
+                                    state.error!,
+                                    style: theme.textTheme.bodyLarge?.copyWith(
+                                      color: theme.colorScheme.error,
+                                    ),
                                   ),
-                            icon: const Icon(Icons.login),
-                            label: const Text('ربط Google Drive'),
-                          ),
-                        if (state.connected)
-                          FilledButton.icon(
-                            onPressed: state.loading
-                                ? null
-                                : () => bloc.add(
-                                    const BackupEvent.createRequested(),
+                                ),
+                              if (state.connected) ...[
+                                const SizedBox(height: 22),
+                                Text(
+                                  'النسخ المحفوظة (${state.backups.length})',
+                                  style: theme.textTheme.titleMedium,
+                                ),
+                                if (!state.loading &&
+                                    state.backups.isEmpty &&
+                                    state.error == null)
+                                  const Padding(
+                                    padding: EdgeInsets.symmetric(vertical: 30),
+                                    child: Text(
+                                      'لا توجد نسخ بعد. اضغط «نسخ احتياطي الآن» لإنشاء أول نسخة.',
+                                      textAlign: TextAlign.center,
+                                    ),
                                   ),
-                            icon: const Icon(Icons.cloud_upload),
-                            label: const Text('نسخ احتياطي الآن'),
+                              ],
+                            ],
                           ),
-                        if (state.connected)
-                          OutlinedButton.icon(
-                            onPressed: state.loading
-                                ? null
-                                : () => bloc.add(
-                                    const BackupEvent.refreshRequested(),
-                                  ),
-                            icon: const Icon(Icons.refresh),
-                            label: const Text('تحديث'),
-                          ),
-                        if (state.connected)
-                          OutlinedButton.icon(
-                            onPressed: state.loading
-                                ? null
-                                : () => bloc.add(
-                                    const BackupEvent.disconnectRequested(),
-                                  ),
-                            icon: const Icon(Icons.logout),
-                            label: const Text('فصل'),
-                          ),
-                      ],
-                    ),
+                        ),
+                      ),
+                      SliverPadding(
+                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                        sliver: SliverList.builder(
+                          itemCount: state.backups.length,
+                          itemBuilder: (context, i) {
+                            final file = state.backups[i];
+                            return BackupTile(
+                              key: ValueKey(file.id),
+                              file: file,
+                              enabled: !state.loading && !state.restartRequired,
+                              onConfirmed: (action) => send(switch (action) {
+                                BackupAction.restore =>
+                                  BackupEvent.restoreRequested(file.id),
+                                BackupAction.delete =>
+                                  BackupEvent.deleteRequested(file.id),
+                              }),
+                            );
+                          },
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
-              Expanded(
-                child: state.backups.isEmpty
-                    ? Center(
-                        child: Text(
-                          state.connected
-                              ? 'لا توجد نسخ احتياطية.'
-                              : 'اربط Google Drive أولاً.',
-                        ),
-                      )
-                    : ListView.separated(
-                        padding: const EdgeInsets.all(16),
-                        itemCount: state.backups.length,
-                        separatorBuilder: (_, _) => const Divider(),
-                        itemBuilder: (context, i) {
-                          final b = state.backups[i];
-                          final date = b.modifiedTime == null
-                              ? ''
-                              : DateFormat(
-                                  'yyyy-MM-dd HH:mm',
-                                ).format(b.modifiedTime!.toLocal());
-
-                          return ListTile(
-                            leading: const Icon(Icons.backup),
-                            title: Text(b.name),
-                            subtitle: Text(date),
-                            trailing: PopupMenuButton<String>(
-                              onSelected: (value) async {
-                                if (value == 'restore') {
-                                  final ok = await _confirm(
-                                    context,
-                                    'استعادة النسخة؟',
-                                    'سيتم استبدال قاعدة البيانات. بعد النجاح أعد تشغيل التطبيق.',
-                                  );
-                                  if (ok && context.mounted) {
-                                    bloc.add(
-                                      BackupEvent.restoreRequested(b.id),
-                                    );
-                                  }
-                                } else if (value == 'delete') {
-                                  final ok = await _confirm(
-                                    context,
-                                    'حذف النسخة؟',
-                                    'سيتم حذف النسخة نهائياً من Google Drive.',
-                                  );
-                                  if (ok && context.mounted) {
-                                    bloc.add(BackupEvent.deleteRequested(b.id));
-                                  }
-                                }
-                              },
-                              itemBuilder: (_) => const [
-                                PopupMenuItem(
-                                  value: 'restore',
-                                  child: Text('استعادة'),
-                                ),
-                                PopupMenuItem(
-                                  value: 'delete',
-                                  child: Text('حذف'),
-                                ),
-                              ],
-                            ),
-                          );
-                        },
-                      ),
-              ),
-            ],
-          );
-        },
-      ),
-    );
-  }
-
-  static Future<bool> _confirm(
-    BuildContext context,
-    String title,
-    String body,
-  ) async {
-    return await showDialog<bool>(
-          context: context,
-          builder: (_) => AlertDialog(
-            title: Text(title),
-            content: Text(body),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(context, false),
-                child: const Text('إلغاء'),
-              ),
-              FilledButton(
-                onPressed: () => Navigator.pop(context, true),
-                child: const Text('موافق'),
-              ),
-            ],
+            ),
           ),
-        ) ??
-        false;
-  }
+        );
+      },
+    ),
+  );
 }

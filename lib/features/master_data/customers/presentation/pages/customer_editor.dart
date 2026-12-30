@@ -8,11 +8,9 @@ import 'package:grocery_pos/core/utils/checkout_totals.dart';
 import '../../domain/entities/customer.dart';
 
 Future<int?> editCustomer(BuildContext context, [Customer? customer]) async {
-  final name = TextEditingController(text: customer?.name);
-  final phone = TextEditingController(text: customer?.phone);
-  final limit = TextEditingController(
-    text: customer?.creditLimit.toStringAsFixed(3),
-  );
+  var name = customer?.name ?? '';
+  var phone = customer?.phone ?? '';
+  var limit = customer?.creditLimit.toStringAsFixed(3) ?? '';
   var credit = customer?.allowCredit ?? false;
 
   return showDialog<int>(
@@ -39,17 +37,19 @@ Future<int?> editCustomer(BuildContext context, [Customer? customer]) async {
                     children: [
                       if (customer != null)
                         Text(
-                          'الرصيد الحالي • ${balanceText((customer.currentBalance * 1000).round())} د.ل',
+                          'الرصيد الحالي • ${balanceText(customer.balanceMillimes)} د.ل',
                         ),
-                      TextField(
-                        controller: name,
+                      TextFormField(
+                        initialValue: name,
+                        onChanged: (value) => name = value,
                         maxLength: 150,
                         decoration: const InputDecoration(
                           labelText: 'اسم العميل',
                         ),
                       ),
-                      TextField(
-                        controller: phone,
+                      TextFormField(
+                        initialValue: phone,
+                        onChanged: (value) => phone = value,
                         maxLength: 30,
                         keyboardType: TextInputType.phone,
                         decoration: const InputDecoration(labelText: 'الهاتف'),
@@ -63,8 +63,9 @@ Future<int?> editCustomer(BuildContext context, [Customer? customer]) async {
                             : (v) => refresh(() => credit = v),
                       ),
                       if (credit)
-                        TextField(
-                          controller: limit,
+                        TextFormField(
+                          initialValue: limit,
+                          onChanged: (value) => limit = value,
                           keyboardType: const TextInputType.numberWithOptions(
                             decimal: true,
                           ),
@@ -95,10 +96,10 @@ Future<int?> editCustomer(BuildContext context, [Customer? customer]) async {
                         : () => context.read<CustomerEditorBloc>().add(
                             SaveCustomerProfile(
                               id: customer?.id,
-                              name: name.text,
-                              phone: phone.text,
+                              name: name,
+                              phone: phone,
                               credit: credit,
-                              limit: limit.text,
+                              limit: limit,
                             ),
                           ),
                     child: const Text('حفظ'),

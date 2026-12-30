@@ -1,3 +1,4 @@
+import '../../../domain/usecases/catalog_selection.dart';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import '../../../domain/entities/checkout.dart';
@@ -48,12 +49,14 @@ class CounterGrid extends StatefulWidget {
   final Checkout draft;
   final CounterVisuals visuals;
   final bool showPhotos, compact;
+  final ValueChanged<String>? onScan;
   final void Function(int id, BuildContext? origin) add;
   const CounterGrid({
     super.key,
     required this.draft,
     required this.visuals,
     required this.add,
+    this.onScan,
     this.showPhotos = true,
     this.compact = false,
   });
@@ -86,33 +89,13 @@ class _CounterGridState extends State<CounterGrid> {
   Widget build(BuildContext context) {
     final d = widget.draft;
     final c = Theme.of(context).colorScheme;
-    final q = search.text.trim().toLowerCase();
-    final code = d.codes[search.text.trim()];
-    final groups =
-        widget.visuals.values
-            .map((m) => m.category)
-            .whereType<String>()
-            .toSet()
-            .toList()
-          ..sort();
-    final choices = <int, List<int>>{};
-    for (final id in d.products.keys) {
-      (choices[d.productOf(id)] ??= []).add(id);
-    }
-    final items = d.products.values.where((p) {
-      if (code != null) return p.id == code;
-      final product = d.productOf(p.id);
-      final selection = chosen[product];
-      if (p.id !=
-          (selection != null && d.products.containsKey(selection)
-              ? selection
-              : product)) {
-        return false;
-      }
-      return (category == null ||
-              widget.visuals[product]?.category == category) &&
-          p.name.toLowerCase().contains(q);
-    }).toList();
+    final q = search.text.trim();
+    final (:groups, :choices, :items, :code) = d.selectCatalog(
+      widget.visuals,
+      chosen,
+      q,
+      category,
+    );
     final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
     return CustomScrollView(
       controller: scroll,
@@ -126,9 +109,7 @@ class _CounterGridState extends State<CounterGrid> {
               hintText: 'اسم المنتج أو الباركود',
               prefixIcon: const Icon(Icons.search_rounded),
               suffixIcon: IconButton(
-                tooltip: q.isEmpty
-                    ? 'إدخال باركود الوحدة الأساسية'
-                    : 'مسح البحث',
+                tooltip: q.isEmpty ? 'إدخال الباركود' : 'مسح البحث',
                 onPressed: () {
                   search.clear();
                   focus.requestFocus();
@@ -140,25 +121,31 @@ class _CounterGridState extends State<CounterGrid> {
               ),
             ),
             onChanged: (_) => filter(category),
+            onEditingComplete: () {},
             onSubmitted: (text) {
-              final id = d.codes[text.trim()];
-              if (id == null || !d.products.containsKey(id)) {
-                ScaffoldMessenger.of(context)
-                  ..hideCurrentSnackBar()
-                  ..showSnackBar(
-                    const SnackBar(
-                      content: Text(
-                        'اختر منتجًا أو راجع باركود الوحدة الأساسية',
-                      ),
-                    ),
-                  );
-              } else if (!d.autoSearchBarcode) {
-                filter(null);
-              } else {
-                widget.add(id, null);
+              if (d.autoSearchBarcode && text.trim().isNotEmpty) {
+                final scan = widget.onScan;
+                if (scan != null) {
+                  scan(text);
+                } else {
+                  final id = d.barcodeId(text);
+                  if (id == null) {
+                    ScaffoldMessenger.of(context)
+                      ..hideCurrentSnackBar()
+                      ..showSnackBar(
+                        const SnackBar(
+                          content: Text(
+                            'الباركود غير مسجّل أو الصنف غير متاح في هذا المخزن',
+                          ),
+                        ),
+                      );
+                    return;
+                  }
+                  widget.add(id, null);
+                }
                 search.clear();
-                filter(null);
               }
+              filter(null);
               focus.requestFocus();
             },
           ),

@@ -6,7 +6,8 @@ import 'package:injectable/injectable.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
-import '../../domain/entities/backup_file.dart';
+import '../models/drive_backup_model.dart';
+import '../mappers/drive_backup_mapper.dart';
 import 'google_auth_datasource.dart';
 import 'google_auth_http_client.dart';
 
@@ -34,7 +35,7 @@ class GoogleDriveDataSource {
   }
 
   /// رفع Backup إلى Google Drive appDataFolder
-  Future<BackupFile> uploadBackup(File localFile) {
+  Future<DriveBackupModel> uploadBackup(File localFile) {
     return _withApi((api) async {
       if (!await localFile.exists()) {
         throw StateError('ملف النسخة الاحتياطية غير موجود: ${localFile.path}');
@@ -58,18 +59,14 @@ class GoogleDriveDataSource {
         $fields: 'id,name,size,modifiedTime',
       );
 
-      if (uploaded.id == null || uploaded.id!.isEmpty) {
-        throw StateError('تم الرفع ولكن Google Drive لم يرجع File ID.');
-      }
-
-      return _mapFile(uploaded);
+      return uploaded.toBackupModel();
     });
   }
 
   /// جلب قائمة النسخ الاحتياطية
-  Future<List<BackupFile>> listBackups() {
+  Future<List<DriveBackupModel>> listBackups() {
     return _withApi((api) async {
-      final backups = <BackupFile>[];
+      final backups = <DriveBackupModel>[];
 
       String? pageToken;
 
@@ -90,7 +87,7 @@ class GoogleDriveDataSource {
         backups.addAll(
           files
               .where((file) => file.id != null && file.id!.isNotEmpty)
-              .map(_mapFile),
+              .map((file) => file.toBackupModel()),
         );
 
         pageToken = result.nextPageToken;
@@ -126,27 +123,16 @@ class GoogleDriveDataSource {
         ),
       );
 
-      final sink = outputFile.openWrite();
-
       try {
-        await response.stream.pipe(sink);
-      } finally {
-        await sink.close();
+        await response.stream.pipe(outputFile.openWrite());
+        if (await outputFile.length() == 0) {
+          throw const FormatException('النسخة فارغة.');
+        }
+        return outputFile;
+      } catch (_) {
+        if (await outputFile.exists()) await outputFile.delete();
+        rethrow;
       }
-
-      if (!await outputFile.exists()) {
-        throw StateError('فشل إنشاء ملف النسخة بعد التنزيل.');
-      }
-
-      final length = await outputFile.length();
-
-      if (length <= 0) {
-        await outputFile.delete();
-
-        throw StateError('النسخة التي تم تنزيلها فارغة.');
-      }
-
-      return outputFile;
     });
   }
 
@@ -162,44 +148,5 @@ class GoogleDriveDataSource {
 
       await api.files.delete(fileId);
     });
-  }
-
-  /// التحقق من وجود Backup
-  Future<bool> backupExists(String fileId) {
-    return _withApi((api) async {
-      if (fileId.trim().isEmpty) {
-        return false;
-      }
-
-      try {
-        final file = await api.files.get(fileId, $fields: 'id');
-
-        if (file is! drive.File) {
-          return false;
-        }
-
-        return file.id?.isNotEmpty == true;
-      } catch (_) {
-        return false;
-      }
-    });
-  }
-
-  /// تحويل Google Drive File إلى Entity
-  BackupFile _mapFile(drive.File file) {
-    return BackupFile(
-      id: file.id ?? '',
-      name: file.name ?? 'grocery_pos_backup.zip',
-      modifiedTime: file.modifiedTime,
-      sizeBytes: _parseSize(file.size),
-    );
-  }
-
-  int? _parseSize(String? value) {
-    if (value == null || value.isEmpty) {
-      return null;
-    }
-
-    return int.tryParse(value);
   }
 }

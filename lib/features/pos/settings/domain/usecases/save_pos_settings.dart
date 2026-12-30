@@ -1,3 +1,4 @@
+import 'prepare_pos_settings.dart';
 import 'package:injectable/injectable.dart';
 
 import '../entities/pos_settings.dart';
@@ -10,6 +11,10 @@ class SavePosSettings {
   SavePosSettings(this.repository);
 
   Future<int> call(PosSetting settings) {
+    final error = PreparePosSettings.validate(settings);
+    if (error != null) {
+      return Future<int>.error(ArgumentError(error));
+    }
     return repository.saveSettings(settings);
   }
 }

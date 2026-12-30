@@ -1,3 +1,4 @@
+import 'catalog_selection.dart';
 import 'package:injectable/injectable.dart';
 import '../entities/checkout.dart';
 import '../repositories/checkout_repository.dart';
@@ -17,6 +18,20 @@ class CounterCheckout {
       throw StateError('حساب العميل غير متاح');
     }
     return draft.copyWith(people: people, client: id, tender: '');
+  }
+
+  int resolveBarcode(Checkout draft, String input) {
+    if (!draft.autoSearchBarcode) {
+      throw StateError('الإضافة التلقائية بالباركود غير مفعّلة');
+    }
+    final id = draft.barcodeId(input);
+    if (id == null) {
+      throw StateError('الباركود غير مسجّل أو الصنف غير متاح في هذا المخزن');
+    }
+    if (!draft.canAdd(id)) {
+      throw StateError('الكمية المتاحة لا تكفي لإضافة هذا الصنف');
+    }
+    return id;
   }
 
   Future<int> confirm(Checkout draft) {

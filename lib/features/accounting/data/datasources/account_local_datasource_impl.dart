@@ -1,6 +1,7 @@
+import '../mappers/account_storage_mapper.dart';
 import 'package:injectable/injectable.dart';
 
-import '../../../../core/database/app_database.dart';
+import '../models/account_model.dart';
 import '../../../../core/database/daos/accounting/accounts_dao.dart';
 import 'account_local_datasource.dart';
 
@@ -11,16 +12,13 @@ class AccountLocalDataSourceImpl implements AccountLocalDataSource {
   AccountLocalDataSourceImpl(this._dao);
 
   @override
-  Future<int> insertAccount(AccountsCompanion account) {
-    return _dao.insertAccount(account);
+  Future<int> insertAccount(AccountModel account) {
+    return _dao.insertAccount(AccountStorageMapper.write(account));
   }
 
   @override
-  Future<bool> updateAccount(
-    int id,
-    AccountsCompanion account,
-  ) {
-    return _dao.updateAccount(id, account);
+  Future<bool> updateAccount(int id, AccountModel account) {
+    return _dao.updateAccount(id, AccountStorageMapper.write(account));
   }
 
   @override
@@ -29,43 +27,63 @@ class AccountLocalDataSourceImpl implements AccountLocalDataSource {
   }
 
   @override
-  Future<List<AccountDb>> getAllAccounts() {
-    return _dao.getAllAccounts();
+  Future<List<AccountModel>> getAllAccounts() {
+    return _dao.getAllAccounts().then(
+      (rows) => rows.map(AccountStorageMapper.read).toList(growable: false),
+    );
   }
 
   @override
-  Stream<List<AccountDb>> watchAllAccounts() {
-    return _dao.watchAllAccounts();
+  Stream<List<AccountModel>> watchAllAccounts() {
+    return _dao.watchAllAccounts().map(
+      (rows) => rows.map(AccountStorageMapper.read).toList(growable: false),
+    );
   }
 
   @override
-  Future<AccountDb?> getAccountById(int id) {
-    return _dao.getAccountById(id);
+  Future<AccountModel?> getAccountById(int id) {
+    return _dao
+        .getAccountById(id)
+        .then((rows) => rows == null ? null : AccountStorageMapper.read(rows));
   }
 
   @override
-  Future<AccountDb?> getAccountByCode(String code) {
-    return _dao.getAccountByCode(code);
+  Future<AccountModel?> getAccountByCode(String code) {
+    return _dao
+        .getAccountByCode(code)
+        .then((rows) => rows == null ? null : AccountStorageMapper.read(rows));
   }
 
   @override
-  Future<List<AccountDb>> getChildAccounts(int parentId) {
-    return _dao.getChildAccounts(parentId);
+  Future<List<AccountModel>> getChildAccounts(int parentId) {
+    return _dao
+        .getChildAccounts(parentId)
+        .then(
+          (rows) => rows.map(AccountStorageMapper.read).toList(growable: false),
+        );
   }
 
   @override
-  Future<List<AccountDb>> getRootAccounts() {
-    return _dao.getRootAccounts();
+  Future<List<AccountModel>> getRootAccounts() {
+    return _dao.getRootAccounts().then(
+      (rows) => rows.map(AccountStorageMapper.read).toList(growable: false),
+    );
   }
 
   @override
-  Future<List<AccountDb>> getPostingAccounts() {
-    return _dao.getPostingAccounts();
+  Future<List<AccountModel>> getPostingAccounts() {
+    return _dao.getPostingAccounts().then(
+      (rows) => rows.map(AccountStorageMapper.read).toList(growable: false),
+    );
   }
 
   @override
-  Future<List<AccountDb>> searchAccounts(String query) {
-    return _dao.searchAccounts(query);
+  Future<List<AccountModel>> searchAccounts(String query) {
+    return _dao
+        .searchAccounts(query)
+        .then(
+          (rows) => rows.map(AccountStorageMapper.read).toList(growable: false),
+        );
   }
 
   @override

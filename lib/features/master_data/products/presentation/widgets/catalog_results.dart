@@ -1,3 +1,4 @@
+import 'package:grocery_pos/features/master_data/products/presentation/widgets/unit_text.dart';
 import 'pack_editor.dart';
 import 'package:grocery_pos/app/theme/app_colors.dart';
 import '../../domain/entities/catalog_filter.dart';
@@ -29,14 +30,16 @@ class CatalogResults extends StatelessWidget {
         ? AppColors.accentLight
         : AppColors.accentDark;
     final label = empty
-        ? 'نافد'
+        ? trUnit(context, 'نافد', 'Out of stock')
         : low(p)
-        ? 'منخفض'
-        : 'متوفر';
+        ? trUnit(context, 'منخفض', 'Low')
+        : trUnit(context, 'متوفر', 'In stock');
     return AnimatedSwitcher(
       duration: motion(context),
       child: Text(
-        p.isActive ? label : 'معطّل • $label',
+        p.isActive
+            ? label
+            : trUnit(context, 'معطّل • $label', 'Disabled • $label'),
         key: ValueKey((label, p.isActive)),
         style: TextStyle(
           fontWeight: FontWeight.bold,
@@ -50,20 +53,27 @@ class CatalogResults extends StatelessWidget {
     );
   }
 
-  Widget actions(Product p) => IconButton(
-    tooltip: 'إجراءات',
+  Widget actions(BuildContext context, Product p) => IconButton(
+    tooltip: trUnit(context, 'إجراءات', 'Actions'),
     icon: const Icon(Icons.more_vert),
     onPressed: () => more!(p),
   );
-  String category(Product p) => index.categories[p.categoryId] ?? 'بلا تصنيف';
-  String brand(Product p) => index.brands[p.brandId] ?? 'بلا ماركة';
+  String category(BuildContext context, Product p) =>
+      index.categories[p.categoryId] ??
+      trUnit(context, 'بلا تصنيف', 'Uncategorized');
+  String brand(BuildContext context, Product p) =>
+      index.brands[p.brandId] ?? trUnit(context, 'بلا ماركة', 'No brand');
   @override
   Widget build(BuildContext context) {
     if (items.isEmpty) {
-      return const SliverToBoxAdapter(
+      return SliverToBoxAdapter(
         child: Padding(
           padding: EdgeInsets.all(50),
-          child: Center(child: Text('لا توجد منتجات مطابقة')),
+          child: Center(
+            child: Text(
+              trUnit(context, 'لا توجد منتجات مطابقة', 'No matching products'),
+            ),
+          ),
         ),
       );
     }
@@ -76,16 +86,16 @@ class CatalogResults extends StatelessWidget {
             showCheckboxColumn: false,
             columns: [
               for (final label in [
-                'الصورة',
-                'المنتج',
-                'الباركود',
-                'التصنيف',
-                'الماركة',
-                if (more != null) 'الشراء',
-                'البيع',
-                'المتاح',
-                'الحالة',
-                if (more != null) 'إجراءات',
+                trUnit(context, 'الصورة', 'Image'),
+                trUnit(context, 'المنتج', 'Product'),
+                trUnit(context, 'الباركود', 'Barcode'),
+                trUnit(context, 'التصنيف', 'Category'),
+                trUnit(context, 'الماركة', 'Brand'),
+                if (more != null) trUnit(context, 'الشراء', 'Cost'),
+                trUnit(context, 'البيع', 'Sale'),
+                trUnit(context, 'المتاح', 'Available'),
+                trUnit(context, 'الحالة', 'Status'),
+                if (more != null) trUnit(context, 'إجراءات', 'Actions'),
               ])
                 DataColumn(label: Text(label)),
             ],
@@ -103,15 +113,15 @@ class CatalogResults extends StatelessWidget {
                     for (final text in [
                       p.name,
                       index.codes[p.id]?.join('، ') ?? '—',
-                      category(p),
-                      brand(p),
-                      if (more != null) money(p.costPrice),
-                      money(p.salePrice),
+                      category(context, p),
+                      brand(context, p),
+                      if (more != null) unitMoney(context, p.costPrice),
+                      unitMoney(context, p.salePrice),
                       p.quantity.toString(),
                     ])
                       DataCell(Text(text)),
                     DataCell(status(context, p)),
-                    if (more != null) DataCell(actions(p)),
+                    if (more != null) DataCell(actions(context, p)),
                   ],
                 ),
             ],
@@ -157,16 +167,16 @@ class CatalogResults extends StatelessWidget {
                               style: Theme.of(context).textTheme.titleMedium,
                             ),
                           ),
-                          if (more != null) actions(p),
+                          if (more != null) actions(context, p),
                         ],
                       ),
                       Text(
-                        '${category(p)} • ${brand(p)}',
+                        '${category(context, p)} • ${brand(context, p)}',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
                       Text(
-                        '${money(p.salePrice)} / ${p.baseUnit}',
+                        '${unitMoney(context, p.salePrice)} / ${p.baseUnit}',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
@@ -175,7 +185,11 @@ class CatalogResults extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        'وحدات البيع • ${index.units[p.id]?.where((u) => u.sale > 0).length ?? 0}',
+                        trUnit(
+                          context,
+                          'وحدات البيع • ${index.units[p.id]?.where((u) => u.sale > 0).length ?? 0}',
+                          'Sales units • ${index.units[p.id]?.where((u) => u.sale > 0).length ?? 0}',
+                        ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -184,7 +198,11 @@ class CatalogResults extends StatelessWidget {
                               .where((u) => !u.base)
                               .take(1))
                         Text(
-                          'يعادل ${quantityText(p.quantity / u.factor)} ${u.name}',
+                          trUnit(
+                            context,
+                            'يعادل ${quantityText(p.quantity / u.factor)} ${u.name}',
+                            'Equivalent to ${quantityText(p.quantity / u.factor)} ${u.name}',
+                          ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -192,7 +210,11 @@ class CatalogResults extends StatelessWidget {
                         children: [
                           Expanded(
                             child: Text(
-                              'المتاح ${quantityText(p.quantity)} ${p.baseUnit}',
+                              trUnit(
+                                context,
+                                'المتاح ${quantityText(p.quantity)} ${p.baseUnit}',
+                                'Available ${quantityText(p.quantity)} ${p.baseUnit}',
+                              ),
                               overflow: TextOverflow.ellipsis,
                             ),
                           ),

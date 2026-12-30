@@ -1,3 +1,4 @@
+import 'package:grocery_pos/features/master_data/products/presentation/widgets/unit_text.dart';
 import 'package:flutter/material.dart';
 import '../../domain/entities/catalog.dart';
 
@@ -57,7 +58,15 @@ class PackEditor extends StatelessWidget {
     final base = packs.where((u) => u.base).firstOrNull;
     if (base == null || base.name.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('أدخل اسم الوحدة الأساسية أولًا')),
+        SnackBar(
+          content: Text(
+            trUnit(
+              context,
+              'أدخل اسم الوحدة الأساسية أولًا',
+              'Enter the base unit name first',
+            ),
+          ),
+        ),
       );
       return;
     }
@@ -108,15 +117,27 @@ class PackEditor extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      '${u.name}  ${u.base ? '• أساسية' : ''} ${u.preferred ? '• البيع الافتراضي' : ''} ${u.active ? '' : '• معطلة'}',
+                      trUnit(
+                        context,
+                        '${u.name}  ${u.base ? '• أساسية' : ''} ${u.preferred ? '• البيع الافتراضي' : ''} ${u.active ? '' : '• معطلة'}',
+                        '${u.name}  ${u.base ? '• Base' : ''} ${u.preferred ? '• Default sale' : ''} ${u.active ? '' : '• Inactive'}',
+                      ),
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
                     if (!u.base) Text(u.equivalent(base?.name ?? '')),
                     Text(
-                      'التكلفة ${amountText(u.cost)} • البيع ${amountText(u.sale)} د.ل',
+                      trUnit(
+                        context,
+                        'التكلفة ${amountText(u.cost)} • البيع ${amountText(u.sale)} د.ل',
+                        'Cost ${amountText(u.cost)} • Sale ${amountText(u.sale)} LYD',
+                      ),
                     ),
                     Text(
-                      'المتاح ${quantityText(u.available(balance, decimal))} ${u.name}  ${u.code}',
+                      trUnit(
+                        context,
+                        'المتاح ${quantityText(u.available(balance, decimal))} ${u.name}  ${u.code}',
+                        'Available ${quantityText(u.available(balance, decimal))} ${u.name}  ${u.code}',
+                      ),
                     ),
                     Wrap(
                       children: [
@@ -124,14 +145,20 @@ class PackEditor extends StatelessWidget {
                           TextButton.icon(
                             onPressed: () => edit(context, u),
                             icon: const Icon(Icons.edit_outlined),
-                            label: const Text('تعديل'),
+                            label: Text(trUnit(context, 'تعديل', 'Edit')),
                           ),
                         if (u.active && !u.preferred)
                           TextButton(
                             onPressed: () => changed([
                               for (final p in packs) p.select(p == u),
                             ]),
-                            child: const Text('افتراضية للبيع'),
+                            child: Text(
+                              trUnit(
+                                context,
+                                'افتراضية للبيع',
+                                'Default for sales',
+                              ),
+                            ),
                           ),
                         if (!u.base && u.id == 0)
                           TextButton(
@@ -139,7 +166,7 @@ class PackEditor extends StatelessWidget {
                               for (final p in packs)
                                 if (p != u) u.preferred ? p.select(p.base) : p,
                             ]),
-                            child: const Text('إزالة'),
+                            child: Text(trUnit(context, 'إزالة', 'Remove')),
                           ),
                       ],
                     ),
@@ -150,7 +177,7 @@ class PackEditor extends StatelessWidget {
           OutlinedButton.icon(
             onPressed: () => edit(context),
             icon: const Icon(Icons.add),
-            label: const Text('إضافة وحدة مخصصة'),
+            label: Text(trUnit(context, 'إضافة وحدة مخصصة', 'Add custom unit')),
           ),
         ],
       ),
@@ -225,13 +252,34 @@ class _PackFormState extends State<_PackForm> {
           : const TextInputType.numberWithOptions(decimal: true),
       decoration: InputDecoration(
         labelText: label,
+        suffixIcon: locked ? const Icon(Icons.lock_outline) : null,
+        helperMaxLines: 4,
+        helperText: !locked
+            ? null
+            : c == code
+            ? trUnit(
+                context,
+                'الباركود محفوظ. راجع إدارة الباركود.',
+                'Saved code. Use barcode management.',
+              )
+            : c == factor && old?.base == true
+            ? trUnit(
+                context,
+                'معامل الوحدة الأساسية دائمًا 1',
+                'The base unit always has a factor of 1',
+              )
+            : trUnit(
+                context,
+                'محمي لوجود حركات سابقة',
+                'Locked by existing movements',
+              ),
         border: const OutlineInputBorder(),
       ),
       validator: (s) {
         if (c == code) {
           return code.text.trim().isNotEmpty &&
                   widget.others.any((u) => u.code == code.text.trim())
-              ? 'الباركود مكرر'
+              ? trUnit(context, 'الباركود مكرر', 'Duplicate barcode')
               : null;
         }
         if (c == name) {
@@ -240,23 +288,39 @@ class _PackFormState extends State<_PackForm> {
                     (u) =>
                         u.name.toLowerCase() == name.text.trim().toLowerCase(),
                   )
-              ? 'اسم الوحدة فارغ أو مكرر'
+              ? trUnit(
+                  context,
+                  'اسم الوحدة فارغ أو مكرر',
+                  'Missing or duplicate unit name',
+                )
               : null;
         }
         if (c == order) {
           return (int.tryParse(c.text) ?? -1) < 0
-              ? 'أدخل ترتيبًا صحيحًا'
+              ? trUnit(
+                  context,
+                  'أدخل ترتيبًا صحيحًا',
+                  'Enter a valid sort order',
+                )
               : null;
         }
         if (double.tryParse(c.text)?.isFinite != true || n(c) < 0) {
-          return 'أدخل رقمًا صحيحًا';
+          return trUnit(context, 'أدخل رقمًا صحيحًا', 'Enter a valid number');
         }
         if (c == factor &&
             (n(c) <= 0 || !widget.decimal && n(c) != n(c).truncate())) {
-          return 'معامل التحويل غير صالح';
+          return trUnit(
+            context,
+            'معامل التحويل غير صالح',
+            'Invalid conversion factor',
+          );
         }
         if (c != factor && (n(c) * 1000 - (n(c) * 1000).round()).abs() > 1e-6) {
-          return 'ثلاث خانات عشرية كحد أقصى';
+          return trUnit(
+            context,
+            'ثلاث خانات عشرية كحد أقصى',
+            'Up to three decimal places',
+          );
         }
         return null;
       },
@@ -297,7 +361,9 @@ class _PackFormState extends State<_PackForm> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                old == null ? 'إضافة وحدة' : 'تعديل الوحدة',
+                old == null
+                    ? trUnit(context, 'إضافة وحدة', 'Add unit')
+                    : trUnit(context, 'تعديل الوحدة', 'Edit unit'),
                 style: Theme.of(context).textTheme.titleLarge,
               ),
               Flexible(
@@ -306,7 +372,7 @@ class _PackFormState extends State<_PackForm> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       field(
-                        'اسم الوحدة',
+                        trUnit(context, 'اسم الوحدة', 'Unit name'),
                         name,
                         text: true,
                         locked: widget.locked && base,
@@ -315,8 +381,7 @@ class _PackFormState extends State<_PackForm> {
                         Wrap(
                           spacing: 6,
                           children: [
-                            for (final label
-                                in packSuggestions[widget.type] ?? <String>[])
+                            for (final label in unitNames(context, widget.type))
                               ActionChip(
                                 label: Text(label),
                                 onPressed: () =>
@@ -325,36 +390,74 @@ class _PackFormState extends State<_PackForm> {
                           ],
                         ),
                       field(
-                        'معامل التحويل • عدد الوحدات الأساسية',
+                        trUnit(
+                          context,
+                          'معامل التحويل • عدد الوحدات الأساسية',
+                          'Conversion factor • Base units per pack',
+                        ),
                         factor,
                         locked: base || widget.locked && old != null,
                       ),
                       if (f > 0)
                         LiveSummary(
-                          '${pack.equivalent(widget.base.name)}\nالمقترح • تكلفة ${amountText(f * widget.base.cost)} • بيع ${amountText(f * widget.base.sale)}\nالمتاح ${quantityText(pack.available(widget.balance, widget.decimal))} ${pack.name}',
+                          trUnit(
+                            context,
+                            '${pack.equivalent(widget.base.name)}\nالمقترح • تكلفة ${amountText(f * widget.base.cost)} • بيع ${amountText(f * widget.base.sale)}\nالمتاح ${quantityText(pack.available(widget.balance, widget.decimal))} ${pack.name}',
+                            '${pack.equivalent(widget.base.name)}\nSuggested • Cost ${amountText(f * widget.base.cost)} • Sale ${amountText(f * widget.base.sale)}\nAvailable ${quantityText(pack.available(widget.balance, widget.decimal))} ${pack.name}',
+                          ),
                         ),
-                      field('سعر التكلفة', cost),
-                      field('سعر البيع', sale),
+                      if (old == null)
+                        TextButton.icon(
+                          icon: const Icon(Icons.refresh),
+                          label: Text(
+                            trUnit(
+                              context,
+                              'إعادة حساب السعرين المقترحين',
+                              'Recalculate suggested prices',
+                            ),
+                          ),
+                          onPressed: f <= 0
+                              ? null
+                              : () => setState(() {
+                                  autoCost = autoSale = true;
+                                  cost.text = amountText(f * widget.base.cost);
+                                  sale.text = amountText(f * widget.base.sale);
+                                }),
+                        ),
+                      field(trUnit(context, 'سعر التكلفة', 'Cost price'), cost),
+                      field(
+                        trUnit(context, 'سعر البيع', 'Selling price'),
+                        sale,
+                      ),
                       LiveSummary(
-                        profitText(n(cost), n(sale)),
+                        unitProfit(context, n(cost), n(sale)),
                         warning: n(sale) < n(cost),
                       ),
                       field(
-                        'باركود الوحدة',
+                        trUnit(context, 'باركود الوحدة', 'Unit barcode'),
                         code,
                         text: true,
                         locked: old?.code.isNotEmpty == true,
                       ),
-                      field('ترتيب العرض', order),
+                      field(
+                        trUnit(context, 'ترتيب العرض', 'Sort order'),
+                        order,
+                      ),
                       SwitchListTile(
-                        title: const Text('افتراضية للبيع'),
+                        title: Text(
+                          trUnit(
+                            context,
+                            'افتراضية للبيع',
+                            'Default for sales',
+                          ),
+                        ),
                         value: preferred,
                         onChanged: !active || old?.preferred == true
                             ? null
                             : (v) => setState(() => preferred = v),
                       ),
                       SwitchListTile(
-                        title: const Text('نشطة'),
+                        title: Text(trUnit(context, 'نشطة', 'Active')),
                         value: active,
                         onChanged: base || preferred
                             ? null
@@ -368,7 +471,7 @@ class _PackFormState extends State<_PackForm> {
                 children: [
                   TextButton(
                     onPressed: () => Navigator.pop(context),
-                    child: const Text('إلغاء'),
+                    child: Text(trUnit(context, 'إلغاء', 'Cancel')),
                   ),
                   FilledButton(
                     onPressed: () {
@@ -376,7 +479,7 @@ class _PackFormState extends State<_PackForm> {
                         Navigator.pop(context, pack);
                       }
                     },
-                    child: const Text('اعتماد الوحدة'),
+                    child: Text(trUnit(context, 'اعتماد الوحدة', 'Apply unit')),
                   ),
                 ],
               ),

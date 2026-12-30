@@ -1,3 +1,5 @@
+import '../../app/navigation/menu_order.dart';
+import 'package:grocery_pos/core/l10n/store_strings.dart';
 import 'store_sidebar.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -17,13 +19,18 @@ class MainShellPage extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ValueListenableBuilder<MenuOrder>(
+    valueListenable: MenuOrders.current,
+    builder: (context, order, _) => _ordered(context, order),
+  );
+
+  Widget _ordered(BuildContext context, MenuOrder order) {
     final settings = path == '/manage/settings';
     // Longer paths identify a tab before its parent (e.g. /products/barcodes).
-    var group = sections.first;
+    var group = order.groups.firstWhere((s) => s.items.any((d) => d.path == '/home'));
     var selected = group.items.first;
     var longest = 0;
-    for (final section in sections) {
+    for (final section in order.groups) {
       for (final item in section.items) {
         if ((path == item.path || path.startsWith('${item.path}/')) &&
             item.path.length > longest) {
@@ -36,7 +43,9 @@ class MainShellPage extends StatelessWidget {
     final detail = path != selected.path;
     final colors = Theme.of(context).colorScheme;
     return Directionality(
-      textDirection: TextDirection.rtl,
+      textDirection: context.storeEnglish
+          ? TextDirection.ltr
+          : TextDirection.rtl,
       child: Scaffold(
         resizeToAvoidBottomInset: false,
         drawer: settings
@@ -77,8 +86,8 @@ class MainShellPage extends StatelessWidget {
                                   ? TextButton.icon(
                                       onPressed: () => context.go('/developer'),
                                       icon: const Icon(Icons.developer_mode),
-                                      label: const Text(
-                                        'العودة إلى لوحة المطور',
+                                      label: Text(
+                                        context.ui('العودة إلى لوحة المطور'),
                                       ),
                                     )
                                   : const SizedBox.shrink(),
@@ -89,7 +98,7 @@ class MainShellPage extends StatelessWidget {
                               children: [
                                 if (!wide)
                                   IconButton(
-                                    tooltip: 'الأقسام',
+                                    tooltip: context.ui('الأقسام'),
                                     onPressed: () =>
                                         Scaffold.of(context).openDrawer(),
                                     icon: const Icon(Icons.menu_rounded),
@@ -98,7 +107,7 @@ class MainShellPage extends StatelessWidget {
                                   const SizedBox(width: 16),
                                 if (detail)
                                   IconButton(
-                                    tooltip: 'رجوع',
+                                    tooltip: context.ui('رجوع'),
                                     onPressed: () {
                                       if (context.canPop()) {
                                         context.pop();
@@ -113,7 +122,7 @@ class MainShellPage extends StatelessWidget {
                                     detail)
                                   Expanded(
                                     child: Text(
-                                      group.title,
+                                      context.ui(group.title),
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style: const TextStyle(
@@ -125,19 +134,20 @@ class MainShellPage extends StatelessWidget {
                                 else
                                   Expanded(child: _Tabs(group, selected)),
                                 IconButton(
-                                  tooltip: 'حسابي وتسجيل الخروج',
+                                  tooltip: context.ui('حسابي وتسجيل الخروج'),
                                   icon: const Icon(
                                     Icons.account_circle_outlined,
                                   ),
                                   onPressed: () => context.go('/staff'),
                                 ),
                                 IconButton(
-                                  tooltip: 'ابحث عن أمر أو قسم',
+                                  tooltip: context.ui('ابحث عن أمر أو قسم'),
                                   icon: const Icon(Icons.search_rounded),
                                   onPressed: () => _guide(context),
                                 ),
                                 IconButton(
-                                  tooltip: 'دليل ${group.title}',
+                                  tooltip:
+                                      '${context.ui('دليل')} ${context.ui(group.title)}',
                                   icon: Icon(
                                     Icons.lightbulb_outline_rounded,
                                     color: colors.tertiary,
@@ -167,26 +177,26 @@ class MainShellPage extends StatelessWidget {
                           NavigationBar(
                             height: 68,
                             onDestinationSelected: (index) {
-                              if (index == 1) context.go('/pos');
+                              if (index == 1) context.push<void>('/pos/start');
                               if (index == 2) context.go('/products');
                               if (index == 3) Scaffold.of(context).openDrawer();
                             },
-                            destinations: const [
+                            destinations: [
                               NavigationDestination(
-                                icon: Icon(Icons.home_outlined),
-                                label: 'الرئيسية',
+                                icon: const Icon(Icons.home_outlined),
+                                label: context.ui('الرئيسية'),
                               ),
                               NavigationDestination(
-                                icon: Icon(Icons.point_of_sale),
-                                label: 'البيع',
+                                icon: const Icon(Icons.point_of_sale),
+                                label: context.ui('البيع'),
                               ),
                               NavigationDestination(
-                                icon: Icon(Icons.inventory_2_outlined),
-                                label: 'المنتجات',
+                                icon: const Icon(Icons.inventory_2_outlined),
+                                label: context.ui('المنتجات'),
                               ),
                               NavigationDestination(
-                                icon: Icon(Icons.menu_rounded),
-                                label: 'المزيد',
+                                icon: const Icon(Icons.menu_rounded),
+                                label: context.ui('المزيد'),
                               ),
                             ],
                           ),
@@ -212,7 +222,7 @@ class _Tabs extends StatelessWidget {
   Widget build(BuildContext context) {
     final ink = Theme.of(context).colorScheme.primary;
     return DefaultTabController(
-      key: ValueKey(selected.path),
+      key: ValueKey('${selected.path}:${section.items.map((item) => item.path).join("|")}'),
       initialIndex: section.items.indexOf(selected),
       length: section.items.length,
       child: TabBar(
@@ -238,14 +248,14 @@ class _Tabs extends StatelessWidget {
           for (final item in section.items)
             Tab(
               child: Tooltip(
-                message: item.tip,
+                message: context.ui(item.tip),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(item.icon, size: 19),
                     const SizedBox(width: 7),
                     Text(
-                      item.name,
+                      context.ui(item.name),
                       style: const TextStyle(fontWeight: FontWeight.bold),
                     ),
                   ],
@@ -259,6 +269,7 @@ class _Tabs extends StatelessWidget {
 }
 
 String _normalize(String text) => text
+    .toLowerCase()
     .replaceAll(RegExp('[أإآ]'), 'ا')
     .replaceAll(RegExp('[ً-ْـ]'), '')
     .replaceAll('ة', 'ه')
@@ -266,7 +277,9 @@ String _normalize(String text) => text
     .trim();
 
 bool _matches(Section section, Destination item, String query) {
-  final words = _normalize('${section.title} ${item.name} ${item.tip}');
+  final words = _normalize(
+    '${section.title} ${item.name} ${item.tip} ${storeEnglishLabel(section.title)} ${storeEnglishLabel(item.name)} ${storeEnglishLabel(item.tip)}',
+  );
   return query
       .split(RegExp(r'\s+'))
       .every(
@@ -290,7 +303,9 @@ Future<void> _guide(
     useSafeArea: true,
     showDragHandle: true,
     builder: (sheet) => Directionality(
-      textDirection: TextDirection.rtl,
+      textDirection: context.storeEnglish
+          ? TextDirection.ltr
+          : TextDirection.rtl,
       child: Padding(
         padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(sheet).bottom),
         child: FractionallySizedBox(
@@ -298,7 +313,7 @@ Future<void> _guide(
           child: StatefulBuilder(
             builder: (ctx, update) {
               final items = [
-                for (final section in (group == null ? sections : [group]))
+                for (final section in (group == null ? MenuOrders.current.value.groups : [group]))
                   for (final item in section.items)
                     if (_matches(section, item, query)) item,
               ];
@@ -319,8 +334,8 @@ Future<void> _guide(
                         Expanded(
                           child: Text(
                             group == null
-                                ? 'البحث في الأوامر'
-                                : 'دليل ${group.title}',
+                                ? context.ui('البحث في الأوامر')
+                                : '${context.ui('دليل')} ${context.ui(group.title)}',
                             style: Theme.of(ctx).textTheme.titleMedium,
                           ),
                         ),
@@ -333,9 +348,11 @@ Future<void> _guide(
                       padding: const EdgeInsets.fromLTRB(16, 6, 16, 12),
                       child: TextField(
                         autofocus: true,
-                        decoration: const InputDecoration(
+                        decoration: InputDecoration(
                           prefixIcon: Icon(Icons.search),
-                          hintText: 'جرّب الدفعات أو الجرد أو الطباعة',
+                          hintText: context.ui(
+                            'جرّب الدفعات أو الجرد أو الطباعة',
+                          ),
                           border: OutlineInputBorder(),
                         ),
                         onChanged: (value) =>
@@ -344,8 +361,10 @@ Future<void> _guide(
                     ),
                   Expanded(
                     child: items.isEmpty
-                        ? const Center(
-                            child: Text('لم نجد هذا الأمر. جرّب كلمة أقصر.'),
+                        ? Center(
+                            child: Text(
+                              context.ui('لم نجد هذا الأمر. جرّب كلمة أقصر.'),
+                            ),
                           )
                         : ListView.builder(
                             keyboardDismissBehavior:
@@ -357,10 +376,10 @@ Future<void> _guide(
                                 leading: Icon(item.icon),
                                 title: Text(
                                   item == active
-                                      ? '${item.name} • القسم الحالي'
-                                      : item.name,
+                                      ? '${context.ui(item.name)} • ${context.ui('القسم الحالي')}'
+                                      : context.ui(item.name),
                                 ),
-                                subtitle: Text(item.tip),
+                                subtitle: Text(context.ui(item.tip)),
                                 trailing: const Icon(
                                   Icons.arrow_forward_ios,
                                   size: 15,
@@ -378,5 +397,9 @@ Future<void> _guide(
       ),
     ),
   );
-  if (context.mounted && path != null) context.go(path);
+  if (context.mounted &&
+      path != null &&
+      GoRouter.of(context).routeInformationProvider.value.uri.path != path) {
+    context.go(path);
+  }
 }

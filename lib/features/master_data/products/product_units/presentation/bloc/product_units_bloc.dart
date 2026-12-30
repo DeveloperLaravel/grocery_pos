@@ -1,3 +1,6 @@
+import 'package:grocery_pos/app/di/injection.dart' show getIt;
+import 'package:grocery_pos/core/staff/access.dart' show StaffSession;
+import 'package:grocery_pos/features/master_data/products/domain/entities/repack.dart';
 import '../../../domain/usecases/manage_catalog.dart';
 import '../../../domain/entities/catalog.dart';
 import 'dart:async';
@@ -20,6 +23,21 @@ import 'product_units_state.dart';
 
 @injectable
 class ProductUnitsBloc extends Bloc<ProductUnitsEvent, ProductUnitsState> {
+  Future<int> convert(Repack request) => _catalog.convert(request);
+  StaffSession get _staff => getIt<StaffSession>();
+  bool get manager =>
+      getIt.isRegistered<StaffSession>() && _staff.admin && _staff.id != null;
+  Repack preview(
+    int id,
+    ProductOptions o,
+    String name,
+    int ratio,
+    double price,
+  ) {
+    if (!manager) throw StateError('permission');
+    return Repack(id, _staff.id!, _staff.revision, o, name, ratio, price);
+  }
+
   final GetProductUnits _getProductUnits;
   final WatchProductUnits _watchProductUnits;
   final GetProductUnitById _getProductUnitById;

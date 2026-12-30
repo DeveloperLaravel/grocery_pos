@@ -1,3 +1,4 @@
+import 'unit_text.dart';
 import 'package:flutter/material.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:desktop_drop/desktop_drop.dart';
@@ -24,8 +25,12 @@ class DraftPhotos extends StatelessWidget {
       children: [
         OutlinedButton.icon(
           icon: const Icon(Icons.add_photo_alternate_outlined),
-          label: const Text(
-            'اختر صوراً أو اسحبها هنا • اضغط الصورة لتعيينها رئيسية',
+          label: Text(
+            trUnit(
+              context,
+              'اختر صوراً أو اسحبها هنا • اضغط الصورة لتعيينها رئيسية',
+              'Choose or drop photos here • Tap a photo to set it as primary',
+            ),
           ),
           onPressed: importing
               ? null
@@ -53,12 +58,15 @@ class DraftPhotos extends StatelessWidget {
                       child: ProductPhoto(path),
                     ),
                     if (path == photos.first)
-                      const Align(
-                        alignment: Alignment.bottomRight,
-                        child: Icon(Icons.star, color: Colors.amber),
+                      Align(
+                        alignment: AlignmentDirectional.bottomEnd,
+                        child: Icon(
+                          Icons.star,
+                          color: Theme.of(context).colorScheme.primary,
+                        ),
                       ),
                     Align(
-                      alignment: Alignment.topLeft,
+                      alignment: AlignmentDirectional.topStart,
                       child: IconButton.filledTonal(
                         onPressed: () => remove(path),
                         icon: const Icon(Icons.close),

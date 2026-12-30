@@ -69,7 +69,9 @@ class _GroceryAppState extends State<GroceryApp> with WidgetsBindingObserver {
         return MaterialApp.router(
           debugShowCheckedModeBanner: false,
 
-          title: 'نقطة البيع',
+          title: settings.appearance.language == 'en'
+              ? 'Point of sale'
+              : 'نقطة البيع',
 
           // Localization
           locale: Locale(settings.appearance.language),
@@ -81,14 +83,14 @@ class _GroceryAppState extends State<GroceryApp> with WidgetsBindingObserver {
           ],
 
           // Theme
-          theme: AppTheme.tinted(
+          theme: settings.applyDensity(AppTheme.tinted(
             settings.appearance.accent.ink,
             Brightness.light,
-          ),
-          darkTheme: AppTheme.tinted(
+          )),
+          darkTheme: settings.applyDensity(AppTheme.tinted(
             settings.appearance.accent.ink,
             Brightness.dark,
-          ),
+          )),
           themeMode: settings.themeMode,
           themeAnimationDuration:
               settings.counterMotion && !MediaQuery.disableAnimationsOf(context)
@@ -103,6 +105,11 @@ class _GroceryAppState extends State<GroceryApp> with WidgetsBindingObserver {
               controller: settings,
               child: MediaQuery(
                 data: MediaQuery.of(context).copyWith(
+                  boldText: settings.boldText || MediaQuery.boldTextOf(context),
+                  textScaler: settings.textPercent == 100
+                      ? MediaQuery.textScalerOf(context)
+                      : _DisplayScale(MediaQuery.textScalerOf(context),
+                          settings.textPercent / 100),
                   disableAnimations:
                       !settings.counterMotion ||
                       MediaQuery.disableAnimationsOf(context),
@@ -118,4 +125,20 @@ class _GroceryAppState extends State<GroceryApp> with WidgetsBindingObserver {
       },
     );
   }
+}
+
+
+class _DisplayScale extends TextScaler {
+  const _DisplayScale(this.system, this.factor);
+  final TextScaler system;
+  final double factor;
+  @override
+  double scale(double fontSize) => system.scale(fontSize) * factor;
+  @override
+  double get textScaleFactor => scale(14) / 14;
+  @override
+  bool operator ==(Object other) => other is _DisplayScale &&
+      other.system == system && other.factor == factor;
+  @override
+  int get hashCode => Object.hash(system, factor);
 }

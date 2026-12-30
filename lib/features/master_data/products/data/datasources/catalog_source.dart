@@ -1,3 +1,4 @@
+import 'package:grocery_pos/features/master_data/products/domain/entities/repack.dart';
 import 'package:grocery_pos/core/services/product_media.dart';
 import 'package:injectable/injectable.dart';
 import 'catalog_dao.dart';
@@ -5,6 +6,8 @@ import 'package:grocery_pos/features/master_data/products/domain/entities/catalo
 
 @lazySingleton
 class CatalogSource {
+  Future<int> convert(Repack request) => dao.convert(request);
+
   final CatalogDao dao;
   const CatalogSource(this.dao);
 

@@ -1,3 +1,5 @@
+import '../../app/navigation/menu_order.dart';
+import 'package:grocery_pos/core/l10n/store_strings.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../app/navigation/sections.dart';
@@ -6,35 +8,25 @@ import 'workspace_banner.dart';
 class StoreSidebar extends StatelessWidget {
   static const double width = 232;
   final ValueChanged<String>? onNavigate;
-  final bool english;
-  String _label(Section section) {
-    if (!english) return section.title;
-    return const {
-          'الرئيسية': 'Home',
-          'نقطة البيع': 'Point of sale',
-          'المبيعات والعملاء': 'Sales and customers',
-          'المنتجات والتسعير': 'Products and pricing',
-          'المشتريات والموردون': 'Purchases and suppliers',
-          'المخزون': 'Inventory',
-          'المصروفات والدفع': 'Expenses and payments',
-          'المحاسبة والتقارير': 'Accounting and reports',
-          'إعدادات النظام': 'System settings',
-        }[section.title] ??
-        section.title;
-  }
-
+  final bool? english;
   final Section current;
   final bool drawer;
   const StoreSidebar({
     super.key,
     required this.current,
     this.drawer = false,
-    this.english = false,
+    this.english,
     this.onNavigate,
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ValueListenableBuilder<MenuOrder>(
+    valueListenable: MenuOrders.current,
+    builder: (context, order, _) => _ordered(context, order),
+  );
+
+  Widget _ordered(BuildContext context, MenuOrder order) {
+    final useEnglish = english ?? context.storeEnglish;
     final c = Theme.of(context).colorScheme;
     return Material(
       color: Theme.of(context).colorScheme.surface,
@@ -53,7 +45,7 @@ class StoreSidebar extends StatelessWidget {
                 SizedBox(width: 12),
                 Expanded(
                   child: Text(
-                    english ? 'Store management' : 'إدارة المتجر',
+                    useEnglish ? 'Store management' : 'إدارة المتجر',
                     style: TextStyle(
                       color: c.onPrimary,
                       fontSize: 18,
@@ -65,28 +57,28 @@ class StoreSidebar extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 16),
-          for (final section in sections)
+          for (final section in order.groups)
             Padding(
               padding: const EdgeInsets.only(bottom: 5),
               child: ListTile(
-                selected: section == current,
+                selected: section.title == current.title,
                 selectedColor: c.onPrimary,
                 selectedTileColor: c.primary,
                 contentPadding: const EdgeInsets.symmetric(horizontal: 12),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(13),
                 ),
-                leading: Icon(section.items.first.icon),
+                leading: Icon(sections.firstWhere((s) => s.title == section.title).items.first.icon),
                 horizontalTitleGap: 10,
                 title: Text(
-                  _label(section),
+                  useEnglish ? storeEnglishLabel(section.title) : section.title,
                   style: const TextStyle(
                     fontWeight: FontWeight.w600,
                     fontSize: 14,
                   ),
                 ),
                 onTap: () {
-                  final path = section.items.first.path;
+                  final path = sectionKey(section) == '/pos' ? '/pos' : section.items.first.path;
                   final navigate = onNavigate;
                   if (navigate != null) {
                     navigate(path);
@@ -94,7 +86,14 @@ class StoreSidebar extends StatelessWidget {
                   }
                   final router = GoRouter.of(context);
                   if (drawer) Navigator.pop(context);
-                  router.go(path);
+                  if (sectionKey(section) == '/pos') {
+                    router.push<void>('/pos/start');
+                    return;
+                  }
+                  if (section.title != current.title ||
+                      router.routeInformationProvider.value.uri.path != path) {
+                    router.go(path);
+                  }
                 },
               ),
             ),

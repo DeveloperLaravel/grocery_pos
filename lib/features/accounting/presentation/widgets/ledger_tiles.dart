@@ -1,13 +1,14 @@
+import 'package:grocery_pos/core/l10n/store_strings.dart';
 import 'package:flutter/material.dart';
 import '../../domain/entities/account.dart';
 import '../../domain/entities/journal_entry.dart';
 import '../../domain/entities/journal_entry_line.dart';
 import '../../domain/entities/journal_review.dart';
 
-String ledgerAmount(int units) {
+String ledgerAmount(int units, {bool english = false}) {
   final digits = units.toString().replaceFirst('-', '').padLeft(4, '0');
   final point = digits.length - 3;
-  return '${units < 0 ? '-' : ''}${digits.substring(0, point)}.${digits.substring(point)} د.ل';
+  return '${units < 0 ? '-' : ''}${digits.substring(0, point)}.${digits.substring(point)} ${english ? 'LYD' : 'د.ل'}';
 }
 
 class AccountTile extends StatelessWidget {
@@ -31,12 +32,12 @@ class AccountTile extends StatelessWidget {
             Text(account.code, textDirection: TextDirection.ltr),
             Text(
               !account.isActive
-                  ? 'غير نشط'
+                  ? context.ui('غير نشط')
                   : account.isPostingAccount
-                  ? 'متاح للترحيل'
+                  ? context.ui('متاح للترحيل')
                   : account.isGroup
-                  ? 'تجميعي'
-                  : 'غير متاح للترحيل',
+                  ? context.ui('تجميعي')
+                  : context.ui('غير متاح للترحيل'),
             ),
           ],
         ),
@@ -59,9 +60,9 @@ class JournalTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final action = entry.availableAction;
     final status = switch (entry.status) {
-      'draft' => 'مسودة',
-      'posted' => 'مرحّل',
-      'reversed' => 'معكوس',
+      'draft' => context.ui('مسودة'),
+      'posted' => context.ui('مرحّل'),
+      'reversed' => context.ui('معكوس'),
       _ => entry.status,
     };
     return Card(
@@ -77,14 +78,25 @@ class JournalTile extends StatelessWidget {
               status,
               style: TextStyle(color: Theme.of(context).colorScheme.primary),
             ),
-            Text(ledgerAmount(entry.totalDebit)),
+            Text(
+              '${context.ui('إجمالي المدين')}  ${ledgerAmount(entry.totalDebit, english: context.storeEnglish)}',
+            ),
           ],
         ),
         trailing: action == null
-            ? const Icon(Icons.chevron_left)
+            ? Icon(
+                Directionality.of(context) == TextDirection.rtl
+                    ? Icons.chevron_left
+                    : Icons.chevron_right,
+                textDirection: TextDirection.ltr,
+              )
             : TextButton(
                 onPressed: () => act(action),
-                child: Text(action == PostingAction.reverse ? 'عكس' : 'اعتماد'),
+                child: Text(
+                  action == PostingAction.reverse
+                      ? context.ui('عكس')
+                      : context.ui('اعتماد'),
+                ),
               ),
       ),
     );
@@ -101,12 +113,20 @@ class ReviewTile extends StatelessWidget {
       color: review.balanced ? c.primaryContainer : c.errorContainer,
       child: ListTile(
         textColor: review.balanced ? c.onPrimaryContainer : c.onErrorContainer,
-        title: Text(review.balanced ? 'متوازن' : 'غير مكتمل أو غير متوازن'),
+        title: Text(
+          review.balanced
+              ? context.ui('متوازن')
+              : context.ui('غير مكتمل أو غير متوازن'),
+        ),
         subtitle: Wrap(
           spacing: 18,
           children: [
-            Text('مدين ${ledgerAmount(review.debit)}'),
-            Text('دائن ${ledgerAmount(review.credit)}'),
+            Text(
+              '${context.ui('مدين')} ${ledgerAmount(review.debit, english: context.storeEnglish)}',
+            ),
+            Text(
+              '${context.ui('دائن')} ${ledgerAmount(review.credit, english: context.storeEnglish)}',
+            ),
           ],
         ),
       ),
@@ -120,16 +140,20 @@ class LineTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Card(
     child: ListTile(
-      title: Text('حساب ${line.accountId}'),
+      title: Text('${context.ui('حساب')} ${line.accountId}'),
       subtitle: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(line.description ?? 'بند ${line.lineNumber}'),
+          Text(line.description ?? '${context.ui('بند')} ${line.lineNumber}'),
           Wrap(
             spacing: 18,
             children: [
-              Text('مدين ${ledgerAmount(line.debitAmount)}'),
-              Text('دائن ${ledgerAmount(line.creditAmount)}'),
+              Text(
+                '${context.ui('مدين')} ${ledgerAmount(line.debitAmount, english: context.storeEnglish)}',
+              ),
+              Text(
+                '${context.ui('دائن')} ${ledgerAmount(line.creditAmount, english: context.storeEnglish)}',
+              ),
             ],
           ),
         ],

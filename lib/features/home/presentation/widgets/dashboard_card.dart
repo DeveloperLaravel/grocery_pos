@@ -1,3 +1,6 @@
+import '../../domain/usecases/sales_comparison.dart';
+import 'package:go_router/go_router.dart';
+import '../../../../core/l10n/launch_text.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../app/router/app_navigation.dart';
@@ -30,20 +33,18 @@ class DashboardView extends StatelessWidget {
   Widget build(BuildContext context) {
     final data = context.watch<HistoryCubit>().state;
     final values = data == null || data.failed ? const <double>[] : data.values;
-    final trend = values.length < 7 ? const <double>[] : values.sublist(values.length - 7);
+    final (:trend, :delta) = compareSales(values, dashboard.todaySalesTotal);
     final text = Theme.of(context).textTheme;
-    final yesterday = values.length < 2 ? 0.0 : values[values.length - 2];
-    final delta = yesterday > 0 ? (dashboard.todaySalesTotal / yesterday - 1) * 100 : null;
-    final metric = Enter(0, Metric('مبيعات اليوم', dashboard.todaySalesTotal,
+    final metric = Enter(0, Metric(context.tr('مبيعات اليوم','Sales today'), dashboard.todaySalesTotal,
         Icons.trending_up_rounded, money: true, trend: trend,
-        change: delta == null ? null : '${delta == 0 ? '−' : delta > 0 ? '↑' : '↓'} ${delta.abs().toStringAsFixed(1)}% مقارنة بأمس'));
-    final products = Enter(1, Metric('المنتجات', dashboard.productsCount, Icons.inventory_2_outlined));
-    final bills = Enter(2, Metric('فواتير اليوم', dashboard.todaySalesCount, Icons.receipt_long_outlined));
+        change: delta == null ? null : '${delta == 0 ? '−' : delta > 0 ? '↑' : '↓'} ${delta.abs().toStringAsFixed(1)}% ${context.tr('مقارنة بأمس','vs yesterday')}'));
+    final products = Enter(1, Metric(context.tr('المنتجات','Products'), dashboard.productsCount, Icons.inventory_2_outlined));
+    final bills = Enter(2, Metric(context.tr('فواتير اليوم','Invoices today'), dashboard.todaySalesCount, Icons.receipt_long_outlined));
     final chart = Enter(3, RepaintBoundary(child: SalesPlot(data)));
     final sale = SaleAction(FilledButton.icon(
-      onPressed: () => AppNavigation.pos(context),
+      onPressed: () => context.push<void>('/pos/start'),
       icon: const Icon(Icons.add_rounded),
-      label: const Text('بيع جديد', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
+      label: Text(context.tr('بيع جديد','New sale'), style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
       style: FilledButton.styleFrom(minimumSize: const Size(0, 52)),
     ));
     Widget link(String title, IconData icon, VoidCallback onTap) =>
@@ -51,7 +52,7 @@ class DashboardView extends StatelessWidget {
     Widget heading(String title, VoidCallback onTap) => Wrap(
       alignment: WrapAlignment.spaceBetween, crossAxisAlignment: WrapCrossAlignment.center,
       children: [Text(title, style: text.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
-        TextButton(onPressed: onTap, child: const Text('عرض الكل'))],
+        TextButton(onPressed: onTap, child: Text(context.tr('عرض الكل','View all')))],
     );
     const gap = SizedBox(height: 12, width: 12);
     return LayoutBuilder(builder: (context, box) {
@@ -59,21 +60,21 @@ class DashboardView extends StatelessWidget {
       final narrow = box.maxWidth < 340 || MediaQuery.textScalerOf(context).scale(14) > 22;
       final actions = Enter(4, Panel(Column(
         crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text('إجراءات سريعة', style: text.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+          Text(context.tr('إجراءات سريعة','Quick actions'), style: text.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
           gap,
           if (wide) ...[sale, gap],
-          link('إضافة منتج', Icons.add_box_outlined, () => AppNavigation.productAdd(context)),
+          link(context.tr('إضافة منتج','Add product'), Icons.add_box_outlined, () => AppNavigation.productAdd(context)),
           gap,
-          link('طلبات الشراء', Icons.shopping_bag_outlined, () => AppNavigation.purchaseOrders(context)),
+          link(context.tr('طلبات الشراء','Purchase orders'), Icons.shopping_bag_outlined, () => AppNavigation.purchaseOrders(context)),
           Wrap(alignment: WrapAlignment.spaceEvenly, children: [
-            TextButton(onPressed: () => AppNavigation.inventory(context), child: const Text('المخزون')),
-            TextButton(onPressed: () => AppNavigation.reports(context), child: const Text('التقارير')),
-            TextButton(onPressed: () => AppNavigation.products(context), child: const Text('المنتجات')),
+            TextButton(onPressed: () => AppNavigation.inventory(context), child: Text(context.tr('المخزون','Inventory'))),
+            TextButton(onPressed: () => AppNavigation.reports(context), child: Text(context.tr('التقارير','Reports'))),
+            TextButton(onPressed: () => AppNavigation.products(context), child: Text(context.tr('المنتجات','Products'))),
           ]),
         ],
       )));
       final stock = Enter(5, Panel(Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        heading('تنبيهات المخزون  (${dashboard.lowStockCount})', () => AppNavigation.lowStock(context)),
+        heading('${context.tr('تنبيهات المخزون','Stock alerts')}  (${dashboard.lowStockCount})', () => AppNavigation.lowStock(context)),
         LowStockSection(products: dashboard.lowStockProducts),
       ])));
       return RefreshIndicator(
@@ -102,7 +103,7 @@ class DashboardView extends StatelessWidget {
             ],
             gap,
             Enter(6, Panel(Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              heading('آخر المبيعات', () => AppNavigation.sales(context)),
+              heading(context.tr('آخر المبيعات','Recent sales'), () => AppNavigation.sales(context)),
               RecentSales(sales: dashboard.recentSales),
             ]))),
           ]),

@@ -22,7 +22,7 @@ Future<T?> panel<T>(
   context: context,
   barrierDismissible: side,
   builder: (_) => Dialog(
-    alignment: side ? Alignment.centerLeft : Alignment.center,
+    alignment: side ? AlignmentDirectional.centerEnd : Alignment.center,
     clipBehavior: Clip.antiAlias,
     insetPadding: EdgeInsets.all(side ? 0 : 20),
     child: SizedBox(width: width, child: child),
@@ -46,8 +46,12 @@ Future<void> productEditor(BuildContext context, [int? id]) => panel<void>(
     child: ProductFormPage(productId: id),
   ),
 );
-Future<void> unitEditor(BuildContext context, int id, String name) =>
-    panel<void>(
+Future<void> unitEditor(BuildContext context, int id, String name) async {
+  await editUnitsResult(context, id, name);
+}
+
+Future<int?> editUnitsResult(BuildContext context, int id, String name) =>
+    panel<int>(
       context,
       ProductUnitsPage(
         productId: id,

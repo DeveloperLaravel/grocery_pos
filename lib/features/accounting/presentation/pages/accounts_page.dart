@@ -1,3 +1,4 @@
+import 'package:grocery_pos/core/l10n/store_strings.dart';
 import '../widgets/ledger_tiles.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -14,17 +15,17 @@ class AccountsPage extends StatelessWidget {
   Widget build(BuildContext context) => BlocProvider(
     create: (_) => getIt<AccountsBloc>()..add(AccountsEvent.watch()),
     child: Scaffold(
-      appBar: AppBar(title: const Text('دليل الحسابات')),
+      appBar: AppBar(title: Text(context.ui('دليل الحسابات'))),
       body: BlocBuilder<AccountsBloc, AccountsState>(
         builder: (context, state) {
           if (state is AccountsError) {
-            return const Center(child: Text('تعذر عرض الحسابات'));
+            return Center(child: Text(context.ui('تعذر عرض الحسابات')));
           }
           if (state is! AccountsLoaded) {
             return const Center(child: CircularProgressIndicator());
           }
           if (state.accounts.isEmpty) {
-            return const Center(child: Text('لا توجد حسابات'));
+            return Center(child: Text(context.ui('لا توجد حسابات')));
           }
           return ListView.builder(
             padding: const EdgeInsets.all(12),

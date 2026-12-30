@@ -25,6 +25,20 @@ class AppSettingsController extends ChangeNotifier implements AppearanceStore {
   bool get counterPhotos => _prefs.getBool(_photos) ?? true;
   bool get compactMode => _prefs.getBool(_compact) ?? false;
 
+  static const _scale = 'display_text_percent_v1';
+  static const _bold = 'display_bold_v1';
+  int get textPercent => (_prefs.getInt(_scale) ?? 100).clamp(90, 120).toInt();
+  bool get boldText => _prefs.getBool(_bold) ?? false;
+
+  Future<void> setTextPercent(int value) =>
+      _write(() => _prefs.setInt(_scale, value.clamp(90, 120).toInt()));
+  Future<void> setBoldText(bool value) =>
+      _write(() => _prefs.setBool(_bold, value));
+
+  ThemeData applyDensity(ThemeData theme) => compactMode
+      ? theme.copyWith(visualDensity: VisualDensity.compact)
+      : theme;
+
   void _load() {
     Map<String, dynamic> saved = {};
     try {
@@ -95,6 +109,8 @@ class AppSettingsController extends ChangeNotifier implements AppearanceStore {
       _write(() => _prefs.setBool(_compact, value));
   Future<void> resetDefaults() => _write(
     () async =>
+        await _prefs.setInt(_scale, 100) &&
+        await _prefs.setBool(_bold, false) &&
         await _prefs.setBool(_compact, false) &&
         await _prefs.setBool(_photos, true) &&
         await _store(defaultAppearance),

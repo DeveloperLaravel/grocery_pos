@@ -1,3 +1,4 @@
+import 'package:grocery_pos/features/master_data/products/presentation/widgets/unit_text.dart';
 import 'package:flutter/material.dart';
 import '../../domain/entities/catalog.dart';
 import 'pack_editor.dart';
@@ -71,15 +72,27 @@ class StockFieldsState extends State<StockFields> {
       children: [
         for (final b in o.balances.entries)
           Text(
-            '${o.stores[b.key] ?? b.key} • المتاح ${quantityText(b.value)} ${base?.name ?? ''}',
+            trUnit(
+              context,
+              '${o.stores[b.key] ?? b.key} • المتاح ${quantityText(b.value)} ${base?.name ?? ''}',
+              '${o.stores[b.key] ?? b.key} • Available ${quantityText(b.value)} ${base?.name ?? ''}',
+            ),
           ),
         if (store == null)
-          const Text('أضف مخزنًا نشطًا لتسجيل الكمية')
+          Text(
+            trUnit(
+              context,
+              'أضف مخزنًا نشطًا لتسجيل الكمية',
+              'Add an active warehouse to record stock',
+            ),
+          )
         else ...[
           DropdownButtonFormField<int>(
             initialValue: store,
             isExpanded: true,
-            decoration: const InputDecoration(labelText: 'المخزن'),
+            decoration: InputDecoration(
+              labelText: trUnit(context, 'المخزن', 'Warehouse'),
+            ),
             items: [
               for (final s in o.stores.entries)
                 DropdownMenuItem(value: s.key, child: Text(s.value)),
@@ -94,26 +107,49 @@ class StockFieldsState extends State<StockFields> {
           if (transfer)
             DropdownButtonFormField<int>(
               isExpanded: true,
-              decoration: const InputDecoration(labelText: 'المخزن المستلم'),
+              decoration: InputDecoration(
+                labelText: trUnit(
+                  context,
+                  'المخزن المستلم',
+                  'Destination warehouse',
+                ),
+              ),
               items: [
                 for (final s in o.stores.entries)
                   DropdownMenuItem(value: s.key, child: Text(s.value)),
               ],
-              validator: (v) =>
-                  v == null || v == store ? 'اختر مخزنًا مختلفًا' : null,
+              validator: (v) => v == null || v == store
+                  ? trUnit(
+                      context,
+                      'اختر مخزنًا مختلفًا',
+                      'Choose a different warehouse',
+                    )
+                  : null,
               onChanged: (v) => target = v,
             ),
           if (opening && !o.untouched)
-            const Padding(
+            Padding(
               padding: EdgeInsets.all(12),
-              child: Text('الرصيد للقراءة فقط بعد بدء النشاط'),
+              child: Text(
+                trUnit(
+                  context,
+                  'الرصيد للقراءة فقط بعد بدء النشاط',
+                  'Opening stock is locked after the first movement',
+                ),
+              ),
             )
           else if (base != null) ...[
             const SizedBox(height: 12),
             DropdownButtonFormField<String>(
               key: ValueKey(unit.name),
               initialValue: unit.name,
-              decoration: const InputDecoration(labelText: 'وحدة إدخال الكمية'),
+              decoration: InputDecoration(
+                labelText: trUnit(
+                  context,
+                  'وحدة إدخال الكمية',
+                  'Quantity unit',
+                ),
+              ),
               isExpanded: true,
               items: [
                 for (final label
@@ -136,22 +172,34 @@ class StockFieldsState extends State<StockFields> {
               ),
               decoration: InputDecoration(
                 labelText: opening
-                    ? 'الكمية الافتتاحية'
+                    ? trUnit(context, 'الكمية الافتتاحية', 'Opening quantity')
                     : count
-                    ? 'الكمية الفعلية بعد الجرد'
-                    : 'الكمية',
+                    ? trUnit(
+                        context,
+                        'الكمية الفعلية بعد الجرد',
+                        'Counted quantity',
+                      )
+                    : trUnit(context, 'الكمية', 'Quantity'),
                 hintText: widget.optional
-                    ? 'اتركها فارغة للحفظ دون رصيد'
+                    ? trUnit(
+                        context,
+                        'اتركها فارغة للحفظ دون رصيد',
+                        'Leave blank to save without stock',
+                      )
                     : null,
               ),
               validator: (v) {
                 if (widget.optional && empty) return null;
                 final n = double.tryParse(v ?? '');
                 if (n == null || !n.isFinite || n < 0 || !count && n == 0) {
-                  return 'راجع الكمية';
+                  return trUnit(context, 'راجع الكمية', 'Check quantity');
                 }
                 if (!widget.decimal && n != n.truncate()) {
-                  return 'المنتج لا يقبل الكسور';
+                  return trUnit(
+                    context,
+                    'المنتج لا يقبل الكسور',
+                    'Whole units only',
+                  );
                 }
                 return null;
               },
@@ -165,7 +213,11 @@ class StockFieldsState extends State<StockFields> {
                   decimal: true,
                 ),
                 decoration: InputDecoration(
-                  labelText: 'تكلفة الوحدة • ${amountText(unit.cost)} د.ل',
+                  labelText: trUnit(
+                    context,
+                    'تكلفة الوحدة • ${amountText(unit.cost)} د.ل',
+                    'Unit cost • ${amountText(unit.cost)} LYD',
+                  ),
                   hintText: amountText(unit.cost),
                 ),
                 onChanged: (_) => setState(() {}),
@@ -173,20 +225,28 @@ class StockFieldsState extends State<StockFields> {
                     s!.isNotEmpty &&
                         (double.tryParse(s)?.isFinite != true ||
                             double.parse(s) < 0)
-                    ? 'راجع التكلفة'
+                    ? trUnit(context, 'راجع التكلفة', 'Check cost')
                     : null,
               ),
             ],
             const SizedBox(height: 12),
             LiveSummary(
-              'معامل التحويل ${quantityText(unit.factor)}  •  ${quantityText(e?.baseQuantity ?? 0)} ${base.name}\nتكلفة ${base.name} ${amountText((e?.cost ?? unit.cost) / unit.factor)} د.ل${transfer ? '' : '\nإجمالي القيمة ${amountText(e?.total ?? 0)} د.ل'}',
+              trUnit(
+                context,
+                'معامل التحويل ${quantityText(unit.factor)}  •  ${quantityText(e?.baseQuantity ?? 0)} ${base.name}\nتكلفة ${base.name} ${amountText((e?.cost ?? unit.cost) / unit.factor)} د.ل${transfer ? '' : '\nإجمالي القيمة ${amountText(e?.total ?? 0)} د.ل'}',
+                'Factor ${quantityText(unit.factor)}  •  ${quantityText(e?.baseQuantity ?? 0)} ${base.name}\nCost ${base.name} ${amountText((e?.cost ?? unit.cost) / unit.factor)} LYD${transfer ? '' : '\nTotal ${amountText(e?.total ?? 0)} LYD'}',
+              ),
             ),
             if (!empty || !widget.optional) ...[
               ListTile(
                 contentPadding: EdgeInsets.zero,
                 leading: const Icon(Icons.today),
                 title: Text(
-                  'تاريخ الإدخال ${date.toString().substring(0, 10)}',
+                  trUnit(
+                    context,
+                    'تاريخ الإدخال ${date.toString().substring(0, 10)}',
+                    'Date ${date.toString().substring(0, 10)}',
+                  ),
                 ),
                 onTap: () async {
                   final day = await showDatePicker(
@@ -201,18 +261,26 @@ class StockFieldsState extends State<StockFields> {
               TextFormField(
                 controller: actor,
                 keyboardType: TextInputType.number,
-                decoration: const InputDecoration(
-                  labelText: 'رقم المستخدم المنفّذ',
+                decoration: InputDecoration(
+                  labelText: trUnit(
+                    context,
+                    'رقم المستخدم المنفّذ',
+                    'Operator ID',
+                  ),
                 ),
                 validator: (s) => (int.tryParse(s ?? '') ?? 0) <= 0
-                    ? 'أدخل رقم المستخدم'
+                    ? trUnit(context, 'أدخل رقم المستخدم', 'Enter user ID')
                     : null,
               ),
               const SizedBox(height: 12),
               TextFormField(
                 controller: note,
-                decoration: const InputDecoration(
-                  labelText: 'ملاحظات اختيارية',
+                decoration: InputDecoration(
+                  labelText: trUnit(
+                    context,
+                    'ملاحظات اختيارية',
+                    'Optional notes',
+                  ),
                 ),
               ),
             ],

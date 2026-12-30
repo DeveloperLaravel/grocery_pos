@@ -1,3 +1,5 @@
+import 'analysis_page.dart';
+import '../../domain/entities/report_period.dart';
 import '../widgets/sales_summary.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -23,6 +25,23 @@ class ReportsPage extends StatelessWidget {
             return ListView(
               padding: const EdgeInsets.all(18),
               children: [
+                FilledButton.tonalIcon(
+                  onPressed: state.loading
+                      ? null
+                      : () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => AnalysisPage(
+                              ReportPeriod(
+                                state.start ?? today,
+                                state.end ?? today,
+                              ),
+                            ),
+                          ),
+                        ),
+                  icon: const Icon(Icons.analytics_outlined),
+                  label: const Text('التقارير التفصيلية والتصدير'),
+                ),
+                const SizedBox(height: 12),
                 OutlinedButton.icon(
                   icon: const Icon(Icons.date_range),
                   label: Text(

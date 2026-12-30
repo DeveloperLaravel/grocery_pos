@@ -1,3 +1,4 @@
+import 'package:grocery_pos/features/master_data/products/domain/entities/repack.dart';
 import 'package:injectable/injectable.dart';
 import '../datasources/catalog_source.dart';
 import 'package:grocery_pos/features/master_data/products/domain/entities/catalog.dart';
@@ -5,6 +6,9 @@ import 'package:grocery_pos/features/master_data/products/domain/repositories/ca
 
 @LazySingleton(as: CatalogRepository)
 class CatalogRepositoryImpl implements CatalogRepository {
+  @override
+  Future<int> convert(Repack request) => source.convert(request);
+
   final CatalogSource source;
   const CatalogRepositoryImpl(this.source);
 

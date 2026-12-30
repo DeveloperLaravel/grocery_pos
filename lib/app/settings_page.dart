@@ -1,3 +1,7 @@
+import 'navigation/menu_editor.dart';
+import 'navigation/menu_order.dart';
+import 'di/injection.dart' show getIt;
+import '../features/store_launch/domain/usecases/store_actions.dart';
 import '../core/widgets/store_sidebar.dart';
 import 'navigation/sections.dart' show sections;
 import 'package:flutter/material.dart';
@@ -9,12 +13,13 @@ import '../core/settings/presentation/appearance_bloc.dart';
 import '../core/settings/presentation/appearance_panel.dart';
 import 'device_options_page.dart';
 import 'theme/app_theme.dart';
+import '../features/system/data_management/data_management.dart';
 
 class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key});
   @override
   Widget build(BuildContext context) => BlocProvider(
-    create: (context) => AppearanceBloc(AppSettingsScope.read(context)),
+    create: (context) => AppearanceBloc(AppSettingsScope.read(context), autoSave: true),
     child: const _View(),
   );
 }
@@ -28,7 +33,7 @@ class _View extends StatelessWidget {
       listener: (context, s) {
         final ar = s.draft.language == 'ar';
         final message = switch (s.status) {
-          SaveStatus.saved => ar ? 'تم حفظ التغييرات' : 'Changes saved',
+
           SaveStatus.failed =>
             ar ? 'تعذّر الحفظ، حاول مجددًا' : 'Could not save. Try again.',
           SaveStatus.conflict =>
@@ -63,7 +68,8 @@ class _View extends StatelessWidget {
           child: Directionality(
             textDirection: ar ? TextDirection.rtl : TextDirection.ltr,
             child: AnimatedTheme(
-              data: AppTheme.tinted(a.accent.ink, brightness),
+              data: AppSettingsScope.of(context).applyDensity(
+                  AppTheme.tinted(a.accent.ink, brightness)),
               duration: disabled
                   ? Duration.zero
                   : const Duration(milliseconds: 240),
@@ -76,47 +82,70 @@ class _View extends StatelessWidget {
   }
 }
 
-class _Workspace extends StatelessWidget {
+class _Workspace extends StatefulWidget {
   final AppearanceState state;
   const _Workspace(this.state);
+  @override
+  State<_Workspace> createState() => _WorkspaceState();
+}
+
+class _WorkspaceState extends State<_Workspace> {
+  bool _leaving = false;
+  AppearanceState get state => widget.state;
   bool get ar => state.draft.language == 'ar';
   String t(String a, String e) => ar ? a : e;
+  bool get _manager => getIt.isRegistered<StoreActions>() &&
+      getIt<StoreActions>().isManager;
+
   Future<void> _leave(BuildContext context, [String? path]) async {
+    if (_leaving) return;
     final bloc = context.read<AppearanceBloc>();
-    if (bloc.state.busy) return;
-    if (bloc.state.dirty) {
-      final discard = await showDialog<bool>(
-        context: context,
-        builder: (ctx) => AlertDialog(
-          title: Text(t('تجاهل التغييرات؟', 'Discard changes?')),
-          content: Text(
-            t('لم تُحفظ تعديلات المظهر.', 'Your changes have not been saved.'),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: Text(t('متابعة التعديل', 'Keep editing')),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(ctx, true),
-              child: Text(t('تجاهل', 'Discard')),
-            ),
-          ],
-        ),
-      );
-      if (discard != true || !context.mounted) return;
-      bloc.add(const DiscardAppearance());
-      await WidgetsBinding.instance.endOfFrame;
-    }
-    if (!context.mounted) return;
-    if (path != null) {
-      context.go(path);
-      return;
-    }
-    if (Navigator.of(context).canPop()) {
-      Navigator.of(context).pop();
-    } else {
-      context.go('/home');
+    final router = GoRouter.of(context);
+    final initialPath = GoRouterState.of(context).uri.path;
+    final originalUri = router.routeInformationProvider.value.uri;
+    setState(() => _leaving = true);
+    try {
+      final ok = await bloc.flush();
+      if (!mounted || !context.mounted || bloc.isClosed ||
+          router.routeInformationProvider.value.uri != originalUri) {
+        return;
+      }
+      if (!ok) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(content: Text(t(
+            'تعذّر حفظ المظهر. أعد المحاولة قبل المغادرة.',
+            'Could not save appearance. Retry before leaving.'))));
+        return;
+      }
+      if (path == 'pos-settings') {
+        router.push<void>('/pos/settings/choose');
+      } else if (path == 'registers') {
+        router.push<void>('/pos/settings/drawers');
+      } else if (path == 'terminals') {
+        router.push<void>('/pos');
+      } else if (path == '/pos') {
+        router.push<void>('/pos/start');
+      } else if (path == 'manage-data') {
+        await showDataManagement(context);
+      } else if (path == 'printing') {
+        router.push<void>('/pos/settings/printing');
+      } else if (path == 'device') {
+        _options(context);
+      } else if (path == 'arrange') {
+        final buttons = _buttons(context);
+        await editMenus(context, {
+          for (final item in buttons) item.$4: (item.$1, item.$2),
+        });
+      } else if (path != null) {
+        if (path != initialPath) router.go(path);
+      } else if (initialPath == '/settings' && router.canPop()) {
+        router.pop();
+      } else {
+        router.go('/home');
+      }
+    } finally {
+      if (mounted) setState(() => _leaving = false);
     }
   }
 
@@ -126,24 +155,37 @@ class _Workspace extends StatelessWidget {
     ).push(MaterialPageRoute<void>(builder: (_) => const DeviceOptionsPage()));
   }
 
-  Widget _menu(BuildContext context, {BuildContext? sheetContext}) {
+  List<(IconData, String, Color, String)> _buttons(BuildContext context) {
     final c = Theme.of(context).colorScheme;
-    final rows = [
+    return [
       (
         Icons.storefront_outlined,
-        t('بيانات المتجر', 'Stores'),
+        t('المتجر والمخازن', 'Store and inventory sites'),
         c.primary,
         '/stores',
       ),
-      (Icons.palette_outlined, t('المظهر', 'Appearance'), c.tertiary, ''),
+      if (_manager)
+        (Icons.devices, t('أجهزة البيع','Terminals'), c.primary, 'terminals'),
+      if (_manager)
+        (Icons.payments_outlined, t('الصناديق','Cash drawers'), c.primary, 'registers'),
+      if (_manager)
+        (Icons.point_of_sale, t('إعدادات نقطة البيع', 'Point of sale settings'),
+            c.primary, 'pos-settings'),
       (Icons.print_outlined, t('الطباعة', 'Printing'), c.secondary, 'printing'),
       (Icons.people_outline, t('المستخدمون', 'Users'), c.tertiary, '/staff'),
       (
-        Icons.backup_outlined,
-        t('النسخ الاحتياطي', 'Backup'),
+        Icons.swap_vert_rounded,
+        t('ترتيب القوائم', 'Arrange menus'),
         c.primary,
-        '/backup',
+        'arrange',
       ),
+      if (_manager)
+        (
+          Icons.admin_panel_settings_outlined,
+          t('إدارة البيانات', 'Data management'),
+          c.error,
+          'manage-data',
+        ),
       (
         Icons.tune_rounded,
         t('الجهاز والمزامنة', 'Device and sync'),
@@ -151,6 +193,13 @@ class _Workspace extends StatelessWidget {
         'device',
       ),
     ];
+  }
+
+  Widget _menu(BuildContext context, {BuildContext? sheetContext}) {
+    final c = Theme.of(context).colorScheme;
+    final rows = _buttons(context);
+    final order = MenuOrders.current.value.shortcuts;
+    rows.sort((a, b) => order.indexOf(a.$4).compareTo(order.indexOf(b.$4)));
     return Material(
       color: c.surface,
       shape: RoundedRectangleBorder(
@@ -175,7 +224,6 @@ class _Workspace extends StatelessWidget {
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),
             ),
-            tileColor: path.isEmpty ? c.primaryContainer : null,
             leading: Icon(icon, color: color, size: 29),
             trailing: Icon(
               Icons.arrow_forward_ios_rounded,
@@ -190,7 +238,9 @@ class _Workspace extends StatelessWidget {
                 color: c.onSurface,
               ),
             ),
-            subtitle: path == '/staff'
+            subtitle: path == 'arrange'
+                ? Text(t('السحب والإفلات', 'Drag and drop'))
+                : path == '/staff'
                 ? Text(t('الحساب والأدوار والصلاحيات', 'Account and roles'))
                 : path == 'printing'
                 ? Text(
@@ -204,19 +254,6 @@ class _Workspace extends StatelessWidget {
               if (sheetContext != null) {
                 Navigator.of(sheetContext).pop();
               }
-              if (path == 'printing') {
-                context.push<void>('/pos/settings/printing');
-                return;
-              }
-              if (path.isEmpty) return;
-              if (path == 'device') {
-                _options(context);
-                return;
-              }
-              if (path == '/backup') {
-                context.push('/backup');
-                return;
-              }
               _leave(context, path);
             },
           );
@@ -229,15 +266,15 @@ class _Workspace extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = Theme.of(context).colorScheme;
     return PopScope(
-      canPop: !state.dirty && !state.busy,
+      canPop: !state.dirty && !state.busy && !_leaving && state.status != SaveStatus.failed,
       onPopInvokedWithResult: (didPop, result) {
-        if (!didPop && !state.busy) _leave(context);
+        if (!didPop && !_leaving) _leave(context);
       },
       child: Scaffold(
         backgroundColor: c.surfaceContainerLowest,
         body: SafeArea(
           child: AbsorbPointer(
-            absorbing: state.busy,
+            absorbing: _leaving,
             child: LayoutBuilder(
               builder: (context, size) {
                 final showSidebar = size.maxWidth >= 1080;
@@ -279,8 +316,8 @@ class _Workspace extends StatelessWidget {
                                     IconButton(
                                       icon: const Icon(Icons.menu_rounded),
                                       tooltip: t('الإعدادات', 'Settings'),
-                                      onPressed: () =>
-                                          showModalBottomSheet<void>(
+                                      onPressed: () {
+                                        showModalBottomSheet<void>(
                                             context: context,
                                             useSafeArea: true,
                                             builder: (sheetCtx) =>
@@ -293,13 +330,14 @@ class _Workspace extends StatelessWidget {
                                                     sheetContext: sheetCtx,
                                                   ),
                                                 ),
-                                          ),
+                                          );
+                                      },
                                     ),
                                   Expanded(
                                     child: Text(
-                                      wide
-                                          ? t('الإعدادات', 'Settings')
-                                          : t('المظهر', 'Appearance'),
+                                      t('الإعدادات', 'Settings'),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
                                       textAlign: wide
                                           ? TextAlign.start
                                           : TextAlign.center,
@@ -309,17 +347,21 @@ class _Workspace extends StatelessWidget {
                                       ),
                                     ),
                                   ),
-                                  if (state.dirty)
+                                  if (state.busy)
+                                    const SizedBox.square(dimension: 19,
+                                      child: CircularProgressIndicator(strokeWidth: 2))
+                                  else if (state.status == SaveStatus.failed ||
+                                      state.status == SaveStatus.conflict)
                                     IconButton(
-                                      key: const ValueKey('discard'),
-                                      tooltip: t(
-                                        'استعادة المحفوظ',
-                                        'Reset changes',
-                                      ),
-                                      onPressed: () => context
-                                          .read<AppearanceBloc>()
-                                          .add(const DiscardAppearance()),
-                                      icon: const Icon(Icons.undo_rounded),
+                                      tooltip: t('إعادة الحفظ', 'Retry save'),
+                                      onPressed: () => context.read<AppearanceBloc>()
+                                          .add(const SaveAppearance()),
+                                      icon: Icon(Icons.cloud_off_outlined, color: c.error),
+                                    )
+                                  else
+                                    Tooltip(
+                                      message: t('الحفظ التلقائي مفعّل', 'Autosave enabled'),
+                                      child: Icon(Icons.check_circle_outline, color: c.primary),
                                     ),
                                   if (wide)
                                     IconButton(
@@ -327,16 +369,13 @@ class _Workspace extends StatelessWidget {
                                         'الجهاز والمزامنة',
                                         'Device and sync',
                                       ),
-                                      onPressed: () => _options(context),
+                                      onPressed: () => _leave(context, 'device'),
                                       icon: const Icon(Icons.sync_rounded),
                                     ),
                                   IconButton(
                                     tooltip: t('رجوع', 'Back'),
                                     onPressed: () => _leave(context),
-                                    icon: const Icon(
-                                      Icons.arrow_back_rounded,
-                                      textDirection: TextDirection.ltr,
-                                    ),
+                                    icon: const Icon(Icons.arrow_back_rounded),
                                   ),
                                 ],
                               ),
@@ -361,7 +400,11 @@ class _Workspace extends StatelessWidget {
                                           maxWidth: 940,
                                         ),
                                         child: SizedBox.expand(
-                                          child: AppearancePanel(state),
+                                          child: AbsorbPointer(
+                                            absorbing: state.status == SaveStatus.failed ||
+                                                state.status == SaveStatus.conflict,
+                                            child: AppearancePanel(state),
+                                          ),
                                         ),
                                       ),
                                     ),

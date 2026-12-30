@@ -1,3 +1,4 @@
+import 'package:grocery_pos/core/l10n/store_strings.dart';
 import '../../domain/entities/journal_review.dart';
 import '../widgets/ledger_tiles.dart';
 import 'package:flutter/material.dart';
@@ -16,21 +17,30 @@ class JournalEntriesPage extends StatelessWidget {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialog) => AlertDialog(
-        title: Text(reverse ? 'إنشاء قيد عكسي مستقل؟' : 'اعتماد المسودة؟'),
+        title: Text(
+          reverse
+              ? context.ui('إنشاء قيد عكسي مستقل؟')
+              : context.ui('اعتماد المسودة؟'),
+        ),
         content: reverse
             ? Form(
                 key: form,
                 child: TextFormField(
-                  validator: JournalReview.reasonError,
+                  validator: (value) {
+                    final issue = JournalReview.reasonError(value);
+                    return issue == null ? null : context.ui(issue);
+                  },
                   onChanged: (text) => reason = text,
-                  decoration: const InputDecoration(labelText: 'سبب العكس'),
+                  decoration: InputDecoration(
+                    labelText: context.ui('سبب العكس'),
+                  ),
                 ),
               )
-            : const Text('بعد الاعتماد لن يمكن تعديل البنود مباشرة.'),
+            : Text(context.ui('بعد الاعتماد لن يمكن تعديل البنود مباشرة.')),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialog, false),
-            child: const Text('إلغاء'),
+            child: Text(context.ui('إلغاء')),
           ),
           FilledButton(
             onPressed: () {
@@ -38,7 +48,7 @@ class JournalEntriesPage extends StatelessWidget {
                 Navigator.pop(dialog, true);
               }
             },
-            child: const Text('تأكيد'),
+            child: Text(context.ui('تأكيد')),
           ),
         ],
       ),
@@ -55,13 +65,17 @@ class JournalEntriesPage extends StatelessWidget {
     create: (_) =>
         getIt<JournalEntriesBloc>()..add(JournalEntriesEvent.watch()),
     child: Scaffold(
-      appBar: AppBar(title: const Text('دفتر اليومية')),
+      appBar: AppBar(title: Text(context.ui('دفتر اليومية'))),
       body: BlocConsumer<JournalEntriesBloc, JournalEntriesState>(
         listener: (context, state) {
           if (state is JournalEntriesSuccess || state is JournalEntriesError) {
             final message = state is JournalEntriesSuccess
-                ? state.message
-                : 'تعذرت العملية. راجع الحسابات وتوازن القيد وحالته.';
+                ? (state.message.startsWith('تم حفظ القيد رقم ')
+                      ? "${context.ui('تم حفظ القيد رقم')} ${state.message.substring('تم حفظ القيد رقم '.length)}"
+                      : context.ui(state.message))
+                : context.ui(
+                    'تعذرت العملية. راجع الحسابات وتوازن القيد وحالته.',
+                  );
             ScaffoldMessenger.of(
               context,
             ).showSnackBar(SnackBar(content: Text(message)));
@@ -74,7 +88,7 @@ class JournalEntriesPage extends StatelessWidget {
                 onPressed: () => context.read<JournalEntriesBloc>().add(
                   const JournalEntriesEvent.watch(),
                 ),
-                child: const Text('تعذر عرض القيود • إعادة المحاولة'),
+                child: Text(context.ui('تعذر عرض القيود • إعادة المحاولة')),
               ),
             );
           }
@@ -82,7 +96,7 @@ class JournalEntriesPage extends StatelessWidget {
             return const Center(child: CircularProgressIndicator());
           }
           if (state.entries.isEmpty) {
-            return const Center(child: Text('لم تُسجل قيود بعد'));
+            return Center(child: Text(context.ui('لم تُسجل قيود بعد')));
           }
           return ListView.builder(
             padding: const EdgeInsets.all(12),

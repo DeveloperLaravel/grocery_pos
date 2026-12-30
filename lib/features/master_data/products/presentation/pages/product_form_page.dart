@@ -1,3 +1,4 @@
+import 'package:grocery_pos/features/master_data/products/presentation/widgets/unit_text.dart';
 import '../widgets/pack_editor.dart';
 import '../widgets/stock_entry.dart';
 import '../widgets/stock_actions.dart';
@@ -110,6 +111,16 @@ class _ProductFormPageState extends State<ProductFormPage> {
   bool _isActive = true;
   bool _loadedExistingProduct = false;
 
+  bool initialUnit = true;
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (initialUnit && !_isEditing) {
+      initialUnit = false;
+      _baseUnitController.text = unitNames(context, _productType).first;
+    }
+  }
+
   bool get _isEditing => widget.productId != null;
 
   @override
@@ -159,7 +170,15 @@ class _ProductFormPageState extends State<ProductFormPage> {
     final productId = widget.productId;
     if (productId == null) return;
     final before = options?.units.where((u) => u.base).firstOrNull;
-    await unitEditor(context, productId, _nameController.text);
+    final converted = await editUnitsResult(
+      context,
+      productId,
+      _nameController.text,
+    );
+    if (mounted && converted != null) {
+      Navigator.pop(context);
+      return;
+    }
     if (!mounted) return;
     final updated = await context.read<ProductsBloc>().optionsFor(productId);
     if (!mounted) return;
@@ -179,10 +198,18 @@ class _ProductFormPageState extends State<ProductFormPage> {
   String? _validateNumber(String? value, String label) {
     final number = double.tryParse(value?.trim() ?? '');
     if (number == null || !number.isFinite || number < 0) {
-      return 'أدخل قيمة صحيحة لـ $label';
+      return trUnit(
+        context,
+        'أدخل قيمة صحيحة لـ $label',
+        'Enter a valid value for $label',
+      );
     }
     if ((number * 1000 - (number * 1000).round()).abs() > 0.000001) {
-      return 'أدخل حتى ثلاث خانات عشرية';
+      return trUnit(
+        context,
+        'أدخل حتى ثلاث خانات عشرية',
+        'Enter up to three decimal places',
+      );
     }
     return null;
   }
@@ -192,13 +219,23 @@ class _ProductFormPageState extends State<ProductFormPage> {
     if (_barcode.text.trim().isNotEmpty &&
         packs.any((u) => u.code == _barcode.text.trim()) &&
         _barcode.text.trim() != options?.barcode) {
-      _showMessage('الباركود مرتبط بوحدة بالفعل', isError: true);
+      _showMessage(
+        trUnit(
+          context,
+          'الباركود مرتبط بوحدة بالفعل',
+          'Barcode already assigned to a unit',
+        ),
+        isError: true,
+      );
       return;
     }
     final bloc = context.read<ProductsBloc>();
     final existing = _isEditing ? bloc.state.selectedProduct : null;
     if (_isEditing && (existing == null || existing.id != widget.productId)) {
-      _showMessage('تعذر تحميل بيانات المنتج', isError: true);
+      _showMessage(
+        trUnit(context, 'تعذر تحميل بيانات المنتج', 'Unable to load product'),
+        isError: true,
+      );
       return;
     }
 
@@ -313,7 +350,11 @@ class _ProductFormPageState extends State<ProductFormPage> {
             state.status == ProductsStatus.failure;
         return Scaffold(
           appBar: AppBar(
-            title: Text(_isEditing ? 'تعديل المنتج' : 'إضافة منتج'),
+            title: Text(
+              _isEditing
+                  ? trUnit(context, 'تعديل المنتج', 'Edit product')
+                  : trUnit(context, 'إضافة منتج', 'Add product'),
+            ),
           ),
           bottomNavigationBar: options == null || waiting
               ? null
@@ -327,7 +368,7 @@ class _ProductFormPageState extends State<ProductFormPage> {
                           onPressed: state.isSubmitting
                               ? null
                               : () => Navigator.pop(context),
-                          child: const Text('إلغاء'),
+                          child: Text(trUnit(context, 'إلغاء', 'Cancel')),
                         ),
                         FilledButton.icon(
                           onPressed: state.isSubmitting || state.importing
@@ -335,7 +376,9 @@ class _ProductFormPageState extends State<ProductFormPage> {
                               : _save,
                           icon: const Icon(Icons.save_outlined),
                           label: Text(
-                            state.isSubmitting ? 'جارٍ الحفظ...' : 'حفظ',
+                            state.isSubmitting
+                                ? trUnit(context, 'جارٍ الحفظ...', 'Saving…')
+                                : trUnit(context, 'حفظ', 'Save'),
                           ),
                         ),
                       ],
@@ -346,13 +389,28 @@ class _ProductFormPageState extends State<ProductFormPage> {
               ? Center(
                   child: TextButton(
                     onPressed: loadOptions,
-                    child: const Text('تعذر تحميل المخازن • إعادة المحاولة'),
+                    child: Text(
+                      trUnit(
+                        context,
+                        'تعذر تحميل المخازن • إعادة المحاولة',
+                        'Unable to load warehouses • Retry',
+                      ),
+                    ),
                   ),
                 )
               : options == null
               ? const Center(child: CircularProgressIndicator())
               : missing
-              ? Center(child: Text(state.errorMessage ?? 'المنتج غير موجود'))
+              ? Center(
+                  child: Text(
+                    state.errorMessage ??
+                        trUnit(
+                          context,
+                          'المنتج غير موجود',
+                          'Product not found',
+                        ),
+                  ),
+                )
               : waiting
               ? const Center(child: CircularProgressIndicator())
               : Form(
@@ -387,19 +445,31 @@ class _ProductFormPageState extends State<ProductFormPage> {
                         ),
                       );
                       final info = section(
-                        'معلومات المنتج',
+                        trUnit(
+                          context,
+                          'معلومات المنتج',
+                          'Product information',
+                        ),
                         Icons.inventory_2_outlined,
                         [
                           _textField(
                             controller: _nameController,
-                            label: 'اسم المنتج',
+                            label: trUnit(
+                              context,
+                              'اسم المنتج',
+                              'Product name',
+                            ),
                             icon: Icons.inventory_2_outlined,
                             required: true,
                           ),
                           _buildClassificationFields(),
                           _textField(
                             controller: _barcode,
-                            label: 'الباركود الافتراضي',
+                            label: trUnit(
+                              context,
+                              'الباركود الافتراضي',
+                              'Default barcode',
+                            ),
                             icon: Icons.barcode_reader,
                           ),
                           if (_isEditing)
@@ -412,18 +482,30 @@ class _ProductFormPageState extends State<ProductFormPage> {
                                 );
                                 if (mounted) loadOptions();
                               },
-                              child: const Text('إدارة الباركود'),
+                              child: Text(
+                                trUnit(
+                                  context,
+                                  'إدارة الباركود',
+                                  'Manage barcodes',
+                                ),
+                              ),
                             ),
                           _textField(
                             controller: _descriptionController,
-                            label: 'الوصف',
+                            label: trUnit(context, 'الوصف', 'Description'),
                             icon: Icons.description_outlined,
                             maxLines: 2,
                           ),
                           if (_isEditing)
                             TextButton.icon(
                               icon: const Icon(Icons.photo_library_outlined),
-                              label: const Text('إدارة صور المنتج'),
+                              label: Text(
+                                trUnit(
+                                  context,
+                                  'إدارة صور المنتج',
+                                  'Manage product images',
+                                ),
+                              ),
                               onPressed: () =>
                                   imageEditor(context, widget.productId!),
                             )
@@ -441,33 +523,43 @@ class _ProductFormPageState extends State<ProductFormPage> {
                             ),
                           SwitchListTile(
                             contentPadding: EdgeInsets.zero,
-                            title: const Text('منتج نشط'),
+                            title: Text(
+                              trUnit(context, 'منتج نشط', 'Active product'),
+                            ),
                             value: _isActive,
                             onChanged: (v) => setState(() => _isActive = v),
                           ),
                         ],
                       );
                       final units = section(
-                        'نوع المنتج والوحدات',
+                        trUnit(
+                          context,
+                          'نوع المنتج والوحدات',
+                          'Product type and units',
+                        ),
                         Icons.straighten,
                         [
                           DropdownButtonFormField<String>(
                             initialValue: _productType,
-                            decoration: const InputDecoration(
-                              labelText: 'نوع المنتج',
+                            decoration: InputDecoration(
+                              labelText: trUnit(
+                                context,
+                                'نوع المنتج',
+                                'Product type',
+                              ),
                             ),
-                            items: const [
+                            items: [
                               DropdownMenuItem(
                                 value: 'piece',
-                                child: Text('قطعة'),
+                                child: Text(trUnit(context, 'قطعة', 'Piece')),
                               ),
                               DropdownMenuItem(
                                 value: 'weight',
-                                child: Text('وزني'),
+                                child: Text(trUnit(context, 'وزني', 'Weight')),
                               ),
                               DropdownMenuItem(
                                 value: 'volume',
-                                child: Text('حجمي'),
+                                child: Text(trUnit(context, 'حجمي', 'Volume')),
                               ),
                             ],
                             onChanged: _isEditing && !options!.untouched
@@ -475,15 +567,21 @@ class _ProductFormPageState extends State<ProductFormPage> {
                                 : (v) => setState(() {
                                     _productType = v!;
                                     if (!_isEditing) {
-                                      _baseUnitController.text =
-                                          packSuggestions[v]!.first;
+                                      _baseUnitController.text = unitNames(
+                                        context,
+                                        v,
+                                      ).first;
                                       _allowDecimalQuantity = v != 'piece';
                                     }
                                   }),
                           ),
                           _textField(
                             controller: _baseUnitController,
-                            label: 'الوحدة الأساسية',
+                            label: trUnit(
+                              context,
+                              'الوحدة الأساسية',
+                              'Base unit',
+                            ),
                             icon: Icons.straighten,
                             readOnly: _isEditing,
                             required: true,
@@ -492,8 +590,10 @@ class _ProductFormPageState extends State<ProductFormPage> {
                             Wrap(
                               spacing: 6,
                               children: [
-                                for (final name
-                                    in packSuggestions[_productType]!)
+                                for (final name in unitNames(
+                                  context,
+                                  _productType,
+                                ))
                                   ChoiceChip(
                                     label: Text(name),
                                     selected: _baseUnitController.text == name,
@@ -504,7 +604,13 @@ class _ProductFormPageState extends State<ProductFormPage> {
                             ),
                           SwitchListTile(
                             contentPadding: EdgeInsets.zero,
-                            title: const Text('السماح بالكمية العشرية'),
+                            title: Text(
+                              trUnit(
+                                context,
+                                'السماح بالكمية العشرية',
+                                'Allow decimal quantities',
+                              ),
+                            ),
                             value: _allowDecimalQuantity,
                             onChanged: _isEditing && !options!.untouched
                                 ? null
@@ -515,7 +621,13 @@ class _ProductFormPageState extends State<ProductFormPage> {
                             OutlinedButton.icon(
                               icon: const Icon(Icons.tune),
                               onPressed: _openProductUnits,
-                              label: const Text('إدارة وحدات المنتج'),
+                              label: Text(
+                                trUnit(
+                                  context,
+                                  'إدارة وحدات المنتج',
+                                  'Manage product units',
+                                ),
+                              ),
                             )
                           else
                             PackEditor(
@@ -528,17 +640,30 @@ class _ProductFormPageState extends State<ProductFormPage> {
                             ),
                         ],
                       );
-                      final prices =
-                          section('الأسعار', Icons.payments_outlined, [
-                            _priceField(_costController, 'سعر التكلفة'),
-                            _priceField(_saleController, 'سعر البيع'),
-                            LiveSummary(
-                              profitText(cost, sale),
-                              warning: sale < cost,
-                            ),
-                          ]);
+                      final prices = section(
+                        trUnit(context, 'الأسعار', 'Prices'),
+                        Icons.payments_outlined,
+                        [
+                          _priceField(
+                            _costController,
+                            trUnit(context, 'سعر التكلفة', 'Cost price'),
+                          ),
+                          _priceField(
+                            _saleController,
+                            trUnit(context, 'سعر البيع', 'Selling price'),
+                          ),
+                          LiveSummary(
+                            unitProfit(context, cost, sale),
+                            warning: sale < cost,
+                          ),
+                        ],
+                      );
                       final inventory = section(
-                        'المخزون والرصيد الافتتاحي',
+                        trUnit(
+                          context,
+                          'المخزون والرصيد الافتتاحي',
+                          'Stock and opening balance',
+                        ),
                         Icons.warehouse_outlined,
                         [
                           StockFields(
@@ -552,12 +677,19 @@ class _ProductFormPageState extends State<ProductFormPage> {
                           if (store != null)
                             TextFormField(
                               controller: _minimum,
-                              decoration: const InputDecoration(
-                                labelText: 'الحد الأدنى للمخزون',
+                              decoration: InputDecoration(
+                                labelText: trUnit(
+                                  context,
+                                  'الحد الأدنى للمخزون',
+                                  'Minimum stock',
+                                ),
                               ),
                               validator: (v) => v == null || v.isEmpty
                                   ? null
-                                  : _validateNumber(v, 'الحد الأدنى'),
+                                  : _validateNumber(
+                                      v,
+                                      trUnit(context, 'الحد الأدنى', 'Minimum'),
+                                    ),
                             ),
                           if (_isEditing)
                             Wrap(
@@ -624,7 +756,7 @@ class _ProductFormPageState extends State<ProductFormPage> {
         child: BlocBuilder<CategoryBloc, CategoryState>(
           builder: (context, state) {
             return _selectionField(
-              label: 'التصنيف',
+              label: trUnit(context, 'التصنيف', 'Category'),
               icon: Icons.account_tree_outlined,
               value: _categoryId,
               items: state.categories
@@ -643,8 +775,12 @@ class _ProductFormPageState extends State<ProductFormPage> {
                   )
                   .toList(),
               hint: state.isLoading
-                  ? 'جارٍ تحميل التصنيفات...'
-                  : 'اختر التصنيف',
+                  ? trUnit(
+                      context,
+                      'جارٍ تحميل التصنيفات...',
+                      'Loading categories…',
+                    )
+                  : trUnit(context, 'اختر التصنيف', 'Choose category'),
               onChanged: (value) => setState(() => _categoryId = value),
               onClear: _categoryId == null
                   ? null
@@ -654,7 +790,7 @@ class _ProductFormPageState extends State<ProductFormPage> {
         ),
       ),
       IconButton(
-        tooltip: 'إضافة تصنيف',
+        tooltip: trUnit(context, 'إضافة تصنيف', 'Add category'),
         onPressed: () => addGroup(false),
         icon: const Icon(Icons.add),
       ),
@@ -662,7 +798,7 @@ class _ProductFormPageState extends State<ProductFormPage> {
         child: BlocBuilder<BrandBloc, BrandState>(
           builder: (context, state) {
             return _selectionField(
-              label: 'العلامة التجارية',
+              label: trUnit(context, 'العلامة التجارية', 'Brand'),
               icon: Icons.branding_watermark_outlined,
               value: _brandId,
               items: state.brands
@@ -674,7 +810,9 @@ class _ProductFormPageState extends State<ProductFormPage> {
                     ),
                   )
                   .toList(),
-              hint: state.isLoading ? 'جارٍ تحميل العلامات...' : 'اختر العلامة',
+              hint: state.isLoading
+                  ? trUnit(context, 'جارٍ تحميل العلامات...', 'Loading brands…')
+                  : trUnit(context, 'اختر العلامة', 'Choose brand'),
               onChanged: (value) => setState(() => _brandId = value),
               onClear: _brandId == null
                   ? null
@@ -684,7 +822,7 @@ class _ProductFormPageState extends State<ProductFormPage> {
         ),
       ),
       IconButton(
-        tooltip: 'إضافة ماركة',
+        tooltip: trUnit(context, 'إضافة ماركة', 'Add brand'),
         onPressed: () => addGroup(true),
         icon: const Icon(Icons.add),
       ),
@@ -754,8 +892,9 @@ class _ProductFormPageState extends State<ProductFormPage> {
         border: const OutlineInputBorder(),
       ),
       validator: required
-          ? (value) =>
-                value == null || value.trim().isEmpty ? '$label مطلوب' : null
+          ? (value) => value == null || value.trim().isEmpty
+                ? trUnit(context, '$label مطلوب', '$label is required')
+                : null
           : null,
     );
   }

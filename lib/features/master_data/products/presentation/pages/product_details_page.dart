@@ -1,3 +1,4 @@
+import 'package:grocery_pos/features/master_data/products/presentation/widgets/unit_text.dart';
 import 'package:grocery_pos/features/master_data/products/presentation/widgets/catalog_dialogs.dart';
 import 'package:grocery_pos/features/master_data/products/presentation/widgets/product_photo.dart';
 import 'package:grocery_pos/features/master_data/products/presentation/bloc/products_event.dart';
@@ -19,7 +20,9 @@ class ProductDetailsPage extends StatelessWidget {
         final product = state.selectedProduct;
         if (product == null || product.id != productId) {
           return Scaffold(
-            appBar: AppBar(title: const Text('تفاصيل المنتج')),
+            appBar: AppBar(
+              title: Text(trUnit(context, 'تفاصيل المنتج', 'Product details')),
+            ),
             body: Center(
               child: state.isLoading || state.status == ProductsStatus.initial
                   ? const CircularProgressIndicator()
@@ -27,13 +30,18 @@ class ProductDetailsPage extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
-                          state.errorMessage ?? 'المنتج غير موجود.',
+                          state.errorMessage ??
+                              trUnit(
+                                context,
+                                'المنتج غير موجود.',
+                                'Product not found.',
+                              ),
                           textAlign: TextAlign.center,
                         ),
                         const SizedBox(height: 12),
                         TextButton(
                           onPressed: () => Navigator.pop(context),
-                          child: const Text('رجوع'),
+                          child: Text(trUnit(context, 'رجوع', 'Back')),
                         ),
                       ],
                     ),
@@ -50,7 +58,7 @@ class ProductDetailsPage extends StatelessWidget {
             ),
             actions: [
               IconButton(
-                tooltip: 'تعديل المنتج',
+                tooltip: trUnit(context, 'تعديل المنتج', 'Edit product'),
                 onPressed: () async {
                   await productEditor(context, productId);
                   if (context.mounted) {
@@ -75,24 +83,29 @@ class ProductDetailsPage extends StatelessWidget {
               ),
               _ProductInfoCard(
                 icon: Icons.inventory_2_outlined,
-                title: 'معلومات المنتج',
+                title: trUnit(context, 'معلومات المنتج', 'Product information'),
                 children: [
-                  _ProductInfoRow(label: 'الاسم', value: product.name),
                   _ProductInfoRow(
-                    label: 'النوع',
-                    value: _productTypeLabel(product.productType),
+                    label: trUnit(context, 'الاسم', 'Name'),
+                    value: product.name,
                   ),
                   _ProductInfoRow(
-                    label: 'الوحدة الأساسية',
+                    label: trUnit(context, 'النوع', 'Type'),
+                    value: _productTypeLabel(context, product.productType),
+                  ),
+                  _ProductInfoRow(
+                    label: trUnit(context, 'الوحدة الأساسية', 'Base unit'),
                     value: product.baseUnit,
                   ),
                   _ProductInfoRow(
-                    label: 'الحالة',
-                    value: product.isActive ? 'نشط' : 'غير نشط',
+                    label: trUnit(context, 'الحالة', 'Status'),
+                    value: product.isActive
+                        ? trUnit(context, 'نشط', 'Active')
+                        : trUnit(context, 'غير نشط', 'Inactive'),
                   ),
                   if (product.description?.trim().isNotEmpty == true)
                     _ProductInfoRow(
-                      label: 'الوصف',
+                      label: trUnit(context, 'الوصف', 'Description'),
                       value: product.description!,
                     ),
                 ],
@@ -100,48 +113,65 @@ class ProductDetailsPage extends StatelessWidget {
               const SizedBox(height: 14),
               _ProductInfoCard(
                 icon: Icons.sell_outlined,
-                title: 'الأسعار والمخزون',
+                title: trUnit(context, 'الأسعار والمخزون', 'Prices and stock'),
                 children: [
                   _ProductInfoRow(
-                    label: 'سعر التكلفة',
+                    label: trUnit(context, 'سعر التكلفة', 'Cost price'),
                     value: product.costPrice.toStringAsFixed(3),
                   ),
                   _ProductInfoRow(
-                    label: 'سعر البيع',
+                    label: trUnit(context, 'سعر البيع', 'Selling price'),
                     value: product.salePrice.toStringAsFixed(3),
                   ),
                   _ProductInfoRow(
-                    label: 'الكمية المتاحة',
+                    label: trUnit(
+                      context,
+                      'الكمية المتاحة',
+                      'Available quantity',
+                    ),
                     value: product.quantity.toString(),
                   ),
                   _ProductInfoRow(
-                    label: 'حد إعادة الطلب',
+                    label: trUnit(context, 'حد إعادة الطلب', 'Reorder level'),
                     value: product.minStock.toString(),
                   ),
                   _ProductInfoRow(
-                    label: 'يسمح بالكمية العشرية',
-                    value: product.allowDecimalQuantity ? 'نعم' : 'لا',
+                    label: trUnit(
+                      context,
+                      'يسمح بالكمية العشرية',
+                      'Decimal quantities',
+                    ),
+                    value: product.allowDecimalQuantity
+                        ? trUnit(context, 'نعم', 'Yes')
+                        : trUnit(context, 'لا', 'No'),
                   ),
                 ],
               ),
               const SizedBox(height: 14),
               _ProductInfoCard(
                 icon: Icons.tune_rounded,
-                title: 'إدارة المنتج',
+                title: trUnit(context, 'إدارة المنتج', 'Manage product'),
                 children: [
                   _ProductAction(
                     icon: Icons.photo_library_outlined,
-                    label: 'صور المنتج',
+                    label: trUnit(context, 'صور المنتج', 'Product images'),
                     onTap: () => imageEditor(context, productId),
                   ),
                   _ProductAction(
                     icon: Icons.straighten_outlined,
-                    label: 'وحدات المنتج',
-                    onTap: () => unitEditor(context, productId, product.name),
+                    label: trUnit(context, 'وحدات المنتج', 'Product units'),
+                    onTap: () async {
+                      final id = await editUnitsResult(
+                        context,
+                        productId,
+                        product.name,
+                      );
+                      if (id != null && context.mounted) Navigator.pop(context);
+                    },
                   ),
                   _ProductAction(
                     icon: Icons.qr_code_2_rounded,
-                    label: 'باركود المنتج',
+                    label: trUnit(context, 'باركود المنتج', 'Product barcodes'),
                     onTap: () =>
                         barcodeEditor(context, productId, product.name),
                   ),
@@ -154,14 +184,14 @@ class ProductDetailsPage extends StatelessWidget {
     );
   }
 
-  String _productTypeLabel(String type) {
+  String _productTypeLabel(BuildContext context, String type) {
     switch (type) {
       case 'weight':
-        return 'وزني';
+        return trUnit(context, 'وزني', 'Weight');
       case 'volume':
-        return 'حجمي';
+        return trUnit(context, 'حجمي', 'Volume');
       default:
-        return 'قطعة';
+        return trUnit(context, 'قطعة', 'Piece');
     }
   }
 }
@@ -254,7 +284,7 @@ class _ProductAction extends StatelessWidget {
       contentPadding: EdgeInsets.zero,
       leading: Icon(icon),
       title: Text(label),
-      trailing: const Icon(Icons.chevron_left_rounded),
+      trailing: const Icon(Icons.arrow_forward_ios_rounded),
       onTap: onTap,
     );
   }

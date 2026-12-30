@@ -1,3 +1,6 @@
+import '../../features/store_launch/domain/entities/workspace.dart';
+import '../../features/store_launch/presentation/pages/launch_page.dart';
+import 'package:grocery_pos/core/l10n/store_strings.dart';
 import '../../features/pos/settings/presentation/pages/printing_page.dart';
 import '../../core/staff/staff_gate.dart';
 import '../../features/auth/presentation/pages/auth_page.dart';
@@ -144,6 +147,9 @@ class AppRouter {
     },
 
     routes: [
+      GoRoute(path:'/pos/start',builder:(_,_)=>const LaunchPage(LaunchScreen.sale)),
+      GoRoute(path:'/pos/settings/choose',builder:(_,_)=>const LaunchPage(LaunchScreen.terminals)),
+      GoRoute(path:'/pos/settings/drawers',builder:(_,_)=>const LaunchPage(LaunchScreen.registers)),
       GoRoute(
         path: '/pos/settings/printing',
         builder: (_, _) => const PrintingPage(),
@@ -161,7 +167,7 @@ class AppRouter {
         builder: (_, _) => const StaffActivityLogsPage(),
       ),
       GoRoute(path: '/license', redirect: (_, _) => '/license/status'),
-      GoRoute(path: '/checkout', redirect: (_, _) => '/pos'),
+      GoRoute(path: '/checkout', redirect: (_, _) => '/pos/start'),
       GoRoute(
         path: '/splash',
         builder: (_, _) => const Center(child: CircularProgressIndicator()),
@@ -334,7 +340,7 @@ class AppRouter {
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  'الصفحة غير موجودة',
+                  context.ui('الصفحة غير موجودة'),
                   style: Theme.of(context).textTheme.titleLarge,
                 ),
                 const SizedBox(height: 8),
@@ -348,7 +354,7 @@ class AppRouter {
                     context.goNamed(AppRoutes.home);
                   },
                   icon: const Icon(Icons.home_rounded),
-                  label: const Text('العودة للرئيسية'),
+                  label: Text(context.ui('العودة للرئيسية')),
                 ),
               ],
             ),
@@ -369,7 +375,9 @@ class _InvalidRouteParameterPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Scaffold(body: Center(child: Text('بيانات المسار غير صالحة')));
+    return Scaffold(
+      body: Center(child: Text(context.ui('بيانات المسار غير صالحة'))),
+    );
   }
 }
 

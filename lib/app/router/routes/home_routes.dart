@@ -5,7 +5,7 @@ StatefulShellBranch _branchHome() => StatefulShellBranch(
         GoRoute(
           path: '/home',
           name: AppRoutes.home,
-          builder: (context, state) => const HomePage(),
+          builder: (context, state) => const LaunchPage(LaunchScreen.home, dashboard: HomePage()),
         ),
       ],
     );

@@ -1,3 +1,4 @@
+import '../../../../core/l10n/launch_text.dart';
 import 'dart:async';
 import '../widgets/counter/scan_input.dart';
 import '../widgets/counter/review.dart';
@@ -98,7 +99,7 @@ class _CounterViewState extends State<_CounterView> {
           final form = GlobalKey<FormState>();
           double? amount;
           return AlertDialog(
-            title: Text('الكمية • ${draft.products[id]!.baseUnit}'),
+            title: Text('${context.tr('الكمية','Quantity')} • ${draft.products[id]!.baseUnit}'),
             content: Form(
               key: form,
               child: TextFormField(
@@ -109,14 +110,14 @@ class _CounterViewState extends State<_CounterView> {
                 ),
                 validator: (s) {
                   amount = draft.checkedQuantity(id, s ?? '');
-                  return amount != null ? null : 'راجع الكمية المتاحة';
+                  return amount != null ? null : context.tr('راجع الكمية المتاحة','Check available stock');
                 },
               ),
             ),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(dialog),
-                child: const Text('إلغاء'),
+                child: Text(context.tr('إلغاء','Cancel')),
               ),
               FilledButton(
                 onPressed: () {
@@ -124,7 +125,7 @@ class _CounterViewState extends State<_CounterView> {
                     Navigator.pop(dialog, amount);
                   }
                 },
-                child: const Text('إضافة'),
+                child: Text(context.tr('إضافة','Add')),
               ),
             ],
           );
@@ -247,7 +248,7 @@ class _CounterViewState extends State<_CounterView> {
             final draft = state.draft;
             if (draft == null) {
               return Scaffold(
-                appBar: AppBar(title: const Text('بيع جديد')),
+                appBar: AppBar(title: Text(context.tr('بيع جديد','New sale'))),
                 body: Center(
                   child: state.error == null
                       ? const CircularProgressIndicator()
@@ -258,7 +259,7 @@ class _CounterViewState extends State<_CounterView> {
                             FilledButton(
                               onPressed: () =>
                                   send(CheckoutEvent.load(widget.shiftId)),
-                              child: const Text('إعادة المحاولة'),
+                              child: Text(context.tr('إعادة المحاولة','Retry')),
                             ),
                           ],
                         ),
@@ -273,8 +274,8 @@ class _CounterViewState extends State<_CounterView> {
             final count = draft.itemCount;
             final wide = width >= 840;
             final counts = [
-              'الأصناف ${draft.productCount}',
-              'القطع ${draft.pieceCount}',
+              '${context.tr('الأصناف','Products')} ${draft.productCount}',
+              '${context.tr('القطع','Units')} ${draft.pieceCount}',
               for (final e in draft.weightedTotals.entries)
                 '${counterQuantity(e.value)} ${e.key}',
             ].join('  •  ');
@@ -316,14 +317,14 @@ class _CounterViewState extends State<_CounterView> {
               icon: const Icon(Icons.print_outlined),
               label: Text(
                 busy
-                    ? 'جارٍ الحفظ…'
+                    ? context.tr('جارٍ الحفظ…','Saving…')
                     : draft.needsReview
-                    ? 'مراجعة البيع والطباعة'
-                    : 'اعتماد البيع والطباعة',
+                    ? context.tr('مراجعة البيع والطباعة','Review and print')
+                    : context.tr('اعتماد البيع والطباعة','Confirm and print'),
               ),
             );
             final title = Text(
-              'السلة  •  $counts',
+              '${context.tr('السلة','Basket')}  •  $counts',
               key: target,
               style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 17),
             );
@@ -332,7 +333,7 @@ class _CounterViewState extends State<_CounterView> {
               enabled: !busy && draft.autoSearchBarcode,
               onScan: scan,
               child: Directionality(
-                textDirection: TextDirection.rtl,
+                textDirection: Directionality.of(context),
                 child: PopScope(
                   canPop: !busy && !mobileReview,
                   onPopInvokedWithResult: (popped, result) {
@@ -347,7 +348,7 @@ class _CounterViewState extends State<_CounterView> {
                       actions: [
                         if (catalog.failed)
                           IconButton(
-                            tooltip: 'إعادة تحميل صور المنتجات والتصنيفات',
+                            tooltip: context.tr('إعادة تحميل صور المنتجات والتصنيفات','Reload product and category images'),
                             icon: const Icon(Icons.refresh),
                             onPressed: () => context
                                 .read<CounterCatalogCubit>()
@@ -362,7 +363,7 @@ class _CounterViewState extends State<_CounterView> {
                             )
                           : null,
                       title: Text(
-                        '${mobileReview ? "مراجعة البيع" : "نقطة البيع"} • ${draft.session.name}',
+                        '${mobileReview ? context.tr('مراجعة البيع','Review sale') : context.tr('نقطة البيع','Point of sale')} • ${draft.session.name}',
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(color: colors.onPrimary),
                       ),
@@ -461,7 +462,7 @@ class _CounterViewState extends State<_CounterView> {
                                             ),
                                             children: [
                                               Text(
-                                                'السلة  •  $counts',
+                                                '${context.tr('السلة','Basket')}  •  $counts',
                                                 style: Theme.of(
                                                   context,
                                                 ).textTheme.titleMedium,
@@ -491,7 +492,7 @@ class _CounterViewState extends State<_CounterView> {
                                           ),
                                         ),
                                         child: Text(
-                                          'آخر مسح • ${draft.products[latest]!.name} × ${counterQuantity(draft.basket[latest]!)}  •  ${moneyText(draft.lineTotal(latest!))} د.ل',
+                                          '${context.tr('آخر مسح','Last scan')} • ${draft.products[latest]!.name} × ${counterQuantity(draft.basket[latest]!)}  •  ${moneyText(draft.lineTotal(latest!))} ${context.tr('د.ل','LYD')}',
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
                                           style: TextStyle(
@@ -522,7 +523,7 @@ class _CounterViewState extends State<_CounterView> {
                                                 );
                                               },
                                         label: Text(
-                                          '$counts  •  ${moneyText(draft.total)} د.ل',
+                                          '$counts  •  ${moneyText(draft.total)} ${context.tr('د.ل','LYD')}',
                                         ),
                                       ),
                                   ],

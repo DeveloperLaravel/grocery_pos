@@ -1,7 +1,12 @@
+import 'package:grocery_pos/app/di/injection.dart' show getIt;
+import 'package:grocery_pos/core/staff/access.dart' show StaffSession;
+import 'package:grocery_pos/features/master_data/products/domain/entities/repack.dart';
 import 'package:injectable/injectable.dart';
 import 'package:drift/drift.dart';
 import 'package:grocery_pos/core/database/app_database.dart';
 import '../../domain/entities/catalog.dart';
+
+part 'repack.dart';
 
 @lazySingleton
 class CatalogDao {
@@ -253,6 +258,21 @@ class CatalogDao {
         (base.name != p.baseUnit || oldBase != null && oldBase.id != base.id)) {
       throw StateError('لا يمكن تغيير الوحدة الأساسية بعد بدء النشاط');
     }
+    if (oldBase != null &&
+        oldBase.id != base.id &&
+        base.id != 0 &&
+        (!getIt.isRegistered<StaffSession>() || !getIt<StaffSession>().admin)) {
+      throw StateError('permission');
+    }
+    // Clear partial unique flags within the surrounding transaction before reassignment.
+    await (db.update(
+      db.productUnits,
+    )..where((u) => u.productId.equals(p.id))).write(
+      const ProductUnitsCompanion(
+        isDefault: Value(false),
+        isBaseUnit: Value(false),
+      ),
+    );
     final retained = <int>{};
     for (final u in packs) {
       final prior = previous

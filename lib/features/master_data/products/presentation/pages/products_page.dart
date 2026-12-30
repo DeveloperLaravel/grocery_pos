@@ -1,3 +1,4 @@
+import 'package:grocery_pos/features/master_data/products/presentation/widgets/unit_text.dart';
 import '../widgets/stock_actions.dart';
 import '../../domain/entities/catalog.dart';
 import 'package:go_router/go_router.dart';
@@ -74,7 +75,11 @@ class _ProductsPageState extends State<ProductsPage> {
         builder: (_) => AlertDialog(
           title: Text(p.name),
           content: Text(
-            '${money(p.salePrice)} • المتاح ${p.quantity} ${p.baseUnit}',
+            trUnit(
+              context,
+              '${unitMoney(context, p.salePrice)} • المتاح ${p.quantity} ${p.baseUnit}',
+              '${unitMoney(context, p.salePrice)} • Available ${p.quantity} ${p.baseUnit}',
+            ),
           ),
         ),
       );
@@ -101,22 +106,26 @@ class _ProductsPageState extends State<ProductsPage> {
           color: Theme.of(dialogContext).colorScheme.error,
           size: 34,
         ),
-        title: const Text('حذف المنتج'),
+        title: Text(trUnit(context, 'حذف المنتج', 'Delete product')),
         content: Text(
-          'هل أنت متأكد من حذف المنتج «${product.name}»؟',
+          trUnit(
+            context,
+            'هل أنت متأكد من حذف المنتج «${product.name}»؟',
+            'Delete “${product.name}”?',
+          ),
           textAlign: TextAlign.center,
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('إلغاء'),
+            child: Text(trUnit(context, 'إلغاء', 'Cancel')),
           ),
           FilledButton(
             style: FilledButton.styleFrom(
               backgroundColor: Theme.of(dialogContext).colorScheme.error,
             ),
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('حذف'),
+            child: Text(trUnit(context, 'حذف', 'Delete')),
           ),
         ],
       ),
@@ -135,35 +144,52 @@ class _ProductsPageState extends State<ProductsPage> {
           mainAxisSize: MainAxisSize.min,
           children: [
             for (final (label, icon, action) in [
-              ('تفاصيل المنتج', Icons.visibility_outlined, () => open(p)),
               (
-                'تعديل المنتج',
+                trUnit(context, 'تفاصيل المنتج', 'Product details'),
+                Icons.visibility_outlined,
+                () => open(p),
+              ),
+              (
+                trUnit(context, 'تعديل المنتج', 'Edit product'),
                 Icons.edit_outlined,
                 () => productEditor(context, p.id),
               ),
               (
-                'صور المنتج',
+                trUnit(context, 'صور المنتج', 'Product images'),
                 Icons.photo_library_outlined,
                 () => imageEditor(context, p.id),
               ),
               (
-                'وحدات البيع والشراء',
+                trUnit(
+                  context,
+                  'وحدات البيع والشراء',
+                  'Sales and purchase units',
+                ),
                 Icons.straighten,
                 () => unitEditor(context, p.id, p.name),
               ),
               (
-                'الباركود',
+                trUnit(context, 'الباركود', 'Barcode'),
                 Icons.barcode_reader,
                 () => barcodeEditor(context, p.id, p.name),
               ),
               for (final pair in stockActions)
                 (
-                  pair.label,
+                  englishUnits(context)
+                      ? const [
+                          'Add stock',
+                          'Adjust stock',
+                          'Transfer stock',
+                          'Movement history',
+                        ][stockActions.indexOf(pair)]
+                      : pair.label,
                   Icons.warehouse_outlined,
                   () => stockDialog(context, bloc, p.id, p.name, pair.action),
                 ),
               (
-                p.isActive ? 'تعطيل المنتج' : 'تفعيل المنتج',
+                p.isActive
+                    ? trUnit(context, 'تعطيل المنتج', 'Disable product')
+                    : trUnit(context, 'تفعيل المنتج', 'Enable product'),
                 Icons.power_settings_new,
                 () async {
                   try {
@@ -184,7 +210,11 @@ class _ProductsPageState extends State<ProductsPage> {
                   }
                 },
               ),
-              ('حذف المنتج', Icons.delete_outline, () => _confirmDelete(p)),
+              (
+                trUnit(context, 'حذف المنتج', 'Delete product'),
+                Icons.delete_outline,
+                () => _confirmDelete(p),
+              ),
             ])
               ListTile(
                 leading: Icon(icon),
@@ -231,7 +261,11 @@ class _ProductsPageState extends State<ProductsPage> {
             child: TextButton(
               onPressed: reload,
               child: Text(
-                'تعذر تحميل البيانات • إعادة المحاولة\n${state.indexError ?? state.errorMessage}',
+                trUnit(
+                  context,
+                  'تعذر تحميل البيانات • إعادة المحاولة',
+                  'Unable to load data • Retry',
+                ),
               ),
             ),
           );
@@ -263,14 +297,26 @@ class _ProductsPageState extends State<ProductsPage> {
                       children: [
                         if (widget.pos) const CloseButton(),
                         Text(
-                          widget.pos ? 'منتجات نقطة البيع' : 'إدارة المنتجات',
+                          widget.pos
+                              ? trUnit(
+                                  context,
+                                  'منتجات نقطة البيع',
+                                  'Point of sale products',
+                                )
+                              : trUnit(
+                                  context,
+                                  'إدارة المنتجات',
+                                  'Manage products',
+                                ),
                           style: Theme.of(context).textTheme.headlineSmall,
                         ),
                         if (!widget.pos) ...[
                           FilledButton.icon(
                             onPressed: () => productEditor(context),
                             icon: const Icon(Icons.add),
-                            label: const Text('إضافة منتج'),
+                            label: Text(
+                              trUnit(context, 'إضافة منتج', 'Add product'),
+                            ),
                           ),
                           OutlinedButton(
                             onPressed: () => selectStock(
@@ -279,7 +325,9 @@ class _ProductsPageState extends State<ProductsPage> {
                               all,
                               StockAction.add,
                             ),
-                            child: const Text('إدخال كمية'),
+                            child: Text(
+                              trUnit(context, 'إدخال كمية', 'Enter quantity'),
+                            ),
                           ),
                           OutlinedButton(
                             onPressed: () => selectStock(
@@ -288,21 +336,41 @@ class _ProductsPageState extends State<ProductsPage> {
                               all,
                               StockAction.opening,
                             ),
-                            child: const Text('رصيد افتتاحي جماعي'),
+                            child: Text(
+                              trUnit(
+                                context,
+                                'رصيد افتتاحي جماعي',
+                                'Bulk opening balances',
+                              ),
+                            ),
                           ),
                           OutlinedButton(
                             onPressed: () => context.push('/inventory/counts'),
-                            child: const Text('جرد المخزون'),
+                            child: Text(
+                              trUnit(context, 'جرد المخزون', 'Stock count'),
+                            ),
                           ),
                           for (final b in [false, true])
                             OutlinedButton.icon(
                               onPressed: () => editClassification(context, b),
                               icon: const Icon(Icons.add),
-                              label: Text(b ? 'إضافة ماركة' : 'إضافة تصنيف'),
+                              label: Text(
+                                b
+                                    ? trUnit(
+                                        context,
+                                        'إضافة ماركة',
+                                        'Add brand',
+                                      )
+                                    : trUnit(
+                                        context,
+                                        'إضافة تصنيف',
+                                        'Add category',
+                                      ),
+                              ),
                             ),
                         ],
                         IconButton(
-                          tooltip: 'تحديث البيانات',
+                          tooltip: trUnit(context, 'تحديث البيانات', 'Refresh'),
                           onPressed: reload,
                           icon: const Icon(Icons.refresh),
                         ),
@@ -317,31 +385,31 @@ class _ProductsPageState extends State<ProductsPage> {
                           children: [
                             for (final (label, n, icon, tap) in [
                               (
-                                'المنتجات',
+                                trUnit(context, 'المنتجات', 'Products'),
                                 all.length,
                                 Icons.inventory_2_outlined,
                                 clear,
                               ),
                               (
-                                'التصنيفات',
+                                trUnit(context, 'التصنيفات', 'Categories'),
                                 index.categories.length,
                                 Icons.category_outlined,
                                 () => groups(false),
                               ),
                               (
-                                'الماركات',
+                                trUnit(context, 'الماركات', 'Brands'),
                                 index.brands.length,
                                 Icons.sell_outlined,
                                 () => groups(true),
                               ),
                               (
-                                'منخفض',
+                                trUnit(context, 'منخفض', 'Low'),
                                 all.where(low).length,
                                 Icons.warning_amber,
                                 () => changeFilter(filter.copyWith(stock: 1)),
                               ),
                               (
-                                'نافد',
+                                trUnit(context, 'نافد', 'Out of stock'),
                                 all.where((p) => p.quantity <= 0).length,
                                 Icons.remove_shopping_cart,
                                 () => changeFilter(filter.copyWith(stock: 2)),
@@ -362,11 +430,18 @@ class _ProductsPageState extends State<ProductsPage> {
                         filled: true,
                         fillColor: Theme.of(context).colorScheme.surface,
                         prefixIcon: const Icon(Icons.search),
-                        hintText:
-                            'الاسم، الباركود، رقم المنتج، التصنيف أو الماركة',
+                        hintText: trUnit(
+                          context,
+                          'الاسم، الباركود، رقم المنتج، التصنيف أو الماركة',
+                          'Name, barcode, product ID, category or brand',
+                        ),
                         suffixIcon: IconButton(
                           onPressed: clear,
-                          tooltip: 'مسح الفلاتر',
+                          tooltip: trUnit(
+                            context,
+                            'مسح الفلاتر',
+                            'Clear filters',
+                          ),
                           icon: const Icon(Icons.clear),
                         ),
                       ),
@@ -390,34 +465,53 @@ class _ProductsPageState extends State<ProductsPage> {
                       children: [
                         if (category != null)
                           InputChip(
-                            label: Text(index.categories[category] ?? 'تصنيف'),
+                            label: Text(
+                              index.categories[category] ??
+                                  trUnit(context, 'تصنيف', 'Category'),
+                            ),
                             onDeleted: () =>
                                 changeFilter(filter.copyWith(category: null)),
                           ),
                         if (brand != null)
                           InputChip(
-                            label: Text(index.brands[brand] ?? 'ماركة'),
+                            label: Text(
+                              index.brands[brand] ??
+                                  trUnit(context, 'ماركة', 'Brand'),
+                            ),
                             onDeleted: () =>
                                 changeFilter(filter.copyWith(brand: null)),
                           ),
                         if (!widget.pos)
                           choice(
-                            ['كل الحالات', 'نشط', 'غير نشط'],
+                            [
+                              trUnit(context, 'كل الحالات', 'All statuses'),
+                              trUnit(context, 'نشط', 'Active'),
+                              trUnit(context, 'غير نشط', 'Inactive'),
+                            ],
                             activity,
                             (v) => changeFilter(filter.copyWith(activity: v)),
                           ),
                         choice(
-                          ['كل الأرصدة', 'منخفض المخزون', 'نافد'],
+                          [
+                            trUnit(context, 'كل الأرصدة', 'All stock levels'),
+                            trUnit(context, 'منخفض المخزون', 'Low stock'),
+                            trUnit(context, 'نافد', 'Out of stock'),
+                          ],
                           stock,
                           (v) => changeFilter(filter.copyWith(stock: v)),
                         ),
                         choice(
-                          ['حسب الاسم', 'الأقل سعراً', 'الأقل كمية', 'الأحدث'],
+                          [
+                            trUnit(context, 'حسب الاسم', 'By name'),
+                            trUnit(context, 'الأقل سعراً', 'Lowest price'),
+                            trUnit(context, 'الأقل كمية', 'Lowest quantity'),
+                            trUnit(context, 'الأحدث', 'Newest'),
+                          ],
                           sort,
                           (v) => changeFilter(filter.copyWith(sort: v)),
                         ),
                         FilterChip(
-                          label: const Text('بلا صور'),
+                          label: Text(trUnit(context, 'بلا صور', 'No images')),
                           selected: missing,
                           onSelected: (v) =>
                               changeFilter(filter.copyWith(missing: v)),
@@ -434,7 +528,9 @@ class _ProductsPageState extends State<ProductsPage> {
                           ),
                         ),
                         IconButton(
-                          tooltip: grid ? 'جدول' : 'بطاقات',
+                          tooltip: grid
+                              ? trUnit(context, 'جدول', 'Table')
+                              : trUnit(context, 'بطاقات', 'Cards'),
                           onPressed: () =>
                               changeFilter(filter.copyWith(grid: !grid)),
                           icon: Icon(

@@ -36,6 +36,11 @@ class StockFieldsState extends State<StockFields> {
       widget.packs.where((u) => u.active && u.name == selected).firstOrNull ??
       widget.packs.firstWhere((u) => u.base);
   bool get empty => quantity.text.trim().isEmpty;
+
+  void suggestUnit(String name) {
+    if (!mounted || !empty || cost.text.trim().isNotEmpty) return;
+    setState(() => selected = name);
+  }
   @override
   void dispose() {
     for (final c in [quantity, actor, note, cost]) {

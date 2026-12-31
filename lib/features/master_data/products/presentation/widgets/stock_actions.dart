@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'unit_text.dart';
 import '../../domain/entities/catalog.dart';
 import '../../domain/entities/product/product.dart';
 import '../bloc/products_bloc.dart';
@@ -28,6 +29,11 @@ Future<void> selectStock(
   List<Product> products,
   StockAction action,
 ) async {
+  if (!products.any((p) => p.isActive)) {
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(
+      trUnit(context,'أضف أو فعّل منتجًا أولًا.','Add or activate a product first.'))));
+    return;
+  }
   final ids = <int>{};
   final bulk = action == StockAction.opening;
   final chosen = await showDialog<bool>(

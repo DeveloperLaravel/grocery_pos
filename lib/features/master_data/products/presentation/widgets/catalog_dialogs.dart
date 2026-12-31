@@ -18,19 +18,32 @@ Future<T?> panel<T>(
   Widget child, {
   double width = 800,
   bool side = false,
+  double? editorHeight,
 }) => showDialog<T>(
   context: context,
   barrierDismissible: side,
-  builder: (_) => Dialog(
+  builder: (dialogContext) {
+    if (editorHeight != null && MediaQuery.sizeOf(dialogContext).width < 600) {
+      return Dialog.fullscreen(child: child);
+    }
+    return Dialog(
     alignment: side ? AlignmentDirectional.centerEnd : Alignment.center,
     clipBehavior: Clip.antiAlias,
     insetPadding: EdgeInsets.all(side ? 0 : 20),
-    child: SizedBox(width: width, child: child),
-  ),
+    child: SizedBox(width: width, height: editorHeight, child: child),
+    );
+  },
 );
-Future<void> productEditor(BuildContext context, [int? id]) => panel<void>(
+Future<void> productEditor(BuildContext context, [int? id]) =>
+    _showEditor(context, id, false);
+
+Future<void> advancedEditor(BuildContext context) =>
+    _showEditor(context, null, true);
+
+Future<void> _showEditor(BuildContext context, int? id, bool advanced) => panel<void>(
   context,
-  width: 1120,
+  width: advanced || id != null ? 1040 : 820,
+  editorHeight: advanced || id != null ? 660 : 580,
   MultiBlocProvider(
     providers: [
       BlocProvider(
@@ -43,7 +56,7 @@ Future<void> productEditor(BuildContext context, [int? id]) => panel<void>(
       BlocProvider(create: (_) => getIt<CategoryBloc>()),
       BlocProvider(create: (_) => getIt<BrandBloc>()),
     ],
-    child: ProductFormPage(productId: id),
+    child: advanced ? const AdvancedProductFormPage() : ProductFormPage(productId: id),
   ),
 );
 Future<void> unitEditor(BuildContext context, int id, String name) async {

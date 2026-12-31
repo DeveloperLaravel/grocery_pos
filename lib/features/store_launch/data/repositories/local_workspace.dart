@@ -12,6 +12,8 @@ class LocalWorkspace implements WorkspaceRepository {
   @override
   bool get isManager => source.manager;
   @override
+  Future<bool> isEmpty() => source.isEmpty();
+  @override
   Future<Workspace> inspect() async => mapWorkspace(await source.read());
   @override
   Future<void> create(Setup setup,int actor) => source.create(setup,actor);
@@ -24,6 +26,8 @@ class LocalWorkspace implements WorkspaceRepository {
 class LocalReset implements ResetRepository {
   final ResetSource source;
   LocalReset(this.source);
+  @override
+  Future<ResetReport> inspectReset() => source.inspectReset();
   @override
   Future<String> reset(String password, ResetKind kind, String path, bool english) =>
       source.reset(password,kind,path,english);

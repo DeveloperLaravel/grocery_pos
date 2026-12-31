@@ -311,63 +311,49 @@ class _ProductsPageState extends State<ProductsPage> {
                           style: Theme.of(context).textTheme.headlineSmall,
                         ),
                         if (!widget.pos) ...[
-                          FilledButton.icon(
+                          if (all.isNotEmpty) FilledButton.icon(
                             onPressed: () => productEditor(context),
                             icon: const Icon(Icons.add),
                             label: Text(
                               trUnit(context, 'إضافة منتج', 'Add product'),
                             ),
                           ),
-                          OutlinedButton(
-                            onPressed: () => selectStock(
-                              context,
-                              bloc,
-                              all,
-                              StockAction.add,
+                          if (all.isNotEmpty)
+                            PopupMenuButton<String>(
+                              tooltip: trUnit(context, 'إدارة الكميات', 'Stock actions'),
+                              onSelected: (value) {
+                                if (value == 'count') {
+                                  context.push('/inventory/counts');
+                                } else {
+                                  selectStock(context, bloc, all,
+                                      value == 'add' ? StockAction.add : StockAction.opening);
+                                }
+                              },
+                              itemBuilder: (_) => [
+                                PopupMenuItem(value:'add',child:Text(trUnit(context,'إدخال كمية','Enter quantity'))),
+                                PopupMenuItem(value:'opening',child:Text(trUnit(context,'رصيد افتتاحي جماعي','Bulk opening balances'))),
+                                PopupMenuItem(value:'count',child:Text(trUnit(context,'جرد المخزون','Stock count'))),
+                              ],
+                              child: Chip(avatar:const Icon(Icons.inventory_2_outlined),
+                                label:Text(trUnit(context,'إدارة الكميات','Stock actions'))),
                             ),
-                            child: Text(
-                              trUnit(context, 'إدخال كمية', 'Enter quantity'),
-                            ),
+                          PopupMenuButton<String>(
+                            tooltip: trUnit(context,'المزيد','More'),
+                            onSelected:(value) {
+                              if(value=='advanced') {
+                                advancedEditor(context);
+                              } else {
+                                editClassification(context,value=='brand');
+                              }
+                            },
+                            itemBuilder:(_) => [
+                              PopupMenuItem(value:'advanced',child:Text(trUnit(context,'إضافة منتج متقدمة','Advanced product entry'))),
+                              PopupMenuItem(value:'category',child:Text(trUnit(context,'إضافة تصنيف','Add category'))),
+                              PopupMenuItem(value:'brand',child:Text(trUnit(context,'إضافة ماركة','Add brand'))),
+                            ],
+                            child:Chip(avatar:const Icon(Icons.more_horiz),
+                              label:Text(trUnit(context,'المزيد','More'))),
                           ),
-                          OutlinedButton(
-                            onPressed: () => selectStock(
-                              context,
-                              bloc,
-                              all,
-                              StockAction.opening,
-                            ),
-                            child: Text(
-                              trUnit(
-                                context,
-                                'رصيد افتتاحي جماعي',
-                                'Bulk opening balances',
-                              ),
-                            ),
-                          ),
-                          OutlinedButton(
-                            onPressed: () => context.push('/inventory/counts'),
-                            child: Text(
-                              trUnit(context, 'جرد المخزون', 'Stock count'),
-                            ),
-                          ),
-                          for (final b in [false, true])
-                            OutlinedButton.icon(
-                              onPressed: () => editClassification(context, b),
-                              icon: const Icon(Icons.add),
-                              label: Text(
-                                b
-                                    ? trUnit(
-                                        context,
-                                        'إضافة ماركة',
-                                        'Add brand',
-                                      )
-                                    : trUnit(
-                                        context,
-                                        'إضافة تصنيف',
-                                        'Add category',
-                                      ),
-                              ),
-                            ),
                         ],
                         IconButton(
                           tooltip: trUnit(context, 'تحديث البيانات', 'Refresh'),
@@ -376,6 +362,7 @@ class _ProductsPageState extends State<ProductsPage> {
                         ),
                       ],
                     ),
+                    if (all.isNotEmpty || widget.pos) ...[
                     if (!widget.pos)
                       Padding(
                         padding: const EdgeInsets.symmetric(vertical: 14),
@@ -539,10 +526,27 @@ class _ProductsPageState extends State<ProductsPage> {
                         ),
                       ],
                     ),
+                    ],
                   ],
                 ),
               ),
             ),
+            if (all.isEmpty && !widget.pos)
+              SliverFillRemaining(hasScrollBody:false,child:Center(
+                child:Padding(padding:const EdgeInsets.all(24),child:Column(
+                  mainAxisSize:MainAxisSize.min,children:[
+                    Icon(Icons.inventory_2_outlined,size:52,color:Theme.of(context).colorScheme.primary),
+                    const SizedBox(height:14),
+                    Text(trUnit(context,'أضف أول منتج لمتجرك','Add your first product'),
+                      style:Theme.of(context).textTheme.titleLarge),
+                    const SizedBox(height:8),
+                    Text(trUnit(context,'أدخل سعر العبوة وسعر بيع الحبة وسنحسب التكلفة والكميات.',
+                      'Enter the package cost and piece price to calculate costs and stock.'),textAlign:TextAlign.center),
+                    const SizedBox(height:16),
+                    FilledButton.icon(onPressed:()=>productEditor(context),
+                      icon:const Icon(Icons.add),label:Text(trUnit(context,'إضافة أول منتج','Add first product'))),
+                  ]))))
+            else
             SliverPadding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
               sliver: CatalogResults(

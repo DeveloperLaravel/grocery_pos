@@ -1,3 +1,6 @@
+import 'quick_entry_page.dart';
+import '../../domain/usecases/quick_units.dart';
+import '../widgets/quick_units_dialog.dart';
 import 'package:grocery_pos/features/master_data/products/presentation/widgets/unit_text.dart';
 import '../widgets/pack_editor.dart';
 import '../widgets/stock_entry.dart';
@@ -21,16 +24,26 @@ import '../bloc/products_bloc.dart';
 import '../bloc/products_event.dart';
 import '../bloc/products_state.dart';
 
-class ProductFormPage extends StatefulWidget {
+class ProductFormPage extends StatelessWidget {
   final int? productId;
-
   const ProductFormPage({super.key, this.productId});
 
   @override
-  State<ProductFormPage> createState() => _ProductFormPageState();
+  Widget build(BuildContext context) => productId == null
+      ? const QuickEntryPage()
+      : AdvancedProductFormPage(productId: productId);
 }
 
-class _ProductFormPageState extends State<ProductFormPage> {
+class AdvancedProductFormPage extends StatefulWidget {
+  final int? productId;
+
+  const AdvancedProductFormPage({super.key, this.productId});
+
+  @override
+  State<AdvancedProductFormPage> createState() => _AdvancedProductFormPageState();
+}
+
+class _AdvancedProductFormPageState extends State<AdvancedProductFormPage> {
   final _barcode = TextEditingController();
   final _minimum = TextEditingController();
   ProductOptions? get options => context.read<ProductsBloc>().state.options;
@@ -38,6 +51,36 @@ class _ProductFormPageState extends State<ProductFormPage> {
   int? store;
   final stockKey = GlobalKey<StockFieldsState>();
   List<PackDraft> extras = const [];
+  bool pieceBarcode = false;
+
+  Future<void> chooseDraftUnit(String name) async {
+    final names = unitNames(context, _productType);
+    if (_productType == 'piece' && (name == names[2] || name == names[3])) {
+      final result = await showDialog<UnitPlan>(
+        context: context,
+        builder: (_) => QuickUnitsDialog(
+          units: packs,
+          carton: name == names[3],
+          barcode: _barcode.text,
+          names: names,
+          cost: _costController.text,
+          sale: _saleController.text,
+        ),
+      );
+      if (!mounted || result == null) return;
+      final base = result.units.first;
+      _barcode.text = result.productCode;
+      _costController.text = amountText(base.cost);
+      _saleController.text = amountText(base.sale);
+      setState(() {
+        pieceBarcode = true;
+        extras = result.units.skip(1).toList();
+      });
+      stockKey.currentState?.suggestUnit(name);
+      return;
+    }
+    _baseUnitController.text = name;
+  }
   List<PackDraft> get packs => _isEditing
       ? [
           for (final u in options!.units)
@@ -58,6 +101,7 @@ class _ProductFormPageState extends State<ProductFormPage> {
       : [
           PackDraft(
             name: _baseUnitController.text.trim(),
+            code: pieceBarcode ? _barcode.text.trim() : '',
             base: true,
             preferred: !extras.any((u) => u.preferred),
             cost: double.tryParse(_costController.text) ?? 0,
@@ -217,7 +261,7 @@ class _ProductFormPageState extends State<ProductFormPage> {
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
     if (_barcode.text.trim().isNotEmpty &&
-        packs.any((u) => u.code == _barcode.text.trim()) &&
+        packs.any((u) => (!pieceBarcode || !u.base) && u.code == _barcode.text.trim()) &&
         _barcode.text.trim() != options?.barcode) {
       _showMessage(
         trUnit(
@@ -271,7 +315,7 @@ class _ProductFormPageState extends State<ProductFormPage> {
     final changes = CatalogChanges(
       units: _isEditing ? null : List.unmodifiable(packs),
       opening: options!.untouched ? stockKey.currentState?.entry : null,
-      barcode: _barcode.text.trim() == options?.barcode
+      barcode: pieceBarcode || _barcode.text.trim() == options?.barcode
           ? ''
           : _barcode.text.trim(),
       store: store,
@@ -353,7 +397,7 @@ class _ProductFormPageState extends State<ProductFormPage> {
             title: Text(
               _isEditing
                   ? trUnit(context, 'تعديل المنتج', 'Edit product')
-                  : trUnit(context, 'إضافة منتج', 'Add product'),
+                  : trUnit(context, 'إضافة متقدمة', 'Advanced entry'),
             ),
           ),
           bottomNavigationBar: options == null || waiting
@@ -427,7 +471,7 @@ class _ProductFormPageState extends State<ProductFormPage> {
                       ) => Card(
                         clipBehavior: Clip.antiAlias,
                         child: ExpansionTile(
-                          initiallyExpanded: true,
+                          initiallyExpanded: icon != Icons.warehouse_outlined && icon != Icons.straighten,
                           maintainState: true,
                           leading: Icon(icon),
                           title: Text(title),
@@ -467,8 +511,8 @@ class _ProductFormPageState extends State<ProductFormPage> {
                             controller: _barcode,
                             label: trUnit(
                               context,
-                              'الباركود الافتراضي',
-                              'Default barcode',
+                              pieceBarcode ? 'باركود الحبة' : 'الباركود الافتراضي',
+                              pieceBarcode ? 'Piece barcode' : 'Default barcode',
                             ),
                             icon: Icons.barcode_reader,
                           ),
@@ -562,7 +606,7 @@ class _ProductFormPageState extends State<ProductFormPage> {
                                 child: Text(trUnit(context, 'حجمي', 'Volume')),
                               ),
                             ],
-                            onChanged: _isEditing && !options!.untouched
+                            onChanged: pieceBarcode || (_isEditing && !options!.untouched)
                                 ? null
                                 : (v) => setState(() {
                                     _productType = v!;
@@ -583,7 +627,7 @@ class _ProductFormPageState extends State<ProductFormPage> {
                               'Base unit',
                             ),
                             icon: Icons.straighten,
-                            readOnly: _isEditing,
+                            readOnly: _isEditing || pieceBarcode,
                             required: true,
                           ),
                           if (!_isEditing)
@@ -597,11 +641,16 @@ class _ProductFormPageState extends State<ProductFormPage> {
                                   ChoiceChip(
                                     label: Text(name),
                                     selected: _baseUnitController.text == name,
-                                    onSelected: (_) =>
-                                        _baseUnitController.text = name,
+                                    onSelected: pieceBarcode &&
+                                            !unitNames(context, 'piece').sublist(2, 4).contains(name)
+                                        ? null : (_) => chooseDraftUnit(name),
                                   ),
                               ],
                             ),
+                          if (!_isEditing && _productType == 'piece')
+                            Text(trUnit(context,
+                              'اختر استيكة أو كرتونة لحساب الحبات ومسح باركود كل وحدة. تبقى الحبة هي الأساس.',
+                              'Choose Pack or Carton to calculate pieces and scan each barcode. Piece stays the base.')),
                           SwitchListTile(
                             contentPadding: EdgeInsets.zero,
                             title: Text(
@@ -635,7 +684,10 @@ class _ProductFormPageState extends State<ProductFormPage> {
                               type: _productType,
                               decimal: _allowDecimalQuantity,
                               changed: (v) => setState(
-                                () => extras = v.where((u) => !u.base).toList(),
+                                () {
+                                  extras = v.where((u) => !u.base).toList();
+                                  if (extras.isEmpty) pieceBarcode = false;
+                                },
                               ),
                             ),
                         ],
@@ -721,17 +773,17 @@ class _ProductFormPageState extends State<ProductFormPage> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Expanded(
-                                    child: Column(children: [info, prices]),
+                                    child: Column(children: [info, units]),
                                   ),
                                   Expanded(
-                                    child: Column(children: [units, inventory]),
+                                    child: Column(children: [prices, inventory]),
                                   ),
                                 ],
                               )
                             else ...[
                               info,
-                              units,
                               prices,
+                              units,
                               inventory,
                             ],
                             if (state.errorMessage != null)

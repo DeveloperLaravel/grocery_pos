@@ -1,4 +1,3 @@
-import 'stock_count_rules.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:injectable/injectable.dart';
 
@@ -19,14 +18,8 @@ class StockCountCrudUseCases {
     String? note,
     String? createdBy,
   }) {
-    final input = StockCountRules.parse(countNumber, storeId.toString());
-    if (input == null) {
-      return Future.value(
-        left<Exception, int>(Exception('أدخل رقم الجرد ورقم مخزن صحيح')),
-      );
-    }
     return _repository.createCount(
-      countNumber: input.number,
+      countNumber: countNumber,
       storeId: storeId,
       countDate: countDate,
       isBlindCount: isBlindCount,
@@ -45,15 +38,9 @@ class StockCountCrudUseCases {
     required bool freezeStock,
     String? note,
   }) {
-    final input = StockCountRules.parse(countNumber, storeId.toString());
-    if (input == null) {
-      return Future.value(
-        left<Exception, bool>(Exception('أدخل رقم الجرد ورقم مخزن صحيح')),
-      );
-    }
     return _repository.updateCount(
       id: id,
-      countNumber: input.number,
+      countNumber: countNumber,
       storeId: storeId,
       countDate: countDate,
       isBlindCount: isBlindCount,

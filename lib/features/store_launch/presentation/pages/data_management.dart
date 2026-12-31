@@ -52,6 +52,12 @@ Future<void> showDataManagement(BuildContext context) async {
               context.push('/backup');
             },
           ),
+          if (_developer)
+            ListTile(
+              leading: const Icon(Icons.fact_check_outlined),
+              title: Text(_t(ctx,'فحص التهيئة بدون مسح','Check reset status without deleting')),
+              onTap: () => _inspectReset(ctx),
+            ),
           const Divider(),
           ListTile(
             leading: Icon(Icons.restart_alt, color: Theme.of(ctx).colorScheme.tertiary),
@@ -82,6 +88,36 @@ Future<void> showDataManagement(BuildContext context) async {
     builder: (_) => _ResetDialog(mode),
   );
   if (done == true && context.mounted) context.go(mode == ResetKind.owner ? '/staff-login' : '/home');
+}
+
+Future<void> _inspectReset(BuildContext context) async {
+  final check = Future<ResetReport>.sync(() => getIt<ResetBusiness>().inspectReset());
+  await showDialog<void>(context:context,builder:(ctx){
+    String t(String ar,String en)=>_t(ctx,ar,en);
+    return AlertDialog(scrollable:true,
+      title:Text(t('فحص قاعدة المطوّر فقط','Developer database check')),
+      content:FutureBuilder<ResetReport>(future:check,builder:(_,snapshot){
+        if(snapshot.hasError) return Text('${t('تعذّر الفحص. راجع تسجيل المدير وقاعدة المطوّر.','Check manager access and the developer database.')} [${snapshot.error.runtimeType}]');
+        final r=snapshot.data;
+        if(r==null) return const LinearProgressIndicator();
+        final last=r.lastReset;
+        String status(bool ok)=>ok?t('سليم','OK'):t('راجع','Check');
+        return SelectableText([
+          _name,
+          '${t('المنتجات','Products')}  ${r.products}',
+          '${t('المخازن','Stores')}  ${r.stores}',
+          '${t('حسابات الموظفين','Staff accounts')}  ${r.staff}',
+          '${t('الورديات المفتوحة','Open shifts')}  ${r.shifts}',
+          '${t('عمليات لم تتم مزامنتها','Unsynced records')}  ${r.pending}',
+          '${t('إصدار 14','Version 14')}  ${status(r.versionOk)}',
+          '${t('حماية العلاقات','Foreign keys')}  ${status(r.relations)}',
+          '${t('وجود حماية القيود','Journal trigger present')}  ${status(r.protection)}',
+          t('آخر تهيئة لمالك جديد مسجلة','Last recorded ownership reset'),
+          last==null?t('لا يوجد سجل','No record'):DateTime.fromMillisecondsSinceEpoch(last*1000).toString(),
+        ].join('\n'));
+      }),
+      actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child:Text(t('إغلاق','Close')))]);
+  });
 }
 
 class _ResetDialog extends StatefulWidget {
@@ -133,6 +169,7 @@ class _ResetDialogState extends State<_ResetDialog> {
       if (!mounted) return;
       error = e is ResetFailure ? _error(context,e.message) :
           _t(context,'تعذّر إتمام العملية. راجع مجلد النسخ والمساحة المتاحة والترخيص وسجل الأخطاء.','Operation failed. Check storage, permissions and activation.');
+      if (_developer && e is! ResetFailure) error = '$error [${e.runtimeType}]';
       debugPrint('Store reset failed: ${e.runtimeType}');
     } finally {
       if (mounted) {
@@ -212,12 +249,14 @@ class _ResetDialogState extends State<_ResetDialog> {
                   ),
                   if (phrase.text.isNotEmpty && phrase.text.trim() != confirmation)
                     Text(_t(context,'عبارة التأكيد مختلفة. اكتب «$confirmation»','Type “$confirmation” exactly'), style: TextStyle(color: colors.error)),
-                  if (error != null) Text(error!, style: TextStyle(color: colors.error)),
+
                 ],
               ],
             ),
           ),
           actions: [
+            if (!busy && copy==null && error!=null)
+              ConstrainedBox(constraints:const BoxConstraints(maxWidth:420,maxHeight:100),child:SingleChildScrollView(child:SelectableText(error!,style:TextStyle(color:colors.error)))),
             if (!busy && copy == null)
               TextButton(onPressed: () => Navigator.pop(context), child: Text(_t(context,'إلغاء','Cancel'))),
             if (copy != null)

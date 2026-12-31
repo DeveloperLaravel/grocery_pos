@@ -12,6 +12,9 @@ class WorkspaceSource {
   WorkspaceSource(this.staff, this.installation);
 
   bool get manager => staff.session.admin;
+  Future<bool> isEmpty() async =>
+      (await staff.rows(_counts)).single['configured'] == 0;
+
   static const _counts = '''
     SELECT (EXISTS(SELECT 1 FROM stores) OR EXISTS(SELECT 1 FROM pos_terminals)
       OR EXISTS(SELECT 1 FROM cash_registers)) AS configured,
@@ -77,6 +80,14 @@ class WorkspaceSource {
           SELECT ?,?,?,?,? WHERE NOT EXISTS(SELECT 1 FROM accounts WHERE code=?)''',
           [account.code,account.label,account.name,account.type,credit?'credit':'debit',account.code]);
       }
+      final ready = await staff.rows('''
+        SELECT 1 FROM stores s JOIN pos_terminals t ON t.store_id=s.id
+        JOIN cash_registers r ON r.terminal_id=t.id AND r.store_id=s.id
+        JOIN pos_settings p ON p.terminal_id=t.id AND p.store_id=s.id
+        WHERE s.id=? AND t.id=? AND t.device_id=? AND s.is_active=1
+          AND t.is_active=1 AND r.is_active=1
+      ''',[store,terminal,device]);
+      if (ready.isEmpty) throw LaunchIssue.storage;
       await staff.log('store_setup','Initial store setup');
     });
     staff.db.markTablesUpdated(staff.db.allTables.toSet());

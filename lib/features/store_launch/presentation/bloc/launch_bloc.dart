@@ -32,6 +32,7 @@ class LaunchBloc extends Bloc<LaunchEvent,LaunchState> {
 
   Future<void> _run(LaunchEvent event, Emitter<LaunchState> emit) async {
     if (state.shift != null) return;
+    if (event is SetupStore && !state.wizard) return;
     final previous = state.workspace;
     emit(state.copyWith(busy:true,error:null));
     try {
@@ -45,7 +46,11 @@ class LaunchBloc extends Bloc<LaunchEvent,LaunchState> {
         case SetupStore(:final data):
           if (previous==null || !state.wizard) throw LaunchIssue.changed;
           await actions.create(data,previous);
-          emit(LaunchState(workspace:await actions.load(LaunchScreen.home),busy:false));
+          final saved = await actions.load(LaunchScreen.home);
+          if (saved.empty || saved.staff != previous.staff || !saved.admin) {
+            throw LaunchIssue.changed;
+          }
+          emit(LaunchState(workspace:saved,busy:false));
         case EnterDesk(:final desk,:final amount):
           if (previous==null) throw LaunchIssue.changed;
           final shift = await actions.enter(previous,desk,amount);

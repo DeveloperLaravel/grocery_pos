@@ -6,20 +6,28 @@ import '../../../sales/presentation/pages/counter_sale.dart';
 import '../../domain/entities/workspace.dart';
 import '../bloc/launch_bloc.dart';
 import '../widgets/setup_form.dart';
+import '../../domain/usecases/store_actions.dart';
 import '../../../../core/l10n/launch_text.dart';
 import '../widgets/shift_form.dart';
 
 class LaunchPage extends StatelessWidget {
   final LaunchScreen screen;
   final Widget? dashboard;
-  const LaunchPage(this.screen,{this.dashboard,super.key});
+  final bool setupOnly;
+  const LaunchPage(this.screen,{this.dashboard,this.setupOnly=false,super.key});
 
   @override
   Widget build(BuildContext context) => BlocProvider(
     create:(_)=>getIt<LaunchBloc>()..add(LaunchEvent.load(screen)),
     child:BlocConsumer<LaunchBloc,LaunchState>(
-      listenWhen:(before,after)=>before.shift!=after.shift && after.shift!=null,
+      listenWhen:(before,after)=>!after.busy && after.error==null &&
+          after.workspace != null && (after.shift!=null ||
+          (screen==LaunchScreen.home && after.wizard!=setupOnly)),
       listener:(context,state) {
+        if(state.shift==null){
+          context.go(state.wizard ? StoreActions.setupPath : '/home');
+          return;
+        }
         Navigator.of(context).push(MaterialPageRoute<void>(
           builder:(_)=>CounterSale(shiftId:state.shift!),
         ));
@@ -48,7 +56,7 @@ class LaunchPage extends StatelessWidget {
         LaunchScreen.registers=>t('الصناديق','Cash drawers'),
       };
       final problem=switch(state.error){
-        LaunchIssue.invalidShop=>t('راجع اسم المتجر والجهاز. اسم المتجر حرفان على الأقل.','Check the terminal and store names. Use at least two characters for the store.'),
+        LaunchIssue.invalidShop=>t('راجع بيانات المتجر. اسم المتجر حرفان على الأقل.','Check the store details. Use at least two characters for the store.'),
         LaunchIssue.invalidCash=>t('أدخل مبلغًا موجبًا أو صفرًا حتى ثلاث منازل عشرية.','Enter zero or a positive amount with up to three decimal places.'),
         LaunchIssue.access=>t('راجع صلاحيات الحساب.','Check account permissions.'),
         LaunchIssue.busy=>t('الصندوق في وردية أخرى.','Drawer in use.'),
@@ -59,7 +67,13 @@ class LaunchPage extends StatelessWidget {
       };
       Widget body(){
         if(w==null) return const SizedBox.shrink();
-        if(state.wizard) return SetupForm((data)=>bloc.add(LaunchEvent.create(data)));
+        if(setupOnly && state.wizard) {
+          return SetupForm(
+            (data) => bloc.add(LaunchEvent.create(data)),
+            busy: state.busy,
+          );
+        }
+        if(setupOnly || state.wizard) return const Center(child:CircularProgressIndicator());
         if(screen==LaunchScreen.home){
           return Column(children:[
             SingleChildScrollView(scrollDirection:Axis.horizontal,
@@ -115,7 +129,7 @@ class LaunchPage extends StatelessWidget {
           IconButton(icon:const Icon(Icons.refresh),onPressed:state.busy?null:reload),
         ]),
         body:SafeArea(child:Column(children:[
-          if(state.busy) const LinearProgressIndicator(),
+          if(state.busy && !state.wizard) const LinearProgressIndicator(),
           if(problem!=null) MaterialBanner(content:Text(problem),actions:[
             TextButton(onPressed:reload,child:Text(t('تحديث','Refresh'))),
           ]),

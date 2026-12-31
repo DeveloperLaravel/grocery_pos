@@ -7,6 +7,30 @@ class StoreActions {
   final WorkspaceRepository repository;
   StoreActions(this.repository);
   bool get isManager => repository.isManager;
+  static const setupPath = '/store-setup';
+
+  Future<String?> setupRedirect(String path) async {
+    final empty = await repository.isEmpty();
+    if (!empty) return path == setupPath ? '/home' : null;
+    if (!isManager) return path == '/staff' ? null : '/staff';
+    return path == setupPath ? null : setupPath;
+  }
+
+  static bool validShop(String name) =>
+      name.trim().runes.length >= 2 && name.length <= 150;
+  static String defaultTerminal(bool english) =>
+      english ? 'Checkout 1' : 'كاشير 1';
+
+  static Setup prepare(Setup draft) {
+    final terminal = draft.terminal.trim();
+    return (
+      name: draft.name.trim(),
+      phone: draft.phone.trim(),
+      address: draft.address.trim(),
+      terminal: terminal.isEmpty ? defaultTerminal(draft.english) : terminal,
+      english: draft.english,
+    );
+  }
 
   Future<Workspace> load(LaunchScreen screen) async {
     final w = await repository.inspect();
@@ -27,12 +51,12 @@ class StoreActions {
   Future<void> create(Setup s, Workspace w) async {
     if (!w.admin) throw LaunchIssue.access;
     if (!w.empty) throw LaunchIssue.changed;
-    if (s.name.trim().length < 2 || s.terminal.trim().isEmpty ||
-        s.name.length > 150 || s.phone.length > 30 || s.terminal.length > 100) {
+    final setup = prepare(s);
+    if (!validShop(setup.name) || setup.terminal.length > 100 ||
+        setup.phone.length > 30 || setup.address.length > 250) {
       throw LaunchIssue.invalidShop;
     }
-    await repository.create((name:s.name.trim(), phone:s.phone.trim(),
-      address:s.address.trim(), terminal:s.terminal.trim(), english:s.english), w.staff);
+    await repository.create(setup, w.staff);
   }
 
   static int parseCash(String input) {
@@ -60,6 +84,7 @@ class StoreActions {
 class ResetBusiness {
   final ResetRepository repository;
   ResetBusiness(this.repository);
+  Future<ResetReport> inspectReset() => repository.inspectReset();
   Future<String> call(String password, ResetKind mode, String folder, bool english) =>
       repository.reset(password,mode,folder,english);
 }

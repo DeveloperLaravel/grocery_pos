@@ -618,6 +618,8 @@ import '../../features/master_data/products/domain/usecases/manage_catalog.dart'
     as _i248;
 import '../../features/master_data/products/domain/usecases/manage_groups.dart'
     as _i905;
+import '../../features/master_data/products/domain/usecases/prepare_entry.dart'
+    as _i977;
 import '../../features/master_data/products/domain/usecases/product/delete_product.dart'
     as _i878;
 import '../../features/master_data/products/domain/usecases/product/get_all_products.dart'
@@ -636,6 +638,8 @@ import '../../features/master_data/products/domain/usecases/product/watch_produc
     as _i779;
 import '../../features/master_data/products/domain/usecases/product/watch_products_by_brand.dart'
     as _i64;
+import '../../features/master_data/products/presentation/bloc/entry_cubit.dart'
+    as _i801;
 import '../../features/master_data/products/presentation/bloc/products_bloc.dart'
     as _i40;
 import '../../features/master_data/products/product_images/data/datasources/product_image_local_repository.dart'
@@ -1322,6 +1326,7 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i44.LocalBackupDataSource(),
     );
     gh.lazySingleton<_i226.RestoreSession>(() => _i226.RestoreSession());
+    gh.lazySingleton<_i977.PrepareEntry>(() => const _i977.PrepareEntry());
     gh.lazySingleton<_i541.SupplierMapper>(() => const _i541.SupplierMapper());
     gh.lazySingleton<_i341.ResolveShiftDesk>(() => _i341.ResolveShiftDesk());
     gh.lazySingleton<_i788.PosSettingsMapper>(() => _i788.PosSettingsMapper());
@@ -4351,6 +4356,14 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i311.StockAdjustmentQueryUseCases>(),
         gh<_i161.StockAdjustmentItemsUseCases>(),
         gh<_i869.StockAdjustmentWorkflowUseCases>(),
+      ),
+    );
+    gh.factory<_i801.EntryCubit>(
+      () => _i801.EntryCubit(
+        gh<_i977.PrepareEntry>(),
+        gh<_i248.ManageCatalog>(),
+        gh<_i905.ManageGroups>(),
+        gh<_i204.StaffSession>(),
       ),
     );
     gh.factory<_i255.JournalEntriesBloc>(

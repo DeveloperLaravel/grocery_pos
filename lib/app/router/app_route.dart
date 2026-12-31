@@ -1,4 +1,5 @@
 import '../../features/store_launch/domain/entities/workspace.dart';
+import '../../features/store_launch/domain/usecases/store_actions.dart';
 import '../../features/store_launch/presentation/pages/launch_page.dart';
 import 'package:grocery_pos/core/l10n/store_strings.dart';
 import '../../features/pos/settings/presentation/pages/printing_page.dart';
@@ -143,10 +144,31 @@ class AppRouter {
           ? '/developer'
           : state.uri.path;
       final licenseTarget = await getIt<LicenseGuard>().redirect(path);
-      return getIt<StaffGate>().afterLicense(path, licenseTarget);
+      final target = await getIt<StaffGate>().afterLicense(path, licenseTarget);
+      if (target != null) return target;
+      if (path == '/staff-login' || path == '/developer' ||
+          path.startsWith('/developer/') || path == '/license' ||
+          path.startsWith('/license/')) {
+        return null;
+      }
+      final actions = getIt<StoreActions>();
+      try {
+        return await actions.setupRedirect(path);
+      } catch (_) {
+        // Keep the shell closed on a read error. The setup screen can retry.
+        final fallback = actions.isManager ? StoreActions.setupPath : '/staff';
+        return path == fallback ? null : fallback;
+      }
     },
 
     routes: [
+      GoRoute(
+        path: StoreActions.setupPath,
+        builder: (_, _) => const PopScope(
+          canPop: false,
+          child: LaunchPage(LaunchScreen.home, setupOnly: true),
+        ),
+      ),
       GoRoute(path:'/pos/start',builder:(_,_)=>const LaunchPage(LaunchScreen.sale)),
       GoRoute(path:'/pos/settings/choose',builder:(_,_)=>const LaunchPage(LaunchScreen.terminals)),
       GoRoute(path:'/pos/settings/drawers',builder:(_,_)=>const LaunchPage(LaunchScreen.registers)),

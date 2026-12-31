@@ -13,6 +13,8 @@ class Workspace {
     required this.hasSales, required this.terminals, required this.desks});
 }
 
+typedef ResetReport = ({int products, int stores, int staff, int shifts,
+    int pending, int? lastReset, bool protection, bool versionOk, bool relations});
 enum ResetKind { activity, training, owner }
 class ResetFailure implements Exception {
   final String message;

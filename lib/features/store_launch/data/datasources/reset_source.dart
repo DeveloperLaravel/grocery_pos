@@ -60,6 +60,28 @@ class ResetSource {
   final BackupDatabaseSource backup;
   final GoogleAuthDataSource cloud;
   ResetSource(this.staff,this.developer,this.local,this.backup,this.cloud);
+  Future<ResetReport> inspectReset() async {
+    if (!_developer || !await staff.refresh() || !staff.session.admin) {
+      throw LaunchIssue.access;
+    }
+    final active = await backup.activeFile();
+    if (!identical(staff.db,backup.db) || p.basename(active.path) != '$_name.sqlite') {
+      throw LaunchIssue.changed;
+    }
+    final row = (await staff.rows('''SELECT (SELECT count(*) FROM products) AS products,
+      (SELECT count(*) FROM stores) AS stores,
+      (SELECT count(*) FROM staff_users) AS staff,
+      (SELECT count(*) FROM cashier_shifts WHERE status='open') AS shifts,
+      (SELECT count(*) FROM sync_queue WHERE synced_at IS NULL) AS pending,
+      (SELECT max(created_at) FROM audit_logs WHERE action='ownership_reset') AS last_reset,
+      EXISTS(SELECT 1 FROM sqlite_master WHERE type='trigger' AND name='protect_posted_entries') AS protection''')).single;
+    final version = (await staff.rows('PRAGMA user_version')).single.values.single;
+    final fk = (await staff.rows('PRAGMA foreign_keys')).single.values.single;
+    return (products:row['products'] as int, stores:row['stores'] as int,
+      staff:row['staff'] as int, shifts:row['shifts'] as int,
+      pending:row['pending'] as int, lastReset:row['last_reset'] as int?,
+      protection:row['protection']==1,versionOk:version==14,relations:fk==1);
+  }
   Future<void> _authorize(StaffStore staff, String password) async {
   if (AppConstants.databaseName != _name ||
       !await staff.refresh() || !staff.session.admin) {

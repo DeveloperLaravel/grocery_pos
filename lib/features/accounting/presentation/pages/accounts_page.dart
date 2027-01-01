@@ -1,3 +1,4 @@
+import '../widgets/ledger_feedback.dart';
 import 'package:grocery_pos/core/l10n/store_strings.dart';
 import '../widgets/ledger_tiles.dart';
 import 'package:flutter/material.dart';
@@ -19,13 +20,17 @@ class AccountsPage extends StatelessWidget {
       body: BlocBuilder<AccountsBloc, AccountsState>(
         builder: (context, state) {
           if (state is AccountsError) {
-            return Center(child: Text(context.ui('تعذر عرض الحسابات')));
+            return LedgerFeedback(
+              'تعذر عرض الحسابات',
+              retry: () =>
+                  context.read<AccountsBloc>().add(AccountsEvent.watch()),
+            );
           }
           if (state is! AccountsLoaded) {
             return const Center(child: CircularProgressIndicator());
           }
           if (state.accounts.isEmpty) {
-            return Center(child: Text(context.ui('لا توجد حسابات')));
+            return const LedgerFeedback('لا توجد حسابات');
           }
           return ListView.builder(
             padding: const EdgeInsets.all(12),

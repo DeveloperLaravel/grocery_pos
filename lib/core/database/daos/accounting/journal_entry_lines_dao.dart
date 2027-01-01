@@ -14,9 +14,7 @@ class JournalEntryLinesDao extends DatabaseAccessor<AppDatabase>
   JournalEntryLinesDao(super.db);
 
   // Insert Line
-  Future<int> insertLine(
-    JournalEntryLinesCompanion line,
-  ) {
+  Future<int> insertLine(JournalEntryLinesCompanion line) {
     return transaction(() async {
       await _draft(line.journalEntryId.value);
       return into(journalEntryLines).insert(line);
@@ -24,9 +22,7 @@ class JournalEntryLinesDao extends DatabaseAccessor<AppDatabase>
   }
 
   // Insert Multiple Lines
-  Future<void> insertLines(
-    List<JournalEntryLinesCompanion> lines,
-  ) async {
+  Future<void> insertLines(List<JournalEntryLinesCompanion> lines) async {
     await transaction(() async {
       for (final id in lines.map((line) => line.journalEntryId.value).toSet()) {
         await _draft(id);
@@ -36,56 +32,38 @@ class JournalEntryLinesDao extends DatabaseAccessor<AppDatabase>
   }
 
   // Get Lines By Entry
-  Future<List<JournalEntryLineDb>> getLinesByEntry(
+  SimpleSelectStatement<JournalEntryLines, JournalEntryLineDb> _ordered(
     int entryId,
-  ) {
-    return (select(journalEntryLines)
-          ..where(
-            (t) => t.journalEntryId.equals(entryId),
-          )
-          ..orderBy([
-            (t) => OrderingTerm.asc(t.lineNumber),
-          ]))
-        .get();
-  }
+  ) => select(journalEntryLines)
+    ..where((t) => t.journalEntryId.equals(entryId))
+    ..orderBy([(t) => OrderingTerm.asc(t.lineNumber)]);
 
-  // Watch Lines
-  Stream<List<JournalEntryLineDb>> watchLinesByEntry(
-    int entryId,
-  ) {
-    return (select(journalEntryLines)
-          ..where(
-            (t) => t.journalEntryId.equals(entryId),
-          )
-          ..orderBy([
-            (t) => OrderingTerm.asc(t.lineNumber),
-          ]))
-        .watch();
-  }
+  Future<List<JournalEntryLineDb>> getLinesByEntry(int entryId) =>
+      _ordered(entryId).get();
+
+  Stream<List<JournalEntryLineDb>> watchLinesByEntry(int entryId) =>
+      _ordered(entryId).watch();
 
   // Delete Lines Of Draft
   Future<void> _draft(int id) async {
-    final row = await (select(journalEntries)..where((e) => e.id.equals(id)))
-        .getSingleOrNull();
+    final row = await (select(
+      journalEntries,
+    )..where((e) => e.id.equals(id))).getSingleOrNull();
     if (row?.status != 'draft') throw StateError('تفاصيل القيد المعتمد محمية');
   }
 
   Future<int> deleteLinesByEntry(int entryId) => transaction(() async {
-        await _draft(entryId);
-        return (delete(journalEntryLines)
-              ..where((l) => l.journalEntryId.equals(entryId)))
-            .go();
-      });
+    await _draft(entryId);
+    return (delete(
+      journalEntryLines,
+    )..where((l) => l.journalEntryId.equals(entryId))).go();
+  });
 
   Future<int> getTotalDebit(int entryId) async {
     final debitTotal = journalEntryLines.debitAmount.sum();
     final query = selectOnly(journalEntryLines)
-      ..addColumns([
-        debitTotal,
-      ])
-      ..where(
-        journalEntryLines.journalEntryId.equals(entryId),
-      );
+      ..addColumns([debitTotal])
+      ..where(journalEntryLines.journalEntryId.equals(entryId));
 
     final result = await query.getSingle();
     return result.read(debitTotal) ?? 0;
@@ -95,12 +73,8 @@ class JournalEntryLinesDao extends DatabaseAccessor<AppDatabase>
   Future<int> getTotalCredit(int entryId) async {
     final creditTotal = journalEntryLines.creditAmount.sum();
     final query = selectOnly(journalEntryLines)
-      ..addColumns([
-        creditTotal,
-      ])
-      ..where(
-        journalEntryLines.journalEntryId.equals(entryId),
-      );
+      ..addColumns([creditTotal])
+      ..where(journalEntryLines.journalEntryId.equals(entryId));
 
     final result = await query.getSingle();
     return result.read(creditTotal) ?? 0;

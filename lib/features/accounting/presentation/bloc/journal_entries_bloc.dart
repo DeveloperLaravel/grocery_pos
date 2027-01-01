@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:fpdart/fpdart.dart';
+import 'ledger_watch.dart';
 import 'package:injectable/injectable.dart';
 
 import '../../domain/entities/journal_entry.dart';
@@ -24,7 +24,7 @@ class JournalEntriesBloc
   final UpdateJournalEntry _update;
   final DeleteJournalEntryDraft _deleteDraft;
 
-  StreamSubscription<Either<String, List<JournalEntry>>>? _subscription;
+  final _watch = LedgerWatch<JournalEntry>();
 
   bool _posting = false;
 
@@ -56,7 +56,11 @@ class JournalEntriesBloc
             JournalEntriesState.success(message: 'تم حفظ القيد رقم $id'),
           ),
         );
-        if (!isClosed) add(const JournalEntriesEvent.load());
+        if (!isClosed && !emit.isDone) await _reload(emit);
+      } catch (_) {
+        if (!emit.isDone) {
+          emit(const JournalEntriesState.error('تعذرت عملية المحاسبة'));
+        }
       } finally {
         _posting = false;
       }
@@ -89,6 +93,7 @@ class JournalEntriesBloc
     emit(const JournalEntriesState.loading());
 
     final result = await _getAll().run();
+    if (emit.isDone) return;
 
     result.fold(
       (error) => emit(JournalEntriesState.error(error)),
@@ -100,21 +105,16 @@ class JournalEntriesBloc
     JournalEntriesWatchRequested event,
     Emitter<JournalEntriesState> emit,
   ) async {
-    await _subscription?.cancel();
-    if (isClosed || emit.isDone) return;
     emit(const JournalEntriesState.loading());
-
-    _subscription = _watchAll().listen(
-      (result) {
-        if (isClosed) return;
-        result.fold(
-          (error) => add(JournalEntriesEvent.watchError(error)),
-          (entries) => add(JournalEntriesEvent.watchData(entries)),
-        );
+    await _watch.start(
+      open: () => _watchAll(),
+      onRows: (rows) {
+        if (!isClosed) add(JournalEntriesEvent.watchData(rows));
       },
-      onError: (Object error, StackTrace stackTrace) {
-        if (isClosed) return;
-        add(JournalEntriesEvent.watchError(error.toString()));
+      onFailure: () {
+        if (!isClosed) {
+          add(const JournalEntriesEvent.watchError('تعذر عرض القيود'));
+        }
       },
     );
   }
@@ -126,6 +126,7 @@ class JournalEntriesBloc
     emit(const JournalEntriesState.loading());
 
     final result = await _getById(event.id).run();
+    if (emit.isDone) return;
 
     result.fold(
       (error) => emit(JournalEntriesState.error(error)),
@@ -140,6 +141,7 @@ class JournalEntriesBloc
     emit(const JournalEntriesState.loading());
 
     final result = await _getByNumber(event.number).run();
+    if (emit.isDone) return;
 
     result.fold(
       (error) => emit(JournalEntriesState.error(error)),
@@ -154,6 +156,7 @@ class JournalEntriesBloc
     emit(const JournalEntriesState.loading());
 
     final result = await _getByStatus(event.status).run();
+    if (emit.isDone) return;
 
     result.fold(
       (error) => emit(JournalEntriesState.error(error)),
@@ -168,6 +171,7 @@ class JournalEntriesBloc
     emit(const JournalEntriesState.loading());
 
     final result = await _getByDateRange(from: event.from, to: event.to).run();
+    if (emit.isDone) return;
 
     result.fold(
       (error) => emit(JournalEntriesState.error(error)),
@@ -182,6 +186,7 @@ class JournalEntriesBloc
     emit(const JournalEntriesState.loading());
 
     final result = await _insert(event.entry).run();
+    if (emit.isDone) return;
 
     await result.fold((error) async => emit(JournalEntriesState.error(error)), (
       id,
@@ -203,6 +208,7 @@ class JournalEntriesBloc
     emit(const JournalEntriesState.loading());
 
     final result = await _update(id: event.id, entry: event.entry).run();
+    if (emit.isDone) return;
 
     await result.fold((error) async => emit(JournalEntriesState.error(error)), (
       success,
@@ -227,6 +233,7 @@ class JournalEntriesBloc
     emit(const JournalEntriesState.loading());
 
     final result = await _deleteDraft(event.id).run();
+    if (emit.isDone) return;
 
     await result.fold((error) async => emit(JournalEntriesState.error(error)), (
       rows,
@@ -246,6 +253,7 @@ class JournalEntriesBloc
 
   Future<void> _reload(Emitter<JournalEntriesState> emit) async {
     final result = await _getAll().run();
+    if (emit.isDone) return;
 
     result.fold(
       (error) => emit(JournalEntriesState.error(error)),
@@ -255,7 +263,7 @@ class JournalEntriesBloc
 
   @override
   Future<void> close() async {
-    await _subscription?.cancel();
+    await _watch.close();
     return super.close();
   }
 }

@@ -18,36 +18,19 @@ class AccountsDao extends DatabaseAccessor<AppDatabase>
   }
 
   // Update
-  Future<bool> updateAccount(
-    int id,
-    AccountsCompanion account,
-  ) async {
+  Future<bool> updateAccount(int id, AccountsCompanion account) async {
     return (update(accounts)..where((t) => t.id.equals(id)))
-        .write(
-          account.copyWith(
-            updatedAt: Value(DateTime.now()),
-          ),
-        )
+        .write(account.copyWith(updatedAt: Value(DateTime.now())))
         .then((rows) => rows > 0);
   }
 
   // Get All
-  Future<List<AccountDb>> getAllAccounts() {
-    return (select(accounts)
-          ..orderBy([
-            (t) => OrderingTerm.asc(t.code),
-          ]))
-        .get();
-  }
+  SimpleSelectStatement<Accounts, AccountDb> _ordered() =>
+      select(accounts)..orderBy([(t) => OrderingTerm.asc(t.code)]);
 
-  // Watch All
-  Stream<List<AccountDb>> watchAllAccounts() {
-    return (select(accounts)
-          ..orderBy([
-            (t) => OrderingTerm.asc(t.code),
-          ]))
-        .watch();
-  }
+  Future<List<AccountDb>> getAllAccounts() => _ordered().get();
+
+  Stream<List<AccountDb>> watchAllAccounts() => _ordered().watch();
 
   // Get By ID
   Future<AccountDb?> getAccountById(int id) {
@@ -56,17 +39,16 @@ class AccountsDao extends DatabaseAccessor<AppDatabase>
 
   // Get By Code
   Future<AccountDb?> getAccountByCode(String code) {
-    return (select(accounts)..where((t) => t.code.equals(code)))
-        .getSingleOrNull();
+    return (select(
+      accounts,
+    )..where((t) => t.code.equals(code))).getSingleOrNull();
   }
 
   // Get Child Accounts
   Future<List<AccountDb>> getChildAccounts(int parentId) {
     return (select(accounts)
           ..where((t) => t.parentId.equals(parentId))
-          ..orderBy([
-            (t) => OrderingTerm.asc(t.code),
-          ]))
+          ..orderBy([(t) => OrderingTerm.asc(t.code)]))
         .get();
   }
 
@@ -74,9 +56,7 @@ class AccountsDao extends DatabaseAccessor<AppDatabase>
   Future<List<AccountDb>> getRootAccounts() {
     return (select(accounts)
           ..where((t) => t.parentId.isNull())
-          ..orderBy([
-            (t) => OrderingTerm.asc(t.code),
-          ]))
+          ..orderBy([(t) => OrderingTerm.asc(t.code)]))
         .get();
   }
 
@@ -89,19 +69,15 @@ class AccountsDao extends DatabaseAccessor<AppDatabase>
                 t.allowPosting.equals(true) &
                 t.isGroup.equals(false),
           )
-          ..orderBy([
-            (t) => OrderingTerm.asc(t.code),
-          ]))
+          ..orderBy([(t) => OrderingTerm.asc(t.code)]))
         .get();
   }
 
   // Search
   Future<List<AccountDb>> searchAccounts(String query) {
-    return (select(accounts)
-          ..where(
-            (t) => t.name.contains(query) | t.code.contains(query),
-          ))
-        .get();
+    return (select(
+      accounts,
+    )..where((t) => t.name.contains(query) | t.code.contains(query))).get();
   }
 
   // Activate / Deactivate

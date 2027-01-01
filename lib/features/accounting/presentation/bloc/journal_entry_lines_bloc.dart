@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:fpdart/fpdart.dart';
+import 'ledger_watch.dart';
 import 'package:injectable/injectable.dart';
 
 import '../../domain/entities/journal_entry_line.dart';
@@ -20,7 +20,7 @@ class JournalEntryLinesBloc
   final GetJournalEntryTotalDebit _getTotalDebit;
   final GetJournalEntryTotalCredit _getTotalCredit;
 
-  StreamSubscription<Either<String, List<JournalEntryLine>>>? _subscription;
+  final _watch = LedgerWatch<JournalEntryLine>();
 
   JournalEntryLinesBloc(
     this._getLines,
@@ -59,6 +59,7 @@ class JournalEntryLinesBloc
     emit(const JournalEntryLinesState.loading());
 
     final result = await _getLines(event.entryId).run();
+    if (emit.isDone) return;
 
     result.fold(
       (error) => emit(JournalEntryLinesState.error(error)),
@@ -70,21 +71,16 @@ class JournalEntryLinesBloc
     JournalEntryLinesWatchRequested event,
     Emitter<JournalEntryLinesState> emit,
   ) async {
-    await _subscription?.cancel();
-    if (isClosed || emit.isDone) return;
     emit(const JournalEntryLinesState.loading());
-
-    _subscription = _watchLines(event.entryId).listen(
-      (result) {
-        if (isClosed) return;
-        result.fold(
-          (error) => add(JournalEntryLinesEvent.watchError(error)),
-          (lines) => add(JournalEntryLinesEvent.watchData(lines)),
-        );
+    await _watch.start(
+      open: () => _watchLines(event.entryId),
+      onRows: (rows) {
+        if (!isClosed) add(JournalEntryLinesEvent.watchData(rows));
       },
-      onError: (Object error, StackTrace stackTrace) {
-        if (isClosed) return;
-        add(JournalEntryLinesEvent.watchError(error.toString()));
+      onFailure: () {
+        if (!isClosed) {
+          add(const JournalEntryLinesEvent.watchError('تعذر عرض التفاصيل'));
+        }
       },
     );
   }
@@ -96,6 +92,7 @@ class JournalEntryLinesBloc
     emit(const JournalEntryLinesState.loading());
 
     final result = await _insertLine(event.line).run();
+    if (emit.isDone) return;
 
     await result.fold(
       (error) async => emit(JournalEntryLinesState.error(error)),
@@ -115,25 +112,10 @@ class JournalEntryLinesBloc
     JournalEntryLinesInsertMultipleRequested event,
     Emitter<JournalEntryLinesState> emit,
   ) async {
-    if (event.lines.isEmpty) {
-      emit(const JournalEntryLinesState.error('يجب إضافة سطر واحد على الأقل'));
-      return;
-    }
-
-    final entryId = event.lines.first.journalEntryId;
-
-    if (event.lines.any((line) => line.journalEntryId != entryId)) {
-      emit(
-        const JournalEntryLinesState.error(
-          'لا يمكن إضافة تفاصيل لأكثر من قيد في نفس العملية',
-        ),
-      );
-      return;
-    }
-
     emit(const JournalEntryLinesState.loading());
 
     final result = await _insertLines(event.lines).run();
+    if (emit.isDone) return;
 
     await result.fold(
       (error) async => emit(JournalEntryLinesState.error(error)),
@@ -144,7 +126,7 @@ class JournalEntryLinesBloc
           ),
         );
 
-        await _reload(entryId, emit);
+        await _reload(event.lines.first.journalEntryId, emit);
       },
     );
   }
@@ -156,6 +138,7 @@ class JournalEntryLinesBloc
     emit(const JournalEntryLinesState.loading());
 
     final result = await _deleteLines(event.entryId).run();
+    if (emit.isDone) return;
 
     await result.fold(
       (error) async => emit(JournalEntryLinesState.error(error)),
@@ -178,6 +161,7 @@ class JournalEntryLinesBloc
     emit(const JournalEntryLinesState.loading());
 
     final result = await _getTotalDebit(event.entryId).run();
+    if (emit.isDone) return;
 
     result.fold(
       (error) => emit(JournalEntryLinesState.error(error)),
@@ -192,6 +176,7 @@ class JournalEntryLinesBloc
     emit(const JournalEntryLinesState.loading());
 
     final result = await _getTotalCredit(event.entryId).run();
+    if (emit.isDone) return;
 
     result.fold(
       (error) => emit(JournalEntryLinesState.error(error)),
@@ -204,6 +189,7 @@ class JournalEntryLinesBloc
     Emitter<JournalEntryLinesState> emit,
   ) async {
     final result = await _getLines(entryId).run();
+    if (emit.isDone) return;
 
     result.fold(
       (error) => emit(JournalEntryLinesState.error(error)),
@@ -213,7 +199,7 @@ class JournalEntryLinesBloc
 
   @override
   Future<void> close() async {
-    await _subscription?.cancel();
+    await _watch.close();
     return super.close();
   }
 }

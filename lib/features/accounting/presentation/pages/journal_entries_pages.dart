@@ -1,3 +1,5 @@
+import '../widgets/ledger_feedback.dart';
+import '../widgets/posting_dialog.dart';
 import 'package:grocery_pos/core/l10n/store_strings.dart';
 import '../../domain/entities/journal_review.dart';
 import '../widgets/ledger_tiles.dart';
@@ -11,55 +13,6 @@ import '../bloc/journal_entries_state.dart';
 
 class JournalEntriesPage extends StatelessWidget {
   const JournalEntriesPage({super.key});
-  Future<void> _confirm(BuildContext context, int id, bool reverse) async {
-    var reason = '';
-    final form = GlobalKey<FormState>();
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialog) => AlertDialog(
-        title: Text(
-          reverse
-              ? context.ui('إنشاء قيد عكسي مستقل؟')
-              : context.ui('اعتماد المسودة؟'),
-        ),
-        content: reverse
-            ? Form(
-                key: form,
-                child: TextFormField(
-                  validator: (value) {
-                    final issue = JournalReview.reasonError(value);
-                    return issue == null ? null : context.ui(issue);
-                  },
-                  onChanged: (text) => reason = text,
-                  decoration: InputDecoration(
-                    labelText: context.ui('سبب العكس'),
-                  ),
-                ),
-              )
-            : Text(context.ui('بعد الاعتماد لن يمكن تعديل البنود مباشرة.')),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialog, false),
-            child: Text(context.ui('إلغاء')),
-          ),
-          FilledButton(
-            onPressed: () {
-              if (!reverse || form.currentState!.validate()) {
-                Navigator.pop(dialog, true);
-              }
-            },
-            child: Text(context.ui('تأكيد')),
-          ),
-        ],
-      ),
-    );
-    if (context.mounted && confirmed == true) {
-      context.read<JournalEntriesBloc>().add(
-        JournalEntriesEvent.changePosting(id, reverse, reason),
-      );
-    }
-  }
-
   @override
   Widget build(BuildContext context) => BlocProvider(
     create: (_) =>
@@ -83,12 +36,10 @@ class JournalEntriesPage extends StatelessWidget {
         },
         builder: (context, state) {
           if (state is JournalEntriesError) {
-            return Center(
-              child: TextButton(
-                onPressed: () => context.read<JournalEntriesBloc>().add(
-                  const JournalEntriesEvent.watch(),
-                ),
-                child: Text(context.ui('تعذر عرض القيود • إعادة المحاولة')),
+            return LedgerFeedback(
+              'تعذر عرض القيود',
+              retry: () => context.read<JournalEntriesBloc>().add(
+                const JournalEntriesEvent.watch(),
               ),
             );
           }
@@ -96,7 +47,7 @@ class JournalEntriesPage extends StatelessWidget {
             return const Center(child: CircularProgressIndicator());
           }
           if (state.entries.isEmpty) {
-            return Center(child: Text(context.ui('لم تُسجل قيود بعد')));
+            return const LedgerFeedback('لم تُسجل قيود بعد');
           }
           return ListView.builder(
             padding: const EdgeInsets.all(12),
@@ -106,11 +57,17 @@ class JournalEntriesPage extends StatelessWidget {
               return JournalTile(
                 entry,
                 open: () => context.push('/journal/${entry.id}'),
-                act: (action) => _confirm(
-                  context,
-                  entry.id,
-                  action == PostingAction.reverse,
-                ),
+                act: (action) async {
+                  final reason = await confirmPosting(context, action);
+                  if (!context.mounted || reason == null) return;
+                  context.read<JournalEntriesBloc>().add(
+                    JournalEntriesEvent.changePosting(
+                      entry.id,
+                      action == PostingAction.reverse,
+                      reason,
+                    ),
+                  );
+                },
               );
             },
           );

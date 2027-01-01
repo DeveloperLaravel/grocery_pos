@@ -1,4 +1,4 @@
-import 'dart:async';
+import 'ledger_result.dart';
 
 import 'package:fpdart/fpdart.dart';
 import 'package:injectable/injectable.dart';
@@ -18,7 +18,7 @@ class JournalEntryLineRepositoryImpl implements JournalEntryLineRepository {
   TaskEither<String, int> insertLine(JournalEntryLine line) {
     return TaskEither.tryCatch(
       () => _local.insertLine(JournalEntryLineMapper.toModel(line)),
-      (error, stackTrace) => error.toString(),
+      ledgerStorageError,
     );
   }
 
@@ -29,7 +29,7 @@ class JournalEntryLineRepositoryImpl implements JournalEntryLineRepository {
         lines.map(JournalEntryLineMapper.toModel).toList(),
       );
       return unit;
-    }, (error, stackTrace) => error.toString());
+    }, ledgerStorageError);
   }
 
   @override
@@ -37,36 +37,24 @@ class JournalEntryLineRepositoryImpl implements JournalEntryLineRepository {
     return TaskEither.tryCatch(() async {
       final result = await _local.getLinesByEntry(entryId);
       return result.map(JournalEntryLineMapper.toEntity).toList();
-    }, (error, stackTrace) => error.toString());
+    }, ledgerStorageError);
   }
 
   @override
   Stream<Either<String, List<JournalEntryLine>>> watchLinesByEntry(
     int entryId,
   ) {
-    return _local
-        .watchLinesByEntry(entryId)
-        .transform(
-          StreamTransformer.fromHandlers(
-            handleData: (data, sink) {
-              sink.add(
-                Either.right(
-                  data.map(JournalEntryLineMapper.toEntity).toList(),
-                ),
-              );
-            },
-            handleError: (error, stackTrace, sink) {
-              sink.add(Either.left(error.toString()));
-            },
-          ),
-        );
+    return watchLedger(
+      () => _local.watchLinesByEntry(entryId),
+      JournalEntryLineMapper.toEntity,
+    );
   }
 
   @override
   TaskEither<String, int> deleteLinesByEntry(int entryId) {
     return TaskEither.tryCatch(
       () => _local.deleteLinesByEntry(entryId),
-      (error, stackTrace) => error.toString(),
+      ledgerStorageError,
     );
   }
 
@@ -74,7 +62,7 @@ class JournalEntryLineRepositoryImpl implements JournalEntryLineRepository {
   TaskEither<String, int> getTotalDebit(int entryId) {
     return TaskEither.tryCatch(
       () => _local.getTotalDebit(entryId),
-      (error, stackTrace) => error.toString(),
+      ledgerStorageError,
     );
   }
 
@@ -82,7 +70,7 @@ class JournalEntryLineRepositoryImpl implements JournalEntryLineRepository {
   TaskEither<String, int> getTotalCredit(int entryId) {
     return TaskEither.tryCatch(
       () => _local.getTotalCredit(entryId),
-      (error, stackTrace) => error.toString(),
+      ledgerStorageError,
     );
   }
 }

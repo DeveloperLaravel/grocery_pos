@@ -25,7 +25,11 @@ class AccountTile extends StatelessWidget {
               : Icons.account_balance_wallet_outlined,
           color: colors.primary,
         ),
-        title: Text(account.name),
+        title: Text(
+          context.storeEnglish && (account.nameEn?.trim().isNotEmpty ?? false)
+              ? account.nameEn!
+              : account.name,
+        ),
         subtitle: Wrap(
           spacing: 12,
           children: [
@@ -76,10 +80,15 @@ class JournalTile extends StatelessWidget {
             Text(entry.entryNumber, textDirection: TextDirection.ltr),
             Text(
               status,
-              style: TextStyle(color: Theme.of(context).colorScheme.primary),
+              style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                color: Theme.of(context).colorScheme.primary,
+              ),
             ),
             Text(
               '${context.ui('إجمالي المدين')}  ${ledgerAmount(entry.totalDebit, english: context.storeEnglish)}',
+            ),
+            Text(
+              '${context.ui('إجمالي الدائن')}  ${ledgerAmount(entry.totalCredit, english: context.storeEnglish)}',
             ),
           ],
         ),

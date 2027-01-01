@@ -1,4 +1,4 @@
-import 'dart:async';
+import 'ledger_result.dart';
 
 import 'package:fpdart/fpdart.dart';
 import 'package:injectable/injectable.dart';
@@ -18,7 +18,7 @@ class AccountRepositoryImpl implements AccountRepository {
   TaskEither<String, int> insertAccount(Account account) {
     return TaskEither.tryCatch(
       () => _local.insertAccount(AccountMapper.toModel(account)),
-      (error, stackTrace) => error.toString(),
+      ledgerStorageError,
     );
   }
 
@@ -26,7 +26,7 @@ class AccountRepositoryImpl implements AccountRepository {
   TaskEither<String, bool> updateAccount(int id, Account account) {
     return TaskEither.tryCatch(
       () => _local.updateAccount(id, AccountMapper.toModel(account)),
-      (error, stackTrace) => error.toString(),
+      ledgerStorageError,
     );
   }
 
@@ -34,7 +34,7 @@ class AccountRepositoryImpl implements AccountRepository {
   TaskEither<String, int> deleteAccount(int id) {
     return TaskEither.tryCatch(
       () => _local.deleteAccount(id),
-      (error, stackTrace) => error.toString(),
+      ledgerStorageError,
     );
   }
 
@@ -43,21 +43,12 @@ class AccountRepositoryImpl implements AccountRepository {
     return TaskEither.tryCatch(() async {
       final result = await _local.getAllAccounts();
       return result.map(AccountMapper.toEntity).toList();
-    }, (error, stackTrace) => error.toString());
+    }, ledgerStorageError);
   }
 
   @override
   Stream<Either<String, List<Account>>> watchAllAccounts() {
-    return _local.watchAllAccounts().transform(
-      StreamTransformer.fromHandlers(
-        handleData: (data, sink) {
-          sink.add(Either.right(data.map(AccountMapper.toEntity).toList()));
-        },
-        handleError: (error, stackTrace, sink) {
-          sink.add(Either.left(error.toString()));
-        },
-      ),
-    );
+    return watchLedger(() => _local.watchAllAccounts(), AccountMapper.toEntity);
   }
 
   @override
@@ -65,7 +56,7 @@ class AccountRepositoryImpl implements AccountRepository {
     return TaskEither.tryCatch(() async {
       final result = await _local.getAccountById(id);
       return result == null ? null : AccountMapper.toEntity(result);
-    }, (error, stackTrace) => error.toString());
+    }, ledgerStorageError);
   }
 
   @override
@@ -73,7 +64,7 @@ class AccountRepositoryImpl implements AccountRepository {
     return TaskEither.tryCatch(() async {
       final result = await _local.getAccountByCode(code);
       return result == null ? null : AccountMapper.toEntity(result);
-    }, (error, stackTrace) => error.toString());
+    }, ledgerStorageError);
   }
 
   @override
@@ -81,7 +72,7 @@ class AccountRepositoryImpl implements AccountRepository {
     return TaskEither.tryCatch(() async {
       final result = await _local.getChildAccounts(parentId);
       return result.map(AccountMapper.toEntity).toList();
-    }, (error, stackTrace) => error.toString());
+    }, ledgerStorageError);
   }
 
   @override
@@ -89,7 +80,7 @@ class AccountRepositoryImpl implements AccountRepository {
     return TaskEither.tryCatch(() async {
       final result = await _local.getRootAccounts();
       return result.map(AccountMapper.toEntity).toList();
-    }, (error, stackTrace) => error.toString());
+    }, ledgerStorageError);
   }
 
   @override
@@ -97,7 +88,7 @@ class AccountRepositoryImpl implements AccountRepository {
     return TaskEither.tryCatch(() async {
       final result = await _local.getPostingAccounts();
       return result.map(AccountMapper.toEntity).toList();
-    }, (error, stackTrace) => error.toString());
+    }, ledgerStorageError);
   }
 
   @override
@@ -105,14 +96,14 @@ class AccountRepositoryImpl implements AccountRepository {
     return TaskEither.tryCatch(() async {
       final result = await _local.searchAccounts(query);
       return result.map(AccountMapper.toEntity).toList();
-    }, (error, stackTrace) => error.toString());
+    }, ledgerStorageError);
   }
 
   @override
   TaskEither<String, int> setAccountActive(int id, bool active) {
     return TaskEither.tryCatch(
       () => _local.setAccountActive(id, active),
-      (error, stackTrace) => error.toString(),
+      ledgerStorageError,
     );
   }
 }

@@ -1,3 +1,5 @@
+export 'journal_rules.dart' show PostingLine, checkJournal;
+
 /// Values are millimes. Reject excess precision instead of choosing a tax rule.
 int millimes(double amount) {
   final scaled = amount * 1000;
@@ -9,8 +11,6 @@ int millimes(double amount) {
   }
   return scaled.round();
 }
-
-typedef PostingLine = ({int accountId, int debit, int credit});
 
 enum TradeAccount {
   cash('POS-CASH', 'نقدية الصندوق', 'asset'),
@@ -31,12 +31,12 @@ enum TradeAccount {
   final String type;
 
   static TradeAccount payment(String method) => switch (method) {
-        'cash' => cash,
-        'card' => cards,
-        'bank_transfer' || 'cheque' => bank,
-        'other' => clearing,
-        _ => throw ArgumentError('طريقة دفع غير مدعومة للترحيل'),
-      };
+    'cash' => cash,
+    'card' => cards,
+    'bank_transfer' || 'cheque' => bank,
+    'other' => clearing,
+    _ => throw ArgumentError('طريقة دفع غير مدعومة للترحيل'),
+  };
 }
 
 // Allocate from the original amount cumulatively so the final portion
@@ -76,26 +76,4 @@ int proportionalUnits(int total, int share, int basis) {
   return ((BigInt.from(total) * BigInt.from(share) + BigInt.from(basis ~/ 2)) ~/
           BigInt.from(basis))
       .toInt();
-}
-
-int checkJournal(List<PostingLine> lines) {
-  var debit = 0;
-  var credit = 0;
-  for (final line in lines) {
-    if (line.accountId <= 0 ||
-        line.debit < 0 ||
-        line.credit < 0 ||
-        (line.debit == 0) == (line.credit == 0)) {
-      throw ArgumentError('سطر قيد غير صالح');
-    }
-    debit += line.debit;
-    credit += line.credit;
-    if (debit < 0 || credit < 0) throw ArgumentError('تجاوز حد المبلغ');
-  }
-  if (debit != credit ||
-      debit == 0 ||
-      lines.map((line) => line.accountId).toSet().length < 2) {
-    throw ArgumentError('القيد غير متوازن أو غير مكتمل');
-  }
-  return debit;
 }

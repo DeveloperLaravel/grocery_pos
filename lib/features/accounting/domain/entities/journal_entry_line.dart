@@ -1,3 +1,4 @@
+import '../../../../core/utils/journal_rules.dart' show validJournalAmounts;
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'journal_entry_line.freezed.dart';
@@ -24,9 +25,5 @@ abstract class JournalEntryLine with _$JournalEntryLine {
 
   bool get isCredit => creditAmount > 0;
 
-  bool get isValid =>
-      debitAmount >= 0 &&
-      creditAmount >= 0 &&
-      !(debitAmount > 0 && creditAmount > 0) &&
-      (debitAmount > 0 || creditAmount > 0);
+  bool get isValid => validJournalAmounts(debitAmount, creditAmount);
 }

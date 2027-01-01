@@ -4,6 +4,26 @@ import 'package:injectable/injectable.dart';
 import '../../entities/journal_entry_line.dart';
 import '../../repositories/journal_entry_line_repository.dart';
 
+/// Draft lines may be incomplete as a group. Balance is checked at posting.
+String? validateDraftLines(List<JournalEntryLine> lines) {
+  if (lines.isEmpty) return 'يجب إضافة سطر واحد على الأقل';
+  final entry = lines.first.journalEntryId;
+  final numbers = <int>{};
+  for (final line in lines) {
+    if (line.journalEntryId != entry) {
+      return 'لا يمكن إضافة تفاصيل لأكثر من قيد في نفس العملية';
+    }
+    if (entry <= 0 ||
+        line.accountId <= 0 ||
+        line.lineNumber <= 0 ||
+        !line.isValid) {
+      return 'سطر قيد غير صالح';
+    }
+    if (!numbers.add(line.lineNumber)) return 'رقم البند مكرر';
+  }
+  return null;
+}
+
 @lazySingleton
 class InsertJournalEntryLine {
   final JournalEntryLineRepository _repository;
@@ -11,6 +31,8 @@ class InsertJournalEntryLine {
   InsertJournalEntryLine(this._repository);
 
   TaskEither<String, int> call(JournalEntryLine line) {
+    final issue = validateDraftLines([line]);
+    if (issue != null) return TaskEither<String, int>.left(issue);
     return _repository.insertLine(line);
   }
 }
@@ -21,10 +43,11 @@ class InsertJournalEntryLines {
 
   InsertJournalEntryLines(this._repository);
 
-  TaskEither<String, Unit> call(
-    List<JournalEntryLine> lines,
-  ) {
-    return _repository.insertLines(lines);
+  TaskEither<String, Unit> call(List<JournalEntryLine> lines) {
+    final snapshot = List<JournalEntryLine>.unmodifiable(lines);
+    final issue = validateDraftLines(snapshot);
+    if (issue != null) return TaskEither<String, Unit>.left(issue);
+    return _repository.insertLines(snapshot);
   }
 }
 
@@ -45,9 +68,7 @@ class WatchJournalEntryLines {
 
   WatchJournalEntryLines(this._repository);
 
-  Stream<Either<String, List<JournalEntryLine>>> call(
-    int entryId,
-  ) {
+  Stream<Either<String, List<JournalEntryLine>>> call(int entryId) {
     return _repository.watchLinesByEntry(entryId);
   }
 }

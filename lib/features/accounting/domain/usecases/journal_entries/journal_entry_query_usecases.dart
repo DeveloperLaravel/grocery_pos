@@ -69,6 +69,11 @@ class GetJournalEntriesByDateRange {
     required DateTime from,
     required DateTime to,
   }) {
+    if (to.isBefore(from)) {
+      return TaskEither<String, List<JournalEntry>>.left(
+        'نطاق التاريخ غير صالح',
+      );
+    }
     return _repository.getEntriesByDateRange(from, to);
   }
 }

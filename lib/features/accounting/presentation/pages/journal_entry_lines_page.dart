@@ -1,6 +1,7 @@
-import 'package:grocery_pos/core/l10n/store_strings.dart';
 import '../../../reports/presentation/bloc/analysis_bloc.dart';
-import '../../../reports/domain/entities/analysis.dart';
+import '../widgets/linked_invoice.dart';
+import '../widgets/ledger_feedback.dart';
+import 'package:grocery_pos/core/l10n/store_strings.dart';
 import '../widgets/ledger_tiles.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -15,16 +16,27 @@ class JournalEntryLinesPage extends StatelessWidget {
   final int entryId;
 
   @override
-  Widget build(BuildContext context) => BlocProvider(
-    create: (_) =>
-        getIt<JournalEntryLinesBloc>()
-          ..add(JournalEntryLinesEvent.watch(entryId)),
+  Widget build(BuildContext context) => MultiBlocProvider(
+    key: ValueKey(entryId),
+    providers: [
+      BlocProvider(
+        create: (_) =>
+            getIt<JournalEntryLinesBloc>()
+              ..add(JournalEntryLinesEvent.watch(entryId)),
+      ),
+      BlocProvider(create: (_) => getIt<InvoiceBloc>()..add(entryId)),
+    ],
     child: Scaffold(
       appBar: AppBar(title: Text(context.ui('بنود القيد'))),
       body: BlocBuilder<JournalEntryLinesBloc, JournalEntryLinesState>(
         builder: (context, state) {
           if (state is JournalEntryLinesError) {
-            return Center(child: Text(context.ui('تعذر عرض التفاصيل')));
+            return LedgerFeedback(
+              'تعذر عرض التفاصيل',
+              retry: () => context.read<JournalEntryLinesBloc>().add(
+                JournalEntryLinesEvent.watch(entryId),
+              ),
+            );
           }
           if (state is! JournalEntryLinesLoaded) {
             return const Center(child: CircularProgressIndicator());
@@ -36,39 +48,7 @@ class JournalEntryLinesPage extends StatelessWidget {
             itemBuilder: (_, i) => i == 0
                 ? Column(
                     children: [
-                      BlocProvider(
-                        create: (_) => getIt<InvoiceBloc>()..add(entryId),
-                        child:
-                            BlocBuilder<
-                              InvoiceBloc,
-                              ({SourceInvoice? value, bool failed})
-                            >(
-                              builder: (context, state) {
-                                final sale = state.value;
-                                if (state.failed) {
-                                  return Text(
-                                    context.ui('تعذر تحميل الفاتورة المرتبطة'),
-                                  );
-                                }
-                                if (sale == null) {
-                                  return const SizedBox.shrink();
-                                }
-                                return Card(
-                                  color: Theme.of(
-                                    context,
-                                  ).colorScheme.primaryContainer,
-                                  child: ListTile(
-                                    title: Text(
-                                      '${context.ui('فاتورة البيع الأصلية')}  ${sale.number}',
-                                    ),
-                                    subtitle: Text(
-                                      '${context.ui('قيمة الفاتورة')}  ${ledgerAmount(sale.amount, english: context.storeEnglish)}',
-                                    ),
-                                  ),
-                                );
-                              },
-                            ),
-                      ),
+                      LinkedInvoice(entryId, key: ValueKey(entryId)),
                       ReviewTile(review),
                     ],
                   )

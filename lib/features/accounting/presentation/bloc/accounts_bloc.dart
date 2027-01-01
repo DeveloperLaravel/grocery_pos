@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:fpdart/fpdart.dart';
+import 'ledger_watch.dart';
 import 'package:injectable/injectable.dart';
 
 import '../../domain/entities/account.dart';
@@ -26,7 +26,7 @@ class AccountsBloc extends Bloc<AccountsEvent, AccountsState> {
   final DeleteAccount _deleteAccount;
   final SetAccountActive _setAccountActive;
 
-  StreamSubscription<Either<String, List<Account>>>? _subscription;
+  final _watch = LedgerWatch<Account>();
 
   AccountsBloc(
     this._getAllAccounts,
@@ -70,6 +70,7 @@ class AccountsBloc extends Bloc<AccountsEvent, AccountsState> {
     emit(const AccountsState.loading());
 
     final result = await _getAllAccounts().run();
+    if (emit.isDone) return;
 
     result.fold(
       (error) => emit(AccountsState.error(error)),
@@ -81,21 +82,14 @@ class AccountsBloc extends Bloc<AccountsEvent, AccountsState> {
     AccountsWatchRequested event,
     Emitter<AccountsState> emit,
   ) async {
-    await _subscription?.cancel();
-    if (emit.isDone || isClosed) return;
     emit(const AccountsState.loading());
-    _subscription = _watchAllAccounts().listen(
-      (result) {
-        if (isClosed) return;
-        result.fold(
-          (_) => add(const AccountsEvent.watchError('تعذر عرض الحسابات')),
-          (accounts) => add(AccountsEvent.watchData(accounts)),
-        );
+    await _watch.start(
+      open: () => _watchAllAccounts(),
+      onRows: (rows) {
+        if (!isClosed) add(AccountsEvent.watchData(rows));
       },
-      onError: (Object _) {
-        if (!isClosed) {
-          add(const AccountsEvent.watchError('تعذر تحديث الحسابات'));
-        }
+      onFailure: () {
+        if (!isClosed) add(const AccountsEvent.watchError('تعذر عرض الحسابات'));
       },
     );
   }
@@ -107,6 +101,7 @@ class AccountsBloc extends Bloc<AccountsEvent, AccountsState> {
     emit(const AccountsState.loading());
 
     final result = await _getAccountById(event.id).run();
+    if (emit.isDone) return;
 
     result.fold(
       (error) => emit(AccountsState.error(error)),
@@ -121,6 +116,7 @@ class AccountsBloc extends Bloc<AccountsEvent, AccountsState> {
     emit(const AccountsState.loading());
 
     final result = await _getAccountByCode(event.code).run();
+    if (emit.isDone) return;
 
     result.fold(
       (error) => emit(AccountsState.error(error)),
@@ -135,6 +131,7 @@ class AccountsBloc extends Bloc<AccountsEvent, AccountsState> {
     emit(const AccountsState.loading());
 
     final result = await _getChildAccounts(event.parentId).run();
+    if (emit.isDone) return;
 
     result.fold(
       (error) => emit(AccountsState.error(error)),
@@ -149,6 +146,7 @@ class AccountsBloc extends Bloc<AccountsEvent, AccountsState> {
     emit(const AccountsState.loading());
 
     final result = await _getRootAccounts().run();
+    if (emit.isDone) return;
 
     result.fold(
       (error) => emit(AccountsState.error(error)),
@@ -163,6 +161,7 @@ class AccountsBloc extends Bloc<AccountsEvent, AccountsState> {
     emit(const AccountsState.loading());
 
     final result = await _getPostingAccounts().run();
+    if (emit.isDone) return;
 
     result.fold(
       (error) => emit(AccountsState.error(error)),
@@ -177,6 +176,7 @@ class AccountsBloc extends Bloc<AccountsEvent, AccountsState> {
     emit(const AccountsState.loading());
 
     final result = await _searchAccounts(event.query).run();
+    if (emit.isDone) return;
 
     result.fold(
       (error) => emit(AccountsState.error(error)),
@@ -191,6 +191,7 @@ class AccountsBloc extends Bloc<AccountsEvent, AccountsState> {
     emit(const AccountsState.loading());
 
     final result = await _insertAccount(event.account).run();
+    if (emit.isDone) return;
 
     await result.fold((error) async => emit(AccountsState.error(error)), (
       id,
@@ -211,6 +212,7 @@ class AccountsBloc extends Bloc<AccountsEvent, AccountsState> {
       id: event.id,
       account: event.account,
     ).run();
+    if (emit.isDone) return;
 
     await result.fold((error) async => emit(AccountsState.error(error)), (
       success,
@@ -233,6 +235,7 @@ class AccountsBloc extends Bloc<AccountsEvent, AccountsState> {
     emit(const AccountsState.loading());
 
     final result = await _deleteAccount(event.id).run();
+    if (emit.isDone) return;
 
     await result.fold((error) async => emit(AccountsState.error(error)), (
       rows,
@@ -258,6 +261,7 @@ class AccountsBloc extends Bloc<AccountsEvent, AccountsState> {
       id: event.id,
       active: event.active,
     ).run();
+    if (emit.isDone) return;
 
     await result.fold((error) async => emit(AccountsState.error(error)), (
       rows,
@@ -279,6 +283,7 @@ class AccountsBloc extends Bloc<AccountsEvent, AccountsState> {
 
   Future<void> _reloadAccounts(Emitter<AccountsState> emit) async {
     final result = await _getAllAccounts().run();
+    if (emit.isDone) return;
 
     result.fold(
       (error) => emit(AccountsState.error(error)),
@@ -288,7 +293,7 @@ class AccountsBloc extends Bloc<AccountsEvent, AccountsState> {
 
   @override
   Future<void> close() async {
-    await _subscription?.cancel();
+    await _watch.close();
     return super.close();
   }
 }

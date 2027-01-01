@@ -1,4 +1,4 @@
-import 'dart:async';
+import 'ledger_result.dart';
 
 import 'package:fpdart/fpdart.dart';
 import 'package:injectable/injectable.dart';
@@ -18,7 +18,7 @@ class JournalEntryRepositoryImpl implements JournalEntryRepository {
   TaskEither<String, int> insertEntry(JournalEntry entry) {
     return TaskEither.tryCatch(
       () => _local.insertEntry(JournalEntryMapper.toModel(entry)),
-      (error, stackTrace) => error.toString(),
+      ledgerStorageError,
     );
   }
 
@@ -26,7 +26,7 @@ class JournalEntryRepositoryImpl implements JournalEntryRepository {
   TaskEither<String, bool> updateEntry(int id, JournalEntry entry) {
     return TaskEither.tryCatch(
       () => _local.updateEntry(id, JournalEntryMapper.toModel(entry)),
-      (error, stackTrace) => error.toString(),
+      ledgerStorageError,
     );
   }
 
@@ -34,7 +34,7 @@ class JournalEntryRepositoryImpl implements JournalEntryRepository {
   TaskEither<String, int> deleteDraft(int id) {
     return TaskEither.tryCatch(
       () => _local.deleteDraft(id),
-      (error, stackTrace) => error.toString(),
+      ledgerStorageError,
     );
   }
 
@@ -43,22 +43,14 @@ class JournalEntryRepositoryImpl implements JournalEntryRepository {
     return TaskEither.tryCatch(() async {
       final result = await _local.getAllEntries();
       return result.map(JournalEntryMapper.toEntity).toList();
-    }, (error, stackTrace) => error.toString());
+    }, ledgerStorageError);
   }
 
   @override
   Stream<Either<String, List<JournalEntry>>> watchAllEntries() {
-    return _local.watchAllEntries().transform(
-      StreamTransformer.fromHandlers(
-        handleData: (data, sink) {
-          sink.add(
-            Either.right(data.map(JournalEntryMapper.toEntity).toList()),
-          );
-        },
-        handleError: (error, stackTrace, sink) {
-          sink.add(Either.left(error.toString()));
-        },
-      ),
+    return watchLedger(
+      () => _local.watchAllEntries(),
+      JournalEntryMapper.toEntity,
     );
   }
 
@@ -67,7 +59,7 @@ class JournalEntryRepositoryImpl implements JournalEntryRepository {
     return TaskEither.tryCatch(() async {
       final result = await _local.getEntryById(id);
       return result == null ? null : JournalEntryMapper.toEntity(result);
-    }, (error, stackTrace) => error.toString());
+    }, ledgerStorageError);
   }
 
   @override
@@ -75,7 +67,7 @@ class JournalEntryRepositoryImpl implements JournalEntryRepository {
     return TaskEither.tryCatch(() async {
       final result = await _local.getEntryByNumber(number);
       return result == null ? null : JournalEntryMapper.toEntity(result);
-    }, (error, stackTrace) => error.toString());
+    }, ledgerStorageError);
   }
 
   @override
@@ -83,7 +75,7 @@ class JournalEntryRepositoryImpl implements JournalEntryRepository {
     return TaskEither.tryCatch(() async {
       final result = await _local.getEntriesByStatus(status);
       return result.map(JournalEntryMapper.toEntity).toList();
-    }, (error, stackTrace) => error.toString());
+    }, ledgerStorageError);
   }
 
   @override
@@ -94,7 +86,7 @@ class JournalEntryRepositoryImpl implements JournalEntryRepository {
     return TaskEither.tryCatch(() async {
       final result = await _local.getEntriesByDateRange(from, to);
       return result.map(JournalEntryMapper.toEntity).toList();
-    }, (error, stackTrace) => error.toString());
+    }, ledgerStorageError);
   }
 
   @override

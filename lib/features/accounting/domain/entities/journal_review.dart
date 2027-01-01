@@ -1,16 +1,15 @@
-import '../../../../core/utils/sale_posting.dart' show checkJournal;
+import '../../../../core/utils/journal_rules.dart';
+export '../../../../core/utils/journal_rules.dart' show PostingAction;
 import 'journal_entry.dart';
 import 'journal_entry_line.dart';
 
-enum PostingAction { post, reverse }
-
 extension PostingEligibility on JournalEntry {
-  PostingAction? get availableAction {
-    if (sourceType != 'manual' || sourceId != null || isReversal) return null;
-    if (isDraft) return PostingAction.post;
-    if (isPosted) return PostingAction.reverse;
-    return null;
-  }
+  PostingAction? get availableAction => manualPostingAction(
+    sourceType: sourceType,
+    sourceId: sourceId,
+    status: status,
+    isReversal: isReversal,
+  );
 }
 
 final class JournalReview {

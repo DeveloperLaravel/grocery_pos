@@ -34,7 +34,10 @@ class StockCountsBloc extends Bloc<StockCountsEvent, StockCountsState> {
     required this.statistics,
   }) : _itemsUseCase = items,
        super(const StockCountsState()) {
-    on<StockCountsEvent>(_onEvent);
+    on<StockCountsEvent>(
+      _onEvent,
+      transformer: (events, mapper) => events.asyncExpand(mapper),
+    );
   }
 
   // =====================================================
@@ -144,6 +147,7 @@ class StockCountsBloc extends Bloc<StockCountsEvent, StockCountsState> {
         isDeleting: false,
         isSuccess: false,
         errorMessage: error.toString(),
+        successMessage: null,
       ),
     );
   }
@@ -300,7 +304,6 @@ class StockCountsBloc extends Bloc<StockCountsEvent, StockCountsState> {
     await result.fold((error) async => _error(emit, error), (id) async {
       _success(emit, 'تم إنشاء عملية الجرد بنجاح');
       await _refreshCounts(emit);
-      emit(state.copyWith(successMessage: 'تم إنشاء عملية الجرد بنجاح'));
     });
   }
 
@@ -564,6 +567,7 @@ class StockCountsBloc extends Bloc<StockCountsEvent, StockCountsState> {
       }
 
       _success(emit, 'تم تحديث صنف الجرد بنجاح');
+      await _refreshCounts(emit);
 
       final countId = state.selectedCount?.id;
       if (countId != null) {
@@ -805,5 +809,26 @@ class StockCountsBloc extends Bloc<StockCountsEvent, StockCountsState> {
     await _itemsSubscription?.cancel();
 
     return super.close();
+  }
+
+  Future<Map<int, String>> productNames(int id) => query.productNames(id);
+
+  void recordQuantity(StockCount count, StockCountItem item, double entered) {
+    final quantity = entered * item.conversionFactor;
+    if (!quantity.isFinite || quantity < 0 || !count.isInProgress) return;
+    add(StockCountsEvent.updateItem(
+      id: item.id,
+      productUnitId: item.productUnitId,
+      unitName: item.unitName,
+      conversionFactor: item.conversionFactor,
+      systemQuantity: item.systemQuantity,
+      countedEnteredQuantity: entered,
+      countedQuantity: quantity,
+      difference: quantity - item.systemQuantity,
+      unitCost: item.unitCost,
+      note: item.note,
+      countedAt: DateTime.now(),
+      countedBy: count.countedBy,
+    ));
   }
 }

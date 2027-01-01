@@ -1,3 +1,4 @@
+import '../entities/count_store.dart';
 import 'package:fpdart/fpdart.dart';
 
 import '../entities/stock_count.dart';
@@ -148,4 +149,8 @@ abstract class StockCountsRepository {
   Future<Either<Exception, int>> getCountedItemsCount(int countId);
 
   Future<Either<Exception, int>> getPendingItemsCount(int countId);
+
+  Future<Map<int, String>> productNames(int countId);
+
+  Future<List<CountStore>> activeStores();
 }

@@ -33,8 +33,8 @@ abstract final class StockCountRules {
   static String nextNumber(DateTime now) => 'CNT-${now.millisecondsSinceEpoch}';
   static ({String number, int storeId})? parse(String raw, String store) {
     final number = raw.trim();
-    final id = int.tryParse(store.trim(), radix: 10);
-    if (number.isEmpty || id == null || id <= 0) return null;
+    final id = int.tryParse(digits(store), radix: 10);
+    if (number.isEmpty || number.length > 50 || id == null || id <= 0) return null;
     return (number: number, storeId: id);
   }
 
@@ -44,7 +44,17 @@ abstract final class StockCountRules {
     StockCountStatus.draft => const ['start', 'delete'],
     StockCountStatus.inProgress => const ['complete', 'cancel'],
     StockCountStatus.completed => const ['approve', 'cancel'],
-    StockCountStatus.approved => const ['apply'],
+    StockCountStatus.approved => const ['apply', 'cancel'],
     StockCountStatus.applied || StockCountStatus.cancelled => const [],
   };
+
+  static double? parseQuantity(String raw) {
+    final normalized = digits(raw).replaceAll('٫', '.').replaceAll(',', '.');
+    final value = double.tryParse(normalized);
+    return value == null || !value.isFinite || value < 0 ? null : value;
+  }
+
+  static String digits(String raw) => raw.trim().replaceAllMapped(
+    RegExp('[٠-٩۰-۹]'), (m) => (m[0]!.codeUnitAt(0) & 15).toString(),
+  );
 }

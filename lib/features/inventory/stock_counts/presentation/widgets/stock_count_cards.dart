@@ -60,7 +60,8 @@ class _CountCard extends StatelessWidget {
                     ),
                   ),
                   _StatusBadge(label: _statusName(count.status), color: color),
-                  PopupMenuButton<String>(
+                  if (StockCountRules.actions(count.status).isNotEmpty)
+                    PopupMenuButton<String>(
                     onSelected: onAction,
                     itemBuilder: (_) => _menuItems(count),
                   ),
@@ -99,7 +100,9 @@ class _CountCard extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 10),
-              Row(
+              Wrap(
+                spacing: 6,
+                runSpacing: 6,
                 children: [
                   if (count.isBlindCount)
                     const _SmallTag(
@@ -113,7 +116,6 @@ class _CountCard extends StatelessWidget {
                       label: 'تجميد المخزون',
                     ),
                   ],
-                  const Spacer(),
                   Text(
                     'عرض التفاصيل',
                     style: TextStyle(

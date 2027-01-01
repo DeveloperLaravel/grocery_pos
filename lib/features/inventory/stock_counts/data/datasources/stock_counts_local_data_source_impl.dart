@@ -1,3 +1,4 @@
+import '../../domain/entities/count_store.dart';
 import 'package:drift/drift.dart';
 import 'package:injectable/injectable.dart';
 
@@ -27,18 +28,23 @@ class StockCountsLocalDataSourceImpl implements StockCountsLocalDataSource {
     required bool freezeStock,
     String? note,
     String? createdBy,
-  }) {
-    return _dao.insertCount(
-      StockCountsCompanion.insert(
-        countNumber: countNumber,
-        storeId: storeId,
-        countDate: Value(countDate),
-        isBlindCount: Value(isBlindCount),
-        freezeStock: Value(freezeStock),
-        note: Value(note),
-        createdBy: Value(createdBy),
-      ),
-    );
+  }) async {
+    return _db.transaction(() async {
+      final store = await (_db.select(_db.stores)..where((t) =>
+          t.id.equals(storeId) & t.isActive.equals(true))).getSingleOrNull();
+      if (store == null) throw Exception('المخزن المحدد لم يعد متاحًا. حدّث قائمة المخازن.');
+      return _dao.insertCount(
+        StockCountsCompanion.insert(
+          countNumber: countNumber,
+          storeId: storeId,
+          countDate: Value(countDate),
+          isBlindCount: Value(isBlindCount),
+          freezeStock: Value(freezeStock),
+          note: Value(note),
+          createdBy: Value(createdBy),
+        ),
+      );
+    });
   }
 
   @override
@@ -51,24 +57,30 @@ class StockCountsLocalDataSourceImpl implements StockCountsLocalDataSource {
     required bool freezeStock,
     String? note,
   }) async {
-    final result = await _dao.updateCountById(
-      id,
-      StockCountsCompanion(
-        countNumber: Value(countNumber),
-        storeId: Value(storeId),
-        countDate: Value(countDate),
-        isBlindCount: Value(isBlindCount),
-        freezeStock: Value(freezeStock),
-        note: Value(note),
-      ),
-    );
+    return _db.transaction(() async {
+      await _require(id, {'draft'});
+      final result = await _dao.updateCountById(
+        id,
+        StockCountsCompanion(
+          countNumber: Value(countNumber),
+          storeId: Value(storeId),
+          countDate: Value(countDate),
+          isBlindCount: Value(isBlindCount),
+          freezeStock: Value(freezeStock),
+          note: Value(note),
+        ),
+      );
 
-    return result > 0;
+      return result > 0;
+    });
   }
 
   @override
   Future<int> deleteCount(int id) {
-    return _dao.deleteCount(id);
+    return _db.transaction(() async {
+      await _require(id, {'draft'});
+      return _dao.deleteCount(id);
+    });
   }
 
   // =====================================================
@@ -105,68 +117,70 @@ class StockCountsLocalDataSourceImpl implements StockCountsLocalDataSource {
     );
   }
 
-  @override
-  Future<List<StockCountModel>> getAllCounts() async {
-    return StockCountMapper.fromDbList(
-      await _dao.getAllCounts(),
-    );
+  AppDatabase get _db => _dao.attachedDatabase;
+
+  // Watch the headers and lines together, including counts without lines.
+  Stream<List<StockCountModel>> _rows({
+    int? id, int? storeId, String? status, DateTime? first, DateTime? last,
+  }) {
+    final counts = _db.stockCounts;
+    final lines = _db.stockCountItems;
+    final query = _db.select(counts).join([
+      leftOuterJoin(lines, lines.countId.equalsExp(counts.id)),
+    ]);
+    if (id != null) query.where(counts.id.equals(id));
+    if (storeId != null) query.where(counts.storeId.equals(storeId));
+    if (status != null) query.where(counts.status.equals(status));
+    if (first != null) query.where(counts.countDate.isBiggerOrEqualValue(first));
+    if (last != null) query.where(counts.countDate.isSmallerOrEqualValue(last));
+    query.orderBy([
+      if (storeId != null || first != null) OrderingTerm.desc(counts.countDate),
+      OrderingTerm.desc(counts.id),
+      OrderingTerm.asc(lines.id),
+    ]);
+    return query.watch().map((rows) {
+      final heads = <int, StockCountDb>{};
+      final items = <int, List<StockCountItemDb>>{};
+      for (final row in rows) {
+        final count = row.readTable(counts);
+        heads[count.id] = count;
+        final line = row.readTableOrNull(lines);
+        if (line != null) (items[count.id] ??= []).add(line);
+      }
+      return [
+        for (final head in heads.values)
+          StockCountMapper.withItems(count: head, items: items[head.id] ?? const []),
+      ];
+    });
   }
 
   @override
-  Future<List<StockCountModel>> getCountsByStore(
-    int storeId,
-  ) async {
-    return StockCountMapper.fromDbList(
-      await _dao.getCountsByStore(storeId),
-    );
-  }
+  Future<List<StockCountModel>> getAllCounts() => _rows().first;
 
   @override
-  Future<List<StockCountModel>> getCountsByStatus(
-    String status,
-  ) async {
-    return StockCountMapper.fromDbList(
-      await _dao.getCountsByStatus(status),
-    );
-  }
+  Future<List<StockCountModel>> getCountsByStore(int storeId) =>
+      _rows(storeId: storeId).first;
+
+  @override
+  Future<List<StockCountModel>> getCountsByStatus(String status) =>
+      _rows(status: status).first;
 
   @override
   Future<List<StockCountModel>> getCountsByDateRange({
     required DateTime startDate,
     required DateTime endDate,
-  }) async {
-    return StockCountMapper.fromDbList(
-      await _dao.getCountsByDateRange(
-        startDate: startDate,
-        endDate: endDate,
-      ),
-    );
-  }
-
-  // =====================================================
-  // Watch
-  // =====================================================
+  }) => _rows(first: startDate, last: endDate).first;
 
   @override
-  Stream<List<StockCountModel>> watchAllCounts() {
-    return _dao.watchAllCounts().map(
-          StockCountMapper.fromDbList,
-        );
-  }
+  Stream<List<StockCountModel>> watchAllCounts() => _rows();
 
   @override
-  Stream<StockCountModel?> watchCountById(int id) {
-    return _dao.watchCountById(id).map(
-          (row) => row == null ? null : StockCountMapper.fromDb(row),
-        );
-  }
+  Stream<StockCountModel?> watchCountById(int id) =>
+      _rows(id: id).map((rows) => rows.isEmpty ? null : rows.first);
 
   @override
-  Stream<List<StockCountModel>> watchCountsByStore(int storeId) {
-    return _dao.watchCountsByStore(storeId).map(
-          StockCountMapper.fromDbList,
-        );
-  }
+  Stream<List<StockCountModel>> watchCountsByStore(int storeId) =>
+      _rows(storeId: storeId);
 
   // =====================================================
   // Items
@@ -186,21 +200,24 @@ class StockCountsLocalDataSourceImpl implements StockCountsLocalDataSource {
     double unitCost = 0,
     String? note,
   }) {
-    return _dao.insertCountItem(
-      StockCountItemsCompanion.insert(
-        countId: countId,
-        productId: productId,
-        productUnitId: Value(productUnitId),
-        unitName: unitName,
-        conversionFactor: Value(conversionFactor),
-        systemQuantity: systemQuantity,
-        countedEnteredQuantity: Value(countedEnteredQuantity),
-        countedQuantity: Value(countedQuantity),
-        difference: Value(difference),
-        unitCost: Value(unitCost),
-        note: Value(note),
-      ),
-    );
+    return _db.transaction(() async {
+      await _require(countId, {'draft', 'in_progress'});
+      return _dao.insertCountItem(
+        StockCountItemsCompanion.insert(
+          countId: countId,
+          productId: productId,
+          productUnitId: Value(productUnitId),
+          unitName: unitName,
+          conversionFactor: Value(conversionFactor),
+          systemQuantity: systemQuantity,
+          countedEnteredQuantity: Value(countedEnteredQuantity),
+          countedQuantity: Value(countedQuantity),
+          difference: Value(difference),
+          unitCost: Value(unitCost),
+          note: Value(note),
+        ),
+      );
+    });
   }
 
   @override
@@ -218,32 +235,46 @@ class StockCountsLocalDataSourceImpl implements StockCountsLocalDataSource {
     DateTime? countedAt,
     String? countedBy,
   }) {
-    return _dao.updateCountItemById(
-      id,
-      StockCountItemsCompanion(
-        productUnitId: Value(productUnitId),
-        unitName: Value(unitName),
-        conversionFactor: Value(conversionFactor),
-        systemQuantity: Value(systemQuantity),
-        countedEnteredQuantity: Value(countedEnteredQuantity),
-        countedQuantity: Value(countedQuantity),
-        difference: Value(difference),
-        unitCost: Value(unitCost),
-        note: Value(note),
-        countedAt: Value(countedAt),
-        countedBy: Value(countedBy),
-      ),
-    );
+    return _db.transaction(() async {
+      final old = await _dao.getCountItemById(id);
+      if (old == null) throw Exception('الصنف غير موجود');
+      await _require(old.countId, {'draft', 'in_progress'});
+      if (old.systemQuantity != systemQuantity) throw Exception('تغيّر رصيد الجرد');
+      return _dao.updateCountItemById(
+        id,
+        StockCountItemsCompanion(
+          productUnitId: Value(productUnitId),
+          unitName: Value(unitName),
+          conversionFactor: Value(conversionFactor),
+          systemQuantity: Value(systemQuantity),
+          countedEnteredQuantity: Value(countedEnteredQuantity),
+          countedQuantity: Value(countedQuantity),
+          difference: Value(difference),
+          unitCost: Value(unitCost),
+          note: Value(note),
+          countedAt: Value(countedAt),
+          countedBy: Value(countedBy),
+        ),
+      );
+    });
   }
 
   @override
   Future<int> deleteCountItem(int id) {
-    return _dao.deleteCountItem(id);
+    return _db.transaction(() async {
+      final old = await _dao.getCountItemById(id);
+      if (old == null) return 0;
+      await _require(old.countId, {'draft', 'in_progress'});
+      return _dao.deleteCountItem(id);
+    });
   }
 
   @override
   Future<int> deleteCountItems(int countId) {
-    return _dao.deleteCountItems(countId);
+    return _db.transaction(() async {
+      await _require(countId, {'draft', 'in_progress'});
+      return _dao.deleteCountItems(countId);
+    });
   }
 
   @override
@@ -273,85 +304,118 @@ class StockCountsLocalDataSourceImpl implements StockCountsLocalDataSource {
   // Workflow
   // =====================================================
 
-  @override
-  Future<int> startCount({
-    required int countId,
-    required String countedBy,
-  }) {
-    final now = DateTime.now();
+  Future<StockCountDb> _require(int id, Set<String> allowed) async {
+    final row = await _dao.getCountById(id);
+    if (row == null || !allowed.contains(row.status)) {
+      throw Exception('تغيرت حالة الجرد. حدّث الصفحة وحاول مجددًا.');
+    }
+    return row;
+  }
 
-    return _dao.updateCountById(
-      countId,
-      StockCountsCompanion(
-        status: const Value('in_progress'),
-        startedAt: Value(now),
-        countedBy: Value(countedBy),
-        updatedAt: Value(now),
-      ),
-    );
+  Future<List<StockCountItemDb>> _checkedLines(int id) async {
+    final rows = await _dao.getCountItems(id);
+    if (rows.isEmpty || rows.any((r) => r.countedQuantity == null)) {
+      throw Exception('أكمل عدّ جميع الأصناف أولًا. أدخل صفرًا للصنف غير الموجود.');
+    }
+    return rows;
   }
 
   @override
-  Future<int> completeCount(int countId) {
-    final now = DateTime.now();
-
-    return _dao.updateCountById(
-      countId,
-      StockCountsCompanion(
-        status: const Value('completed'),
-        completedAt: Value(now),
-        updatedAt: Value(now),
-      ),
-    );
-  }
-
-  @override
-  Future<int> approveCount({
-    required int countId,
-    required String approvedBy,
-  }) {
-    final now = DateTime.now();
-
-    return _dao.updateCountById(
-      countId,
-      StockCountsCompanion(
-        status: const Value('approved'),
-        approvedAt: Value(now),
-        approvedBy: Value(approvedBy),
-        updatedAt: Value(now),
-      ),
-    );
-  }
+  Future<int> startCount({required int countId, required String countedBy}) =>
+      _db.transaction(() async {
+        final count = await _require(countId, {'draft'});
+        if ((await _dao.getCountItems(countId)).isEmpty) {
+          final stock = _db.productStocks;
+          final products = _db.products;
+          final rows = await (_db.select(stock).join([
+            innerJoin(products, products.id.equalsExp(stock.productId)),
+          ])..where(stock.storeId.equals(count.storeId) &
+              stock.isActive.equals(true) & products.isActive.equals(true))).get();
+          if (rows.isEmpty) throw Exception('لا توجد أصناف نشطة في هذا المخزن.');
+          await _dao.insertCountItems([
+            for (final row in rows)
+              StockCountItemsCompanion.insert(
+                countId: countId,
+                productId: row.readTable(stock).productId,
+                unitName: row.readTable(products).baseUnit,
+                systemQuantity: row.readTable(stock).quantity,
+                unitCost: Value(row.readTable(stock).averageCost),
+              ),
+          ]);
+        }
+        return _dao.updateCountById(countId, StockCountsCompanion(
+          status: const Value('in_progress'),
+          startedAt: Value(DateTime.now()),
+          countedBy: Value(countedBy),
+        ));
+      });
 
   @override
-  Future<int> cancelCount(int countId) {
-    return _dao.updateCountStatus(
-      countId: countId,
-      status: 'cancelled',
-    );
-  }
+  Future<int> completeCount(int countId) => _db.transaction(() async {
+    await _require(countId, {'in_progress'});
+    await _checkedLines(countId);
+    return _dao.updateCountById(countId, StockCountsCompanion(
+      status: const Value('completed'), completedAt: Value(DateTime.now()),
+    ));
+  });
 
   @override
-  Future<int> applyCount({
-    required int countId,
-    required String appliedBy,
-  }) {
-    final now = DateTime.now();
+  Future<int> approveCount({required int countId, required String approvedBy}) =>
+      _db.transaction(() async {
+        await _require(countId, {'completed'});
+        await _checkedLines(countId);
+        return _dao.updateCountById(countId, StockCountsCompanion(
+          status: const Value('approved'),
+          approvedAt: Value(DateTime.now()),
+          approvedBy: Value(approvedBy),
+        ));
+      });
 
-    return _dao.updateCountById(
-      countId,
-      StockCountsCompanion(
-        status: const Value('applied'),
-        appliedAt: Value(now),
-        appliedBy: Value(appliedBy),
-        updatedAt: Value(now),
-      ),
-    );
-  }
+  @override
+  Future<int> cancelCount(int countId) => _db.transaction(() async {
+    await _require(countId, {'in_progress', 'completed', 'approved'});
+    return _dao.updateCountStatus(countId: countId, status: 'cancelled');
+  });
 
-  // =====================================================
-  // Statistics
-  // =====================================================
+  @override
+  Future<int> applyCount({required int countId, required String appliedBy}) =>
+      _db.transaction(() async {
+        final count = await _require(countId, {'approved'});
+        final items = await _checkedLines(countId);
+        for (final line in items) {
+          final stock = await (_db.select(_db.productStocks)..where((s) =>
+              s.storeId.equals(count.storeId) & s.productId.equals(line.productId)))
+              .getSingleOrNull();
+          if (stock == null || !stock.isActive ||
+              (stock.quantity - line.systemQuantity).abs() > 1e-8) {
+            throw Exception('تغير رصيد الصنف ${line.productId}. ألغِ الجرد وأعد العد.');
+          }
+          final delta = line.countedQuantity! - line.systemQuantity;
+          if (!delta.isFinite || line.countedQuantity! < 0) {
+            throw Exception('كمية غير صالحة للصنف ${line.productId}');
+          }
+          if (delta.abs() <= 1e-8) continue;
+          await _db.stockMovementsDao.recordMovementInTransaction(
+            storeId: count.storeId,
+            productId: line.productId,
+            movementNumber: 'CNT-$countId-${line.id}',
+            movementType: 'adjustment',
+            referenceType: 'stock_count',
+            referenceId: countId,
+            enteredQuantity: delta.abs(),
+            adjustmentIsIncoming: delta > 0,
+            unitCost: line.unitCost,
+            note: 'جرد ${count.countNumber} • $appliedBy',
+          );
+        }
+        final changed = await _dao.updateCountById(countId, StockCountsCompanion(
+          status: const Value('applied'),
+          appliedAt: Value(DateTime.now()),
+          appliedBy: Value(appliedBy),
+        ));
+        if (changed != 1) throw Exception('تعذّر حفظ حالة الجرد');
+        return changed;
+      });
 
   @override
   Future<int> getCountItemsCount(int countId) {
@@ -366,5 +430,27 @@ class StockCountsLocalDataSourceImpl implements StockCountsLocalDataSource {
   @override
   Future<int> getPendingItemsCount(int countId) {
     return _dao.getPendingItemsCount(countId);
+  }
+
+  @override
+  Future<Map<int, String>> productNames(int countId) async {
+    final products = _db.products;
+    final lines = _db.stockCountItems;
+    final rows = await (_db.select(products).join([
+      innerJoin(lines, lines.productId.equalsExp(products.id)),
+    ])..where(lines.countId.equals(countId))).get();
+    return {for (final row in rows) row.readTable(products).id: row.readTable(products).name};
+  }
+
+  @override
+  Future<List<CountStore>> activeStores() async {
+    final rows = await (_db.select(_db.stores)
+          ..where((s) => s.isActive.equals(true))
+          ..orderBy([(s) => OrderingTerm.desc(s.isMain), (s) => OrderingTerm.asc(s.name)]))
+        .get();
+    return [
+      for (final row in rows)
+        CountStore(id: row.id, name: row.name, code: row.storeCode, isMain: row.isMain),
+    ];
   }
 }

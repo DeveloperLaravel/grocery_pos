@@ -1,3 +1,4 @@
+import '../entities/count_store.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:injectable/injectable.dart';
 
@@ -61,4 +62,8 @@ class StockCountQueryUseCases {
   Stream<List<StockCount>> watchByStore(int storeId) {
     return _repository.watchCountsByStore(storeId);
   }
+
+  Future<Map<int, String>> productNames(int countId) => _repository.productNames(countId);
+
+  Future<List<CountStore>> activeStores() => _repository.activeStores();
 }

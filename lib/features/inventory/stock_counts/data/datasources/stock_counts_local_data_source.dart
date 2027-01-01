@@ -1,3 +1,4 @@
+import '../../domain/entities/count_store.dart';
 import '../models/stock_count_item_model.dart';
 import '../models/stock_count_model.dart';
 
@@ -122,4 +123,8 @@ abstract class StockCountsLocalDataSource {
   Future<int> getCountedItemsCount(int countId);
 
   Future<int> getPendingItemsCount(int countId);
+
+  Future<Map<int, String>> productNames(int countId);
+
+  Future<List<CountStore>> activeStores();
 }

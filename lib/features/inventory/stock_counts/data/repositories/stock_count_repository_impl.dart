@@ -1,3 +1,4 @@
+import '../../domain/entities/count_store.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:injectable/injectable.dart';
 
@@ -147,7 +148,7 @@ class StockCountsRepositoryImpl implements StockCountsRepository {
     StockCountStatus status,
   ) {
     return _guard(() async {
-      final result = await _local.getCountsByStatus(status.name);
+      final result = await _local.getCountsByStatus(status.storageKey);
 
       return StockCountMapper.toEntityList(result);
     });
@@ -393,4 +394,10 @@ class StockCountsRepositoryImpl implements StockCountsRepository {
       () => _local.getPendingItemsCount(countId),
     );
   }
+
+  @override
+  Future<Map<int, String>> productNames(int countId) => _local.productNames(countId);
+
+  @override
+  Future<List<CountStore>> activeStores() => _local.activeStores();
 }

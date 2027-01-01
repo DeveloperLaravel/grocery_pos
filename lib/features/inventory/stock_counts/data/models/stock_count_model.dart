@@ -34,16 +34,23 @@ abstract class StockCountModel with _$StockCountModel {
       _$StockCountModelFromJson(json);
 }
 
+extension StockCountStorage on StockCountStatus {
+  String get storageKey => this == StockCountStatus.inProgress ? 'in_progress' : name;
+
+  static StockCountStatus decode(String raw) =>
+      StockCountStatus.values.firstWhere(
+        (value) => value.storageKey == raw || value.name == raw,
+        orElse: () => throw FormatException('حالة جرد غير معروفة', raw),
+      );
+}
+
 extension StockCountModelMapper on StockCountModel {
   StockCount toEntity() {
     return StockCount(
       id: id,
       countNumber: countNumber,
       storeId: storeId,
-      status: StockCountStatus.values.firstWhere(
-        (e) => e.name == status,
-        orElse: () => StockCountStatus.draft,
-      ),
+      status: StockCountStorage.decode(status),
       countDate: countDate,
       startedAt: startedAt,
       completedAt: completedAt,

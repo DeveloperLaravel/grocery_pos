@@ -1,3 +1,4 @@
+import '../../../../core/l10n/store_strings.dart';
 import 'package:flutter/material.dart';
 import '../../domain/entities/activity_logs.dart';
 
@@ -26,17 +27,25 @@ class _Panel extends State<StaffActivityLogsPanel> {
       TextField(
         controller: name,
         decoration: InputDecoration(
-          labelText: 'آخر 200 حركة • بحث بالاسم أو الوصف',
+          labelText: context.ui('آخر 200 حركة • بحث بالاسم أو الوصف'),
           suffixIcon: IconButton(
             icon: const Icon(Icons.search),
-            onPressed: () =>
-                send(StaffActivityLogsRequest('load', name: name.text.trim())),
+            onPressed: () => send(
+              StaffActivityLogsRequest(
+                StaffActivityLogsAction.load,
+                name: name.text.trim(),
+              ),
+            ),
           ),
         ),
-        onSubmitted: (v) =>
-            send(StaffActivityLogsRequest('load', name: v.trim())),
+        onSubmitted: (v) => send(
+          StaffActivityLogsRequest(
+            StaffActivityLogsAction.load,
+            name: v.trim(),
+          ),
+        ),
       ),
-      if (items.isEmpty) const Text('لا توجد حركات مطابقة'),
+      if (items.isEmpty) Text(context.ui('لا توجد حركات مطابقة')),
       for (final v in items)
         ListTile(
           title: Text('${v.name} • ${v.info}'),

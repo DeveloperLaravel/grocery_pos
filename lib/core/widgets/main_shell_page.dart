@@ -19,15 +19,14 @@ class MainShellPage extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) => ValueListenableBuilder<MenuOrder>(
-    valueListenable: MenuOrders.current,
-    builder: (context, order, _) => _ordered(context, order),
-  );
+  Widget build(BuildContext context) => MenuBuilder(_ordered);
 
   Widget _ordered(BuildContext context, MenuOrder order) {
     final settings = path == '/manage/settings';
     // Longer paths identify a tab before its parent (e.g. /products/barcodes).
-    var group = order.groups.firstWhere((s) => s.items.any((d) => d.path == '/home'));
+    var group = order.groups.firstWhere(
+      (s) => s.items.any((d) => d.path == '/home'),
+    );
     var selected = group.items.first;
     var longest = 0;
     for (final section in order.groups) {
@@ -222,7 +221,9 @@ class _Tabs extends StatelessWidget {
   Widget build(BuildContext context) {
     final ink = Theme.of(context).colorScheme.primary;
     return DefaultTabController(
-      key: ValueKey('${selected.path}:${section.items.map((item) => item.path).join("|")}'),
+      key: ValueKey(
+        '${selected.path}:${section.items.map((item) => item.path).join("|")}',
+      ),
       initialIndex: section.items.indexOf(selected),
       length: section.items.length,
       child: TabBar(
@@ -313,7 +314,10 @@ Future<void> _guide(
           child: StatefulBuilder(
             builder: (ctx, update) {
               final items = [
-                for (final section in (group == null ? MenuOrders.current.value.groups : [group]))
+                for (final section
+                    in (group == null
+                        ? visibleMenu(currentMenu).groups
+                        : [group]))
                   for (final item in section.items)
                     if (_matches(section, item, query)) item,
               ];

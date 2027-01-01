@@ -19,7 +19,8 @@ class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key});
   @override
   Widget build(BuildContext context) => BlocProvider(
-    create: (context) => AppearanceBloc(AppSettingsScope.read(context), autoSave: true),
+    create: (context) =>
+        AppearanceBloc(AppSettingsScope.read(context), autoSave: true),
     child: const _View(),
   );
 }
@@ -33,7 +34,6 @@ class _View extends StatelessWidget {
       listener: (context, s) {
         final ar = s.draft.language == 'ar';
         final message = switch (s.status) {
-
           SaveStatus.failed =>
             ar ? 'تعذّر الحفظ، حاول مجددًا' : 'Could not save. Try again.',
           SaveStatus.conflict =>
@@ -68,8 +68,9 @@ class _View extends StatelessWidget {
           child: Directionality(
             textDirection: ar ? TextDirection.rtl : TextDirection.ltr,
             child: AnimatedTheme(
-              data: AppSettingsScope.of(context).applyDensity(
-                  AppTheme.tinted(a.accent.ink, brightness)),
+              data: AppSettingsScope.of(
+                context,
+              ).applyDensity(AppTheme.tinted(a.accent.ink, brightness)),
               duration: disabled
                   ? Duration.zero
                   : const Duration(milliseconds: 240),
@@ -94,8 +95,8 @@ class _WorkspaceState extends State<_Workspace> {
   AppearanceState get state => widget.state;
   bool get ar => state.draft.language == 'ar';
   String t(String a, String e) => ar ? a : e;
-  bool get _manager => getIt.isRegistered<StoreActions>() &&
-      getIt<StoreActions>().isManager;
+  bool get _manager =>
+      getIt.isRegistered<StoreActions>() && getIt<StoreActions>().isManager;
 
   Future<void> _leave(BuildContext context, [String? path]) async {
     if (_leaving) return;
@@ -106,16 +107,25 @@ class _WorkspaceState extends State<_Workspace> {
     setState(() => _leaving = true);
     try {
       final ok = await bloc.flush();
-      if (!mounted || !context.mounted || bloc.isClosed ||
+      if (!mounted ||
+          !context.mounted ||
+          bloc.isClosed ||
           router.routeInformationProvider.value.uri != originalUri) {
         return;
       }
       if (!ok) {
         ScaffoldMessenger.of(context)
           ..hideCurrentSnackBar()
-          ..showSnackBar(SnackBar(content: Text(t(
-            'تعذّر حفظ المظهر. أعد المحاولة قبل المغادرة.',
-            'Could not save appearance. Retry before leaving.'))));
+          ..showSnackBar(
+            SnackBar(
+              content: Text(
+                t(
+                  'تعذّر حفظ المظهر. أعد المحاولة قبل المغادرة.',
+                  'Could not save appearance. Retry before leaving.',
+                ),
+              ),
+            ),
+          );
         return;
       }
       if (path == 'pos-settings') {
@@ -165,12 +175,21 @@ class _WorkspaceState extends State<_Workspace> {
         '/stores',
       ),
       if (_manager)
-        (Icons.devices, t('أجهزة البيع','Terminals'), c.primary, 'terminals'),
+        (Icons.devices, t('أجهزة البيع', 'Terminals'), c.primary, 'terminals'),
       if (_manager)
-        (Icons.payments_outlined, t('الصناديق','Cash drawers'), c.primary, 'registers'),
+        (
+          Icons.payments_outlined,
+          t('الصناديق', 'Cash drawers'),
+          c.primary,
+          'registers',
+        ),
       if (_manager)
-        (Icons.point_of_sale, t('إعدادات نقطة البيع', 'Point of sale settings'),
-            c.primary, 'pos-settings'),
+        (
+          Icons.point_of_sale,
+          t('إعدادات نقطة البيع', 'Point of sale settings'),
+          c.primary,
+          'pos-settings',
+        ),
       (Icons.print_outlined, t('الطباعة', 'Printing'), c.secondary, 'printing'),
       (Icons.people_outline, t('المستخدمون', 'Users'), c.tertiary, '/staff'),
       (
@@ -198,7 +217,7 @@ class _WorkspaceState extends State<_Workspace> {
   Widget _menu(BuildContext context, {BuildContext? sheetContext}) {
     final c = Theme.of(context).colorScheme;
     final rows = _buttons(context);
-    final order = MenuOrders.current.value.shortcuts;
+    final order = currentMenu.shortcuts;
     rows.sort((a, b) => order.indexOf(a.$4).compareTo(order.indexOf(b.$4)));
     return Material(
       color: c.surface,
@@ -266,7 +285,11 @@ class _WorkspaceState extends State<_Workspace> {
   Widget build(BuildContext context) {
     final c = Theme.of(context).colorScheme;
     return PopScope(
-      canPop: !state.dirty && !state.busy && !_leaving && state.status != SaveStatus.failed,
+      canPop:
+          !state.dirty &&
+          !state.busy &&
+          !_leaving &&
+          state.status != SaveStatus.failed,
       onPopInvokedWithResult: (didPop, result) {
         if (!didPop && !_leaving) _leave(context);
       },
@@ -318,19 +341,18 @@ class _WorkspaceState extends State<_Workspace> {
                                       tooltip: t('الإعدادات', 'Settings'),
                                       onPressed: () {
                                         showModalBottomSheet<void>(
-                                            context: context,
-                                            useSafeArea: true,
-                                            builder: (sheetCtx) =>
-                                                Directionality(
-                                                  textDirection: ar
-                                                      ? TextDirection.rtl
-                                                      : TextDirection.ltr,
-                                                  child: _menu(
-                                                    context,
-                                                    sheetContext: sheetCtx,
-                                                  ),
-                                                ),
-                                          );
+                                          context: context,
+                                          useSafeArea: true,
+                                          builder: (sheetCtx) => Directionality(
+                                            textDirection: ar
+                                                ? TextDirection.rtl
+                                                : TextDirection.ltr,
+                                            child: _menu(
+                                              context,
+                                              sheetContext: sheetCtx,
+                                            ),
+                                          ),
+                                        );
                                       },
                                     ),
                                   Expanded(
@@ -348,20 +370,34 @@ class _WorkspaceState extends State<_Workspace> {
                                     ),
                                   ),
                                   if (state.busy)
-                                    const SizedBox.square(dimension: 19,
-                                      child: CircularProgressIndicator(strokeWidth: 2))
+                                    const SizedBox.square(
+                                      dimension: 19,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                      ),
+                                    )
                                   else if (state.status == SaveStatus.failed ||
                                       state.status == SaveStatus.conflict)
                                     IconButton(
                                       tooltip: t('إعادة الحفظ', 'Retry save'),
-                                      onPressed: () => context.read<AppearanceBloc>()
+                                      onPressed: () => context
+                                          .read<AppearanceBloc>()
                                           .add(const SaveAppearance()),
-                                      icon: Icon(Icons.cloud_off_outlined, color: c.error),
+                                      icon: Icon(
+                                        Icons.cloud_off_outlined,
+                                        color: c.error,
+                                      ),
                                     )
                                   else
                                     Tooltip(
-                                      message: t('الحفظ التلقائي مفعّل', 'Autosave enabled'),
-                                      child: Icon(Icons.check_circle_outline, color: c.primary),
+                                      message: t(
+                                        'الحفظ التلقائي مفعّل',
+                                        'Autosave enabled',
+                                      ),
+                                      child: Icon(
+                                        Icons.check_circle_outline,
+                                        color: c.primary,
+                                      ),
                                     ),
                                   if (wide)
                                     IconButton(
@@ -369,7 +405,8 @@ class _WorkspaceState extends State<_Workspace> {
                                         'الجهاز والمزامنة',
                                         'Device and sync',
                                       ),
-                                      onPressed: () => _leave(context, 'device'),
+                                      onPressed: () =>
+                                          _leave(context, 'device'),
                                       icon: const Icon(Icons.sync_rounded),
                                     ),
                                   IconButton(
@@ -401,8 +438,11 @@ class _WorkspaceState extends State<_Workspace> {
                                         ),
                                         child: SizedBox.expand(
                                           child: AbsorbPointer(
-                                            absorbing: state.status == SaveStatus.failed ||
-                                                state.status == SaveStatus.conflict,
+                                            absorbing:
+                                                state.status ==
+                                                    SaveStatus.failed ||
+                                                state.status ==
+                                                    SaveStatus.conflict,
                                             child: AppearancePanel(state),
                                           ),
                                         ),

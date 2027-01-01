@@ -1,14 +1,24 @@
 import 'package:injectable/injectable.dart';
-import '../../domain/entities/auth.dart';
+import '../../domain/entities/auth_status.dart';
 import '../../domain/repositories/auth_repository.dart';
-import '../datasources/auth_source.dart';
+import '../datasources/auth_local_datasource.dart';
 import '../mappers/auth_mapper.dart';
 
-@Injectable(as: StaffAuthRepository)
-class StaffAuthRepositoryImpl implements StaffAuthRepository {
-  final StaffAuthSource source;
-  StaffAuthRepositoryImpl(this.source);
+@LazySingleton(as: AuthRepository)
+class AuthRepositoryImpl implements AuthRepository {
+  final AuthLocalDataSource source;
+  AuthRepositoryImpl(this.source);
   @override
-  Future<List<StaffAuthItem>> execute(StaffAuthRequest c) async =>
-      (await source.execute(c)).map((m) => m.domain()).toList();
+  Future<AuthStatus> status() async => (await source.status()).domain();
+  @override
+  Future<AuthStatus> login(String name, String password) async =>
+      (await source.login(name, password)).domain();
+  @override
+  Future<AuthStatus> logout() async => (await source.logout()).domain();
+  @override
+  Future<AuthStatus> createManager(String name, String password) async =>
+      (await source.createManager(name, password)).domain();
+  @override
+  Future<AuthStatus> changePassword(String password, String next) async =>
+      (await source.changePassword(password, next)).domain();
 }

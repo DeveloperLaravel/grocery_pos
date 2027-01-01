@@ -1,3 +1,4 @@
+import '../../../../core/l10n/store_strings.dart';
 import 'package:flutter/material.dart';
 import '../../domain/entities/users.dart';
 
@@ -31,26 +32,26 @@ class _Panel extends State<StaffUsersPanel> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          id == 0 ? 'إضافة مستخدم' : 'تعديل مستخدم',
+          id == 0 ? context.ui('إضافة مستخدم') : context.ui('تعديل مستخدم'),
           style: Theme.of(context).textTheme.titleLarge,
         ),
         TextField(
           controller: name,
           maxLength: 64,
-          decoration: const InputDecoration(labelText: 'اسم الدخول'),
+          decoration: InputDecoration(labelText: context.ui('اسم الدخول')),
         ),
         if (id == 0)
           TextField(
             controller: password,
             obscureText: true,
             maxLength: 128,
-            decoration: const InputDecoration(
-              labelText: 'كلمة المرور • 12 حرفًا على الأقل',
+            decoration: InputDecoration(
+              labelText: context.ui('كلمة المرور • 12 حرفًا على الأقل'),
             ),
           ),
         DropdownButton<int>(
           value: role,
-          hint: const Text('اختر الدور'),
+          hint: Text(context.ui('اختر الدور')),
           isExpanded: true,
           items: [
             for (final r in roles.entries)
@@ -58,10 +59,11 @@ class _Panel extends State<StaffUsersPanel> {
           ],
           onChanged: (v) => setState(() => role = v),
         ),
-        if (role == 1) const Text('تنبيه • مدير النظام له جميع الصلاحيات'),
+        if (role == 1)
+          Text(context.ui('تنبيه • مدير النظام له جميع الصلاحيات')),
         if (id != 0)
           SwitchListTile(
-            title: const Text('نشط'),
+            title: Text(context.ui('نشط')),
             value: active,
             onChanged: (v) => setState(() => active = v),
           ),
@@ -71,7 +73,7 @@ class _Panel extends State<StaffUsersPanel> {
               : () {
                   send(
                     StaffUsersRequest(
-                      id == 0 ? 'add' : 'edit',
+                      id == 0 ? StaffUsersAction.add : StaffUsersAction.edit,
                       id: id,
                       name: name.text,
                       role: role!,
@@ -81,13 +83,16 @@ class _Panel extends State<StaffUsersPanel> {
                   );
                   reset();
                 },
-          child: const Text('حفظ المستخدم'),
+          child: Text(context.ui('حفظ المستخدم')),
         ),
-        if (id != 0) TextButton(onPressed: reset, child: const Text('إلغاء')),
+        if (id != 0)
+          TextButton(onPressed: reset, child: Text(context.ui('إلغاء'))),
         for (final u in items.where((v) => !v.choice))
           ListTile(
             title: Text(u.name),
-            subtitle: Text('${roles[u.role]} • ${u.active ? "نشط" : "متوقف"}'),
+            subtitle: Text(
+              '${roles[u.role]} • ${u.active ? context.ui('نشط') : context.ui('متوقف')}',
+            ),
             trailing: const Icon(Icons.edit),
             onTap: () => setState(() {
               id = u.id;

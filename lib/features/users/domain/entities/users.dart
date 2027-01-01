@@ -7,8 +7,11 @@ class StaffUsersItem {
   const StaffUsersItem(this.id, this.name, this.role, this.active, this.choice);
 }
 
+enum StaffUsersAction { load, add, edit }
+
 class StaffUsersRequest {
-  final String op, name;
+  final StaffUsersAction op;
+  final String name;
   final int id, role;
   final bool active;
   final String password;

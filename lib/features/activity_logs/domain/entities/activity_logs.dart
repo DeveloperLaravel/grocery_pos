@@ -13,17 +13,12 @@ class StaffActivityLogsItem {
   );
 }
 
+enum StaffActivityLogsAction { load }
+
 class StaffActivityLogsRequest {
-  final String op, name;
-  final int id, role;
-  final bool active;
-  const StaffActivityLogsRequest(
-    this.op, {
-    this.name = '',
-    this.id = 0,
-    this.role = 0,
-    this.active = true,
-  });
+  final StaffActivityLogsAction op;
+  final String name;
+  const StaffActivityLogsRequest(this.op, {this.name = ''});
   @override
   String toString() => 'StaffActivityLogsRequest($op)';
 }

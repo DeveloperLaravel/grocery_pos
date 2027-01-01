@@ -39,9 +39,12 @@ class AppearancePanel extends StatelessWidget {
             borderRadius: BorderRadius.circular(17),
             border: Border.all(color: c.outlineVariant),
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: children,
+          child: Material(
+            type: MaterialType.transparency,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: children,
+            ),
           ),
         );
         final colors = Row(
@@ -283,20 +286,33 @@ class AppearancePanel extends StatelessWidget {
               ]),
               const SizedBox(height: 12),
               section([
-                Text(ar ? 'النص وتوزيع العناصر' : 'Text and layout', style: title),
+                Text(
+                  ar ? 'النص وتوزيع العناصر' : 'Text and layout',
+                  style: title,
+                ),
                 const SizedBox(height: 14),
                 Text(ar ? 'حجم الخط' : 'Text size'),
                 const SizedBox(height: 8),
                 Wrap(
-                  spacing: 8, runSpacing: 6,
+                  spacing: 8,
+                  runSpacing: 6,
                   children: [
                     for (final percent in [90, 100, 110, 120])
                       ChoiceChip(
                         key: ValueKey('text-$percent'),
-                        label: Text('$percent%', textDirection: TextDirection.ltr),
+                        label: Text(
+                          '$percent%',
+                          textDirection: TextDirection.ltr,
+                        ),
                         selected: settings.textPercent == percent,
                         onSelected: (yes) {
-                          if (yes) bloc.add(UpdateDisplay(() => settings.setTextPercent(percent)));
+                          if (yes) {
+                            bloc.add(
+                              UpdateDisplay(
+                                () => settings.setTextPercent(percent),
+                              ),
+                            );
+                          }
                         },
                       ),
                   ],
@@ -307,58 +323,88 @@ class AppearancePanel extends StatelessWidget {
                   contentPadding: EdgeInsets.zero,
                   title: Text(ar ? 'خط عريض' : 'Bold text'),
                   value: settings.boldText,
-                  onChanged: (v) => bloc.add(UpdateDisplay(() => settings.setBoldText(v))),
+                  onChanged: (v) =>
+                      bloc.add(UpdateDisplay(() => settings.setBoldText(v))),
                 ),
                 SwitchListTile.adaptive(
                   key: const ValueKey('compact-mode'),
                   contentPadding: EdgeInsets.zero,
                   title: Text(ar ? 'العرض المضغوط' : 'Compact layout'),
-                  subtitle: Text(ar ? 'تقليل المسافات في القوائم والأزرار' : 'Use less space in menus and buttons'),
+                  subtitle: Text(
+                    ar
+                        ? 'تقليل المسافات في القوائم والأزرار'
+                        : 'Use less space in menus and buttons',
+                  ),
                   value: settings.compactMode,
-                  onChanged: (v) => bloc.add(UpdateDisplay(() => settings.setCompactMode(v))),
+                  onChanged: (v) =>
+                      bloc.add(UpdateDisplay(() => settings.setCompactMode(v))),
                 ),
                 const Divider(height: 18),
                 SwitchListTile.adaptive(
                   key: const ValueKey('counter-photos'),
                   contentPadding: EdgeInsets.zero,
-                  title: Text(ar ? 'صور المنتجات في نقطة البيع' : 'Product photos at checkout'),
+                  title: Text(
+                    ar
+                        ? 'صور المنتجات في نقطة البيع'
+                        : 'Product photos at checkout',
+                  ),
                   value: settings.counterPhotos,
-                  onChanged: (v) => bloc.add(UpdateDisplay(() => settings.setCounterPhotos(v))),
+                  onChanged: (v) => bloc.add(
+                    UpdateDisplay(() => settings.setCounterPhotos(v)),
+                  ),
                 ),
                 const Divider(height: 24),
                 Wrap(
                   alignment: WrapAlignment.spaceBetween,
                   crossAxisAlignment: WrapCrossAlignment.center,
-                  spacing: 12, runSpacing: 8,
+                  spacing: 12,
+                  runSpacing: 8,
                   children: [
-                    Text(state.busy
-                        ? (ar ? 'جارٍ الحفظ…' : 'Saving…')
-                        : state.dirty || state.status == SaveStatus.failed
-                            ? (ar ? 'لم تُحفظ التغييرات' : 'Unsaved changes')
-                            : (ar ? 'كل التغييرات محفوظة' : 'All changes saved')),
+                    Text(
+                      state.busy
+                          ? (ar ? 'جارٍ الحفظ…' : 'Saving…')
+                          : state.dirty || state.status == SaveStatus.failed
+                          ? (ar ? 'لم تُحفظ التغييرات' : 'Unsaved changes')
+                          : (ar ? 'كل التغييرات محفوظة' : 'All changes saved'),
+                    ),
                     OutlinedButton.icon(
                       icon: const Icon(Icons.restore_rounded),
-                      label: Text(ar ? 'استعادة المظهر الافتراضي' : 'Reset appearance'),
-                      onPressed: state.busy ? null : () async {
-                        final ok = await showDialog<bool>(
-                          context: context,
-                          builder: (ctx) => AlertDialog(
-                            title: Text(ar ? 'استعادة المظهر الافتراضي؟' : 'Reset appearance?'),
-                            content: Text(ar
-                                ? 'سيعود المظهر واللغة والخط وصور نقطة البيع إلى الإعدادات الأصلية.'
-                                : 'Restore the default theme, language, text and checkout photo settings.'),
-                            actions: [
-                              TextButton(onPressed: () => Navigator.pop(ctx, false),
-                                  child: Text(ar ? 'إلغاء' : 'Cancel')),
-                              FilledButton(onPressed: () => Navigator.pop(ctx, true),
-                                  child: Text(ar ? 'استعادة' : 'Restore')),
-                            ],
-                          ),
-                        );
-                        if (ok == true && !bloc.isClosed) {
-                          bloc.add(UpdateDisplay(settings.resetDefaults));
-                        }
-                      },
+                      label: Text(
+                        ar ? 'استعادة المظهر الافتراضي' : 'Reset appearance',
+                      ),
+                      onPressed: state.busy
+                          ? null
+                          : () async {
+                              final ok = await showDialog<bool>(
+                                context: context,
+                                builder: (ctx) => AlertDialog(
+                                  title: Text(
+                                    ar
+                                        ? 'استعادة المظهر الافتراضي؟'
+                                        : 'Reset appearance?',
+                                  ),
+                                  content: Text(
+                                    ar
+                                        ? 'سيعود المظهر واللغة والخط وصور نقطة البيع إلى الإعدادات الأصلية.'
+                                        : 'Restore the default theme, language, text and checkout photo settings.',
+                                  ),
+                                  actions: [
+                                    TextButton(
+                                      onPressed: () =>
+                                          Navigator.pop(ctx, false),
+                                      child: Text(ar ? 'إلغاء' : 'Cancel'),
+                                    ),
+                                    FilledButton(
+                                      onPressed: () => Navigator.pop(ctx, true),
+                                      child: Text(ar ? 'استعادة' : 'Restore'),
+                                    ),
+                                  ],
+                                ),
+                              );
+                              if (ok == true && !bloc.isClosed) {
+                                bloc.add(UpdateDisplay(settings.resetDefaults));
+                              }
+                            },
                     ),
                   ],
                 ),
@@ -416,7 +462,9 @@ class _Banner extends StatelessWidget {
       ),
     );
     final caption = Text(
-      ar ? 'تُحفظ اختياراتك تلقائيًا على هذا الجهاز' : 'Changes are saved automatically on this device',
+      ar
+          ? 'تُحفظ اختياراتك تلقائيًا على هذا الجهاز'
+          : 'Changes are saved automatically on this device',
       textAlign: compact ? TextAlign.center : TextAlign.start,
       style: TextStyle(
         fontSize: compact ? 15 : 18,

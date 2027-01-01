@@ -1,3 +1,4 @@
+import '../../../../core/l10n/store_strings.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -11,10 +12,14 @@ class StaffPermissionsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => BlocProvider(
     create: (_) => getIt<StaffPermissionsBloc>()
-      ..add(const StaffPermissionsEvent.run(StaffPermissionsRequest('load'))),
+      ..add(
+        const StaffPermissionsEvent.run(
+          StaffPermissionsRequest(StaffPermissionsAction.load),
+        ),
+      ),
     child: Scaffold(
       appBar: AppBar(
-        title: const Text('صلاحيات الأقسام'),
+        title: Text(context.ui('صلاحيات الأقسام')),
         automaticallyImplyLeading: false,
         leading: IconButton(
           onPressed: () => context.go('/staff'),
@@ -28,9 +33,9 @@ class StaffPermissionsPage extends StatelessWidget {
             child: BlocConsumer<StaffPermissionsBloc, StaffPermissionsState>(
               listener: (context, state) {
                 if (state.error != null) {
-                  ScaffoldMessenger.of(
-                    context,
-                  ).showSnackBar(SnackBar(content: Text(state.error!)));
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text(context.ui(state.error!))),
+                  );
                 }
               },
               builder: (context, state) => Column(
@@ -40,10 +45,10 @@ class StaffPermissionsPage extends StatelessWidget {
                     TextButton(
                       onPressed: () => context.read<StaffPermissionsBloc>().add(
                         const StaffPermissionsEvent.run(
-                          StaffPermissionsRequest('load'),
+                          StaffPermissionsRequest(StaffPermissionsAction.load),
                         ),
                       ),
-                      child: const Text('إعادة المحاولة'),
+                      child: Text(context.ui('إعادة المحاولة')),
                     ),
                   Expanded(
                     child: AbsorbPointer(

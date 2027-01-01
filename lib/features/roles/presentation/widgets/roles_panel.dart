@@ -1,3 +1,4 @@
+import '../../../../core/l10n/store_strings.dart';
 import 'package:flutter/material.dart';
 import '../../domain/entities/roles.dart';
 
@@ -25,19 +26,23 @@ class _Panel extends State<StaffRolesPanel> {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      const Text(
-        'الدور الجديد يبدأ دون صلاحيات أقسام. افتح صلاحيات الأقسام بعد الحفظ.',
+      Text(
+        context.ui(
+          'الدور الجديد يبدأ دون صلاحيات أقسام. افتح صلاحيات الأقسام بعد الحفظ.',
+        ),
       ),
       TextField(
         controller: name,
         maxLength: 64,
-        decoration: const InputDecoration(labelText: 'اسم الدور مثل كاشير'),
+        decoration: InputDecoration(
+          labelText: context.ui('اسم الدور مثل كاشير'),
+        ),
       ),
       FilledButton(
         onPressed: () {
           send(
             StaffRolesRequest(
-              id == 0 ? 'add' : 'edit',
+              id == 0 ? StaffRolesAction.add : StaffRolesAction.edit,
               id: id,
               name: name.text,
             ),
@@ -47,7 +52,9 @@ class _Panel extends State<StaffRolesPanel> {
             name.clear();
           });
         },
-        child: Text(id == 0 ? 'إضافة دور' : 'حفظ الاسم'),
+        child: Text(
+          id == 0 ? context.ui('إضافة دور') : context.ui('حفظ الاسم'),
+        ),
       ),
       if (id != 0)
         TextButton(
@@ -55,12 +62,16 @@ class _Panel extends State<StaffRolesPanel> {
             id = 0;
             name.clear();
           }),
-          child: const Text('إلغاء'),
+          child: Text(context.ui('إلغاء')),
         ),
       for (final r in items)
         ListTile(
           title: Text(r.name),
-          subtitle: Text('عدد المستخدمين ${r.total}'),
+          subtitle: Text(
+            context.storeEnglish
+                ? 'Users: ${r.total}'
+                : 'عدد المستخدمين ${r.total}',
+          ),
           trailing: r.id == 1
               ? const Icon(Icons.lock)
               : IconButton(

@@ -20,10 +20,7 @@ class StoreSidebar extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) => ValueListenableBuilder<MenuOrder>(
-    valueListenable: MenuOrders.current,
-    builder: (context, order, _) => _ordered(context, order),
-  );
+  Widget build(BuildContext context) => MenuBuilder(_ordered);
 
   Widget _ordered(BuildContext context, MenuOrder order) {
     final useEnglish = english ?? context.storeEnglish;
@@ -68,7 +65,13 @@ class StoreSidebar extends StatelessWidget {
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(13),
                 ),
-                leading: Icon(sections.firstWhere((s) => s.title == section.title).items.first.icon),
+                leading: Icon(
+                  sections
+                      .firstWhere((s) => s.title == section.title)
+                      .items
+                      .first
+                      .icon,
+                ),
                 horizontalTitleGap: 10,
                 title: Text(
                   useEnglish ? storeEnglishLabel(section.title) : section.title,
@@ -78,7 +81,9 @@ class StoreSidebar extends StatelessWidget {
                   ),
                 ),
                 onTap: () {
-                  final path = sectionKey(section) == '/pos' ? '/pos' : section.items.first.path;
+                  final path = sectionKey(section) == '/pos'
+                      ? '/pos'
+                      : section.items.first.path;
                   final navigate = onNavigate;
                   if (navigate != null) {
                     navigate(path);

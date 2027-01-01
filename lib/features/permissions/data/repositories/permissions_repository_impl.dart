@@ -4,7 +4,7 @@ import '../../domain/repositories/permissions_repository.dart';
 import '../datasources/permissions_source.dart';
 import '../mappers/permissions_mapper.dart';
 
-@Injectable(as: StaffPermissionsRepository)
+@LazySingleton(as: StaffPermissionsRepository)
 class StaffPermissionsRepositoryImpl implements StaffPermissionsRepository {
   final StaffPermissionsSource source;
   StaffPermissionsRepositoryImpl(this.source);

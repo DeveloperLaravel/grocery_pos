@@ -3,8 +3,8 @@ import '../models/permissions_model.dart';
 
 extension StaffPermissionsMapping on StaffPermissionsModel {
   StaffPermissionsItem domain() => StaffPermissionsItem(
-    row['id'] as int,
-    row['name'] as String,
-    row['codes'] as String,
+    id,
+    name,
+    codes.split(',').where((code) => code.isNotEmpty).toSet(),
   );
 }

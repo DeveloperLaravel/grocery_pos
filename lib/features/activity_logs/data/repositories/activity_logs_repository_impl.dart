@@ -4,7 +4,7 @@ import '../../domain/repositories/activity_logs_repository.dart';
 import '../datasources/activity_logs_source.dart';
 import '../mappers/activity_logs_mapper.dart';
 
-@Injectable(as: StaffActivityLogsRepository)
+@LazySingleton(as: StaffActivityLogsRepository)
 class StaffActivityLogsRepositoryImpl implements StaffActivityLogsRepository {
   final StaffActivityLogsSource source;
   StaffActivityLogsRepositoryImpl(this.source);

@@ -1,14 +1,10 @@
+import 'staff_routes.dart';
 import '../../features/store_launch/domain/entities/workspace.dart';
 import '../../features/store_launch/domain/usecases/store_actions.dart';
 import '../../features/store_launch/presentation/pages/launch_page.dart';
 import 'package:grocery_pos/core/l10n/store_strings.dart';
 import '../../features/pos/settings/presentation/pages/printing_page.dart';
 import '../../core/staff/staff_gate.dart';
-import '../../features/auth/presentation/pages/auth_page.dart';
-import '../../features/users/presentation/pages/users_page.dart';
-import '../../features/roles/presentation/pages/roles_page.dart';
-import '../../features/permissions/presentation/pages/permissions_page.dart';
-import '../../features/activity_logs/presentation/pages/activity_logs_page.dart';
 import '../../features/pos/cashier_shifts/domain/entities/cashier_shift_filter.dart';
 import '../../features/developer/presentation/pages/developer_activation_page.dart';
 import '../../features/developer/presentation/pages/developer_dashboard_page.dart';
@@ -146,8 +142,10 @@ class AppRouter {
       final licenseTarget = await getIt<LicenseGuard>().redirect(path);
       final target = await getIt<StaffGate>().afterLicense(path, licenseTarget);
       if (target != null) return target;
-      if (path == '/staff-login' || path == '/developer' ||
-          path.startsWith('/developer/') || path == '/license' ||
+      if (path == '/staff-login' ||
+          path == '/developer' ||
+          path.startsWith('/developer/') ||
+          path == '/license' ||
           path.startsWith('/license/')) {
         return null;
       }
@@ -169,25 +167,23 @@ class AppRouter {
           child: LaunchPage(LaunchScreen.home, setupOnly: true),
         ),
       ),
-      GoRoute(path:'/pos/start',builder:(_,_)=>const LaunchPage(LaunchScreen.sale)),
-      GoRoute(path:'/pos/settings/choose',builder:(_,_)=>const LaunchPage(LaunchScreen.terminals)),
-      GoRoute(path:'/pos/settings/drawers',builder:(_,_)=>const LaunchPage(LaunchScreen.registers)),
+      GoRoute(
+        path: '/pos/start',
+        builder: (_, _) => const LaunchPage(LaunchScreen.sale),
+      ),
+      GoRoute(
+        path: '/pos/settings/choose',
+        builder: (_, _) => const LaunchPage(LaunchScreen.terminals),
+      ),
+      GoRoute(
+        path: '/pos/settings/drawers',
+        builder: (_, _) => const LaunchPage(LaunchScreen.registers),
+      ),
       GoRoute(
         path: '/pos/settings/printing',
         builder: (_, _) => const PrintingPage(),
       ),
-      GoRoute(path: '/staff-login', builder: (_, _) => const StaffAuthPage()),
-      GoRoute(path: '/staff', builder: (_, _) => const StaffAuthPage()),
-      GoRoute(path: '/staff/users', builder: (_, _) => const StaffUsersPage()),
-      GoRoute(path: '/staff/roles', builder: (_, _) => const StaffRolesPage()),
-      GoRoute(
-        path: '/staff/permissions',
-        builder: (_, _) => const StaffPermissionsPage(),
-      ),
-      GoRoute(
-        path: '/staff/logs',
-        builder: (_, _) => const StaffActivityLogsPage(),
-      ),
+      ...staffRoutes(),
       GoRoute(path: '/license', redirect: (_, _) => '/license/status'),
       GoRoute(path: '/checkout', redirect: (_, _) => '/pos/start'),
       GoRoute(
@@ -350,15 +346,15 @@ class AppRouter {
     errorBuilder: (context, state) {
       return Scaffold(
         body: Center(
-          child: Padding(
+          child: SingleChildScrollView(
             padding: const EdgeInsets.all(24),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(
+                Icon(
                   Icons.error_outline_rounded,
                   size: 60,
-                  color: Colors.red,
+                  color: Theme.of(context).colorScheme.error,
                 ),
                 const SizedBox(height: 16),
                 Text(

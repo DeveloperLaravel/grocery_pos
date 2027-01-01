@@ -4,7 +4,7 @@ import '../../domain/repositories/roles_repository.dart';
 import '../datasources/roles_source.dart';
 import '../mappers/roles_mapper.dart';
 
-@Injectable(as: StaffRolesRepository)
+@LazySingleton(as: StaffRolesRepository)
 class StaffRolesRepositoryImpl implements StaffRolesRepository {
   final StaffRolesSource source;
   StaffRolesRepositoryImpl(this.source);

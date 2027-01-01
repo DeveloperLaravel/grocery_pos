@@ -5,17 +5,14 @@ class StaffRolesItem {
   const StaffRolesItem(this.id, this.name, this.total);
 }
 
+enum StaffRolesAction { load, add, edit }
+
 class StaffRolesRequest {
-  final String op, name;
-  final int id, role;
-  final bool active;
-  const StaffRolesRequest(
-    this.op, {
-    this.name = '',
-    this.id = 0,
-    this.role = 0,
-    this.active = true,
-  });
+  final StaffRolesAction op;
+  final String name;
+  final int id;
+
+  const StaffRolesRequest(this.op, {this.name = '', this.id = 0});
   @override
   String toString() => 'StaffRolesRequest($op)';
 }

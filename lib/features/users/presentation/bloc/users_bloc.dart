@@ -17,7 +17,6 @@ abstract class StaffUsersState with _$StaffUsersState {
     @Default(false) bool busy,
     @Default(<StaffUsersItem>[]) List<StaffUsersItem> items,
     String? error,
-    String? done,
   }) = _Ready;
 }
 
@@ -26,10 +25,10 @@ class StaffUsersBloc extends Bloc<StaffUsersEvent, StaffUsersState> {
   StaffUsersBloc(ManageStaffUsers run) : super(const StaffUsersState()) {
     on<StaffUsersEvent>((event, emit) async {
       if (state.busy) return;
-      emit(state.copyWith(busy: true, error: null, done: null));
+      emit(state.copyWith(busy: true, error: null));
       try {
         final result = await run(event.request);
-        emit(StaffUsersState(items: result, done: event.request.op));
+        emit(StaffUsersState(items: result));
       } on StaffError catch (e) {
         emit(state.copyWith(busy: false, error: e.message));
       } catch (_) {

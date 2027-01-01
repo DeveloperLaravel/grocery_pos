@@ -18,7 +18,6 @@ abstract class StaffActivityLogsState with _$StaffActivityLogsState {
     @Default(false) bool busy,
     @Default(<StaffActivityLogsItem>[]) List<StaffActivityLogsItem> items,
     String? error,
-    String? done,
   }) = _Ready;
 }
 
@@ -29,10 +28,10 @@ class StaffActivityLogsBloc
     : super(const StaffActivityLogsState()) {
     on<StaffActivityLogsEvent>((event, emit) async {
       if (state.busy) return;
-      emit(state.copyWith(busy: true, error: null, done: null));
+      emit(state.copyWith(busy: true, error: null));
       try {
         final result = await run(event.request);
-        emit(StaffActivityLogsState(items: result, done: event.request.op));
+        emit(StaffActivityLogsState(items: result));
       } on StaffError catch (e) {
         emit(state.copyWith(busy: false, error: e.message));
       } catch (_) {

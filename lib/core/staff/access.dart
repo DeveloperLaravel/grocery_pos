@@ -40,6 +40,19 @@ const paths = <String, String>{
 
 @lazySingleton
 class StaffSession {
+  int _generation = 0;
+  int get generation => _generation;
+  bool _pending = false;
+  Future<T> authenticate<T>(Future<T> Function() work) async {
+    if (_pending || id != null) throw const StaffError('تعذر بدء جلسة أخرى');
+    _pending = true;
+    try {
+      return await work();
+    } finally {
+      _pending = false;
+    }
+  }
+
   int? _id;
   int? get id => _id;
   int revision = 0;
@@ -54,7 +67,9 @@ class StaffSession {
   }
 
   void clear() {
+    _generation++;
     _id = null;
+    revision = 0;
     _admin = false;
     _rights.clear();
   }

@@ -47,12 +47,13 @@ class StaffStore {
 
   Future<bool> refresh() async {
     final id = session.id;
+    final generation = session.generation;
     if (id == null) return false;
     final u = await rows(
       'SELECT role FROM staff_users WHERE id=? AND rev=? AND active=1',
       [id, session.revision],
     );
-    if (id != session.id) return false;
+    if (generation != session.generation || id != session.id) return false;
     if (u.isEmpty) {
       session.clear();
       return false;
@@ -61,7 +62,7 @@ class StaffStore {
     final rights = await rows('SELECT code FROM staff_grants WHERE role=?', [
       role,
     ]);
-    if (id != session.id) return false;
+    if (generation != session.generation || id != session.id) return false;
     session.set(
       id,
       session.revision,

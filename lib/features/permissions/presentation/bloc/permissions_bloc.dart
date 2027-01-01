@@ -18,7 +18,6 @@ abstract class StaffPermissionsState with _$StaffPermissionsState {
     @Default(false) bool busy,
     @Default(<StaffPermissionsItem>[]) List<StaffPermissionsItem> items,
     String? error,
-    String? done,
   }) = _Ready;
 }
 
@@ -29,10 +28,10 @@ class StaffPermissionsBloc
     : super(const StaffPermissionsState()) {
     on<StaffPermissionsEvent>((event, emit) async {
       if (state.busy) return;
-      emit(state.copyWith(busy: true, error: null, done: null));
+      emit(state.copyWith(busy: true, error: null));
       try {
         final result = await run(event.request);
-        emit(StaffPermissionsState(items: result, done: event.request.op));
+        emit(StaffPermissionsState(items: result));
       } on StaffError catch (e) {
         emit(state.copyWith(busy: false, error: e.message));
       } catch (_) {

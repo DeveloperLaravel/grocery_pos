@@ -10,7 +10,7 @@ class StaffPermissionsSource {
   StaffPermissionsSource(this.s);
   Future<List<StaffPermissionsModel>> execute(StaffPermissionsRequest c) async {
     return s.managed(() async {
-      if (c.op == 'grant') {
+      if (c.op == StaffPermissionsAction.grant) {
         if (c.id <= 1 ||
             !sections.containsKey(c.name) ||
             (await s.rows('SELECT id FROM staff_roles WHERE id=?', [

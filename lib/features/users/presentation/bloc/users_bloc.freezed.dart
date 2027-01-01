@@ -271,7 +271,7 @@ as StaffUsersRequest,
 /// @nodoc
 mixin _$StaffUsersState {
 
- bool get busy; List<StaffUsersItem> get items; String? get error; String? get done;
+ bool get busy; List<StaffUsersItem> get items; String? get error;
 /// Create a copy of StaffUsersState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -282,16 +282,16 @@ $StaffUsersStateCopyWith<StaffUsersState> get copyWith => _$StaffUsersStateCopyW
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is StaffUsersState&&(identical(other.busy, busy) || other.busy == busy)&&const DeepCollectionEquality().equals(other.items, items)&&(identical(other.error, error) || other.error == error)&&(identical(other.done, done) || other.done == done));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is StaffUsersState&&(identical(other.busy, busy) || other.busy == busy)&&const DeepCollectionEquality().equals(other.items, items)&&(identical(other.error, error) || other.error == error));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,busy,const DeepCollectionEquality().hash(items),error,done);
+int get hashCode => Object.hash(runtimeType,busy,const DeepCollectionEquality().hash(items),error);
 
 @override
 String toString() {
-  return 'StaffUsersState(busy: $busy, items: $items, error: $error, done: $done)';
+  return 'StaffUsersState(busy: $busy, items: $items, error: $error)';
 }
 
 
@@ -302,7 +302,7 @@ abstract mixin class $StaffUsersStateCopyWith<$Res>  {
   factory $StaffUsersStateCopyWith(StaffUsersState value, $Res Function(StaffUsersState) _then) = _$StaffUsersStateCopyWithImpl;
 @useResult
 $Res call({
- bool busy, List<StaffUsersItem> items, String? error, String? done
+ bool busy, List<StaffUsersItem> items, String? error
 });
 
 
@@ -319,12 +319,11 @@ class _$StaffUsersStateCopyWithImpl<$Res>
 
 /// Create a copy of StaffUsersState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? busy = null,Object? items = null,Object? error = freezed,Object? done = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? busy = null,Object? items = null,Object? error = freezed,}) {
   return _then(_self.copyWith(
 busy: null == busy ? _self.busy : busy // ignore: cast_nullable_to_non_nullable
 as bool,items: null == items ? _self.items : items // ignore: cast_nullable_to_non_nullable
 as List<StaffUsersItem>,error: freezed == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
-as String?,done: freezed == done ? _self.done : done // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }
@@ -410,10 +409,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool busy,  List<StaffUsersItem> items,  String? error,  String? done)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool busy,  List<StaffUsersItem> items,  String? error)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Ready() when $default != null:
-return $default(_that.busy,_that.items,_that.error,_that.done);case _:
+return $default(_that.busy,_that.items,_that.error);case _:
   return orElse();
 
 }
@@ -431,10 +430,10 @@ return $default(_that.busy,_that.items,_that.error,_that.done);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool busy,  List<StaffUsersItem> items,  String? error,  String? done)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool busy,  List<StaffUsersItem> items,  String? error)  $default,) {final _that = this;
 switch (_that) {
 case _Ready():
-return $default(_that.busy,_that.items,_that.error,_that.done);case _:
+return $default(_that.busy,_that.items,_that.error);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -451,10 +450,10 @@ return $default(_that.busy,_that.items,_that.error,_that.done);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool busy,  List<StaffUsersItem> items,  String? error,  String? done)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool busy,  List<StaffUsersItem> items,  String? error)?  $default,) {final _that = this;
 switch (_that) {
 case _Ready() when $default != null:
-return $default(_that.busy,_that.items,_that.error,_that.done);case _:
+return $default(_that.busy,_that.items,_that.error);case _:
   return null;
 
 }
@@ -466,7 +465,7 @@ return $default(_that.busy,_that.items,_that.error,_that.done);case _:
 
 
 class _Ready implements StaffUsersState {
-  const _Ready({this.busy = false, final  List<StaffUsersItem> items = const <StaffUsersItem>[], this.error, this.done}): _items = items;
+  const _Ready({this.busy = false, final  List<StaffUsersItem> items = const <StaffUsersItem>[], this.error}): _items = items;
   
 
 @override@JsonKey() final  bool busy;
@@ -478,7 +477,6 @@ class _Ready implements StaffUsersState {
 }
 
 @override final  String? error;
-@override final  String? done;
 
 /// Create a copy of StaffUsersState
 /// with the given fields replaced by the non-null parameter values.
@@ -490,16 +488,16 @@ _$ReadyCopyWith<_Ready> get copyWith => __$ReadyCopyWithImpl<_Ready>(this, _$ide
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Ready&&(identical(other.busy, busy) || other.busy == busy)&&const DeepCollectionEquality().equals(other._items, _items)&&(identical(other.error, error) || other.error == error)&&(identical(other.done, done) || other.done == done));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Ready&&(identical(other.busy, busy) || other.busy == busy)&&const DeepCollectionEquality().equals(other._items, _items)&&(identical(other.error, error) || other.error == error));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,busy,const DeepCollectionEquality().hash(_items),error,done);
+int get hashCode => Object.hash(runtimeType,busy,const DeepCollectionEquality().hash(_items),error);
 
 @override
 String toString() {
-  return 'StaffUsersState(busy: $busy, items: $items, error: $error, done: $done)';
+  return 'StaffUsersState(busy: $busy, items: $items, error: $error)';
 }
 
 
@@ -510,7 +508,7 @@ abstract mixin class _$ReadyCopyWith<$Res> implements $StaffUsersStateCopyWith<$
   factory _$ReadyCopyWith(_Ready value, $Res Function(_Ready) _then) = __$ReadyCopyWithImpl;
 @override @useResult
 $Res call({
- bool busy, List<StaffUsersItem> items, String? error, String? done
+ bool busy, List<StaffUsersItem> items, String? error
 });
 
 
@@ -527,12 +525,11 @@ class __$ReadyCopyWithImpl<$Res>
 
 /// Create a copy of StaffUsersState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? busy = null,Object? items = null,Object? error = freezed,Object? done = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? busy = null,Object? items = null,Object? error = freezed,}) {
   return _then(_Ready(
 busy: null == busy ? _self.busy : busy // ignore: cast_nullable_to_non_nullable
 as bool,items: null == items ? _self._items : items // ignore: cast_nullable_to_non_nullable
 as List<StaffUsersItem>,error: freezed == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
-as String?,done: freezed == done ? _self.done : done // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }

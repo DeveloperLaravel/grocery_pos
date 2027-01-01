@@ -10,9 +10,11 @@ class StaffUsersSource {
   final StaffStore s;
   StaffUsersSource(this.s);
   Future<List<StaffUsersModel>> execute(StaffUsersRequest c) async {
-    final hash = c.op == 'add' ? await protect(c.password) : null;
+    final hash = c.op == StaffUsersAction.add
+        ? await protect(c.password)
+        : null;
     return s.managed(() async {
-      if (c.op == 'add' || c.op == 'edit') {
+      if (c.op == StaffUsersAction.add || c.op == StaffUsersAction.edit) {
         if (c.id == s.session.id) {
           throw const StaffError('لا تعدّل دور حسابك الحالي');
         }
@@ -27,7 +29,7 @@ class StaffUsersSource {
         ])).isNotEmpty) {
           throw const StaffError('اسم الدخول مستخدم');
         }
-        if (c.op == 'add') {
+        if (c.op == StaffUsersAction.add) {
           await s.sql(
             'INSERT INTO staff_users(name,secret,role) VALUES(?,?,?)',
             [c.name.trim(), hash!, c.role],
@@ -39,7 +41,7 @@ class StaffUsersSource {
           );
         }
         await s.log(
-          'user_${c.op}',
+          'user_${c.op.name}',
           'المستخدم ${c.name.trim()} • الدور ${c.role} • نشط ${c.active}',
         );
       }

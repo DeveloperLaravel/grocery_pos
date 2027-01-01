@@ -1,3 +1,12 @@
+import 'package:grocery_pos/core/widgets/store_sidebar.dart';
+import 'package:grocery_pos/features/store_launch/domain/entities/workspace.dart';
+import 'package:grocery_pos/features/store_launch/presentation/bloc/launch_bloc.dart';
+import 'package:grocery_pos/core/staff/access.dart';
+import 'package:grocery_pos/core/staff/staff_store.dart';
+import 'package:grocery_pos/core/staff/staff_gate.dart';
+import 'package:grocery_pos/features/store_launch/domain/repositories/workspace_repository.dart';
+import 'package:grocery_pos/features/store_launch/domain/usecases/store_actions.dart';
+import 'package:grocery_pos/features/backup/presentation/bloc/restore_session.dart';
 import 'package:grocery_pos/features/home/presentation/bloc/history_cubit.dart';
 import 'package:grocery_pos/features/home/domain/usecases/get_sales_history.dart';
 import 'package:grocery_pos/app/app.dart';
@@ -25,6 +34,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:grocery_pos/features/developer/data/repositories/local_developer_repository.dart';
 import 'package:grocery_pos/features/developer/domain/repositories/developer.dart';
 import 'package:grocery_pos/features/developer/domain/usecases/load_developer_panel.dart';
+
 class _Source implements DeveloperRepository {
   @override
   Future<PanelInfo> details(DeveloperLicense license) async => (
@@ -61,9 +71,38 @@ class _Dashboard extends Fake implements GetHomeDashboardUseCase {
 void _expectHomeNavigation(WidgetTester tester) {
   expect(find.byType(MainShellPage), findsOneWidget);
   expect(find.byType(HomePage), findsOneWidget);
-  final home = find.widgetWithText(ListTile, 'الرئيسية');
-  expect(home, findsOneWidget);
-  expect(tester.widget<ListTile>(home).selected, isTrue);
+  expect(
+    tester.widget<MainShellPage>(find.byType(MainShellPage)).path,
+    '/home',
+  );
+  final sidebar = tester.widget<StoreSidebar>(find.byType(StoreSidebar));
+  expect(sidebar.current.items.map((item) => item.path), contains('/home'));
+}
+
+class _Workspace extends Fake implements WorkspaceRepository {
+  @override
+  bool get isManager => true;
+  @override
+  Future<bool> isEmpty() async => false;
+  @override
+  Future<Workspace> inspect() async => const Workspace(
+    admin: true,
+    staff: 1,
+    empty: false,
+    canSell: true,
+    hasProducts: true,
+    hasStock: true,
+    hasSales: true,
+    terminals: [],
+    desks: [],
+  );
+}
+
+class _Staff extends Fake implements StaffStore {
+  @override
+  final session = StaffSession();
+  @override
+  Future<bool> refresh() async => session.id != null;
 }
 
 void main() {
@@ -148,14 +187,18 @@ void main() {
     (tester) async {
       addTearDown(resetDependencies);
       final dev = DeveloperGuard(_Source()..check = () async => grant);
+      getIt.registerSingleton(RestoreSession());
+      final staff = _Staff()..session.set(1, 1, true, []);
+      getIt.registerSingleton<StaffStore>(staff);
+      getIt.registerSingleton(StaffGate(staff));
+      getIt.registerSingleton(StoreActions(_Workspace()));
+      getIt.registerFactory(() => LaunchBloc(getIt<StoreActions>()));
       getIt.registerSingleton(dev);
       const enabled = bool.fromEnvironment('DEVELOPER_BUILD');
       getIt.registerSingleton(
         LicenseGuard(_Customer()..active = !enabled, dev),
       );
-     getIt.registerFactory(
-  () => DeveloperCubit(LoadDeveloperPanel(dev)),
-);
+      getIt.registerFactory(() => DeveloperCubit(LoadDeveloperPanel(dev)));
       getIt.registerFactory(() => HomeBloc(_Dashboard()));
       getIt.registerFactory(() => HistoryCubit(_History()));
       final route = AppRouter.router.configuration.findMatch(
@@ -165,8 +208,10 @@ void main() {
       if (!enabled) {
         expect(route.matches, isEmpty);
       }
-      await tester.binding.setSurfaceSize(const Size(1500, 1000));
-      addTearDown(() => tester.binding.setSurfaceSize(null));
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(1500, 1000);
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
       SharedPreferences.setMockInitialValues({});
       getIt.registerSingleton(
         AppSettingsController(await SharedPreferences.getInstance()),
@@ -181,6 +226,9 @@ void main() {
       }
       expect(find.byType(DeveloperPanelPage), findsOneWidget);
       expect(find.byType(MainShellPage), findsNothing);
+      expect(staff.session.id, isNull);
+      // Simulate a signed-in manager for the return navigation test.
+      staff.session.set(1, 1, true, []);
       await tester.tap(find.text('الدخول إلى نظام المبيعات للاختبار'));
       await tester.pumpAndSettle();
       _expectHomeNavigation(tester);

@@ -1,5 +1,14 @@
 allprojects {
     repositories {
+        val localCache = gradle.gradleUserHomeDir.resolve("pos-maven")
+        if (localCache.isDirectory) {
+            maven {
+                url = localCache.toURI()
+                content {
+                    includeVersion("org.jetbrains.kotlinx", "kotlinx-coroutines-play-services", "1.9.0")
+                }
+            }
+        }
         google()
         mavenCentral()
     }

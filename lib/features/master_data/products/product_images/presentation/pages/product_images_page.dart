@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:grocery_pos/core/services/product_media.dart';
 import 'package:grocery_pos/features/master_data/products/presentation/widgets/product_photo.dart';
 import 'package:desktop_drop/desktop_drop.dart';
@@ -10,6 +12,21 @@ import '../../domain/entities/product_image.dart';
 import '../bloc/product_images_bloc.dart';
 import '../bloc/product_images_event.dart';
 import '../bloc/product_images_state.dart';
+
+Future<String> _storePickedImage(PlatformFile file) async {
+  final path = file.path;
+  if (path != null && path.isNotEmpty && !path.startsWith('content:')) {
+    return ProductMedia.store(path);
+  }
+  final temp = await Directory.systemTemp.createTemp('product_image_');
+  try {
+    final source = File.fromUri(temp.uri.resolve('source'));
+    await source.writeAsBytes(await file.readAsBytes());
+    return await ProductMedia.store(source.path);
+  } finally {
+    await temp.delete(recursive: true);
+  }
+}
 
 class ProductImagesPage extends StatelessWidget {
   final int productId;
@@ -72,7 +89,7 @@ class _ProductImagesViewState extends State<_ProductImagesView> {
         body: DropTarget(
           onDragDone: (details) => _pickImages(
             details.files
-                .map((f) => PlatformFile(name: f.name, path: f.path, size: 0))
+                .map((f) => (name: f.name, store: () => ProductMedia.store(f.path)))
                 .toList(),
           ),
           child: _content(),
@@ -316,17 +333,16 @@ class _ProductImagesViewState extends State<_ProductImagesView> {
   // PICK IMAGES
   // =====================================================
 
-  Future<void> _pickImages([List<PlatformFile>? dropped]) async {
+  Future<void> _pickImages([
+    List<({String name, Future<String> Function() store})>? dropped,
+  ]) async {
     try {
-      final files =
-          dropped ??
-          (await FilePicker.pickFiles(
-            type: FileType.image,
-            allowMultiple: true,
-            withData: false,
-          ))?.files;
+      final files = dropped ??
+          (await FilePicker.pickFiles(type: FileType.image))
+              .map((f) => (name: f.name, store: () => _storePickedImage(f)))
+              .toList();
 
-      if (!mounted || files == null) return;
+      if (!mounted || files.isEmpty) return;
 
       final bloc = context.read<ProductImagesBloc>();
 
@@ -342,7 +358,7 @@ class _ProductImagesViewState extends State<_ProductImagesView> {
 
       for (var index = 0; index < files.length; index++) {
         final file = files[index];
-        final path = await ProductMedia.store(file.path!);
+        final path = await file.store();
         if (!mounted) return;
 
         final now = DateTime.now();
@@ -779,11 +795,9 @@ class _EditProductImageDialogState extends State<_EditProductImageDialog> {
               ),
               onPressed: () async {
                 try {
-                  final file = await FilePicker.pickFiles(type: FileType.image);
+                  final file = await FilePicker.pickFile(type: FileType.image);
                   if (file == null) return;
-                  final path = await ProductMedia.store(
-                    file.files.single.path!,
-                  );
+                  final path = await _storePickedImage(file);
                   if (mounted) setState(() => replacement = path);
                 } catch (e) {
                   if (context.mounted) {

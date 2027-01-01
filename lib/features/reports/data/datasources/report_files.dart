@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:archive/archive.dart';
 import 'package:file_picker/file_picker.dart';
@@ -11,23 +10,15 @@ abstract final class ReportFiles {
   static Future<String?> save(Analysis report, ReportFormat format) async {
     final ext = format.name;
     final bytes = format == ReportFormat.pdf ? await pdf(report) : xlsx(report);
-    final path = await FilePicker.saveFile(
+    final uri = await FilePicker.saveFile(
       dialogTitle: 'حفظ التقرير',
       fileName: 'report-${DateTime.now().millisecondsSinceEpoch}.$ext',
       type: FileType.custom,
       allowedExtensions: [ext],
       bytes: bytes,
     );
-    if (path == null) {
-      return null;
-    }
-    if (Platform.isWindows || Platform.isLinux || Platform.isMacOS) {
-      if (!path.toLowerCase().endsWith('.$ext')) {
-        throw FormatException('Expected .$ext');
-      }
-      await File(path).writeAsBytes(bytes, flush: true);
-    }
-    return path;
+    if (uri == null) return null;
+    return uri.isScheme('file') ? uri.toFilePath() : uri.toString();
   }
 
   static Future<Uint8List> pdf(Analysis r) async {

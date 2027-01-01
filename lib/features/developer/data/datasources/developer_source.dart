@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:injectable/injectable.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import '../../../licensing/domain/repositories/license_repository.dart';
@@ -24,14 +25,20 @@ class DeveloperSource {
 
   Future<String> fingerprint() => device.getFingerprint();
   Future<String?> pickDocument() async {
-    final result = await FilePicker.pickFiles(
+    final result = await FilePicker.pickFile(
       type: FileType.custom,
       allowedExtensions: ['json'],
     );
     if (result == null) return null;
-    final path = result.files.single.path;
-    if (path == null) throw const LicenseProblem('تعذر فتح الملف المحدد.');
-    return _readDocument(File(path));
+    const limit = 16384;
+    if (await result.length() > limit) {
+      throw const LicenseProblem('ملف المطور أكبر من 16 كيلوبايت.');
+    }
+    final bytes = await result.readAsBytes();
+    if (bytes.length > limit) {
+      throw const LicenseProblem('ملف المطور أكبر من 16 كيلوبايت.');
+    }
+    return utf8.decode(bytes);
   }
 
   Future<String> _readDocument(File file) async {

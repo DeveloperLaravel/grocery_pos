@@ -8,6 +8,7 @@ import '../../app/router/sections.dart';
 import '../../manager_bloc.dart';
 import '../developer_licenses/developer_issuer.dart';
 import '../licenses/plans.dart';
+import '../developer_licenses/setup.dart';
 import '../settings/preferences.dart';
 import '../customers/customer.dart';
 import '../devices/devices.dart';
@@ -39,7 +40,8 @@ class _ManagerState extends State<Manager> {
     fields[9].text = const Uuid().v4();
     try {
       final p = preferences.load();
-      config = p.config;
+      config = p.config.isEmpty ? '$project/license_config.json' : p.config;
+      seed = p.seed.isEmpty ? defaultSeed : p.seed;
       vault = p.vault;
       windows = p.windows;
     } catch (_) {
@@ -94,7 +96,10 @@ class _ManagerState extends State<Manager> {
       FilePicker.saveFile(dialogTitle: 'حفظ في ملف جديد', fileName: name);
   Future<void> choose(String label, void Function(String) set) async {
     final path = await pick(label);
-    if (path != null && mounted) setState(() => set(path));
+    if (path != null && mounted) {
+      setState(() => set(path));
+      await remember();
+    }
   }
 
   Future<Map<String, dynamic>> keys() async {
@@ -198,13 +203,18 @@ class _ManagerState extends State<Manager> {
       await signer.generate(File(file));
       if (!mounted) return;
       setState(() => seed = file);
+      await remember();
       notify('تم إنشاء البذرة. احفظها لدى المالك وصدّر الإعدادات العامة.');
       return;
     }
-    final configData = await keys();
-    final pair = await signer.read(File(seed));
-    final expected = configData['DEVELOPER_PUBLIC_KEY'];
-    if (expected == null) throw const FormatException();
+    final setup = DeveloperSetup(config, seed);
+    final device = fingerprint.text.trim();
+    final expiry = developerEnd;
+    final selected = Set<String>.of(grants);
+    if (device.isEmpty || !expiry.isAfter(DateTime.now())) {
+      notify('أدخل البصمة وتاريخ انتهاء مستقبلي');
+      return;
+    }
     if (!mounted) return;
     final confirmed = await showDialog<bool>(
       context: context,
@@ -230,25 +240,63 @@ class _ManagerState extends State<Manager> {
       ),
     );
     if (confirmed != true) return;
-    final doc = await signer.issue(
-      pair,
-      fingerprint.text,
-      developerEnd,
-      grants,
-      customerKey: configData['LICENSE_PUBLIC_KEY'],
-      expected: expected,
+    await remember();
+    final out = await setup.run(
+      fingerprint: device,
+      expiration: expiry,
+      grants: selected,
     );
-    final out = await target('developer.json');
-    if (out == null) return;
-    await File(out).create(exclusive: true);
-    await File(out).writeAsString(doc, flush: true);
     if (!mounted) return;
     setState(() {
       grants
         ..clear()
         ..add('dashboard');
     });
-    notify('تم إصدار ترخيص المطور');
+    notify('تم إصدار ترخيص المطور في $out');
+  }
+
+  Future<void> remember() =>
+      preferences.save(config, vault, windows, seed: seed);
+
+  Future<void> openFolder(String path) async {
+    final dir = await Directory(path).create(recursive: true);
+    await Process.start('explorer.exe', [
+      dir.absolute.path,
+    ], mode: ProcessStartMode.detached);
+  }
+
+  Future<void> buildPackage(String platform, String flavor) async {
+    await remember();
+    notify('بدأ بناء النسخة');
+    final result = await Process.run(
+      'powershell.exe',
+      [
+        '-NoProfile',
+        '-NonInteractive',
+        '-ExecutionPolicy',
+        'Bypass',
+        '-File',
+        r'E:\grocery_pos\scripts\build_developer_android.ps1',
+        '-Platform',
+        platform,
+        '-Flavor',
+        flavor,
+        '-Config',
+        config,
+        '-Seed',
+        seed,
+      ],
+      workingDirectory: project,
+      stdoutEncoding: null,
+      stderrEncoding: null,
+    );
+    if (result.exitCode != 0) {
+      notify(
+        'تعذّر البناء. راجع إعدادات التوقيع وشغّل سكربت البناء لعرض التفاصيل.',
+      );
+      return;
+    }
+    await openFolder('$project/dist/$platform/$flavor');
   }
 
   Future<void> exportPublic() async {
@@ -614,11 +662,36 @@ class _ManagerState extends State<Manager> {
                       }
                     }),
             ),
-          action(
-            'مراجعة وإصدار developer.json',
-            Icons.verified_user_outlined,
-            () => dev(false),
-          ),
+          if (working) const LinearProgressIndicator(),
+          group([
+            action(
+              'تجهيز نسخة المطور تلقائيًا',
+              Icons.auto_fix_high,
+              () => dev(false),
+            ),
+            action(
+              'إصدار ترخيص مطور',
+              Icons.verified_user_outlined,
+              () => dev(false),
+            ),
+            for (final f in {'Developer': 'مطور', 'Client': 'عميل'}.entries)
+              for (final platform in ['Android', 'Windows'])
+                action(
+                  'إنشاء نسخة ${f.value} $platform',
+                  Icons.build,
+                  () => buildPackage(platform, f.key),
+                ),
+            action(
+              'فتح مجلد النسخ',
+              Icons.folder,
+              () => openFolder('$project/dist'),
+            ),
+            action(
+              'فتح مجلد التراخيص',
+              Icons.folder_open,
+              () => openFolder(licenses),
+            ),
+          ]),
         ]);
       case Section.keys:
         return Column(
@@ -691,7 +764,7 @@ class _ManagerState extends State<Manager> {
           SelectableText(widget.dir.path),
           const SizedBox(height: 20),
           action('حفظ التفضيلات', Icons.save, () async {
-            await preferences.save(config, vault, windows);
+            await remember();
             notify('حُفظت التفضيلات');
           }),
         ]);

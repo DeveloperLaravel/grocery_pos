@@ -33,14 +33,17 @@ class _OfflineActivationPageState extends State<OfflineActivationPage> {
       picking = true;
     });
     try {
-      final files = await FilePicker.pickFiles(
+      final file = await FilePicker.pickFile(
         type: FileType.custom,
         allowedExtensions: ['license', 'json'],
-        withData: true,
       );
-      if (files == null || !mounted) return;
-      final bytes = files.files.single.bytes;
-      if (bytes == null || bytes.isEmpty || bytes.length > 262144) throw const FormatException();
+      if (file == null || !mounted) return;
+      if (await file.length() > 262144) throw const FormatException();
+      final bytes = await file.readAsBytes();
+      if (!mounted) return;
+      if (bytes.isEmpty || bytes.length > 262144) {
+        throw const FormatException();
+      }
       setState(() => selected = bytes);
     } catch (_) {
       if (mounted) {

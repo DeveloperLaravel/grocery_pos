@@ -37,11 +37,25 @@ class DraftPhotos extends StatelessWidget {
               : () async {
                   final files = await FilePicker.pickFiles(
                     type: FileType.image,
-                    allowMultiple: true,
                   );
-                  if (context.mounted && files != null) {
-                    await addPhotos(files.paths.whereType<String>().toList());
+                  if (!context.mounted || files.isEmpty) return;
+                  final paths = files
+                      .map((file) => file.path)
+                      .whereType<String>()
+                      .where((p) => p.isNotEmpty && !p.startsWith('content:'))
+                      .toList();
+                  if (paths.length != files.length) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(trUnit(
+                          context,
+                          'بعض الصور غير متاحة محليًا. نزّلها على الجهاز ثم أعد اختيارها.',
+                          'Some photos are unavailable locally. Download and select them again.',
+                        )),
+                      ),
+                    );
                   }
+                  if (paths.isNotEmpty) await addPhotos(paths);
                 },
         ),
         if (importing) const LinearProgressIndicator(),

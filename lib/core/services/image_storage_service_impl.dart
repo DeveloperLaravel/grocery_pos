@@ -11,12 +11,8 @@ import 'image_storage_service.dart';
 class ImageStorageServiceImpl implements ImageStorageService {
   @override
   Future<String?> pickAndStoreImage({required String folder}) async {
-    final result = await FilePicker.pickFiles(type: FileType.image);
-    if (result == null || result.files.isEmpty) return null;
-
-    final pickedFile = result.files.single;
-    final sourcePath = pickedFile.path;
-    if (sourcePath == null) return null;
+    final pickedFile = await FilePicker.pickFile(type: FileType.image);
+    if (pickedFile == null) return null;
 
     final applicationDirectory = await getApplicationSupportDirectory();
     final imageDirectory = Directory(
@@ -24,10 +20,10 @@ class ImageStorageServiceImpl implements ImageStorageService {
     );
     await imageDirectory.create(recursive: true);
 
-    final extension = p.extension(sourcePath);
+    final extension = p.extension(pickedFile.name);
     final fileName = '${DateTime.now().microsecondsSinceEpoch}$extension';
     final destination = File(p.join(imageDirectory.path, fileName));
-    await File(sourcePath).copy(destination.path);
+    await destination.writeAsBytes(await pickedFile.readAsBytes());
 
     return destination.path;
   }

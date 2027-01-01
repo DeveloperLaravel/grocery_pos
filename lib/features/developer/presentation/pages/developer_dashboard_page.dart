@@ -44,11 +44,13 @@ class DeveloperPanelPage extends StatelessWidget {
           appBar: AppBar(
             title: const Text('لوحة المطور'),
             actions: [
-              IconButton(
-                tooltip: 'إعادة التحقق',
-                onPressed: () => bloc.refresh(selected),
-                icon: const Icon(Icons.refresh),
-              ),
+           IconButton(
+  tooltip: 'تجديد ترخيص المطور',
+  icon: const Icon(Icons.vpn_key_rounded),
+  onPressed: () {
+    context.push('/developer/activate');
+  },
+),
             ],
           ),
           body: state.loading || state.denied || state.info == null
